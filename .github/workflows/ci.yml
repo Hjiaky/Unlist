@@ -61,6 +61,14 @@ jobs:
           test -s key/unlist.key
           sudo test -s data/unlist.sqlite3   # sudo: the data folder is private to the container's user
           sudo test ! -e data/unlist.key
+      - name: An assistant can connect as the guide says
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"needs_you","arguments":{}}}' \
+            | docker exec -i --user unlist unlist python manage.py mcp | tee mcp.txt
+          grep -q '"serverInfo"' mcp.txt
+          grep -q '"isError": false' mcp.txt
       - name: Base image licences (spec section 15, item 9)
         run: |
           # Every system package in the image, with its source package and whether its

@@ -8,6 +8,10 @@ A self-hosted alternative to commercial personal-data removal services: one hous
 The person who installs and runs an Unlist instance and acts on behalf of its **Subjects**, with their consent. One per instance, trusted fully by the **Subjects**: Unlist does not hide one **Subject**'s data from the **Operator**.
 _Avoid_: User, admin, account
 
+**Assistant**:
+A program with a language model that the **Operator** connects to Unlist over MCP. It reads **Cases** and prepares drafts; it never approves or sends. Not the optional LLM, which Unlist itself asks for suggestions.
+_Avoid_: Agent, bot, AI, client
+
 **Subject**:
 A person whose personal data the **Operator** wants removed. An instance holds one or more.
 _Avoid_: Profile, identity, member, client

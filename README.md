@@ -46,6 +46,7 @@ Then open <http://localhost:8000> (or `http://<this machine>:8000` from another 
 | [First run](docs/guide/first-run.md) | From the first login to your first Case, replies, deadlines and complaints |
 | [Live mailbox connection](docs/guide/live-connection.md) | Optional: read-only IMAP and sending through SMTP |
 | [Optional language model](docs/guide/llm.md) | Optional: a local model for suggestions |
+| [Connect an assistant](docs/guide/mcp.md) | Optional: an assistant reads Cases and prepares drafts over MCP; you approve |
 | [Backup and restore](docs/guide/backup.md) | What a backup holds, how to restore, how to test it |
 | [What Unlist does and does not do](docs/guide/legal.md) | The legal basis, its limits, and what data Unlist keeps |
 | [Organization Lists](docs/guide/organization-lists.md) | Where the contact data comes from, and how to update or improve it |

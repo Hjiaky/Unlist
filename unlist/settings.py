@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "unlist.llm",
     "unlist.legal",
     "unlist.backup",
+    "unlist.mcp",
 ]
 
 MIDDLEWARE = [

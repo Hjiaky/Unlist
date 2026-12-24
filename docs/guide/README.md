@@ -11,6 +11,7 @@ Optional extras, each off until you turn it on:
 
 - **[Live mailbox connection](live-connection.md)**: read-only IMAP and sending through the Subject's own address.
 - **[Optional language model](llm.md)**: a local, free model for four small suggestions.
+- **[Connect an assistant](mcp.md)** (MCP): it reads Cases and prepares drafts; you approve.
 - **[Organization Lists](organization-lists.md)**: where contact data comes from, how to update it, correct it and share corrections.
 
 ## Auf Deutsch

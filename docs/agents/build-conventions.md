@@ -18,6 +18,7 @@ One Django app per area, all registered in `unlist/settings.py` and mounted in `
 | `unlist.llm` | `/llm/` | the optional LLM endpoint and its four jobs |
 | `unlist.legal` | `/about/` | About page, source link, notices |
 | `unlist.backup` | `/backup/` | backup and restore commands and the settings button |
+| `unlist.mcp` | none | the assistant connection (`manage.py mcp`); what it may do is decided in `tools.py` and guarded by `BoundaryTests` |
 
 - Each app has `models.py`, `views.py`, `urls.py` (with `app_name`), `templates/<app>/`, `tests.py` (or a `tests/` package) and its own migrations. **Only touch other apps when the ticket requires it.**
 - Put logic that does not need the database in plain modules with pure functions (for example `unlist/cases/deadlines.py`, `unlist/mail/scanner.py`). Test them without the database where possible.

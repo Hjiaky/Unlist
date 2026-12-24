@@ -37,6 +37,7 @@ Tracked in https://github.com/Hjiaky/Unlist/issues/58; the open mailbox question
 - [ ] Note how each Organization answered: data sent, nothing held, ID demanded, portal only, refused, silence.
 - [ ] Use at least one reminder, and if it comes to it, look at (do not necessarily lodge) one Complaint draft and its evidence bundle.
 - [ ] If an ID document is demanded, walk the pushback. Check that no ID document ends up in Unlist.
+- [ ] **Optional assistant** (`docs/guide/mcp.md`): connect one, ask what is overdue and let it prepare a reminder. Note whether the steps worked as written, and anything it misunderstood.
 - [ ] Look at the statistics and the breach list. Note anything confusing.
 
 ## Legal and data checks before the tag

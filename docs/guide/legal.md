@@ -74,7 +74,7 @@ Everything is in **one folder** (`./data`): one SQLite database file and a folde
 **It never keeps:**
 
 - **Mail bodies** from discovery. Message bodies are read only to check for order markup and keywords, then discarded. (Replies to your requests are kept in full, as evidence.)
-- **ID documents.**
+- **ID documents**, as far as Unlist can help it: it never asks for them. It cannot look inside files, so do not upload a message with one attached.
 
 **Encryption.** Only passwords and keys are encrypted (with a key kept outside the data folder). Everything else is readable by anyone who can read the folder. Protect the machine and its disk. A [backup](backup.md) is just as sensitive as the data.
 
@@ -88,6 +88,7 @@ Everything is in **one folder** (`./data`): one SQLite database file and a folde
 | A list download | Only when you press "Update lists" for lists you subscribed to by URL |
 | A request to Have I Been Pwned | Only when you press "Update breach list" (a nonfree service) |
 | A page fetch | Only when you press "Find privacy contact" and paste an address (needs the language model) |
+| Names, Cases and dates, to an assistant | Only if you [connect one](mcp.md); a cloud assistant is a nonfree service |
 
 There is **no telemetry**, no account with Unlist, no automatic update check. The project does not receive anything from your instance.
 
