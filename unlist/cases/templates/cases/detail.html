@@ -40,19 +40,25 @@
   {% endif %}
 </section>
 
+{% if outside_gdpr %}
+<section class="card">
+  <h2>Another law may apply</h2>
+  <p>{{ case.subject.name }} lives outside the EU, the EEA and the UK. Unlist's letters rest on the GDPR, which applies when the Organization is established in the EU or the EEA. Elsewhere, local data-protection law applies, and Unlist has no letters for it.</p>
+</section>
+{% endif %}
 {% recheck_panel case %}
 {% complaint_panel case %}
 {% if asked %}
 <section class="card card-accent">
   {% if asked == "clarification" %}
   <h2>The Organization asked which data is meant</h2>
-  <p>Answer with a short reply that names the data the Access Request is about. The clock is paused until it is sent{% if deadline.jurisdiction == "UK" %}; the days until then do not count{% endif %}.</p>
+  <p>Unlist prepares a short reply saying that the Access Request covers all data. The clock is paused until it is sent{% if deadline.jurisdiction == "UK" %}; the days until then do not count{% endif %}.</p>
   {% elif persistent_demand %}
   <h2>The Organization insists on ID</h2>
   <p>Unlist already pushed back once. The Subject chooses: send a copy of their ID themselves, or draft a Complaint to the Supervisory Authority. If it asks for details rather than an ID document, send those instead.</p>
   {% else %}
   <h2>The Organization asked for ID or more details</h2>
-  <p>The clock is paused until the Subject answers{% if deadline.jurisdiction == "UK" %}, then a new month starts{% endif %}. For details (a customer number, a previous address), send exactly the ones asked for. For a copy of an ID document, push back first: the request came from the address the Organization knows.</p>
+  <p>The clock is paused until the Subject answers{% if deadline.jurisdiction == "UK" %}, then a new month starts{% endif %}. For details (a customer number, a previous address), send exactly the ones asked for. For a copy of an ID document, push back first: it may only ask for one if it has reasonable doubts.</p>
   {% endif %}
   <p class="muted">Unlist never stores ID documents. If the Subject sends one, Unlist drafts the reply and the Subject attaches the document from their own device.</p>
 </section>
@@ -75,13 +81,16 @@
 
     {% if draft.status == "awaiting_approval" %}
     <div class="actions">
-      <form method="post" action="{% url 'cases:draft_approve' draft.pk %}">{% csrf_token %}<button type="submit" class="primary">{{ item.approve_label }}</button></form>
+      <form method="post" action="{% url 'cases:draft_approve' draft.pk %}">{% csrf_token %}<input type="hidden" name="seen" value="{{ item.seen }}"><button type="submit" class="primary">{{ item.approve_label }}</button></form>
       <a class="button" href="{% url 'cases:draft_edit' draft.pk %}">Edit</a>
       {% llm_adapt_button draft %}
       <form method="post" action="{% url 'cases:draft_discard' draft.pk %}">{% csrf_token %}<button type="submit">Discard</button></form>
     </div>
-    {% elif draft.status == "handed_over" %}
+    {% elif draft.status == "handed_over" or draft.status == "approved" %}
     <div class="handover">
+      {% if draft.status == "approved" %}
+      <p class="warn">Unlist started sending this and has no confirmation from the mail server. If this stays for more than a few minutes, it may or may not have been sent: look in the mailbox for a copy, a reply or a bounce. If it was sent, mark it sent. If not, send it from the mail app below, or discard it.</p>
+      {% endif %}
       {% if draft.kind == "id_copy_reply" %}<p class="warn">The Subject attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it.</p>{% endif %}
       {% if draft.channel == "email" %}
       <p>Send this from <strong>{{ draft.sender }}</strong> to <strong class="anywhere">{{ draft.recipient }}</strong>, then mark it sent.</p>

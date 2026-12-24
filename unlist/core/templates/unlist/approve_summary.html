@@ -4,7 +4,7 @@
 {% block content %}
 <p class="breadcrumb"><a href="{% url 'home' %}">Needs you</a></p>
 <h1>Approve {{ items|length }} draft{{ items|length|pluralize }}?</h1>
-<p>Check every recipient. Approving sends each draft, or hands it over to the Subject to send, exactly as listed.</p>
+<p>Check every recipient; open a subject line to read the text. Approving sends each draft, or hands it over to the Subject to send, exactly as listed.</p>
 
 <form method="post" action="{% url 'approve' %}">{% csrf_token %}
   <div class="table-wrap">
@@ -13,9 +13,9 @@
       <tbody>
       {% for item in items %}{% with draft=item.draft %}
         <tr>
-          <td>{{ draft.case.subject.name }}<input type="hidden" name="draft" value="{{ draft.pk }}"></td>
+          <td>{{ draft.case.subject.name }}<input type="hidden" name="draft" value="{{ draft.pk }}"><input type="hidden" name="seen-{{ draft.pk }}" value="{{ item.seen }}"></td>
           <td><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</td>
-          <td>{{ draft.get_kind_display }}<div class="muted anywhere">{{ draft.subject_line }}</div>{% if draft.status != "awaiting_approval" %}<div class="warn">{{ draft.get_status_display }}: it will be skipped.</div>{% endif %}</td>
+          <td>{{ draft.get_kind_display }}<details><summary class="anywhere">{{ draft.subject_line }}</summary><pre class="text">{{ draft.body }}</pre></details>{% if draft.status != "awaiting_approval" %}<div class="warn">{{ draft.get_status_display }}: it will be skipped.</div>{% endif %}</td>
           <td class="recipient">{{ draft.recipient }}</td>
           <td><span class="pill{% if item.mode == 'hand' %} pill-quiet{% endif %}">{{ item.label }}</span> <span class="muted">{{ item.text }}</span></td>
         </tr>

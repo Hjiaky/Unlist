@@ -35,10 +35,10 @@ Languages are given as codes such as `de` or `de-AT` (only the part before the h
 | `access_request` | Organization | Art. 15: confirmation whether data is processed, a copy (Art. 15(3)), every Art. 15(1) item with named recipients and the source spelled out, Art. 15(2) safeguards; UK adds the s.164A complaint right (UK GDPR Art. 15(1)(ea)). Answer by email, within one month. No reasons. |
 | `removal_request` | Organization | Art. 17 erasure on the grounds in `erasure_grounds`; Art. 21(2) objection to direct marketing; an Art. 21(1) objection quoting `objection_grounds` only when given; Art. 7(3) consent withdrawal; closure of any account; Art. 19 notification of recipients and a request to name them; for Brokers an Art. 17(2) request (data made public) and a minimal Suppression Record; asks which data is kept under which legal duty. |
 | `reminder` | Organization | Names the original request, its date and reference code and the passed deadline; asks for an answer within 14 days. Optionally repeats the original text. No mention of a Complaint. |
-| `details_reply` | Organization | Gives exactly the items in `details`, nothing more, and asks the Organization to continue within the one-month period. |
-| `id_pushback` | Organization | Answers a demand for an ID copy: the request came from the address the Organization knows; Art. 12(6) (reasonable doubts only); EU: EDPB Guidelines 01/2022 paras. 73–75; UK: the ICO's right-of-access guidance. Offers other details instead. |
+| `details_reply` | Organization | Gives exactly the items in `details`, nothing more, or says that the request covers all data (`covers_all_data`; EDPB Guidelines 01/2022 para. 35), and asks the Organization to continue within the one-month period. |
+| `id_pushback` | Organization | Answers a demand for an ID copy: Art. 12(6) (reasonable doubts only); EU: EDPB Guidelines 01/2022 paras. 73–75; UK: the ICO's right-of-access guidance. Offers other details instead. |
 | `id_copy_reply` | Organization (handed over, never sent by Unlist) | When the Subject decides to send an ID copy anyway: says the copy is attached with unneeded details blacked out (EU: EDPB Guidelines 01/2022 paras. 76–77) and asks that it be used only to confirm identity and deleted afterwards (EU: para. 79). The Subject attaches the document from their own device; Unlist never stores it (spec section 7). |
-| `reconsider` | Organization | After a (partial) refusal of erasure: asks for the exact legal duty or Art. 17(3) exception (UK: or DPA 2018 Schedules 2–4), which data it covers and for how long, and for erasure of everything else. |
+| `reconsider` | Organization | After a refused or incomplete answer to an Access Request: asks for what is missing, and for the legal provision behind anything left out on purpose (EDPB Guidelines 01/2022 para. 29: this is a reminder of the first request, not a new one). After a (partial) refusal of erasure: asks for the exact legal duty or Art. 17(3) exception (UK: or DPA 2018 Schedules 2–4), which data it covers and for how long, and for erasure of everything else. |
 | `authority_letter` | Organization (printed, signed by the Subject or a parent) | Dated letter authorising the Operator for one Organization and one reference code only; never reused. |
 | `uk_complaint_to_organization` | Organization (UK only) | Complaint to the controller under DPA 2018 s.164A: what went wrong, what would put it right, acknowledgement within 30 days. Offered before a UK Complaint and can be skipped (spec section 9). |
 | `complaint` | Supervisory Authority | The Complaint: Subject's details, the Organization's identity and contacts, a dated timeline, the infringement in plain words, the remedy sought, the prior contact, the attachments. EU: Art. 77 GDPR; UK: DPA 2018 s.165. |
@@ -65,6 +65,7 @@ Set by the renderer (a caller may override them, but need not):
 |---|---|---|
 | `uk` | bool | `jurisdiction == "UK"`. |
 | `gdpr` | str | Short name of the law in the template's language: `GDPR`, `UK GDPR` or `DSGVO`. |
+| `by_email` | bool | The request went by email (the default). False for a web form or a letter: follow-ups then do not claim it was sent from an email address. |
 
 ### Per template
 
@@ -73,22 +74,23 @@ Set by the renderer (a caller may override them, but need not):
 | `access_request`, `removal_request` | `identifying_details` | list of str | no | Only the identifiers this Organization is known to ask for, such as `Customer number: 12345`. Left out when empty. |
 | `removal_request` | `erasure_grounds` | list of str | yes | Which Art. 17(1) grounds to cite, any of `no_longer_necessary` (a), `consent_withdrawn` (b), `objection` (c), `unlawful` (d). Per the research: Brokers typically `objection`, `unlawful`, `consent_withdrawn`; services no longer used `no_longer_necessary`, `consent_withdrawn`, `objection`. |
 | `removal_request` | `objection_grounds` | str | no | The Subject's own grounds relating to their particular situation, quoted in an Art. 21(1) objection paragraph. The paragraph is left out when empty. |
-| `removal_request` | `is_broker` | bool | no (false) | The Organization is a Broker: adds the Art. 17(2) paragraph and the Suppression Record request. |
-| `reminder`, `uk_complaint_to_organization` | `original_kind` | `"access_request"` or `"removal_request"` | yes | Which request the follow-up is about. |
+| `access_request`, `removal_request`, `id_pushback` | `is_broker` | bool | no (false) | The Organization is a Broker: the text does not claim that the Subject uses their email address with it. In `removal_request` it also adds the Art. 17(2) paragraph and the Suppression Record request. |
+| `reminder`, `reconsider`, `uk_complaint_to_organization` | `original_kind` | `"access_request"` or `"removal_request"` | yes | Which request the follow-up is about. |
 | `reminder`, `uk_complaint_to_organization` | `original_date` | str (date) | yes | When the original request was sent. |
-| `reminder` | `deadline_date` | str (date) | yes | The one-month due date that has passed. |
+| `reminder` | `deadline_date` | str (date) | yes | The due date that has passed. |
+| `reminder` | `asked_again` | bool | no (false) | What stayed unanswered is a `reconsider` reply, not the request itself; `original_date` is then its date. |
 | `reminder` | `original_body` | str | no | The original request's text, repeated below the signature. |
-| `details_reply` | `details` | list of str | yes | Exactly the details the Organization asked for, with their values, for example `Customer number: 12345`. |
+| `details_reply` | `covers_all_data` | bool | no (false) | The Organization asked which data is meant: the reply says all of it, and gives no details. |
+| `details_reply` | `details` | list of str | yes, unless `covers_all_data` | Exactly the details the Organization asked for, with their values, for example `Customer number: 12345`. |
 | `id_pushback` | `offered_details` | list of str | no | Descriptions (not values) of details the Subject can confirm instead of an ID copy, such as `the postal address you hold for me`. Without it the text offers account details or details of earlier contact. |
-| `reconsider` | `refusal_date` | str (date) | no | Date of the Organization's refusal. |
+| `reconsider` | `refusal_date` | str (date) | no | Date of the Organization's refusal or incomplete answer. |
 | `reconsider` | `cited_exception` | str | no | What the Organization relied on, in its own words or as recorded on the Case. |
 | `authority_letter` | `operator_name` | str | yes | The Operator's name. |
 | `authority_letter` | `letter_date` | str (date) | yes | The date of the letter. |
-| `authority_letter` | `parent_name` | str | no | For a child Subject: the person with parental responsibility who signs instead. |
+| `authority_letter`, `complaint` | `parent_name` | str | no | For a child Subject: the person with parental responsibility who signs instead. |
 | `uk_complaint_to_organization`, `complaint` | `infringement` | str | yes | What went wrong, in plain words, for example "You did not answer my access request within one month." |
 | `uk_complaint_to_organization`, `complaint` | `remedy` | str | yes | What would put it right, in plain words, for example "Please answer my request in full." |
 | `complaint` | `supervisory_authority_name` | str | yes | The Subject's own Supervisory Authority, which the Complaint is addressed to. |
-| `complaint` | `subject_contact_details` | list of str | no | Further contact lines for the Subject, such as `Postal address: ...`, `Telephone: ...`. |
 | `complaint` | `organization_contacts` | list of str | yes | The Organization's contacts and identity details, one per line, such as `Privacy contact: privacy@example.com`, `Address: ...`, `Country: ...`, `Registration number: ...`. |
 | `complaint` | `timeline` | list of str | yes | Dated lines from the Case history, oldest first, for example `2 October 2026: access request sent from alex@example.org to privacy@example.com`. |
 | `complaint` | `prior_contact` | str | yes | Whether and how the Organization was contacted before the Complaint (request, reminder, a UK s.164A complaint), in plain words. |

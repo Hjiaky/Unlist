@@ -22,7 +22,7 @@ Please confirm whether or not you process personal data concerning me. If you do
 
 This request covers all personal data concerning me, including data you hold for any other brand or service for which you are the controller. If you do not process any personal data concerning me, please tell me so.
 
-To help you find my data: I use the email address {{ subject_email }} with you.
+To help you find my data: {% if is_broker %}my email address is {{ subject_email }}.{% else %}I use the email address {{ subject_email }} with you.{% endif %}
 {% if identifying_details %}
 Other details you may need:
 {% for item in identifying_details %}

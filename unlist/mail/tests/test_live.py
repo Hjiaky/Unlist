@@ -109,6 +109,19 @@ class SmtpSenderTests(KeyMixin, TestCase):
         self.connection.refresh_from_db()
         self.assertIn(f"Sending {self.case.reference} failed", self.connection.last_error)
 
+    def test_a_connection_lost_while_sending_is_not_called_a_failure(self):
+        """The server may have taken the message, so it must not be handed over to be sent again."""
+        for error in (TimeoutError("timed out"), smtplib.SMTPServerDisconnected("lost"), ConnectionResetError()):
+            with self.subTest(error):
+                FakeSMTP.fail_send = error
+                with self.assertRaises(sending.DeliveryUnknown):
+                    smtp.send_draft(self.approved())
+        self.connection.refresh_from_db()
+        self.assertIn("may have been sent", self.connection.last_error)
+        for error in (smtplib.SMTPRecipientsRefused({}), smtplib.SMTPDataError(554, b"no")):
+            FakeSMTP.fail_send = error
+            self.assertFalse(smtp.send_draft(self.approved()))
+
     def test_unreachable_server_returns_false(self):
         with mock.patch("smtplib.SMTP_SSL", side_effect=TimeoutError()):
             self.assertFalse(smtp.send_draft(self.approved()))

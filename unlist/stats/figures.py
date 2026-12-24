@@ -183,8 +183,8 @@ def compute(subject_id: int | None = None) -> Figures:
 class Round:
     """One request round: when it was sent, and when and how fast the Organization first answered."""
 
-    days_to_answer: int | None
-    on_time: bool | None  # None until answered
+    days_to_answer: int | None  # None: no answer
+    on_time: bool
 
 
 def _round_deadline_events(round_events):
@@ -208,7 +208,10 @@ def _round_deadline_events(round_events):
 
 
 def _rounds(case, events) -> list[Round]:
-    """The answered rounds of a Case. A round starts when a request (or reconsider reply) is sent."""
+    """The rounds of a Case that were answered, or whose deadline passed without an answer.
+
+    A round starts when a request (or reconsider reply) is sent.
+    """
     groups = []
     for event in events:
         if event.kind == CaseEvent.Kind.SENT and event.details.get("draft_kind") in services.ROUND_STARTS:
@@ -218,16 +221,19 @@ def _rounds(case, events) -> list[Round]:
     organization = case.organization
     rounds = []
     for group in groups:
-        if any(event.kind == CaseEvent.Kind.BOUNCE for event in group[1:]):
+        first = next((event for event in group[1:] if event.kind in (CaseEvent.Kind.BOUNCE, CaseEvent.Kind.SENT)), None)
+        if first is not None and first.kind == CaseEvent.Kind.BOUNCE:
             continue  # it never arrived: the clock never started
         answer = next((event for event in group[1:] if event.kind in ANSWER_KINDS), None)
         if answer is None:
+            if any(event.kind == CaseEvent.Kind.OVERDUE for event in group):
+                rounds.append(Round(days_to_answer=None, on_time=False))
             continue
         first_kind = lifecycle.DraftKind(group[0].details["draft_kind"])
         request = lifecycle.DRAFT_REQUEST.get(first_kind, lifecycle.Request.REMOVAL)
         before = group[: group.index(answer)]
         deadline = deadlines.compute_deadline(
-            drafting.jurisdiction_for(organization),
+            drafting.jurisdiction_for(organization, case.subject),
             drafting.country_for(organization),
             _round_deadline_events(before),
             kind=request,
@@ -247,6 +253,8 @@ class OrganizationFigures:
     organization: object
     cases: int = 0
     days: list[int] = field(default_factory=list)
+    due: int = 0
+    """Requests that were answered, or should have been by now."""
     on_time: int = 0
     id_demands: int = 0
 
@@ -260,7 +268,7 @@ class OrganizationFigures:
 
     @property
     def on_time_percent(self) -> int | None:
-        return round(100 * self.on_time / self.answered) if self.answered else None
+        return round(100 * self.on_time / self.due) if self.due else None
 
 
 def organization_figures() -> list[OrganizationFigures]:
@@ -272,6 +280,8 @@ def organization_figures() -> list[OrganizationFigures]:
         events = list(case.events.all())
         row.id_demands += sum(event.kind == CaseEvent.Kind.ID_OR_DETAILS_ASKED for event in events)
         for found in _rounds(case, events):
-            row.days.append(found.days_to_answer)
-            row.on_time += bool(found.on_time)
+            row.due += 1
+            row.on_time += found.on_time
+            if found.days_to_answer is not None:
+                row.days.append(found.days_to_answer)
     return sorted(rows.values(), key=lambda row: (row.organization.name.lower(), row.organization.pk))

@@ -184,6 +184,16 @@ class OrganizationFigureTests(TestCase):
         (row,) = figures.organization_figures()
         self.assertEqual(row.answered, 0)
 
+    def test_silence_after_the_deadline_is_not_on_time(self):
+        organization = make_organization()
+        answered(make_subject("P1", "p1@example.org"), organization, "nothing_held", days(4))
+        for index in (2, 3):
+            case = services.open_case(make_subject(f"P{index}", f"p{index}@example.org"), organization, on=DAY0)
+            send(case, DAY0)
+            services.mark_overdue_if_due(case, today=days(45))
+        (row,) = figures.organization_figures()
+        self.assertEqual((row.answered, row.due, row.on_time, row.on_time_percent), (1, 3, 1, 33))
+
     def test_an_answer_after_a_reminder_is_late(self):
         subject = make_subject()
         organization = make_organization()

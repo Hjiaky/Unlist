@@ -46,7 +46,6 @@ FULL = {
     "infringement": "The organisation did not answer my access request within one month.",
     "remedy": "Please ask the organisation to answer my request.",
     "supervisory_authority_name": "Example Data Protection Authority",
-    "subject_contact_details": ["Postal address: 1 Example Road, Exampletown"],
     "organization_contacts": ["Privacy contact: privacy@example.com"],
     "timeline": ["2 October 2026: access request sent", "16 November 2026: reminder sent"],
     "prior_contact": "Yes, by email: the request and a reminder (attached).",
@@ -76,6 +75,8 @@ FORBIDDEN = [
 
 
 def minimal(kind, **extra):
+    if kind == "details_reply":
+        extra = {"covers_all_data": True} | extra
     return {name: FULL[name] for name in REQUIRED_VARIABLES[kind]} | extra
 
 

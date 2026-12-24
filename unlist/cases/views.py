@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from unlist.cases import complaints, lifecycle, replies, sending, services, storage
+from unlist.cases import drafting, lifecycle, replies, sending, services, storage
 from unlist.cases.forms import (
     AssignReplyForm,
     AuthorityLetterForm,
@@ -43,7 +43,6 @@ ACTION_SERVICES = {
     Action.FIX_CONTACT: services.fix_contact,
     Action.SEND_REMINDER: services.send_reminder,
     Action.DRAFT_COMPLAINT: services.draft_complaint,
-    Action.COMPLAINT_LODGED: complaints.mark_lodged,  # keeps the lodged text; checks the UK first step
     Action.ACCEPT_REFUSAL: services.accept_refusal,
     Action.ASK_RECONSIDER: services.ask_reconsider,
     Action.REOPEN: services.reopen,
@@ -169,7 +168,7 @@ def case_new(request):
 
 def _draft_view(draft):
     """What the detail page shows for one draft: hand-over links and the approve button's wording."""
-    view = {"draft": draft}
+    view = {"draft": draft, "seen": sending.fingerprint(draft)}
     if draft.status == Draft.Status.AWAITING_APPROVAL:
         if sending.will_send(draft):
             view["approve_label"] = f"Approve and send to {draft.recipient} (Unlist sends it)"
@@ -178,7 +177,8 @@ def _draft_view(draft):
         elif draft.channel == Draft.Channel.WEBFORM:
             view["approve_label"] = f"Approve and hand over to the Subject, to submit at {draft.recipient}"
         else:
-            view["approve_label"] = "Approve and hand over to the Subject, to post to the address shown"
+            address = ", ".join(draft.recipient.split("\n"))
+            view["approve_label"] = f"Approve and hand over to the Subject, to post to {address}"
     if draft.status == Draft.Status.HANDED_OVER and draft.channel == Draft.Channel.EMAIL:
         view["mailto"] = sending.mailto_link(draft)
     return view
@@ -189,11 +189,14 @@ def case_detail(request, pk):
     case = get_object_or_404(Case.objects.select_related("subject", "organization"), pk=pk)
     deadline = services.case_deadline(case)
     pages = {Action.SEND_DETAILS: "cases:details", Action.SEND_ID: "cases:send_id"}
+    asked, pushed_back = services.demands(case)
+    labels = dict(lifecycle.ACTION_LABELS)
+    if asked == lifecycle.ASKED_CLARIFICATION:
+        labels[Action.SEND_DETAILS] = "Answer the question"
     actions = [
-        (action.value, lifecycle.ACTION_LABELS[action], reverse(pages[action], args=[pk]) if action in pages else "")
+        (action.value, labels[action], reverse(pages[action], args=[pk]) if action in pages else "")
         for action in services.available_actions(case)
     ]
-    asked, pushed_back = services.demands(case)
     context = {
         "case": case,
         "events": case.events.all(),
@@ -211,6 +214,7 @@ def case_detail(request, pk):
         "mark_sent_form": MarkSentForm(),
         "recheck_form": RecheckForm(initial={"recheck_override": case.recheck_override}),
         "recheck_intervals": services.recheck_intervals(case),
+        "outside_gdpr": drafting.outside_gdpr(case.subject),
     }
     return render(request, "cases/detail.html", context)
 
@@ -268,6 +272,8 @@ def case_recheck(request, pk):
     form = RecheckForm(request.POST)
     if form.is_valid():
         services.set_recheck_override(case, form.cleaned_data["recheck_override"])
+        if case.state == State.CLOSED:
+            messages.success(request, "Saved. The Case is closed: it counts once the Case is reopened and answered.")
     else:
         messages.error(request, " ".join(form.errors.get("recheck_override", ["Invalid value."])))
     return redirect("cases:detail", pk=pk)
@@ -282,7 +288,7 @@ def _draft(pk):
 def draft_approve(request, pk):
     draft = _draft(pk)
     try:
-        services.approve(draft)
+        services.approve(draft, seen=request.POST.get("seen", ""))
     except ERRORS as error:
         messages.error(request, str(error))
     return redirect("cases:detail", pk=draft.case_id)
@@ -517,7 +523,10 @@ def case_details(request, pk):
     form = DetailsChoiceForm(request.POST if request.method == "POST" else None, case=case)
     if request.method == "POST" and form.is_valid():
         try:
-            services.send_chosen_details(case, form.cleaned_data["details"])
+            if form.covers_all_data:
+                services.send_details(case)
+            else:
+                services.send_chosen_details(case, form.cleaned_data["details"])
         except ERRORS as error:
             messages.error(request, str(error))
         else:

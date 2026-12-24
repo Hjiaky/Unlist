@@ -1,16 +1,16 @@
-Subject: Reminder: my request of {{ original_date }} [Ref {{ reference }}]
+Subject: Reminder: my {% if asked_again %}message{% else %}request{% endif %} of {{ original_date }} [Ref {{ reference }}]
 
 Dear Sir or Madam,
 
-On {{ original_date }} I sent you {% if original_kind == "removal_request" %}a request for erasure of my personal data under Article 17 {{ gdpr }}{% else %}a request for access to my personal data under Article 15 {{ gdpr }}{% endif %}, with the reference {{ reference }} in its subject line, from my email address {{ subject_email }}. The one-month period for your answer ended on {{ deadline_date }}, and I have not yet received an answer.
+On {{ original_date }} I {% if asked_again %}asked you to look again at your answer to my{% else %}sent you a{% endif %} request for {% if original_kind == "removal_request" %}erasure of my personal data under Article 17 {{ gdpr }}{% else %}access to my personal data under Article 15 {{ gdpr }}{% endif %}, with the reference {{ reference }}{% if by_email %} in its subject line, from my email address {{ subject_email }}{% endif %}. The period for your answer ended on {{ deadline_date }}, and I have not yet received the answer I asked for.
 
-Perhaps my request did not reach the right person. I would be grateful if you could answer it within 14 days of this reminder.{% if original_body %} My original request is repeated below.{% endif %}
+Perhaps it did not reach the right person. I would be grateful if you could answer it within 14 days of this reminder.{% if original_body %} {% if asked_again %}My message{% else %}My original request{% endif %} is repeated below.{% endif %}
 
 Kind regards,
 {{ subject_name }}
 {% if original_body %}
 
------ My request of {{ original_date }} -----
+----- My {% if asked_again %}message{% else %}request{% endif %} of {{ original_date }} -----
 
 {{ original_body }}
 {% endif %}

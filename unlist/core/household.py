@@ -13,7 +13,8 @@ answer).
 from collections import Counter
 from dataclasses import dataclass, field
 
-from django.db.models import Count
+from django.db.models import Count, Q
+from django.utils import timezone
 
 from unlist.cases import sending
 from unlist.cases.lifecycle import State
@@ -24,7 +25,6 @@ ATTENTION_STATES = (State.OVERDUE, State.UNDELIVERABLE)
 YOU_STATES = (State.AWAITING_APPROVAL, *ATTENTION_STATES)
 SUBJECT_STATES = (State.HANDED_OVER, State.PAUSED, State.LISTING_FOUND, State.REFUSED, State.COMPLAINT_DRAFT)
 WAITING_STATES = (State.WAITING, State.COMPLAINT_LODGED)
-DONE_STATES = (State.RESTING, State.CLOSED)
 
 # Board columns, in order: (key, heading, what it means).
 COLUMNS = [
@@ -39,6 +39,11 @@ BOARD_LIMIT = 30  # cards per column; the rest are one link away
 
 VIEW_COOKIE = "unlist_view"
 VIEWS = ("table", "board")
+
+
+def _needs_attention() -> Q:
+    """Cases only the Operator can move on, and re-checks that are due but could not be drafted."""
+    return Q(state__in=ATTENTION_STATES) | Q(state=State.RESTING, recheck_on__lt=timezone.localdate())
 
 
 # --- Sidebar -------------------------------------------------------------------------------
@@ -65,7 +70,7 @@ def needs_you_counts() -> Counter:
         counts[row["case__subject_id"]] += row["n"]
     for row in Reply.objects.filter(status=Reply.Status.TO_CONFIRM).values("subject_id").annotate(n=Count("id")):
         counts[row["subject_id"]] += row["n"]
-    for row in Case.objects.filter(state__in=ATTENTION_STATES).values("subject_id").annotate(n=Count("id")):
+    for row in Case.objects.filter(_needs_attention()).values("subject_id").annotate(n=Count("id")):
         counts[row["subject_id"]] += row["n"]
     return counts
 
@@ -112,7 +117,7 @@ def needs_you(subject=None) -> dict:
     replies = Reply.objects.filter(status=Reply.Status.TO_CONFIRM).select_related(
         "subject", "case", "case__organization"
     )
-    attention = Case.objects.filter(state__in=ATTENTION_STATES).select_related("subject", "organization")
+    attention = Case.objects.filter(_needs_attention()).select_related("subject", "organization")
     subjects = Subject.objects.all()
     if subject is not None:
         replies = replies.filter(subject=subject)

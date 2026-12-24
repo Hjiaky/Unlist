@@ -8,8 +8,8 @@
   held"; others 365 days after "removed" and none after "nothing held"; overridable per
   Organization or Case). ``reschedule`` moves the date of a resting Case when its override changes.
 - Never earlier than the interval (``services.prepare_recheck`` refuses), unless the Operator asks
-  with a reason (``early_recheck``). An incomplete answer is not a re-check: it is recorded as
-  "refused or partly done" and followed up from there (a reconsider reply or a Complaint).
+  with a reason (``early_recheck``). The same holds for a Case reopened soon after an answer. An
+  incomplete answer is not a re-check: it is followed up with a reply asking for the rest.
 - ``early_recheck_suggestion``: mail from the Organization newer than its "nothing held" or
   "removed" answer suggests an early re-check. It only suggests; the Operator decides.
 - ``returned_listing``: a Listing found at a Broker that had confirmed a Suppression Record. The
@@ -108,6 +108,8 @@ def early_recheck(case, reason: str, *, on: date | None = None):
     reason = " ".join((reason or "").split())
     if not reason:
         raise services.CaseError("Say why the re-check should come early.")
+    if case.state == State.FOUND:
+        return services.prepare_request(case, on=on, reason=reason)
     return services.prepare_recheck(case, on=on, reason=reason)
 
 
@@ -155,10 +157,13 @@ def prepare_due_rechecks(now):
             with transaction.atomic():
                 services.prepare_recheck(case, on=today)
             prepared += 1
-        except Exception:  # one Case must not stop the others; the Operator sees it still resting
+        except services.CaseError as error:  # "Needs you" shows it; tried again on every run
+            failed += 1
+            log.info("Could not prepare the re-check of Case %s: %s", case.reference, error)
+        except Exception:  # one Case must not stop the others
             failed += 1
             log.exception("Could not prepare the re-check of Case %s", case.reference)
     if not prepared and not failed:
         return None
     summary = f"{prepared} re-check(s) prepared for approval."
-    return summary + (f" {failed} could not be prepared (see the log)." if failed else "")
+    return summary + (f" {failed} could not be prepared (see Needs you)." if failed else "")

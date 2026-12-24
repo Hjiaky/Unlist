@@ -22,6 +22,7 @@ def make_subject(name="Alex Example", email="alex@example.org", mode=Mailbox.Mod
 def make_organization(slug="acme", name="ACME Ltd", *, broker=False, email="privacy@acme.example", **fields):
     fields.setdefault("relevant_countries", ["de"])
     fields.setdefault("quality", "verified")
+    fields.setdefault("request_language", "en")
     return Organization.objects.create(slug=slug, name=name, broker=broker, email=email, **fields)
 
 

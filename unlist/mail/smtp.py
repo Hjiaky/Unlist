@@ -23,6 +23,13 @@ log = logging.getLogger("unlist.mail")
 
 TIMEOUT = 60
 
+# The server answered, and the answer was no.
+_REFUSED = (
+    smtplib.SMTPResponseException,
+    smtplib.SMTPRecipientsRefused,
+    smtplib.SMTPNotSupportedError,
+)
+
 AUTH_FAILED = (
     "The provider refused the user name and app password for sending. Check the app password, or "
     "disconnect so that drafts are handed over for the Subject to send. Outlook.com and Microsoft 365 "
@@ -97,8 +104,9 @@ def send_draft(draft) -> bool:
     """A ``live_senders`` entry: send an approved email draft over SMTP. True if it was sent.
 
     Returns False (so the draft is handed over) for anything that is not an approved email
-    draft from a live mailbox with a connection, and on any SMTP problem, which is kept on the
-    connection for the Operator.
+    draft from a live mailbox with a connection, and when the server refused it, which is kept on
+    the connection for the Operator. Raises ``sending.DeliveryUnknown`` when the connection broke
+    while the message was being handed over: it may have been sent.
     """
     from unlist.cases import sending
 
@@ -116,7 +124,10 @@ def send_draft(draft) -> bool:
         connection.record_error(f"Sending {draft.case.reference} failed: {error}")
         return False
     except (OSError, smtplib.SMTPException) as error:
-        host, port = connection.smtp_host, connection.smtp_port
-        connection.record_error(f"Sending {draft.case.reference} failed: {network_problem(error, 'SMTP', host, port)}")
+        problem = network_problem(error, "SMTP", connection.smtp_host, connection.smtp_port)
+        if isinstance(error, (OSError, smtplib.SMTPServerDisconnected)) and not isinstance(error, _REFUSED):
+            connection.record_error(f"Sending {draft.case.reference} was interrupted, it may have been sent: {problem}")
+            raise sending.DeliveryUnknown(problem) from error
+        connection.record_error(f"Sending {draft.case.reference} failed: {problem}")
         return False
     return True

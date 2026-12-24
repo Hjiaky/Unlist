@@ -14,6 +14,8 @@ from unlist.cases.deadlines import Jurisdiction
 FALLBACK_LANGUAGE = "en"
 # Spec section 6, research: the grounds for a service no longer used. Overridable per draft.
 DEFAULT_ERASURE_GROUNDS = ("no_longer_necessary", "consent_withdrawn", "objection")
+# A Broker usually got the data elsewhere: the Subject never was its customer.
+BROKER_ERASURE_GROUNDS = ("objection", "unlawful", "consent_withdrawn")
 # Supervisory Authority slugs (supervisory-authorities.json) that apply the UK GDPR.
 UK_SUPERVISORY_AUTHORITIES = frozenset({"gbico"})
 _UK_COUNTRIES = frozenset({"GB", "UK"})
@@ -49,6 +51,57 @@ _MONTHS = {
     ),
 }
 
+# Which list entries without a request language are written to in German, and by whom. A Subject
+# elsewhere would be asked to send a letter they may not be able to read.
+GERMAN_SPEAKING_ORGANIZATIONS = frozenset({"DE", "AT", "LI"})
+GERMAN_SPEAKING_SUBJECTS = frozenset({"DE", "AT", "LI", "CH", "LU"})
+
+# The EU, the EEA (IS, LI, NO) and the UK.
+GDPR_COUNTRIES = frozenset(
+    "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS LI NO GB UK".split()
+)
+
+# How the last line of a postal address names a country (English, and the local names in the lists).
+_COUNTRY_NAMES = {
+    name.casefold(): code
+    for code, names in {
+        "AT": ("Austria", "Österreich"),
+        "BE": ("Belgium", "België", "Belgique", "Belgien"),
+        "BG": ("Bulgaria",),
+        "CH": ("Switzerland", "Schweiz", "Suisse", "Svizzera"),
+        "CY": ("Cyprus",),
+        "CZ": ("Czech Republic", "Czechia"),
+        "DE": ("Germany", "Deutschland"),
+        "DK": ("Denmark", "Danmark"),
+        "EE": ("Estonia",),
+        "ES": ("Spain", "España"),
+        "FI": ("Finland", "Suomi"),
+        "FR": ("France",),
+        "GB": ("United Kingdom", "UK", "Great Britain", "England", "Scotland", "Wales", "Northern Ireland"),
+        "GR": ("Greece",),
+        "HR": ("Croatia",),
+        "HU": ("Hungary",),
+        "IE": ("Ireland",),
+        "IS": ("Iceland",),
+        "IT": ("Italy", "Italia"),
+        "LI": ("Liechtenstein",),
+        "LT": ("Lithuania",),
+        "LU": ("Luxembourg", "Luxemburg"),
+        "LV": ("Latvia",),
+        "MT": ("Malta",),
+        "NL": ("Netherlands", "The Netherlands", "Nederland"),
+        "NO": ("Norway", "Norge"),
+        "PL": ("Poland", "Polska"),
+        "PT": ("Portugal",),
+        "RO": ("Romania",),
+        "SE": ("Sweden", "Sverige"),
+        "SI": ("Slovenia",),
+        "SK": ("Slovakia",),
+        "US": ("United States of America", "United States", "USA"),
+    }.items()
+    for name in names
+}
+
 # IdentifyingDetail kind -> label per language, for the "Other details you may need" lines.
 DETAIL_LABELS = {
     "customer_number": {"en": "Customer number", "de": "Kundennummer"},
@@ -73,24 +126,66 @@ def countries(organization) -> list[str]:
     return [code.upper() for code in (organization.relevant_countries or []) if code and code.lower() != "all"]
 
 
-def jurisdiction_for(organization) -> Jurisdiction:
-    """UK when the Organization's Supervisory Authority is the UK one or it is relevant only in the UK."""
-    if (organization.supervisory_authority or "").lower() in UK_SUPERVISORY_AUTHORITIES:
+def address_country(organization) -> str | None:
+    """The country named on the last line of the postal address, if Unlist knows the name."""
+    lines = [line.strip() for line in (organization.address or "").splitlines() if line.strip()]
+    return _COUNTRY_NAMES.get(lines[-1].casefold()) if lines else None
+
+
+def lives_in(subject, codes) -> bool:
+    return (subject.country or "").strip().upper() in codes
+
+
+def jurisdiction_for(organization, subject) -> Jurisdiction:
+    """The law a request invokes: the UK GDPR or the EU GDPR.
+
+    The Organization's Supervisory Authority decides if it is known, else its relevant countries:
+    only the UK means UK. Most list entries name no authority, so for a Subject living in the UK
+    an Organization that is relevant in the UK, or everywhere, is asked under UK law too.
+    """
+    authority = (organization.supervisory_authority or "").lower()
+    if authority:
+        return Jurisdiction.UK if authority in UK_SUPERVISORY_AUTHORITIES else Jurisdiction.EU
+    found = set(countries(organization))
+    if found and found <= _UK_COUNTRIES:
         return Jurisdiction.UK
-    found = countries(organization)
-    if found and set(found) <= _UK_COUNTRIES:
+    if lives_in(subject, _UK_COUNTRIES) and (not found or found & _UK_COUNTRIES):
         return Jurisdiction.UK
     return Jurisdiction.EU
 
 
 def country_for(organization) -> str | None:
-    """The first relevant country that is not "all", for public holidays; else None."""
+    """Where the Organization sits, for public holidays: its address, else its first relevant country."""
     found = countries(organization)
-    return found[0] if found else None
+    return address_country(organization) or (found[0] if found else None)
 
 
-def request_language(organization) -> str:
-    return (organization.request_language or "").strip().lower() or FALLBACK_LANGUAGE
+def request_language(organization, subject) -> str:
+    """The language to write in: the one the list names, else German between German speakers, else English."""
+    named = (organization.request_language or "").strip().lower()
+    if named:
+        return named
+    if lives_in(subject, GERMAN_SPEAKING_SUBJECTS) and country_for(organization) in GERMAN_SPEAKING_ORGANIZATIONS:
+        return "de"
+    return FALLBACK_LANGUAGE
+
+
+def outside_gdpr(subject) -> bool:
+    """True for a Subject living outside the EU, the EEA and the UK."""
+    country = (subject.country or "").strip().upper()
+    return bool(country) and country not in GDPR_COUNTRIES
+
+
+def swiss_only(organization, subject) -> bool:
+    """A Subject outside the GDPR's countries at an Organization relevant only in Switzerland.
+
+    Swiss law applies there, and Unlist has no letters for it.
+    """
+    return outside_gdpr(subject) and countries(organization) == ["CH"]
+
+
+def default_erasure_grounds(organization) -> tuple[str, ...]:
+    return BROKER_ERASURE_GROUNDS if organization.broker else DEFAULT_ERASURE_GROUNDS
 
 
 def format_date(day: date | None, lang: str) -> str:

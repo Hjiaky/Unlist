@@ -63,6 +63,7 @@ Applies to English and German unless a row says otherwise. German citations foll
 | Statement | Source |
 |---|---|
 | Gives only what was asked | §3 (para. 68: no more than needed); spec section 7 |
+| Answering a clarification with "all personal data" | §1.2 (EDPB 01/2022 para. 35: a request covers all personal data unless the person says otherwise) |
 | "Continue ... within the one-month period" | §2. Deliberately neutral: the EU pause is EDPB interpretation (para. 159) and the UK restarts the month (Art. 12A); the text claims neither |
 
 ## `id_pushback`
@@ -92,6 +93,8 @@ Applies to English and German unless a row says otherwise. German citations foll
 | Art. 17(3): data kept only "to the extent that processing is necessary" for a listed purpose | §1.4 (Art. 17(3) quoted) |
 | Ask for the exact legal duty, the data it covers and for how long | §1.4 and Implications, "Sending requests" (record which exception and which legal duty) |
 | UK: exemptions in DPA 2018 Schedules 2–4 | §7 (DPA 2018 s.15 quoted) |
+| After an Access Request: asking for what is missing is a reminder of the first request, not a repeated one | EDPB Guidelines 01/2022 v2.1 para. 29, read on 24 December 2026 |
+| Art. 15(1) lists the information, including recipients and source; Art. 15(3) the copy | §1.2 (Art. 15 quoted) |
 
 ## `authority_letter`
 
@@ -124,7 +127,7 @@ These are in the templates but rest on the author's reading or on sources the re
 
 1. **German EDPB citation.** The German `id_pushback` paraphrases paras. 73–75 in German without quotation marks. The official German translation of the Guidelines was not read; its title ("Leitlinien 01/2022 zu den Rechten der betroffenen Person – Auskunftsrecht") is translated here, and its paragraph numbering is assumed to match the English v2.1.
 2. **"Already authenticated".** Para. 73 speaks of a data subject "already authenticated by the controller". That writing from the known email address amounts to this is an argument the text makes by placing the two side by side, not something the EDPB says.
-3. **UK GDPR Art. 15(1)(f) wording.** The research confirms the regulator is now the Information Commission and that DPA 2018 ss.165–166 say "Commission", but not the current wording of UK GDPR Art. 15(1)(f).
+3. **UK GDPR Art. 15(1)(f) wording.** Settled on 24 December 2026: legislation.gov.uk now names the Commission there.
 4. **UK changes avoided rather than checked.** The Art. 21(1) paragraph does not cite Art. 6(1)(e)/(f), and the Art. 15(2) item does not cite Art. 46, because DUAA may have changed the UK numbering (recognised legitimate interests; the transfers chapter). Neither was checked.
 5. **C-154/21 left out of the UK text** because post-2020 CJEU judgments do not bind UK courts. The research does not discuss this.
 6. **Art. 17(1)(d) "to the extent that the processing has no legal basis".** A cautious reading of ground (d), so the Subject does not assert unlawfulness they cannot know.

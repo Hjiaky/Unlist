@@ -15,16 +15,19 @@ register = template.Library()
 
 @register.inclusion_tag("cases/_recheck_panel.html", takes_context=True)
 def recheck_panel(context, case):
+    from unlist.cases import services
     from unlist.cases.recheck_views import EarlyRecheckForm
 
     resting = case.state == State.RESTING
+    answered = services.answered_recently(case)
     return {
         "case": case,
         "csrf_token": context.get("csrf_token"),
         "resting": resting,
         "suggestion": rechecks.early_recheck_suggestion(case) if resting else None,
         "returned_listing": rechecks.returned_listing(case),
-        "early_form": EarlyRecheckForm() if resting else None,
+        "answered": answered,
+        "early_form": EarlyRecheckForm() if resting or answered else None,
     }
 
 

@@ -1,8 +1,9 @@
-Subject: Your reply to my request for erasure [Ref {{ reference }}]
+Subject: Your reply to my request for {% if original_kind == "removal_request" %}erasure{% else %}access{% endif %} [Ref {{ reference }}]
 
 Dear Sir or Madam,
+{% if original_kind == "removal_request" %}
 
-Thank you for your reply{% if refusal_date %} of {{ refusal_date }}{% endif %} to my request for erasure with the reference {{ reference }}, which I sent from {{ subject_email }}. You told me that you will not erase all of my personal data{% if cited_exception %}, and referred to: {{ cited_exception }}{% endif %}.
+Thank you for your reply{% if refusal_date %} of {{ refusal_date }}{% endif %} to my request for erasure with the reference {{ reference }}{% if by_email %}, which I sent from {{ subject_email }}{% endif %}. You told me that you will not erase all of my personal data{% if cited_exception %}, and referred to: {{ cited_exception }}{% endif %}.
 
 Article 17(3) {{ gdpr }} allows you to keep personal data only to the extent that the processing is necessary for one of the purposes it lists. Please reconsider, and tell me:
 
@@ -11,6 +12,19 @@ Article 17(3) {{ gdpr }} allows you to keep personal data only to the extent tha
 - how long you will keep those data.
 
 Please erase all personal data that this does not cover, use the data you keep only for the purpose that requires them, and confirm to me by email what you have erased. I would be grateful for your answer within one month.
+{% else %}
+
+Thank you for your reply{% if refusal_date %} of {{ refusal_date }}{% endif %} to my request for access with the reference {{ reference }}{% if by_email %}, which I sent from {{ subject_email }}{% endif %}. {% if cited_exception %}You referred to: {{ cited_exception }}. {% endif %}I do not think that it answers my request in full.
+
+Under Article 15 {{ gdpr }} I asked for a copy of all personal data concerning me that you process, and for the information listed in Article 15(1), including the recipients and the source of the data. Please check your answer against my request and send me what is missing.
+
+If you leave something out on purpose, please tell me:
+
+- what you leave out;
+- the exact legal provision you rely on, naming the law and its article or section.
+
+I would be grateful for your answer within one month.
+{% endif %}
 
 Kind regards,
 {{ subject_name }}

@@ -39,7 +39,10 @@ class LifecycleTests(TestCase):
 
     def test_live_approval_delivers(self):
         state = run(lifecycle.initial(), Action.PREPARE_REQUEST)
-        result = transition(state, Action.APPROVE, sent=True)
+        approved = transition(state, Action.APPROVE, live=True)
+        self.assertIn("Unlist sends it", approved.text)
+        result = transition(approved.case, Action.MARK_SENT, sent=True)
+        self.assertIn("Unlist sent it", result.text)
         self.assertEqual(result.delivered, DraftKind.ACCESS_REQUEST)
         self.assertEqual(result.case.state, State.WAITING)
         self.assertFalse(transition(result.case, Action.MARK_SENT).ok)
@@ -48,7 +51,7 @@ class LifecycleTests(TestCase):
         state = lifecycle.initial(direct_removal=True)
         result = transition(state, Action.PREPARE_REQUEST)
         self.assertEqual(result.new_draft, DraftKind.REMOVAL_REQUEST)
-        state = run(result.case, (Action.APPROVE, {"sent": True}))
+        state = run(result.case, Action.APPROVE, Action.MARK_SENT)
         self.assertEqual(state.request, Request.REMOVAL)
         self.assertFalse(transition(state, Action.LISTING_FOUND).ok)
         self.assertEqual(transition(state, Action.NOTHING_HELD).case.state, State.CLOSED)
@@ -122,14 +125,29 @@ def detail(kind, value, label=""):
 
 class DraftingTests(TestCase):
     def test_jurisdiction_and_country(self):
-        self.assertEqual(drafting.jurisdiction_for(organization()), "EU")
-        self.assertEqual(drafting.jurisdiction_for(organization(relevant_countries=["gb"])), "UK")
-        self.assertEqual(drafting.jurisdiction_for(organization(relevant_countries=["gb", "de"])), "EU")
-        self.assertEqual(
-            drafting.jurisdiction_for(organization(relevant_countries=["all"], supervisory_authority="gbico")), "UK"
-        )
+        german, british = SimpleNamespace(country="DE"), SimpleNamespace(country="GB")
+        for fields, for_german, for_british in (
+            ({}, "EU", "EU"),
+            ({"relevant_countries": ["gb"]}, "UK", "UK"),
+            ({"relevant_countries": ["gb", "de"]}, "EU", "UK"),
+            ({"relevant_countries": ["all"]}, "EU", "UK"),
+            ({"relevant_countries": ["all"], "supervisory_authority": "gbico"}, "UK", "UK"),
+            ({"relevant_countries": ["all"], "supervisory_authority": "iedpc"}, "EU", "EU"),
+        ):
+            with self.subTest(fields):
+                self.assertEqual(drafting.jurisdiction_for(organization(**fields), german), for_german)
+                self.assertEqual(drafting.jurisdiction_for(organization(**fields), british), for_british)
+        self.assertEqual(drafting.country_for(organization(address="Adyen\nAmsterdam\nThe Netherlands")), "NL")
         self.assertIsNone(drafting.country_for(organization(relevant_countries=["all"])))
         self.assertEqual(drafting.country_for(organization(relevant_countries=["all", "at"])), "AT")
+
+    def test_german_between_german_speakers(self):
+        german, french = SimpleNamespace(country="DE"), SimpleNamespace(country="FR")
+        address = {"relevant_countries": ["all"], "address": "Post GmbH\n40233 Düsseldorf\nDeutschland"}
+        self.assertEqual(drafting.request_language(organization(**address), german), "de")
+        self.assertEqual(drafting.request_language(organization(**address), french), "en")
+        self.assertEqual(drafting.request_language(organization(relevant_countries=["fr"]), german), "en")
+        self.assertEqual(drafting.request_language(organization(**address, request_language="en"), german), "en")
 
     def test_identifying_lines_only_what_is_asked(self):
         details = [

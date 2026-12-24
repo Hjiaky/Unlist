@@ -134,16 +134,21 @@ def approve_batch(request):
         messages.error(request, "Tick the drafts to approve first.")
         return redirect("home")
     if request.POST.get("confirm") != "yes":
-        items = [{"draft": draft, **household.delivery(draft)} for draft in drafts]
+        items = [
+            {"draft": draft, "seen": case_services.sending.fingerprint(draft), **household.delivery(draft)}
+            for draft in drafts
+        ]
         return render(request, "unlist/approve_summary.html", {"items": items})
     for draft in drafts:
         try:
-            case_services.approve(draft)
+            case_services.approve(draft, seen=request.POST.get(f"seen-{draft.pk}", ""))
         except (case_services.CaseError, ConsentRequired) as error:
             messages.error(request, f"{draft.case.reference} ({draft.case.organization.name}): not approved. {error}")
         else:
-            draft.refresh_from_db()
-            how = "sent by Unlist" if draft.status == Draft.Status.SENT else "handed over to the Subject"
+            how = {
+                Draft.Status.SENT: "sent by Unlist",
+                Draft.Status.APPROVED: "sending was interrupted, see the Case",
+            }.get(draft.status, "handed over to the Subject")
             messages.success(request, f"{draft.case.reference}: approved, {how} (to {draft.recipient}).")
     return redirect("home")
 

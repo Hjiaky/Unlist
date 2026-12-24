@@ -12,7 +12,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from unlist import paths
-from unlist.cases import services
+from unlist.cases import sending, services
 from unlist.cases.lifecycle import State
 from unlist.cases.models import Case, CaseEvent, Draft
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject
@@ -71,7 +71,11 @@ class CaseViewTests(TestCase):
         self.assertContains(response, "unlist/unlist.css")  # the one stylesheet (#53)
 
         self.assertEqual(self.client.get(f"/cases/drafts/{draft.pk}/eml/").status_code, 404)
-        self.client.post(f"/cases/drafts/{draft.pk}/approve/")
+        self.client.post(f"/cases/drafts/{draft.pk}/approve/")  # without saying what was on screen
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, Draft.Status.AWAITING_APPROVAL)
+        self.assertContains(response, sending.fingerprint(draft))
+        self.client.post(f"/cases/drafts/{draft.pk}/approve/", {"seen": sending.fingerprint(draft)})
         draft.refresh_from_db()
         self.assertEqual(draft.status, Draft.Status.HANDED_OVER)
         response = self.client.get(f"/cases/{case.pk}/")
@@ -100,7 +104,6 @@ class CaseViewTests(TestCase):
         with tempfile.TemporaryDirectory() as data_dir, mock.patch.object(paths, "DATA_DIR", Path(data_dir)):
             response = self.client.get(f"/cases/{case.pk}/outcome/")
             self.assertContains(response, "Sent the data it holds")
-            self.assertNotContains(response, "Confirmed removal")
             upload = SimpleUploadedFile("reply.eml", b"Subject: Re\n\nWe hold nothing.", content_type="message/rfc822")
             response = self.client.post(
                 f"/cases/{case.pk}/outcome/",
@@ -142,7 +145,7 @@ class CaseViewTests(TestCase):
         case = services.open_case(self.subject, letter_org, on=DAY0)
         draft = case.pending_draft
         response = self.client.get(f"/cases/{case.pk}/")
-        self.assertContains(response, "Approve and hand over to the Subject, to post to the address shown")
+        self.assertContains(response, "Approve and hand over to the Subject, to post to Post Ltd, 1 Street")
         services.approve(draft, on=DAY0)
         response = self.client.get(f"/cases/drafts/{draft.pk}/letter/")
         self.assertContains(response, "1 Street")

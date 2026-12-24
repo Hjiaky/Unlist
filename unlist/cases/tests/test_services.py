@@ -166,6 +166,52 @@ class ApprovalTests(TestCase):
         self.assertEqual(self.case.state, State.WAITING)
         self.assertIsNotNone(self.case.due_date)
 
+    def live(self):
+        mailbox = self.subject.mailboxes.get()
+        mailbox.mode = Mailbox.Mode.LIVE
+        mailbox.save()
+
+    def test_the_approval_is_stored_before_the_email_leaves(self):
+        """If Unlist dies while sending, the draft must not be offered for approval again."""
+        self.live()
+        with LiveSenders(mock.Mock(side_effect=KeyboardInterrupt)), self.assertRaises(KeyboardInterrupt):
+            services.approve(self.draft, on=DAY0)
+        draft = Draft.objects.get(pk=self.draft.pk)
+        self.assertEqual(draft.status, Draft.Status.APPROVED)
+        self.assertTrue(draft.message_id)
+        with self.assertRaises(services.IllegalStep):
+            services.approve(draft, on=DAY0)
+
+    def test_a_lost_answer_is_left_to_the_operator(self):
+        self.live()
+        with LiveSenders(mock.Mock(side_effect=sending.DeliveryUnknown("timeout"))):
+            services.approve(self.draft, on=DAY0)
+        self.draft.refresh_from_db()
+        self.assertEqual(self.draft.status, Draft.Status.APPROVED)
+        self.assertFalse(CaseEvent.objects.filter(kind=CaseEvent.Kind.SENT).exists())
+        services.mark_sent(self.draft, on=DAY0)
+        self.case.refresh_from_db()
+        self.assertEqual(self.case.state, State.WAITING)
+
+    def test_a_changed_draft_is_not_approved(self):
+        seen = sending.fingerprint(self.draft)
+        services.edit_draft(self.draft, subject_line=f"New [Ref {self.case.reference}]", body="Other text")
+        stale = self.draft
+        with self.assertRaisesMessage(services.CaseError, "changed after this page was loaded"):
+            services.approve(stale, on=DAY0, seen=seen)
+        self.draft.refresh_from_db()
+        self.assertEqual(self.draft.status, Draft.Status.AWAITING_APPROVAL)
+        services.approve(self.draft, on=DAY0, seen=sending.fingerprint(self.draft))
+
+    def test_the_current_text_is_sent_not_an_older_copy(self):
+        self.live()
+        stale = Draft.objects.get(pk=self.draft.pk)
+        services.edit_draft(self.draft, subject_line=self.draft.subject_line, body="The newer text")
+        sent = []
+        with LiveSenders(lambda draft: sent.append(draft.body) or True):
+            services.approve(stale, on=DAY0)
+        self.assertEqual(sent, ["The newer text"])
+
     def test_import_mode_hands_over_even_with_a_live_sender(self):
         sender = mock.Mock(return_value=True)
         with LiveSenders(sender):
@@ -311,10 +357,14 @@ class FollowUpTests(TestCase):
         send(self.case, days(13))
         self.assertEqual(services.case_deadline(self.case).clock_start, days(13))
 
-    def test_reconsider_not_offered_after_a_refused_access_request(self):
-        services.record_outcome(self.case, "refused", on=days(3))
-        with self.assertRaisesMessage(services.IllegalStep, "Removal Request"):
-            services.ask_reconsider(self.case)
+    def test_a_refused_access_request_can_be_asked_again_followed_by_removal_or_accepted(self):
+        services.record_outcome(self.case, "refused", on=days(3), exception="Trade secrets")
+        draft = services.ask_reconsider(self.case, on=days(4))
+        self.assertIn("Trade secrets", draft.body)
+        self.assertIn("Article 15", draft.body)
+        services.discard(draft, on=days(4))
+        self.assertEqual(services.request_removal(self.case, on=days(4)).kind, "removal_request")
+        services.discard(self.case.pending_draft, on=days(4))
         services.accept_refusal(self.case)
         self.case.refresh_from_db()
         self.assertEqual((self.case.state, self.case.recheck_on), (State.CLOSED, None))

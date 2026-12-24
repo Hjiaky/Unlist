@@ -4,7 +4,7 @@ Dear Sir or Madam,
 
 Thank you for your reply about my request with the reference {{ reference }}. You asked me for a copy of an identity document.
 
-I sent my request from {{ subject_email }}, the email address you already hold for me. Under Article 12(6) {{ gdpr }} you may ask for additional information only where you have reasonable doubts about the identity of the person making the request, and only the information necessary to confirm it.
+{% if by_email %}I sent my request from my email address {{ subject_email }}{% if not is_broker %}, which you already hold for me{% endif %}. {% endif %}Under Article 12(6) {{ gdpr }} you may ask for additional information only where you have reasonable doubts about the identity of the person making the request, and only the information necessary to confirm it.
 {% if uk %}
 
 The ICO's guidance on the right of access says: "Only request formal identification documents if necessary. You can use verification measures that you already have in place (eg an existing username and password)".

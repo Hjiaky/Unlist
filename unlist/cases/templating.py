@@ -51,10 +51,10 @@ REQUIRED_VARIABLES = {
     "access_request": _COMMON,
     "removal_request": _COMMON | {"erasure_grounds"},
     "reminder": _COMMON | {"original_kind", "original_date", "deadline_date"},
-    "details_reply": _COMMON | {"details"},
+    "details_reply": _COMMON,
     "id_pushback": _COMMON,
     "id_copy_reply": _COMMON,
-    "reconsider": _COMMON,
+    "reconsider": _COMMON | {"original_kind"},
     "authority_letter": _COMMON | {"operator_name", "letter_date"},
     "uk_complaint_to_organization": _COMMON | {"original_kind", "original_date", "infringement", "remedy"},
     "complaint": _COMMON
@@ -125,6 +125,8 @@ def _check(kind: str, context: dict) -> None:
     absent = sorted(name for name in REQUIRED_VARIABLES[kind] if context.get(name) in (None, "", [], ()))
     if absent:
         raise MissingVariableError(f"{kind}: missing {', '.join(absent)}")
+    if kind == "details_reply" and not (context.get("details") or context.get("covers_all_data")):
+        raise MissingVariableError(f"{kind}: missing details")
     if kind == "removal_request":
         unknown = set(context["erasure_grounds"]) - set(ERASURE_GROUNDS)
         if unknown:
@@ -153,6 +155,7 @@ def render(kind: str, lang: str, context: dict, *, strict: bool = False) -> tupl
         raise ValueError(f"{path}: the first line must be 'Subject: ...', followed by a blank line")
 
     derived = {"uk": jurisdiction == "UK", "gdpr": _LAW_NAMES.get(lang, _LAW_NAMES["en"]).get(jurisdiction, "GDPR")}
+    derived["by_email"] = True
     full_context = Context({**derived, **context}, autoescape=False)  # plain text: no HTML escaping
     subject = _engine().from_string(first.removeprefix("Subject:")).render(full_context)
     body = _engine().from_string(_TAG_ONLY_LINE.sub(lambda m: m.group(0).strip(), rest)).render(full_context)

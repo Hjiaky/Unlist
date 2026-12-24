@@ -476,7 +476,10 @@ class _Clock:
         when = format_date(event.on)
         asked_on = self.open_asks.pop(ask_kind, None)
         if asked_on is None:
-            self.step(event.on, f"On {when} the Subject sent {what}, but no question was open, so nothing moves.")
+            self.step(
+                event.on,
+                f"On {when} the Subject answered about {what}. No question had paused the clock, so nothing moves.",
+            )
             return
         answer = f"On {when} the Subject answered the Organization's question of {format_date(asked_on)} ({what})."
 

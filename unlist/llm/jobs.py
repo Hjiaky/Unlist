@@ -157,7 +157,7 @@ def adapt_target(draft) -> str | None:
     """The language a draft could be adapted to: the Organization's, when no template exists for it."""
     if draft.status != draft.Status.AWAITING_APPROVAL:
         return None
-    wanted = drafting.request_language(draft.case.organization)
+    wanted = drafting.request_language(draft.case.organization, draft.case.subject)
     return wanted if wanted != draft.lang and re.fullmatch(r"[a-z]{2,3}", wanted) else None
 
 

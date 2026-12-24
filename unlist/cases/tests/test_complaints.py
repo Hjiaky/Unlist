@@ -13,6 +13,7 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
 from unlist import paths
 from unlist.cases import complaints, lifecycle, services, storage
@@ -90,22 +91,33 @@ class AuthoritySelectionTests(Fixtures, TestCase):
             complaints.choose_authority(case, "frcnil")
 
     def test_austria(self):
-        choice = complaints.select_authority(self.subject("AT"))
+        choice = complaints.select_authority(self.subject("AT"), make_organization())
         self.assertEqual(choice.authority.slug, "atdsb")
 
-    def test_united_kingdom_is_the_information_commission(self):
-        for code in ("GB", "UK"):
-            choice = complaints.select_authority(self.subject(code, email=f"{code}@example.org"))
-            self.assertEqual(choice.authority.slug, "gbico")
-            self.assertEqual(choice.name, "Information Commission")
+    def test_a_request_under_uk_law_goes_to_the_information_commission(self):
+        uk = make_organization(relevant_countries=["gb"])
+        for code in ("GB", "UK", "DE"):  # wherever the Subject lives
+            choice = complaints.select_authority(self.subject(code, email=f"{code}@example.org"), uk)
+            self.assertEqual([authority.slug for authority in choice.candidates], ["gbico"])
+            self.assertEqual((choice.authority.slug, choice.name), ("gbico", "Information Commission"))
 
-    def test_unknown_country_offers_every_authority(self):
-        choice = complaints.select_authority(self.subject("US"))
+    def test_outside_the_eu_the_organizations_country_decides(self):
+        for code in ("CH", "US", "GB"):
+            subject = self.subject(code, email=f"{code}@example.org")
+            choice = complaints.select_authority(
+                subject, make_organization(slug=f"f{code}", name="F", relevant_countries=["fr"])
+            )
+            self.assertEqual(choice.authority.slug, "frcnil")
+            self.assertIn("the Organization's country (FR)", choice.rule)
+
+    def test_an_article_77_complaint_never_goes_to_the_uk_or_the_swiss_authority(self):
+        subject = self.subject("US")
+        nowhere = make_organization(relevant_countries=["all"])
+        choice = complaints.select_authority(subject, nowhere)
         self.assertIsNone(choice.authority)
-        self.assertEqual(len(choice.candidates), SupervisoryAuthority.objects.count())
-        self.assertIn("(US)", choice.rule)
-        chosen = complaints.select_authority(self.subject("US", email="b@example.org"), chosen="iedpc")
-        self.assertEqual(chosen.authority.slug, "iedpc")
+        self.assertFalse({"gbico", "chedoeb"} & {authority.slug for authority in choice.candidates})
+        self.assertEqual(len(choice.candidates), SupervisoryAuthority.objects.count() - 2)
+        self.assertEqual(complaints.select_authority(subject, nowhere, chosen="iedpc").authority.slug, "iedpc")
 
     def test_language(self):
         self.assertEqual(complaints.complaint_language(self.subject("DE")), "de")
@@ -132,15 +144,13 @@ class ComplaintContentTests(Fixtures, TestCase):
         self.assertIn("Email: alex@example.org", body)
         self.assertIn("Privacy contact (email): privacy@acme.example", body)
         self.assertIn("Country: DE", body)
-        # The timeline holds every step of the deadline engine, dated, and the sends with addresses.
-        deadline = services.case_deadline(case)
-        self.assertTrue(deadline.reminder_due_date)
-        for step in deadline.steps:
-            self.assertIn(f"- {complaints.drafting.format_date(step.on, 'en')}: {step.text}", body)
+        # The timeline: the sends with addresses and the end of the period, not Unlist's own reasoning.
+        self.assertNotIn("Unlist", body)
+        self.assertIn("- 3 April 2025: End of the period for the answer (Article 12(3) GDPR).", body)
         self.assertIn(
             "3 March 2025: Access request (Article 15 GDPR) sent from alex@example.org to privacy@acme.example.", body
         )
-        self.assertIn("Reminder sent on Friday 2 May 2025", body)
+        self.assertIn("2 May 2025: Reminder sent from alex@example.org to privacy@acme.example, giving", body)
         # Infringement, remedy, prior contact, attachments
         self.assertIn("It had to answer within one month (Article 12(3) GDPR), by 3 April 2025.", body)
         self.assertIn("I sent a reminder on 2 May 2025, giving it until 16 May 2025", body)
@@ -157,10 +167,9 @@ class ComplaintContentTests(Fixtures, TestCase):
     def test_timeline_dates_are_in_order(self):
         case = self.missed_deadline(self.subject("FR"))
         complaint = complaints.build_complaint(case)
-        steps = sorted(services.case_deadline(case).steps, key=lambda step: step.on)  # the engine appends by rule
-        positions = [complaint.body.index(step.text) for step in steps]
+        order = ["3 March 2025: Access request", "3 April 2025: End of the period", "2 May 2025: Reminder sent"]
+        positions = [complaint.body.index(text) for text in order]
         self.assertEqual(positions, sorted(positions))
-        self.assertLess(complaint.body.index("is a working day"), complaint.body.index("Reminder sent on"))
 
     def test_german_complaint(self):
         subject = self.subject("DE")
@@ -211,7 +220,7 @@ class ComplaintContentTests(Fixtures, TestCase):
         self.assertEqual(complaint.ground, Ground.ID_DEMAND)
         self.assertIn("Article 12(6) GDPR", complaint.body)
         self.assertIn("On 15 March 2025 it repeated the demand.", complaint.body)
-        self.assertIn("The clock has been paused since", complaint.body)
+        self.assertIn("The period for the answer has been paused since this day", complaint.body)
 
     def test_returned_listing_after_a_suppression_record(self):
         case = services.open_case(self.subject("FR"), make_organization(broker=True), on=DAY0)
@@ -281,7 +290,7 @@ class UkTwoStageTests(Fixtures, TestCase):
         self.assertEqual((progress.stage, progress.authority_ready), (Stage.UK_ORGANIZATION, False))
         letter = complaints.uk_letter(case)
         self.assertIn("section 164A of the Data Protection Act 2018", letter.body)
-        self.assertIn("You did not answer my access request within one month", letter.body)
+        self.assertIn("You did not answer my access request within the period in Articles 12(3)", letter.body)
         self.assertIn("reminder of 2 May 2025", letter.body)
         self.assertIn(f"[Ref {case.reference}]", letter.subject_line)
         self.assertTrue(letter.message_id)
@@ -328,11 +337,141 @@ class UkTwoStageTests(Fixtures, TestCase):
         with self.assertRaisesMessage(services.CaseError, "before the complaint was sent"):
             complaints.uk_letter_answered(case, on=days(91))
 
-    def test_uk_subject_at_an_eu_organization_goes_to_the_regulator(self):
+    def test_uk_subject_at_an_eu_organization_goes_to_an_eu_authority(self):
         subject = self.subject("GB", email="sam@example.org")
-        case = self.missed_deadline(subject)
+        case = self.missed_deadline(subject, relevant_countries=["fr"])
         self.assertEqual(complaints.progress(case).stage, Stage.AUTHORITY)
+        complaint = complaints.build_complaint(case)
+        self.assertEqual((complaint.authority.slug, complaint.jurisdiction), ("frcnil", "EU"))
+        self.assertNotIn("UK GDPR", complaint.body)
+
+    def test_uk_subject_at_an_organization_relevant_everywhere_is_under_uk_law(self):
+        case = self.missed_deadline(self.subject("GB"), relevant_countries=["all"])
+        self.assertIn("Article 15 UK GDPR", case.drafts.first().subject_line)
+        self.assertEqual(complaints.progress(case).stage, Stage.UK_ORGANIZATION)
         self.assertEqual(complaints.build_complaint(case).authority.slug, "gbico")
+
+    def test_eu_subject_at_a_uk_organization_does_not_mix_the_laws(self):
+        case = self.missed_deadline(self.subject("DE"), relevant_countries=["gb"])
+        complaint = complaints.build_complaint(case)
+        self.assertEqual((complaint.authority.slug, complaint.lang), ("gbico", "en"))
+        self.assertIn("section 165", complaint.body)
+        self.assertNotIn("Article 77", complaint.body)
+
+
+class TruthfulComplaintTests(Fixtures, TestCase):
+    """What a Complaint says happened must be what the Case's history says."""
+
+    def removal_refused(self, subject):
+        case = services.open_case(subject, make_organization(), on=DAY0)
+        send(case, DAY0)
+        services.record_outcome(case, "listing_found", on=days(5))
+        services.request_removal(case, on=days(5))
+        send(case, days(5))
+        services.record_outcome(case, "refused", on=days(10), exception="Tax law retention")
+        return case
+
+    def silent_after_reminder(self, case, reminder_on, complaint_on):
+        services.mark_overdue_if_due(case, today=reminder_on)
+        reminder = services.send_reminder(case, on=reminder_on)
+        send(case, reminder_on)
+        services.mark_overdue_if_due(case, today=complaint_on)
+        services.draft_complaint(case, on=complaint_on)
+        return reminder
+
+    def test_silence_after_a_reconsider_reply_is_about_the_refusal(self):
+        case = self.removal_refused(self.subject("FR"))
+        services.ask_reconsider(case, on=days(12))
+        send(case, days(12))
+        reminder = self.silent_after_reminder(case, days(60), days(90))
+        self.assertIn("I asked you to look again at your answer to my request for erasure", reminder.body)
+        for lang, wrong in (("en", "It has not answered my request"), ("de", "innerhalb eines Monats fällig")):
+            complaint = complaints.build_complaint(case, lang=lang)
+            self.assertEqual(complaint.ground, Ground.REFUSAL)
+            self.assertNotIn(wrong, complaint.body)
+        body = complaints.build_complaint(case).body
+        self.assertIn("On 13 March 2025 it refused, or complied only in part", body)
+        contacts = body[body.index("6. Contact") :]
+        self.assertLess(contacts.index("look at its answer again of 15 March"), contacts.index("a reminder of 2 May"))
+        self.assertIn("On 15 March 2025 I asked it to look at its answer again. It has not answered that.", body)
+
+    def test_an_incomplete_access_answer(self):
+        case = services.open_case(self.subject("FR"), make_organization(), on=DAY0)
+        send(case, DAY0)
+        services.record_outcome(case, "listing_found", on=days(5))
+        draft = services.ask_reconsider(case, on=days(6))
+        self.assertIn("I do not think that it answers my request in full", draft.body)
+        self.assertNotIn("erasure", draft.subject_line)
+        send(case, days(6))
+        self.silent_after_reminder(case, days(60), days(90))
+        body = complaints.build_complaint(case).body
+        self.assertIn("It answered on 8 March 2025, but in my view not completely.", body)
+        self.assertIn("whether the answer is complete", body)
+
+    def test_an_extension_is_not_hidden(self):
+        case = services.open_case(self.subject("FR"), make_organization(), on=DAY0)
+        send(case, DAY0)
+        services.record_outcome(case, "extension_announced", on=days(5), with_reasons=True)
+        reminder = self.silent_after_reminder(case, days(120), days(140))
+        self.assertIn("The period for your answer ended on 3 June 2025", reminder.body)
+        self.assertNotIn("one-month period for your answer ended", reminder.body)
+        body = complaints.build_complaint(case).body
+        self.assertIn("With the extension of two months it announced, the period ended on 3 June 2025.", body)
+        self.assertNotIn("It has not replied", body)
+
+    def test_a_clarification_question_is_in_the_history(self):
+        case = services.open_case(self.subject("DE"), make_organization(), on=DAY0)
+        send(case, DAY0)
+        services.record_outcome(case, "clarification_asked", on=days(5))
+        services.send_details(case, on=days(7))
+        send(case, days(7))
+        self.silent_after_reminder(case, days(70), days(90))
+        self.assertNotIn("Es kam keine Antwort", complaints.build_complaint(case).body)
+        self.assertIn("fragte, auf welche Daten sich meine Anfrage bezieht", complaints.build_complaint(case).body)
+        english = complaints.build_complaint(case, lang="en").body
+        self.assertIn("asked which data my request is about", english)
+        self.assertNotIn("Sent the details", english)
+
+    def test_a_sent_id_copy_is_named_in_both_languages(self):
+        case = services.open_case(self.subject("DE"), make_organization(), on=DAY0)
+        send(case, DAY0)
+        services.record_outcome(case, "id_or_details_asked", on=days(5))
+        services.send_id(case, on=days(6))
+        send(case, days(6))
+        self.silent_after_reminder(case, days(70), days(90))
+        german = complaints.build_complaint(case).body
+        self.assertIn("Eine Kopie meines Ausweisdokuments gesendet", german)
+        self.assertIn("Antwort mit einer Kopie meines Ausweisdokuments vom", german)
+        self.assertNotIn("Reply the Subject sends", german)
+
+    def test_replies_are_only_called_attached_when_they_are(self):
+        case = self.removal_refused(self.subject("FR"))
+        services.draft_complaint(case, on=days(12))
+        self.assertIn("Its replies are listed above.", complaints.build_complaint(case).body)
+
+    def test_a_parent_complains_for_a_child(self):
+        subject = self.subject("DE")
+        subject.year_of_birth, subject.parental_responsibility = timezone.localdate().year - 5, "Pat Example"
+        subject.save()
+        case = self.removal_refused(subject)
+        services.draft_complaint(case, on=days(12))
+        for lang, own in (("de", "reiche die Beschwerde selbst ein"), ("en", "make this complaint myself")):
+            body = complaints.build_complaint(case, lang=lang).body
+            self.assertNotIn(own, body)
+            self.assertIn("Pat Example", body)
+
+    def test_a_broker_is_not_told_that_it_knows_the_address(self):
+        broker = make_organization(broker=True)
+        case = services.open_case(self.subject("DE"), broker, on=DAY0)
+        self.assertIn("my email address is alex@example.org", case.pending_draft.body)
+        self.assertNotIn("with you", case.pending_draft.body)
+
+    def test_a_web_form_request_is_not_called_an_email(self):
+        organization = make_organization(email="", webform="https://acme.example/privacy", preferred_channel="webform")
+        case = services.open_case(self.subject("FR"), organization, on=DAY0)
+        send(case, DAY0)
+        services.mark_overdue_if_due(case, today=days(60))
+        self.assertNotIn("from my email address", services.send_reminder(case, on=days(60)).body)
 
 
 class EvidenceTests(Fixtures, TestCase):
@@ -402,9 +541,10 @@ class ComplaintPageTests(Fixtures, TestCase):
         self.assertContains(page, "To Information Commission")
         self.assertContains(page, "Mark lodged")
 
-    def test_generic_lodged_button_keeps_the_text(self):
+    def test_lodging_keeps_the_text_and_is_only_offered_on_the_complaint_page(self):
         case = self.missed_deadline(self.subject("FR"))
-        self.client.post(f"/cases/{case.pk}/action/complaint_lodged/")
+        self.assertNotContains(self.client.get(f"/cases/{case.pk}/"), "Mark the Complaint as lodged")
+        self.client.post(f"/cases/{case.pk}/complaint/lodged/", {"on": timezone.localdate().isoformat()})
         case.refresh_from_db()
         self.assertEqual(case.state, State.COMPLAINT_LODGED)
         self.assertIn("Article 77", case.events.get(kind=CaseEvent.Kind.COMPLAINT_LODGED).details["complaint"]["body"])

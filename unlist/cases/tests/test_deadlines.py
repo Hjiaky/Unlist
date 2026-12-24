@@ -364,7 +364,7 @@ class InputTests(unittest.TestCase):
         events = [sent(date(2026, 3, 2)), Event(K.CLARIFICATION_ANSWERED, date(2026, 3, 10))]
         result = compute_deadline("EU", None, events)
         self.assertEqual(result.due_date, date(2026, 4, 2))
-        self.assertIn("no question was open", result.steps[1].text)
+        self.assertIn("No question had paused the clock", result.steps[1].text)
 
 
 if __name__ == "__main__":

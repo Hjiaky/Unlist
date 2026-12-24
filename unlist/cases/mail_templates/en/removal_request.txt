@@ -44,7 +44,7 @@ If you believe that you must keep any of my personal data, please tell me which 
 
 This request covers every brand and service for which you are the controller.
 
-To help you find my data: I use the email address {{ subject_email }} with you.
+To help you find my data: {% if is_broker %}my email address is {{ subject_email }}.{% else %}I use the email address {{ subject_email }} with you.{% endif %}
 {% if identifying_details %}
 Other details you may need:
 {% for item in identifying_details %}

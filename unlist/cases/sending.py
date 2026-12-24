@@ -8,7 +8,8 @@ Live mode is a later ticket. It registers a sender here:
     sending.live_senders.append(send_with_smtp)   # draft -> bool
 
 A sender is called only for an approved email draft whose Subject's mailbox is in live mode. It
-returns True if it sent the draft, False to leave it to the next sender or to hand it over. With
+returns True if it sent the draft, False if it certainly did not (the next sender is asked, or the
+draft is handed over), and raises ``DeliveryUnknown`` when the server's answer was lost. With
 no sender registered, every approved draft is handed over: the Subject sends it from their own
 mail app (an ``.eml`` download or a ``mailto:`` link), uses the web form, or posts the letter,
 and then marks it sent.
@@ -17,12 +18,18 @@ Nothing here runs on its own: ``services.approve`` is the only caller of ``try_l
 it calls it only after the Operator approved the draft.
 """
 
+import hashlib
 from collections.abc import Callable
 from email.message import EmailMessage
 from email.utils import format_datetime, formataddr, make_msgid
 from urllib.parse import quote
 
 from django.utils import timezone
+
+
+class DeliveryUnknown(Exception):
+    """The mail server took the message, or may have: the connection was lost before it answered."""
+
 
 live_senders: list[Callable[[object], bool]] = []
 
@@ -47,6 +54,12 @@ def hands_over(draft) -> bool:
         return True  # the Subject attaches their ID from their own device; Unlist never holds it
     mailbox = mailbox_for(draft)
     return mailbox is None or mailbox.mode != Mailbox.Mode.LIVE
+
+
+def fingerprint(draft) -> str:
+    """A digest of exactly what an approval covers: who, to whom, how it leaves, and the text."""
+    parts = (draft.channel, draft.sender, draft.recipient, draft.subject_line, draft.body, str(will_send(draft)))
+    return hashlib.sha256("\0".join(parts).encode()).hexdigest()
 
 
 def will_send(draft) -> bool:

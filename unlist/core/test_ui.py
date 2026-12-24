@@ -15,7 +15,7 @@ from django.urls import URLPattern, URLResolver, get_resolver, reverse
 from django.utils import timezone
 
 from unlist.breaches.models import Breach
-from unlist.cases import services, storage
+from unlist.cases import sending, services, storage
 from unlist.cases.models import Case, Draft, Reply
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject, send
 from unlist.cases.tests.mail import DataDirMixin
@@ -292,7 +292,7 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         self.assertContains(response, "Alex Example sends it from alex@example.org")  # import-only: handed over
         self.assertContains(response, "Replies to confirm")
         self.assertContains(response, "Who is this?")  # the unmatched reply
-        self.assertContains(response, "Overdue or bounced")
+        self.assertContains(response, "Overdue, bounced or stuck")
         self.assertContains(response, "Quiet AG")
         self.assertContains(response, "Contact changes to review")
         self.assertContains(response, "1 Organization to look at")  # the discovery from the finished import
@@ -306,6 +306,11 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         response = self.client.get("/?view=table")
         self.assertContains(response, "Nothing needs you right now.")
 
+    def confirmed(self, drafts):
+        """What the summary screen posts: the drafts, and for each one a digest of what was shown."""
+        seen = {f"seen-{draft.pk}": sending.fingerprint(draft) for draft in drafts}
+        return {"draft": [draft.pk for draft in drafts], "confirm": "yes", **seen}
+
     def test_batch_summary_lists_every_recipient_then_approves_each(self):
         second = services.open_case(self.other, self.broker, on=DAY0)
         drafts = [self.awaiting.pending_draft, second.pending_draft]
@@ -317,7 +322,7 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         self.assertContains(summary, "Approve all 2")
         self.assertEqual(Draft.objects.filter(status=Draft.Status.AWAITING_APPROVAL).count(), 2)  # nothing yet
 
-        response = self.client.post("/approve/", {"draft": [d.pk for d in drafts], "confirm": "yes"}, follow=True)
+        response = self.client.post("/approve/", self.confirmed(drafts), follow=True)
         for draft in drafts:
             draft.refresh_from_db()
             self.assertEqual(draft.status, Draft.Status.HANDED_OVER)
@@ -326,7 +331,7 @@ class NeedsYouTests(HouseholdMixin, TestCase):
     def test_batch_reports_each_draft_that_cannot_be_approved(self):
         good = self.awaiting.pending_draft
         bad = self.handed_draft  # already approved
-        response = self.client.post("/approve/", {"draft": [good.pk, bad.pk], "confirm": "yes"}, follow=True)
+        response = self.client.post("/approve/", self.confirmed([good, bad]), follow=True)
         good.refresh_from_db()
         self.assertEqual(good.status, Draft.Status.HANDED_OVER)
         self.assertContains(response, f"{bad.case.reference} ({bad.case.organization.name}): not approved.")

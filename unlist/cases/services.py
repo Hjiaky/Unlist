@@ -22,7 +22,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from unlist.cases import deadlines, drafting, lifecycle, sending, templating
-from unlist.cases.lifecycle import Action, DraftKind, Request, State
+from unlist.cases.lifecycle import REQUEST_DRAFT, Action, DraftKind, Request, State
 from unlist.cases.models import Case, CaseEvent, Draft
 from unlist.subjects.consent import require_consent
 
@@ -84,10 +84,24 @@ def _sent_kind(event) -> str | None:
     return event.details.get("draft_kind") if event.kind == CaseEvent.Kind.SENT else None
 
 
+def _without_bounced(events: list[CaseEvent]) -> list[CaseEvent]:
+    """The events without the bounces, and without the sends that bounced."""
+    kept: list[CaseEvent] = []
+    for event in events:
+        if event.kind != CaseEvent.Kind.BOUNCE:
+            kept.append(event)
+            continue
+        for index in range(len(kept) - 1, -1, -1):
+            if kept[index].kind == CaseEvent.Kind.SENT:
+                del kept[index]
+                break
+    return kept
+
+
 def reminders_sent(case) -> int:
-    """Reminders sent since the current request (an Access or Removal Request) was sent."""
+    """Reminders that arrived since the current request (an Access or Removal Request) was sent."""
     count = 0
-    for event in _events(case):
+    for event in _without_bounced(_events(case)):
         kind = _sent_kind(event)
         if kind in (DraftKind.ACCESS_REQUEST, DraftKind.REMOVAL_REQUEST):
             count = 0
@@ -97,12 +111,19 @@ def reminders_sent(case) -> int:
 
 
 def _current_round(events: list[CaseEvent]) -> list[CaseEvent]:
-    """The events from the latest send of a request (or reconsider reply) on; empty if none was sent."""
+    """The events from the latest send of a request (or reconsider reply) on.
+
+    Empty if none was sent, or if it bounced: the Organization never received it. A follow-up
+    that bounced is left out, since only the follow-up did not arrive.
+    """
     start = None
     for index, event in enumerate(events):
         if _sent_kind(event) in ROUND_STARTS:
             start = index
-    return [] if start is None else events[start:]
+    if start is None:
+        return []
+    arrived = _without_bounced(events[start:])
+    return arrived if arrived and arrived[0] is events[start] else []
 
 
 # Case events that pause the clock, and what the paused Case then waits for.
@@ -134,6 +155,9 @@ def case_state(case) -> lifecycle.CaseState:
     pending = case.pending_draft
     after_nothing, after_removed = recheck_intervals(case)
     asked, pushed_back = demands(case)
+    events = _events(case)
+    last_sent = next((_sent_kind(event) for event in reversed(events) if _sent_kind(event)), None)
+    stopped_in, stopped_request = _closed_from(case, events)
     return lifecycle.CaseState(
         state=State(case.state),
         request=Request(case.request) if case.request else None,
@@ -148,7 +172,31 @@ def case_state(case) -> lifecycle.CaseState:
         suppression_record=case.events.filter(suppression_confirmed=True).exists(),
         asked=asked,
         pushed_back=pushed_back,
+        last_sent=DraftKind(last_sent) if last_sent else None,
+        stopped_in=stopped_in,
+        stopped_request=stopped_request,
     )
+
+
+# What closes a Case. A decision records the state it was made in ("was"); an answer does not.
+CLOSING_KINDS = (
+    CaseEvent.Kind.STOPPED,
+    CaseEvent.Kind.LISTING_KEPT,
+    CaseEvent.Kind.REFUSAL_ACCEPTED,
+    CaseEvent.Kind.NOTHING_HELD,
+    CaseEvent.Kind.REMOVED,
+)
+
+
+def _closed_from(case, events) -> tuple[State | None, Request | None]:
+    """(state, request) a closed Case had when a decision closed it; (None, None) if an answer did."""
+    if case.state != State.CLOSED:
+        return None, None
+    closing = max((event for event in events if event.kind in CLOSING_KINDS), key=lambda event: event.pk, default=None)
+    if closing is None or not closing.details.get("was"):
+        return None, None
+    request = closing.details.get("was_request")
+    return State(closing.details["was"]), Request(request) if request else None
 
 
 CASE_ACTIONS = (
@@ -161,7 +209,6 @@ CASE_ACTIONS = (
     Action.FIX_CONTACT,
     Action.SEND_REMINDER,
     Action.DRAFT_COMPLAINT,
-    Action.COMPLAINT_LODGED,
     Action.ACCEPT_REFUSAL,
     Action.ASK_RECONSIDER,
     Action.REOPEN,
@@ -180,18 +227,14 @@ def available_outcomes(case) -> list[Action]:
 
 
 def _deadline_input(case):
-    """(request kind, deadline events) of the current round, or None when no clock runs.
-
-    A round starts with the latest send of a request (or reconsider reply). A bounce after it
-    means the Organization never received it, so the clock never started.
-    """
-    current = _current_round(_events(case))
+    """(request kind, deadline events) of the current round, or None when no clock runs."""
+    events = _events(case)
+    current = _current_round(events)
     if not current:
         return None
-    if any(event.kind == CaseEvent.Kind.BOUNCE for event in current[1:]):
-        return None
-    first_kind = DraftKind(_sent_kind(current[0]))
-    kind = lifecycle.DRAFT_REQUEST.get(first_kind, Request.REMOVAL)
+    kind = Request.REMOVAL  # a reconsider reply is about the request before it
+    for event in events[: events.index(current[0]) + 1]:
+        kind = lifecycle.DRAFT_REQUEST.get(_sent_kind(event), kind)
     result = [deadlines.Event(deadlines.EventKind.SENT, current[0].occurred_on)]
     open_ask = None  # the deadline engine's kind of the question an answer replies to
     for event in current[1:]:
@@ -231,24 +274,37 @@ def case_deadline(case) -> deadlines.Deadline | None:
     kind, events = found
     organization = case.organization
     return deadlines.compute_deadline(
-        drafting.jurisdiction_for(organization), drafting.country_for(organization), events, kind=kind
+        drafting.jurisdiction_for(organization, case.subject), drafting.country_for(organization), events, kind=kind
     )
 
 
-def effective_overdue_from(deadline: deadlines.Deadline | None) -> date | None:
-    """When the Case counts as overdue: after a reminder, its 14 days plus grace; else the legal one plus grace."""
+def effective_overdue_from(deadline: deadlines.Deadline | None, last_answer: date | None = None) -> date | None:
+    """When the Case counts as overdue: the latest of the dates below, each plus the grace days.
+
+    Never before the legal deadline. After a reminder, its 14 days run too; after the Subject
+    answered a question (``last_answer``), the Organization also gets 14 days to work with it.
+    """
     if deadline is None or deadline.paused:
         return None
+    dates = [deadline.overdue_from]
     if deadline.reminder_due_date:
-        return deadline.reminder_due_date + timedelta(days=deadlines.GRACE_DAYS)
-    return deadline.overdue_from
+        dates.append(deadline.reminder_due_date + timedelta(days=deadlines.GRACE_DAYS))
+    if last_answer:
+        dates.append(last_answer + timedelta(days=deadlines.REMINDER_DAYS + deadlines.GRACE_DAYS))
+    return max(dates)
+
+
+def _last_answer_sent(case) -> date | None:
+    """When the Subject last answered a question of the Organization in the current round."""
+    answers = [event.occurred_on for event in _current_round(_events(case)) if _sent_kind(event) in lifecycle.ANSWERS]
+    return max(answers, default=None)
 
 
 def refresh_deadline(case) -> deadlines.Deadline | None:
     """Recompute the cached ``due_date`` and ``overdue_from`` from the events."""
     deadline = case_deadline(case)
     if deadline is not None and case.state in lifecycle.CLOCK_STATES:
-        case.due_date, case.overdue_from = deadline.due_date, effective_overdue_from(deadline)
+        case.due_date, case.overdue_from = deadline.due_date, effective_overdue_from(deadline, _last_answer_sent(case))
     else:
         case.due_date = case.overdue_from = None
     case.save(update_fields=["due_date", "overdue_from", "updated_at"])
@@ -287,6 +343,23 @@ def _check_contact(organization) -> tuple[str, str]:
     return channel, recipient
 
 
+def _check_law(subject, organization) -> None:
+    """Refuse where the letters' law plainly does not apply."""
+    if drafting.swiss_only(organization, subject):
+        raise CaseError(
+            f"{organization} is only relevant in Switzerland, where Swiss law applies between it and {subject}. "
+            "Unlist's letters rest on the GDPR, so it does not write this one."
+        )
+
+
+def letter_rules(subject, organization, kind) -> tuple[str, str]:
+    """(jurisdiction, language) of a letter of this kind from the Subject to the Organization."""
+    jurisdiction = drafting.jurisdiction_for(organization, subject)
+    return jurisdiction, templating.template_language(
+        kind, drafting.request_language(organization, subject), jurisdiction
+    )
+
+
 def _round_start_draft(case) -> tuple[Draft | None, CaseEvent | None]:
     start = None
     for event in _events(case):
@@ -307,31 +380,36 @@ def _context(case, kind: DraftKind, lang: str, jurisdiction: str, sender: str, e
         "organization_name": organization.name,
         "is_broker": organization.broker,
     }
+    original, sent_event = _round_start_draft(case)
+    context["by_email"] = original is None or original.channel == Draft.Channel.EMAIL
     if kind in (DraftKind.ACCESS_REQUEST, DraftKind.REMOVAL_REQUEST):
         context["identifying_details"] = drafting.identifying_lines(organization, list(subject.details.all()), lang)
     if kind is DraftKind.REMOVAL_REQUEST:
-        context["erasure_grounds"] = list(extra.get("erasure_grounds") or drafting.DEFAULT_ERASURE_GROUNDS)
+        context["erasure_grounds"] = list(
+            extra.get("erasure_grounds") or drafting.default_erasure_grounds(organization)
+        )
         if extra.get("objection_grounds"):
             context["objection_grounds"] = extra["objection_grounds"]
     if kind is DraftKind.REMINDER:
-        original, sent_event = _round_start_draft(case)
         deadline = case_deadline(case)
-        original_kind = original.kind if original else DraftKind.ACCESS_REQUEST
-        if original_kind not in templating.ORIGINAL_KINDS:
-            original_kind = DraftKind.REMOVAL_REQUEST
         context.update(
-            original_kind=str(original_kind),
+            original_kind=str(REQUEST_DRAFT[Request(case.request)] if case.request else DraftKind.ACCESS_REQUEST),
+            asked_again=original is not None and original.kind == DraftKind.RECONSIDER,
             original_date=drafting.format_date(sent_event.occurred_on if sent_event else None, lang),
             deadline_date=drafting.format_date(deadline.due_date if deadline else None, lang),
             original_body=original.body if original else "",
         )
     if kind is DraftKind.RECONSIDER:
-        refusal = case.events.filter(kind=CaseEvent.Kind.REFUSED).order_by("-occurred_on", "-id").first()
-        if refusal:
+        context["original_kind"] = str(REQUEST_DRAFT[Request(case.request)])
+        answers = (CaseEvent.Kind.REFUSED, CaseEvent.Kind.LISTING_FOUND)
+        answer = case.events.filter(kind__in=answers).order_by("-occurred_on", "-id").first()
+        if answer:
             context.update(
-                refusal_date=drafting.format_date(refusal.occurred_on, lang), cited_exception=refusal.exception_text
+                refusal_date=drafting.format_date(answer.occurred_on, lang), cited_exception=answer.exception_text
             )
-    if kind is DraftKind.DETAILS_REPLY:
+    if kind is DraftKind.DETAILS_REPLY and extra.get("covers_all_data"):
+        context["covers_all_data"] = True
+    elif kind is DraftKind.DETAILS_REPLY:
         details = extra.get("details") or drafting.identifying_lines(organization, list(subject.details.all()), lang)
         if details:
             context["details"] = list(details)
@@ -343,9 +421,9 @@ def _context(case, kind: DraftKind, lang: str, jurisdiction: str, sender: str, e
 def _create_draft(case, kind: DraftKind, return_state: State, extra: dict | None = None) -> Draft:
     require_consent(case.subject)
     sender = _sender(case.subject)
+    _check_law(case.subject, case.organization)
     channel, recipient = _check_contact(case.organization)
-    jurisdiction = drafting.jurisdiction_for(case.organization)
-    lang = templating.template_language(kind, drafting.request_language(case.organization), jurisdiction)
+    jurisdiction, lang = letter_rules(case.subject, case.organization, kind)
     subject_line, body = templating.render(kind, lang, _context(case, kind, lang, jurisdiction, sender, extra or {}))
     return Draft.objects.create(
         case=case,
@@ -386,7 +464,12 @@ def _step(
     draft_extra=None,
     **transition_args,
 ):
-    """Check and apply one step. Returns (transition, event, new draft or None)."""
+    """Check and apply one step. Returns (transition, event, new draft or None).
+
+    Runs inside the caller's transaction, which holds SQLite's write lock. The Case is read again
+    first: the scheduler, another tab or a long import may have moved it since it was loaded.
+    """
+    case.refresh_from_db()
     before = case_state(case)
     if action is Action.REMOVED:
         transition_args["suppression_confirmed"] = bool(suppression_confirmed)
@@ -408,6 +491,8 @@ def _step(
     if result.new_draft:
         draft = _create_draft(case, result.new_draft, before.state, draft_extra)
         details = {**(details or {}), "draft": draft.pk, "draft_kind": str(draft.kind)}
+    if after.stopped_in is not None and after.state is State.CLOSED:
+        details = {**(details or {}), "was": str(after.stopped_in), "was_request": str(after.stopped_request or "")}
     event = _record(
         case,
         event_kind,
@@ -468,6 +553,9 @@ def open_case(subject, organization, *, direct_removal: bool = False, on: date |
     """
     on = _today(on)
     require_consent(subject)
+    _check_law(subject, organization)
+    if organization.obsolete:
+        raise CaseError(f"{organization} no longer exists. Use the Organization that took it over.")
     existing = Case.objects.filter(subject=subject, organization=organization).first()
     if existing:
         raise CaseExists(existing)
@@ -483,38 +571,96 @@ def open_case(subject, organization, *, direct_removal: bool = False, on: date |
     return case
 
 
-def prepare_request(case, *, on: date | None = None) -> Draft:
-    """Draft the Case's request (Access, or Removal for direct removal) when nothing is in flight."""
-    return _draft_step(case, Action.PREPARE_REQUEST, on)
+def answered_recently(case, *, on: date | None = None) -> CaseEvent | None:
+    """For a reopened Case: the answer whose re-check interval has not passed yet, else None.
+
+    Where the interval is "none", the ordinary 365 days count: a second Access Request soon after
+    an answer may be called excessive (Art. 12(5) GDPR).
+    """
+    from unlist.cases import rechecks
+
+    if case.state != State.FOUND:
+        return None
+    answers = [event for event in _events(case) if event.kind in rechecks.RESTING_KINDS]
+    if not answers:
+        return None
+    days = rechecks.interval_for(case, answers[-1]) or lifecycle.OTHER_RECHECK_DAYS
+    return answers[-1] if _today(on) < answers[-1].occurred_on + timedelta(days=days) else None
 
 
-def approve(draft, *, on: date | None = None) -> Draft:
-    """Approve a draft. A registered live sender may send it; otherwise it is handed over to the Subject."""
-    on = _today(on)
-    case = draft.case
+def prepare_request(case, *, on: date | None = None, reason: str = "") -> Draft:
+    """Draft the Case's request (Access, or Removal for direct removal) when nothing is in flight.
+
+    Soon after an answer (``answered_recently``) it needs a reason, like an early re-check.
+    """
+    reason = " ".join((reason or "").split())
+    recent = answered_recently(case, on=on)
+    if recent is not None and not reason:
+        raise CaseError(
+            f"The Organization answered on {deadlines.format_date(recent.occurred_on)}. Asking again so soon needs a "
+            'reason (use "Early re-check" on the Case page).'
+        )
     with transaction.atomic():
+        draft = _draft_step(case, Action.PREPARE_REQUEST, on)
+        if recent is not None:
+            text = f"Asked again early, by the Operator: {reason}"
+            _record(case, CaseEvent.Kind.NOTE, _today(on), text, details={"early": True})
+    return draft
+
+
+def approve(draft, *, on: date | None = None, seen: str | None = None) -> Draft:
+    """Approve a draft. A registered live sender may send it; otherwise it is handed over to the Subject.
+
+    ``seen`` is the ``sending.fingerprint`` of what the Operator had on screen: if the draft was
+    changed since, nothing is approved.
+
+    An email is sent in three steps, so it can never go out twice and a slow mail server does not
+    hold the database: the approval is stored (the draft is "approved": being sent), then the
+    email is sent outside the transaction, then the result is stored. If the last step is lost,
+    or the mail server's answer is, the draft stays "approved" and the Operator is asked to check
+    (``mark_sent`` or ``not_sent``).
+    """
+    on = _today(on)
+    with transaction.atomic():
+        draft.refresh_from_db()
+        case = draft.case
         require_consent(case.subject)
         if draft.status != Draft.Status.AWAITING_APPROVAL:
             raise IllegalStep("Only a draft awaiting approval can be approved.")
         _check_pending(draft)
-        state = case_state(case)
-        if not lifecycle.can(state, Action.APPROVE):
-            raise IllegalStep(lifecycle.transition(state, Action.APPROVE).error)
-        draft.status = Draft.Status.APPROVED
+        if seen is not None and seen != sending.fingerprint(draft):
+            raise CaseError("The draft was changed after this page was loaded. Read it again, then approve it.")
+        live = sending.will_send(draft)
+        draft.status = Draft.Status.APPROVED if live else Draft.Status.HANDED_OVER
         draft.approved_at = timezone.now()
         if draft.channel == Draft.Channel.EMAIL:
             draft.message_id = sending.new_message_id(draft.sender)
         draft.save()
+        _step(case, Action.APPROVE, on, event_kind=CaseEvent.Kind.APPROVED, details={"draft": draft.pk}, live=live)
+    if not live:
+        return draft
+    try:
         sent = sending.try_live_send(draft)
-        if sent:
-            _record(case, CaseEvent.Kind.APPROVED, on, "Approved by the Operator.", details={"draft": draft.pk})
-            _step(case, Action.APPROVE, on, event_kind=CaseEvent.Kind.SENT, details=_sent_details(draft), sent=True)
-            draft.status, draft.sent_on = Draft.Status.SENT, on
-            draft.save()
-        else:
-            draft.status = Draft.Status.HANDED_OVER
-            draft.save()
-            _step(case, Action.APPROVE, on, event_kind=CaseEvent.Kind.APPROVED, details={"draft": draft.pk})
+    except sending.DeliveryUnknown:
+        log.warning("Case %s: the mail server's answer was lost while sending", case.reference)
+        return draft
+    except Exception:  # unforeseen, so not known either; never offer it for approval again
+        log.exception("Case %s: sending failed", case.reference)
+        return draft
+    if sent:
+        try:
+            _settle(draft, on, by_unlist=True)
+        except IllegalStep:  # the Operator settled it meanwhile, on the Case page
+            draft.refresh_from_db()
+    else:
+        not_sent(draft)
+    return draft
+
+
+def not_sent(draft) -> Draft:
+    """An approved email that Unlist could not send: hand it over, with the same Message-ID."""
+    Draft.objects.filter(pk=draft.pk, status=Draft.Status.APPROVED).update(status=Draft.Status.HANDED_OVER)
+    draft.refresh_from_db()
     return draft
 
 
@@ -524,16 +670,42 @@ def discard(draft, *, on: date | None = None) -> Draft:
         if not draft.is_pending:
             raise IllegalStep("This draft is not pending.")
         _check_pending(draft)
-        _step(draft.case, Action.DISCARD, _today(on), event_kind=CaseEvent.Kind.DISCARDED, details={"draft": draft.pk})
+        case = draft.case
+        _step(case, Action.DISCARD, _today(on), event_kind=CaseEvent.Kind.DISCARDED, details={"draft": draft.pk})
+        _plan_recheck(case, _today(on))
     draft.refresh_from_db()
     return draft
 
 
+def _plan_recheck(case, on: date) -> None:
+    """Give a Case that came back to rest its next re-check date, so it is not forgotten.
+
+    The planned date if it is still ahead (an early re-check was discarded), else one interval
+    from now (a due one was).
+    """
+    from unlist.cases import rechecks
+
+    event = rechecks.resting_event(case)
+    if event is None or case.recheck_on is not None:
+        return
+    days = rechecks.interval_for(case, event)
+    if days is None:
+        stop(case, on=on, reason=rechecks.NO_RECHECK)
+        return
+    planned = event.occurred_on + timedelta(days=days)
+    case.recheck_on = planned if planned > on else on + timedelta(days=days)
+    case.save(update_fields=["recheck_on", "updated_at"])
+
+
 def mark_sent(draft, *, on: date | None = None) -> Draft:
-    """The Subject sent a handed-over draft on ``on``: record it and start (or move) the clock."""
-    on = _today(on)
+    """An approved draft was sent on ``on``: record it and start (or move) the clock."""
+    return _settle(draft, _today(on))
+
+
+def _settle(draft, on: date, *, by_unlist: bool = False) -> Draft:
     with transaction.atomic():
-        if draft.status != Draft.Status.HANDED_OVER or draft.approved_at is None:
+        draft.refresh_from_db()
+        if draft.status not in (Draft.Status.HANDED_OVER, Draft.Status.APPROVED) or draft.approved_at is None:
             raise IllegalStep("Only a draft that was approved and handed over can be marked sent.")
         _check_pending(draft)
         if on > timezone.localdate():
@@ -541,7 +713,14 @@ def mark_sent(draft, *, on: date | None = None) -> Draft:
         if on < _approved_on(draft):
             raise CaseError("The send date cannot be before the day the draft was approved.")
         draft.status, draft.sent_on = Draft.Status.SENT, on
-        _step(draft.case, Action.MARK_SENT, on, event_kind=CaseEvent.Kind.SENT, details=_sent_details(draft))
+        _step(
+            draft.case,
+            Action.MARK_SENT,
+            on,
+            event_kind=CaseEvent.Kind.SENT,
+            details=_sent_details(draft),
+            sent=by_unlist,
+        )
         draft.save()
         if draft.kind == DraftKind.ID_COPY_REPLY:
             _record(
@@ -624,7 +803,7 @@ def accept_refusal(case, *, on: date | None = None) -> CaseEvent:
 
 
 def ask_reconsider(case, *, on: date | None = None) -> Draft:
-    """After a refused Removal Request: draft a reply asking the Organization to reconsider."""
+    """After a refused or incomplete answer: draft a reply asking to reconsider it, or to complete it."""
     return _draft_step(case, Action.ASK_RECONSIDER, on)
 
 
@@ -634,8 +813,12 @@ def send_reminder(case, *, on: date | None = None) -> Draft:
 
 
 def send_details(case, details: list[str] | None = None, *, on: date | None = None) -> Draft:
-    """For a paused Case: draft a reply with the details asked for (default: those the Organization's quirks name)."""
-    return _draft_step(case, Action.SEND_DETAILS, on, details=details)
+    """For a paused Case: draft a reply with the details asked for (default: those the Organization's quirks name).
+
+    A question about which data is meant is answered with "all of it", without details.
+    """
+    covers_all_data = demands(case)[0] == lifecycle.ASKED_CLARIFICATION
+    return _draft_step(case, Action.SEND_DETAILS, on, details=details, covers_all_data=covers_all_data)
 
 
 def push_back(case, *, on: date | None = None, offered_details: list[str] | None = None) -> Draft:
@@ -655,10 +838,7 @@ def send_id(case, *, on: date | None = None) -> Draft:
 
 def details_language(case) -> str:
     """The language a details reply for this Case is written in."""
-    jurisdiction = drafting.jurisdiction_for(case.organization)
-    return templating.template_language(
-        DraftKind.DETAILS_REPLY, drafting.request_language(case.organization), jurisdiction
-    )
+    return letter_rules(case.subject, case.organization, DraftKind.DETAILS_REPLY)[1]
 
 
 def detail_line(detail, lang: str) -> str:
@@ -722,8 +902,7 @@ def authority_letter(case, operator_name: str, *, on: date | None = None) -> Cas
     on = _today(on)
     require_consent(case.subject)
     organization, subject = case.organization, case.subject
-    jurisdiction = drafting.jurisdiction_for(organization)
-    lang = templating.template_language("authority_letter", drafting.request_language(organization), jurisdiction)
+    jurisdiction, lang = letter_rules(subject, organization, "authority_letter")
     context = {
         "jurisdiction": jurisdiction,
         "reference": case.reference,
@@ -752,7 +931,7 @@ def authority_letter(case, operator_name: str, *, on: date | None = None) -> Cas
 
 
 def fix_contact(case, *, on: date | None = None) -> Draft:
-    """After a bounce, once the Organization's contact is corrected: draft the request again."""
+    """After a bounce, once the Organization's contact is corrected: draft what bounced again."""
     return _draft_step(case, Action.FIX_CONTACT, on)
 
 
@@ -812,7 +991,7 @@ def stop(case, *, on: date | None = None, reason: str = "") -> CaseEvent:
 
 
 def reopen(case, *, on: date | None = None) -> CaseEvent:
-    """Reopen a closed Case. Nothing is in flight until a request is prepared."""
+    """Reopen a closed Case: where a decision closed it, or, after an answer, with nothing in flight."""
     with transaction.atomic():
         return _step(case, Action.REOPEN, _today(on), event_kind=CaseEvent.Kind.REOPENED)[1]
 
@@ -821,6 +1000,7 @@ def mark_overdue_if_due(case, *, today: date | None = None) -> bool:
     """Mark a waiting Case overdue once ``overdue_from`` has come. True if it was marked."""
     today = _today(today)
     with transaction.atomic():
+        case.refresh_from_db()
         refresh_deadline(case)
         if case.state != State.WAITING or case.overdue_from is None or today < case.overdue_from:
             return False
@@ -851,9 +1031,11 @@ def add_note(case, text: str, *, on: date | None = None, details: dict | None = 
     return _record(case, CaseEvent.Kind.NOTE, _today(on), text, details=details)
 
 
+@transaction.atomic
 def edit_draft(draft, *, subject_line: str, body: str, on: date | None = None) -> Draft:
     """Change the text of a draft awaiting approval. The reference code must stay in the subject line."""
     subject_line = " ".join((subject_line or "").split())
+    draft.refresh_from_db()
     if draft.status != Draft.Status.AWAITING_APPROVAL:
         raise IllegalStep("Only a draft awaiting approval can be changed.")
     if draft.case.reference not in subject_line:

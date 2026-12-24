@@ -44,7 +44,7 @@ Falls Sie meinen, einen Teil meiner personenbezogenen Daten aufbewahren zu müss
 
 Dieser Antrag umfasst alle Marken und Dienste, für die Sie Verantwortlicher sind.
 
-Damit Sie meine Daten finden: Ich nutze bei Ihnen die E-Mail-Adresse {{ subject_email }}.
+Damit Sie meine Daten finden: {% if is_broker %}Meine E-Mail-Adresse ist {{ subject_email }}.{% else %}Ich nutze bei Ihnen die E-Mail-Adresse {{ subject_email }}.{% endif %}
 {% if identifying_details %}
 Weitere Angaben, die Ihnen helfen können:
 {% for item in identifying_details %}

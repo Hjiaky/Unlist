@@ -184,11 +184,13 @@ class DetailsChoiceForm(forms.Form):
 
     def __init__(self, *args, case, **kwargs):
         super().__init__(*args, **kwargs)
+        self.covers_all_data = services.demands(case)[0] == lifecycle.ASKED_CLARIFICATION
         lang = services.details_language(case)
         field = self.fields["details"]
         field.queryset = case.subject.details.all()
         field.label_from_instance = lambda detail: services.detail_line(detail, lang)
         field.initial = [detail.pk for detail in services.suggested_details(case)]
+        field.required = not self.covers_all_data
 
 
 class SendIdForm(forms.Form):

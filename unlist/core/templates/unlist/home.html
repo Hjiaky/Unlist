@@ -91,7 +91,7 @@
 
 {% if attention %}
 <section aria-labelledby="h-attention">
-  <div class="section-head"><h2 id="h-attention">Overdue or bounced <span class="count">{{ attention|length }}</span></h2></div>
+  <div class="section-head"><h2 id="h-attention">Overdue, bounced or stuck <span class="count">{{ attention|length }}</span></h2></div>
   <p class="muted">Gentle first: a reminder before any Complaint draft.</p>
   <div class="table-wrap">
     <table class="table">
@@ -102,7 +102,7 @@
           <td>{{ case.subject.name }}</td>
           <td><a href="{% url 'cases:detail' case.pk %}">{{ case.organization.name }}</a>{% include "unlist/_broker.html" with organization=case.organization %}</td>
           <td><span class="pill pill-warn">{{ case.state_label }}</span>{% if case.overdue_from %} <span class="muted">since {{ case.overdue_from|date:"j M Y" }}</span>{% endif %}</td>
-          <td class="muted">{{ case.next_actor }}</td>
+          <td class="muted">{% if case.state == "resting" %}The re-check was due on {{ case.recheck_on|date:"j M Y" }} but could not be drafted. Open the Case and prepare it by hand to see why.{% else %}{{ case.next_actor }}{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>

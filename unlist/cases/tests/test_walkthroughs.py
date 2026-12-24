@@ -175,7 +175,7 @@ class WalkthroughTests(TestCase):
         self.assertTrue(case.result.startswith("Kept by choice"))
         self.assertIsNone(case.recheck_on)
         services.reopen(case, on=days(6))
-        self.assertState(case, State.FOUND)
+        self.assertState(case, State.LISTING_FOUND)  # the Subject may change their mind
 
     def test_should_be_impossible(self):
         case = self.open(broker=True)
@@ -194,5 +194,4 @@ class WalkthroughTests(TestCase):
         send(case, DAY0)
         refused(lambda: services.send_reminder(case), "missed its deadline")
         refused(lambda: services.draft_complaint(case), "only drafted after a missed deadline")
-        refused(lambda: services.record_outcome(case, "removed", on=DAY0), "none is open")
         self.assertEqual(case.events.filter(kind=CaseEvent.Kind.SENT).count(), 1)

@@ -109,7 +109,7 @@ def index(request):
                 "cases": row.cases,
                 "median": _fmt_days(row.median_days) if row.median_days is not None else None,
                 "answered": row.answered,
-                "on_time": f"{row.on_time} of {row.answered} ({row.on_time_percent}%)" if row.answered else None,
+                "on_time": f"{row.on_time} of {row.due} ({row.on_time_percent}%)" if row.due else None,
                 "id_demands": row.id_demands,
             }
         )
@@ -123,6 +123,10 @@ def index(request):
         "discovery_rows": discovery_rows,
         "state_rows": state_rows,
         "all_cases_url": all_cases_url,
+        # What the mail shows, with and without a Case; for the household, the table per Subject below.
+        "holding_url": (
+            reverse("mail:discoveries", args=[subject_id]) if subject_id else reverse("stats:index") + "#found"
+        ),
         "outcome_rows": outcome_rows,
         "removed_confirmed": found.removed_confirmed,
         "removed_confirmed_url": cases_url(subject_id, result="removed_suppression"),

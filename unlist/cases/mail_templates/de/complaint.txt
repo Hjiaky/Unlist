@@ -2,15 +2,12 @@ Subject: Beschwerde über {{ organization_name }} nach Art. 77 DSGVO [Ref {{ ref
 
 Sehr geehrte Damen und Herren,
 
-hiermit reiche ich bei {{ supervisory_authority_name }} eine Beschwerde über {{ organization_name }} nach Art. 77 der Datenschutz-Grundverordnung (DSGVO) ein. Ich bin die betroffene Person und reiche die Beschwerde selbst ein.
+hiermit reiche ich bei {{ supervisory_authority_name }} eine Beschwerde über {{ organization_name }} nach Art. 77 der Datenschutz-Grundverordnung (DSGVO) ein. {% if parent_name %}Ich, {{ parent_name }}, bin sorgeberechtigt für {{ subject_name }}, die betroffene Person, und reiche die Beschwerde in deren Namen ein. Mit „ich“ ist im Folgenden {{ subject_name }} gemeint.{% else %}Ich bin die betroffene Person und reiche die Beschwerde selbst ein.{% endif %}
 
 1. Meine Angaben
 
 Name: {{ subject_name }}
 E-Mail: {{ subject_email }}
-{% for item in subject_contact_details %}
-{{ item }}
-{% endfor %}
 
 2. Der Verantwortliche
 
@@ -46,4 +43,4 @@ Name: {{ organization_name }}
 Falls Sie weitere Angaben von mir benötigen, schreiben Sie mir bitte an {{ subject_email }}.
 
 Mit freundlichen Grüßen
-{{ subject_name }}
+{% if parent_name %}{{ parent_name }}, für {{ subject_name }}{% else %}{{ subject_name }}{% endif %}
