@@ -213,14 +213,16 @@ class SnapshotTests(FixtureMixin, TestCase):
         self.assertEqual(mine.counts["outcomes"]["removed"], 1)
 
     def test_idempotent_within_a_day_and_rewritten_on_a_later_day(self):
-        self.assertTrue(snapshots.record_snapshots(self.today))
-        self.assertFalse(snapshots.record_snapshots(self.today))
+        # updated_at is set from the real clock, so this test must use the real date too.
+        today = timezone.localdate()
+        self.assertTrue(snapshots.record_snapshots(today))
+        self.assertFalse(snapshots.record_snapshots(today))
         self.assertEqual(MonthlySnapshot.objects.count(), 2)
 
         # A later run the same month rewrites the same rows rather than adding new ones.
         MonthlySnapshot.objects.update(updated_at=timezone.now() - timedelta(days=1))
         answered(make_subject("Sam", "sam@example.org"), self.listed, "listing_found", days(3))
-        self.assertTrue(snapshots.record_snapshots(self.today))
+        self.assertTrue(snapshots.record_snapshots(today))
         self.assertEqual(MonthlySnapshot.objects.filter(subject=None).count(), 1)
         self.assertEqual(MonthlySnapshot.objects.get(subject=None).holding, 5)
         self.assertEqual(MonthlySnapshot.objects.count(), 3)

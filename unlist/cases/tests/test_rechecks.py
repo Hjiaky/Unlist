@@ -278,7 +278,7 @@ class RecheckPageTests(RecheckFixtures, TestCase):
 
     def test_suggestion_and_early_recheck_on_the_case_page(self):
         case = self.nothing_held()
-        services.set_recheck_override(case, "1000")  # the re-check lies in the future
+        services.set_recheck_override(case, "3650")  # the re-check lies in the future, whenever this test runs
         Discovery.objects.create(subject=self.subject, organization=case.organization, last_seen=timezone.now())
         page = self.client.get(f"/cases/{case.pk}/")
         self.assertContains(page, "New mail from this Organization since it said it holds nothing")

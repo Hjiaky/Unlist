@@ -196,7 +196,7 @@ form.inline input[type=text], form.inline input[type=url] { width: auto; flex: 1
 @media (max-width: 900px) { .board { grid-template-columns: repeat(6, minmax(78%, 1fr)); } }
 .board-col { background: color-mix(in srgb, var(--panel) 50%, var(--bg)); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
 .board-col.you { border-color: var(--accent); }
-.board-col h2 { font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; }
+.board-col h2 { font-size: 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .board-col > p { margin: 0 0 8px; }
 .board-col ul { list-style: none; margin: 0; padding: 0; }
 .board-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 10px; margin-bottom: 8px; overflow-wrap: anywhere; }

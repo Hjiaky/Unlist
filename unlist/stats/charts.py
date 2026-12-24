@@ -63,9 +63,10 @@ def line_chart(points, *, uid: str, title: str, description: str, names=("Holdin
         parts.append(_text(LEFT - 8, y + 4, tick, "chart-text", "end"))
 
     every = 1 if len(points) <= MAX_LABELLED_POINTS else -(-len(points) // MAX_LABELLED_POINTS)
+    # Below the value labels, which sit up to 18 units under the axis.
     for index, (month, *_values) in enumerate(points):
         if index % every == 0 or index == len(points) - 1:
-            parts.append(_text(x_at(index), HEIGHT - BOTTOM + 18, month_label(month), "chart-text"))
+            parts.append(_text(x_at(index), HEIGHT - BOTTOM + 34, month_label(month), "chart-text"))
 
     for series, css in enumerate(("chart-holding", "chart-removed"), start=1):
         coordinates = [(x_at(index), y_at(point[series])) for index, point in enumerate(points)]

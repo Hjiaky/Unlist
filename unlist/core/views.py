@@ -157,5 +157,6 @@ def settings_page(request):
 @require_GET
 def static_file(request, path):
     response = serve(request, path, document_root=settings.STATIC_ROOT)
-    response["Cache-Control"] = "public, max-age=86400"
+    # Asked again each time (a 304 without a body): an upgrade must not meet yesterday's stylesheet.
+    response["Cache-Control"] = "no-cache"
     return response
