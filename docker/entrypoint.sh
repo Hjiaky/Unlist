@@ -26,6 +26,7 @@ if [ "$#" -gt 0 ]; then
   exec "$@"   # e.g. `docker compose run --rm unlist python manage.py changepassword`
 fi
 
+python manage.py clean_up_imports     # imports a restart cut off; nothing can be running yet
 python manage.py run_scheduler &
 gunicorn unlist.wsgi:application \
   --bind "0.0.0.0:${UNLIST_PORT:-8000}" \

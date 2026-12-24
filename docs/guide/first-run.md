@@ -28,7 +28,7 @@ On the Subject's page you can then add **identifying details** that Organization
 
 ## Record consent
 
-Unlist drafts nothing for a Subject until consent is recorded. On the Subject's page, open the consent page (`/subjects/<number>/consent/`). It shows exactly what the consent covers:
+Unlist reads no mail and drafts nothing for a Subject until consent is recorded. On the Subject's page, open the consent page (`/subjects/<number>/consent/`). It shows exactly what the consent covers:
 
 > Import the Subject's mail; send Access Requests and Removal Requests from the Subject's address (each approved by the Operator first); read and store the replies; draft Complaints.
 
@@ -38,7 +38,7 @@ Read it out to the person, or let them read it, and tick the confirmation. The r
 
 **Children** (under 18, by the year of birth): a parent or guardian agrees and you record "a parent". From age 12 the Subject is flagged as needing their own involvement: talk to them, because a child's data rights belong to the child, and the parent acts on their behalf only as long as that is appropriate. Unlist cannot judge that for you.
 
-Consent can be **withdrawn** at any time. Open Cases for that Subject then stop. **Deleting a Subject** erases their Cases, replies, attachments, discovery results, details, consent record and stored credentials, after one confirmation.
+Consent can be **withdrawn** at any time. Open Cases for that Subject then stop, their mail is not read any more, and scheduled re-scans are switched off. **Deleting a Subject** erases their Cases, replies, attachments, discovery results, details, consent record and stored credentials, after one confirmation.
 
 ## Import mail
 

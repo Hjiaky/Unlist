@@ -13,6 +13,7 @@ from unlist.mail.models import Discovery, ImportRun, UnassignedSender
 from unlist.mail.tests.helpers import DataDirMixin, fake_cases_module, fixture_upload, load_organizations, make_subject
 from unlist.organizations import lookup
 from unlist.organizations.models import Organization
+from unlist.subjects.consent import withdraw_consent
 
 
 class ViewTests(DataDirMixin, TestCase):
@@ -63,6 +64,19 @@ class ViewTests(DataDirMixin, TestCase):
         self.assertIn("Imported 10 messages", page)
         self.assertIn("Pursue all 4 with account evidence", page)
         self.assertIn("2 senders to assign", page)
+
+    def test_mail_is_not_imported_without_consent(self):
+        withdraw_consent(self.subject)
+        response = self.client.post(self.url("import/"), {"file": fixture_upload()})
+        self.assertRedirects(response, f"/subjects/{self.subject.pk}/consent/")
+        self.assertRedirects(self.client.get(self.url("import/")), f"/subjects/{self.subject.pk}/consent/")
+        self.assertFalse(ImportRun.objects.exists())
+
+    def test_a_second_import_is_refused_while_one_runs(self):
+        importer.start_run(self.subject)
+        response = self.client.post(self.url("import/"), {"file": fixture_upload()}, follow=True)
+        self.assertContains(response, "still running. Wait until it has finished")
+        self.assertEqual(ImportRun.objects.count(), 1)
 
     def test_upload_is_streamed_into_the_data_directory(self):
         with mock.patch.object(importer.os, "link", wraps=os.link) as link:

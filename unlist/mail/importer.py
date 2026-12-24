@@ -14,7 +14,11 @@ name, unless the Operator assigned that sender before. Otherwise the domain maps
 the merged Organization Lists (`lookup.by_domain`, which tries parent domains). An unknown
 domain with account evidence or better becomes a local stub; any other unknown domain
 becomes an UnassignedSender. "Ignored" is kept across scans, and a message counted once
-(by Message-ID) is not counted again by a later import.
+(by Message-ID) is not counted again by a later import. Whatever sender turned out to belong
+to a known Organization since is moved to it (`settle_senders`).
+
+Nothing is read without the Subject's active consent, and only one import or scan runs per
+Subject at a time: each run knows only the messages counted before it started.
 """
 
 import datetime
@@ -34,6 +38,7 @@ from unlist import paths
 from unlist.mail import psl, scanner
 from unlist.mail.models import Discovery, ImportRun, SeenMessage, UnassignedSender
 from unlist.organizations import lookup, services
+from unlist.subjects.consent import ConsentRequired, require_consent
 
 log = logging.getLogger("unlist.mail")
 
@@ -134,6 +139,26 @@ def message_digest(result):
     return hashlib.sha256(key.encode("utf-8", errors="replace")).hexdigest()[:32]
 
 
+class ImportRunning(Exception):
+    """Another import or scan of this Subject's mail has not finished yet."""
+
+    def __init__(self, subject):
+        super().__init__(f"An import or scan of {subject.name}'s mail is still running. Wait until it has finished.")
+
+
+def is_running(subject):
+    return ImportRun.objects.filter(subject=subject, finished_at__isnull=True, failure="").exists()
+
+
+def start_run(subject, **fields):
+    """The ImportRun for a new import or scan. Raises ConsentRequired or ImportRunning."""
+    require_consent(subject)
+    with transaction.atomic():  # takes SQLite's write lock first, so two requests cannot both pass
+        if is_running(subject):
+            raise ImportRunning(subject)
+        return ImportRun.objects.create(subject=subject, **fields)
+
+
 def add_to_discovery(subject, organization, tally):
     discovery, _ = Discovery.objects.get_or_create(subject=subject, organization=organization)
     tally.apply_to(discovery)
@@ -145,8 +170,10 @@ def scan_messages(subject, messages, *, run=None, mailbox=None, source=ImportRun
     """Scan an iterable of messages for `subject` and record what they show. Returns the ImportRun.
 
     An item that is None (a message the caller could not read) is counted as an error. The
-    run's counts are saved as the scan goes; the Discoveries are written at the end.
+    run's counts are saved as the scan goes; the Discoveries are written at the end. Raises
+    ConsentRequired, recording nothing, when the Subject's consent is missing or withdrawn meanwhile.
     """
+    require_consent(subject)
     if run is None:
         run = ImportRun.objects.create(subject=subject, mailbox=mailbox, source=source)
     own_addresses = frozenset(email.lower() for email in subject.mailboxes.values_list("email", flat=True))
@@ -187,10 +214,13 @@ def scan_messages(subject, messages, *, run=None, mailbox=None, source=ImportRun
                 key = (host, result.display_name if shared[host] else None)
                 tallies.setdefault(key, Tally()).add(result)
         if run.total % PROGRESS_EVERY == 0:
+            require_consent(subject)
             run.save(update_fields=COUNT_FIELDS)
 
     with transaction.atomic():
+        require_consent(subject)
         _record(subject, tallies)
+        settle_senders()
         SeenMessage.objects.bulk_create(
             [SeenMessage(subject=subject, digest=digest) for digest in new_digests],
             batch_size=1000,
@@ -265,6 +295,25 @@ def _record(subject, tallies):
         add_to_discovery(subject, organization, tally)
 
 
+def assign_to(sender, organization):
+    """Move an open sender's totals into the Organization's Discovery and mark it assigned."""
+    add_to_discovery(sender.subject, organization, tally_of(sender))
+    sender.status, sender.organization = UnassignedSender.Status.ASSIGNED, organization
+    sender.save(update_fields=["status", "organization", "updated_at"])
+
+
+def settle_senders():
+    """Assign every open sender, of any Subject, whose domain belongs to an Organization by now.
+
+    That happens when another Subject's mail made a local stub, or when a list gained the domain.
+    """
+    waiting = UnassignedSender.objects.filter(ambiguous=False, status=UnassignedSender.Status.OPEN)
+    for sender in waiting.select_related("subject"):
+        organization = lookup.by_domain(sender.domain)
+        if organization is not None:
+            assign_to(sender, organization)
+
+
 # mbox files -----------------------------------------------------------------------------
 
 
@@ -307,9 +356,12 @@ def scan_mbox_file(run, path):
         finally:
             box.close()
     except Exception as error:
-        log.exception("mbox import %s failed", run.pk)
-        run.failure = f"The import stopped: {error.__class__.__name__}: {error}"[:2000]
-        run.save()
+        if isinstance(error, ConsentRequired):
+            run.failure = str(error)
+        else:
+            log.exception("mbox import %s failed", run.pk)
+            run.failure = f"The import stopped: {error.__class__.__name__}: {error}"[:2000]
+        ImportRun.objects.filter(pk=run.pk).update(failure=run.failure)  # nothing, if the Subject was deleted
     finally:
         Path(path).unlink(missing_ok=True)
 
@@ -323,9 +375,15 @@ def _scan_in_thread(run_pk, path):
         connections.close_all()
 
 
-def clean_up_stale(now=None):
-    """Remove uploads and mark runs left behind by a restart in the middle of an import."""
+def clean_up_stale(now=None, *, everything=False):
+    """Remove uploads and mark runs left behind by a restart in the middle of an import.
+
+    ``everything``: whatever its age. Only for the start of the container, before the web server
+    and the scheduler run, when no import can still be alive (`manage.py clean_up_imports`).
+    """
     now = now or timezone.now()
+    if everything:
+        now += STALE_AFTER + datetime.timedelta(minutes=1)
     ImportRun.objects.filter(finished_at__isnull=True, failure="", started_at__lt=now - STALE_AFTER).update(
         failure="The import was interrupted (Unlist restarted). Import the file again."
     )
@@ -341,15 +399,23 @@ def clean_up_stale(now=None):
 
 
 def import_mbox(subject, upload, *, mailbox=None, background=None):
-    """Import an uploaded mbox for `subject`. Returns the ImportRun, finished unless run in the background."""
+    """Import an uploaded mbox for `subject`. Returns the ImportRun, finished unless run in the background.
+
+    Raises ConsentRequired or ImportRunning, storing nothing.
+    """
     clean_up_stale()
-    path = store_upload(upload)
-    run = ImportRun.objects.create(
-        subject=subject,
+    run = start_run(
+        subject,
         mailbox=mailbox,
         source=ImportRun.Source.MBOX,
         filename=os.path.basename(getattr(upload, "name", "") or "")[:255],
     )
+    try:
+        path = store_upload(upload)
+    except BaseException as error:
+        run.failure = f"The upload could not be stored: {error}"[:2000]
+        run.save(update_fields=["failure"])
+        raise
     if RUN_IN_BACKGROUND if background is None else background:
         threading.Thread(target=_scan_in_thread, args=(run.pk, path), name=f"mbox-import-{run.pk}", daemon=True).start()
     else:

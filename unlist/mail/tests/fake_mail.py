@@ -18,6 +18,7 @@ class Folder:
     uidvalidity: int
     messages: dict = field(default_factory=dict)  # uid -> raw bytes
     special_use: str = ""  # e.g. "\\All"
+    arrived: str = "17-Jul-2024 02:44:25 +0200"  # every message's INTERNALDATE
 
 
 def _header_fields(raw, names):
@@ -182,6 +183,8 @@ class FakeIMAPClient(imaplib.IMAP4):
                 section, data, peek = "BODY[]", raw, full[1]
             if not peek:
                 self.server.seen.add((self._selected, uid))
+            if "INTERNALDATE" in items:
+                section = f'INTERNALDATE "{folder.arrived}" {section}'
             self._reply(f"* {number} FETCH (UID {uid} {section} {{{len(data)}}}\r\n".encode() + data + b")\r\n")
         self._reply(f"{tag} OK done\r\n")
 

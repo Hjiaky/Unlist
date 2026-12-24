@@ -15,11 +15,12 @@ from django.utils import timezone
 
 from unlist import crypto
 from unlist.cases.models import Case, Draft
-from unlist.mail import imap, live
+from unlist.mail import imap, importer, live
 from unlist.mail.models import Discovery, ImportRun, MailboxConnection
 from unlist.mail.tests.fake_mail import FakeIMAPServer, FakeSMTP, Folder
 from unlist.mail.tests.helpers import DataDirMixin, load_organizations, make_subject
 from unlist.organizations.models import Organization
+from unlist.subjects.consent import ConsentRequired, withdraw_consent
 from unlist.subjects.models import Mailbox
 
 PASSWORD = "app-password"
@@ -97,9 +98,9 @@ class ReadOnlyHeaderScanTests(ScanTestCase):
         self.assertEqual(
             self.fetches(),
             [
-                "UID FETCH 1:2 (BODY.PEEK[HEADER.FIELDS (From Sender Reply-To Date Subject Message-ID In-Reply-To "
-                "References List-Id List-Unsubscribe List-Unsubscribe-Post Precedence Auto-Submitted "
-                "Authentication-Results Content-Type X-Gmail-Labels)])"
+                "UID FETCH 1:2 (INTERNALDATE BODY.PEEK[HEADER.FIELDS (From Sender Reply-To Date Subject Message-ID "
+                "In-Reply-To References List-Id List-Post List-Unsubscribe List-Unsubscribe-Post Precedence "
+                "Auto-Submitted Authentication-Results Content-Type X-Gmail-Labels)])"
             ],
         )
         self.assertEqual(self.server.seen, set())  # nothing marked read
@@ -107,6 +108,34 @@ class ReadOnlyHeaderScanTests(ScanTestCase):
         organizations = set(Discovery.objects.values_list("organization__slug", flat=True))
         self.assertEqual(organizations, {"bigshop", "payco"})
         self.assertNotIn("BODYSECRET", str(list(Discovery.objects.values())))
+
+    def test_a_message_without_a_date_gets_the_day_it_arrived(self):
+        self.inbox.messages = {1: message(1).replace(b"Date: Wed, 01 Oct 2025 09:00:00 +0000\r\n", b"")}
+        self.scan()
+        self.assertEqual(Discovery.objects.get().first_seen.isoformat(), "2024-07-17T00:44:25+00:00")
+
+    def test_nothing_is_read_without_consent(self):
+        withdraw_consent(self.subject)
+        with self.assertRaises(ConsentRequired):
+            self.scan()
+        with self.assertRaises(ConsentRequired):
+            imap.start_scan(self.connection, background=False)
+        self.assertEqual(self.server.commands, [])
+        self.assertFalse(ImportRun.objects.exists())
+
+    def test_consent_withdrawn_during_a_scan_stops_it(self):
+        run = importer.start_run(self.subject, mailbox=self.mailbox, source=ImportRun.Source.IMAP)
+        withdraw_consent(self.subject)
+        with self.server.installed():
+            run = imap.scan_connection(self.connection, run=run)
+        self.assertIn("no active consent", run.failure)
+        self.assertEqual(self.server.commands, [])
+
+    def test_only_one_run_per_subject(self):
+        importer.start_run(self.subject)
+        with self.assertRaises(importer.ImportRunning):
+            self.scan()
+        self.assertEqual(self.server.commands, [])
 
     def test_tls_with_certificate_verification(self):
         with self.server.installed() as factory:
