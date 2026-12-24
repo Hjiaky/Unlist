@@ -3,12 +3,13 @@
 """Reply matching, suggestions and the review queue (#49)."""
 
 import mailbox
-from datetime import date
+from datetime import date, timedelta
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
 
 from unlist.cases import replies, services, storage
 from unlist.cases.lifecycle import State
@@ -17,6 +18,7 @@ from unlist.cases.replies import Suggestion, rules_suggestion
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject, send
 from unlist.cases.tests.mail import ARRIVED, DataDirMixin, delivery_report, make_message
 from unlist.mail import importer
+from unlist.subjects.consent import withdraw_consent
 from unlist.subjects.models import Mailbox
 
 ON = ARRIVED.date()
@@ -103,6 +105,26 @@ class MatchingTests(ReplyTestCase):
         message = make_message(authenticated_for="acme.example", date=ARRIVED.replace(year=2024))
         self.assertIsNone(self.ingest(message))
 
+    def test_a_message_without_a_date_does_not_match_by_its_sender(self):
+        message = make_message(authenticated_for="acme.example")
+        del message["Date"]
+        self.assertIsNone(self.ingest(message))
+        message = make_message(in_reply_to=self.draft.message_id)
+        del message["Date"]
+        self.assertEqual(self.ingest(message).case, self.case)
+
+    def test_a_reply_never_arrives_in_the_future(self):
+        ahead = timezone.now() + timedelta(hours=20)
+        reply = self.ingest(make_message(in_reply_to=self.draft.message_id, date=ahead))
+        self.assertLessEqual(reply.received_at, timezone.now())
+
+    def test_nothing_is_taken_in_without_consent(self):
+        withdraw_consent(self.subject)
+        message = make_message(in_reply_to=self.draft.message_id)
+        self.assertIsNone(self.ingest(message))
+        self.assertIsNone(self.ingest(message, case=self.case, source="upload"))
+        self.assertEqual(self.stored_files(), [])
+
     def test_unrelated_message_is_not_stored(self):
         self.assertIsNone(self.ingest(make_message(sender="news@unrelated.example", subject="Big sale")))
         self.assertFalse(Reply.objects.exists())
@@ -163,12 +185,40 @@ class AutomaticTests(ReplyTestCase):
         self.assertEqual(reply.event.occurred_on, ON)
         self.assertEqual(reply.raw_attachment.event, reply.event)
 
-    def test_bounce_matched_by_the_reference_of_the_returned_message(self):
+    def test_a_bounce_matched_only_by_the_reference_is_a_suggestion(self):
         report = delivery_report("<unknown@example.org>", f"Access request [Ref {self.case.reference}]")
         reply = self.ingest(report)
         self.case.refresh_from_db()
-        self.assertEqual(reply.status, "auto_recorded")
+        self.assertEqual((reply.case, reply.status, reply.suggested_outcome), (self.case, "to_confirm", "bounce"))
+        self.assertEqual(self.case.state, State.WAITING)
+        replies.confirm(reply, "bounce")
+        self.case.refresh_from_db()
         self.assertEqual(self.case.state, State.UNDELIVERABLE)
+
+    def test_a_bounce_of_a_request_sent_again_since_is_not_taken_in(self):
+        self.ingest(delivery_report(self.draft.message_id))
+        self.case.refresh_from_db()
+        services.fix_contact(self.case, on=ON)
+        again = send(self.case, ON)
+        self.assertEqual(self.case.state, State.WAITING)
+        Reply.objects.all().delete()  # as if the old bounce came with a later import
+        self.assertIsNone(self.ingest(delivery_report(self.draft.message_id)))
+        self.case.refresh_from_db()
+        self.assertEqual(self.case.state, State.WAITING)
+        self.assertEqual(self.ingest(delivery_report(again.message_id)).status, "auto_recorded")
+
+    def test_an_unmatched_bounce_assigned_by_the_operator_waits_for_confirmation(self):
+        reply = self.ingest(delivery_report("<unknown@example.org>", "Access request [Ref U-ZZZZ]"))
+        self.assertTrue(reply.is_unmatched)
+        replies.assign(reply, self.case)
+        self.case.refresh_from_db()
+        self.assertEqual((reply.status, reply.suggested_outcome), ("to_confirm", "bounce"))
+        self.assertEqual(self.case.state, State.WAITING)
+
+    def test_only_a_few_codes_of_a_returned_message_are_read(self):
+        codes = " ".join(f"U-{a}{b}ZZ" for a in "ABCDEFGH" for b in "ABCDEFGH")
+        parsed = replies.parse(delivery_report("<unknown@example.org>", f"{codes} {self.case.reference}"))
+        self.assertEqual(len(parsed.codes), replies.RETURNED_MAX)
 
     def test_delayed_delivery_report_changes_nothing(self):
         reply = self.ingest(delivery_report(self.draft.message_id, action="delayed"))

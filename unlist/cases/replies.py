@@ -31,8 +31,11 @@ Unlist's own sent drafts are never taken in. Messages are de-duplicated by Messa
 
 What happens next:
 
-- A delivery status notification that reports a failure and matches a Case is recorded as a
-  bounce right away (``auto_recorded``): the Case becomes undeliverable.
+- A delivery status notification that reports a failure and returns the Case's latest sent
+  draft (by its Message-ID, which only the Subject and the recipient's side know) is recorded as
+  a bounce right away (``auto_recorded``): the Case becomes undeliverable. One that returns an
+  older draft is not taken in, because the newer one counts. One matched any other way (a
+  reference code is easy to copy) is only a suggestion.
 - An automatic reply (``Auto-Submitted: auto-replied``, ``X-Autoreply``, out-of-office subject
   lines in English or German) is attached to the Case as a note, with no state change.
 - Everything else gets a suggested outcome and waits for the Operator (``to_confirm``).
@@ -45,6 +48,8 @@ Decided by agent (ticket #49):
 - Matching by sender domain and the unmatched queue only consider mail dated on or after the
   day the Case's first request was sent, so importing years of a shop's order mail does not
   flood the queue.
+- A message without a usable date is never matched by its sender's domain, and a date in the
+  future counts as now.
 - A dismissed reply keeps only its headers (to stay de-duplicated); its text and files are
   deleted, so dismissed mail is not kept.
 - ``Auto-Submitted: auto-generated`` alone is not an automatic reply: ticket systems send real
@@ -84,6 +89,7 @@ SOURCES = ("imap", "mbox", "upload")
 BODY_MAX = 200_000  # characters of text kept per reply
 RULES_TEXT_MAX = 20_000  # characters the keyword rules read
 PARTS_MAX = 50
+RETURNED_MAX = 3  # returned messages of a delivery report, and reference codes per subject line, that are read
 ATTACH_ONLY = "attach_only"  # confirm without recording an outcome
 
 # Reference codes: "U-" and four or more characters of services.REFERENCE_ALPHABET.
@@ -533,7 +539,7 @@ def message_ids(value) -> list[str]:
 
 def reference_codes(text: str) -> list[str]:
     """Things that look like Case reference codes, upper-cased, in order."""
-    return [code.upper() for code in REFERENCE_RE.findall(text or "")]
+    return [code.upper() for code in REFERENCE_RE.findall((text or "")[:500])[:RETURNED_MAX]]
 
 
 @dataclass
@@ -580,7 +586,7 @@ def delivery_report(message, sender_address: str) -> DeliveryReport | None:
     if not is_report and not (local in _SYSTEM_SENDERS and has_status):
         return None
     failed = not actions or any(action.startswith(_DSN_FAILED) for action in actions)
-    return DeliveryReport(failed=failed, original_ids=ids, original_subjects=subjects)
+    return DeliveryReport(failed, original_ids=ids[:RETURNED_MAX], original_subjects=subjects[:RETURNED_MAX])
 
 
 def is_auto_reply(message, subject_line: str) -> bool:
@@ -668,11 +674,20 @@ def _organization_domains(organization) -> set[str]:
     return found
 
 
+def returns_latest_draft(case, report: DeliveryReport | None) -> bool:
+    """Whether a delivery report returns the last thing sent for the Case, by its Message-ID."""
+    latest = case.drafts.filter(status=Draft.Status.SENT).order_by("-sent_on", "-id").first()
+    if report is None or latest is None or not latest.message_id:
+        return False
+    return normalise_message_id(latest.message_id) in report.original_ids
+
+
 class Matcher:
     """What matching needs to know about one Subject's Cases. Build once per batch of messages."""
 
     def __init__(self, subject):
         self.subject = subject
+        self.consented = subject.has_active_consent()
         cases = list(subject.cases.select_related("organization").prefetch_related("organization__domain_claims"))
         self.cases: dict[int, Case] = {case.pk: case for case in cases}
         self.own_addresses = frozenset(address.lower() for address in subject.mailboxes.values_list("email", flat=True))
@@ -693,7 +708,15 @@ class Matcher:
             for domain in _organization_domains(case.organization):
                 self.domains[domain].add(case.pk)
 
+    def superseded(self, parsed: Parsed) -> bool:
+        """A bounce of a request that was sent again since: only the newer send counts."""
+        ids = [mid for mid in (parsed.report.original_ids if parsed.report else []) if mid in self.drafts]
+        cases = {self.drafts[mid] for mid in ids}
+        return bool(ids) and not any(returns_latest_draft(self.cases[pk], parsed.report) for pk in cases)
+
     def _sent_before(self, case_id: int, parsed: Parsed) -> bool:
+        if parsed.date is None:
+            return False  # it may be years old
         first = self.first_sent.get(case_id)
         return first is not None and parsed.received_on >= first
 
@@ -731,7 +754,11 @@ class Matcher:
 
 @dataclass(frozen=True)
 class Ingested:
-    """What :func:`ingest` did: the stored Reply, or None and why (``own``, ``unrelated``, ``duplicate``...)."""
+    """What :func:`ingest` did: the stored Reply, or None and why.
+
+    ``no_consent``, ``unreadable``, ``own``, ``unrelated``, ``superseded`` (a bounce of a request
+    that was sent again since) or ``duplicate``.
+    """
 
     reply: Reply | None
     reason: str = ""
@@ -758,11 +785,12 @@ def _link_attachments(reply: Reply, event: CaseEvent) -> None:
         reply.raw_attachment.event = event
 
 
-def _decide(reply: Reply, suggestion: Suggestion | None = None) -> None:
+def _decide(reply: Reply, suggestion: Suggestion | None = None, *, report: DeliveryReport | None = None) -> None:
     """What happens to a reply once it has a Case (or right away, for the unmatched queue).
 
     ``suggestion`` is computed by the caller before the database transaction opens, because a
     suggester (the optional LLM) can take seconds and must not hold SQLite's write lock meanwhile.
+    ``report`` is a bounce's delivery report.
     """
     case = reply.case
     if case is None:
@@ -772,6 +800,10 @@ def _decide(reply: Reply, suggestion: Suggestion | None = None) -> None:
             _apply_suggestion(reply, Suggestion("bounce", "rules", "Delivery status notification"))
         return
     if reply.kind == Reply.Kind.BOUNCE:
+        if not returns_latest_draft(case, report):
+            note = "Delivery status notification, but not clearly for the last request sent"
+            _apply_suggestion(reply, Suggestion("bounce", "rules", note))
+            return
         try:
             event = services.record_outcome(case, Action.BOUNCE, on=reply.received_on, reply=reply.pk)
         except services.CaseError as error:
@@ -814,6 +846,8 @@ def ingest(subject, message, *, source: str, raw: bytes | None = None, case=None
     if case is not None and case.subject_id != subject.pk:
         raise ValueError("The Case belongs to another Subject.")
     matcher = matcher or Matcher(subject)
+    if not matcher.consented:
+        return Ingested(None, "no_consent")
     parsed = parse(message)
     if matcher.is_own(parsed):
         return Ingested(None, "own")
@@ -824,6 +858,8 @@ def ingest(subject, message, *, source: str, raw: bytes | None = None, case=None
         if found is None and not matcher.plausible(parsed):
             return Ingested(None, "unrelated")
         case, matched_by = found if found else (None, "")
+        if matcher.superseded(parsed):
+            return Ingested(None, "superseded")
     key = parsed.dedup_key
     if Reply.objects.filter(subject=subject, dedup_key=key).exists():
         return Ingested(None, "duplicate")
@@ -846,7 +882,7 @@ def ingest(subject, message, *, source: str, raw: bytes | None = None, case=None
         from_name=parsed.from_name,
         sender_domain=parsed.sender_domain or "",
         authenticated=parsed.authenticated,
-        received_at=parsed.date or timezone.now(),
+        received_at=min(parsed.date or timezone.now(), timezone.now()),
         subject_line=parsed.subject_line,
         body=body_text(message),
         matched_by=matched_by,
@@ -861,7 +897,7 @@ def ingest(subject, message, *, source: str, raw: bytes | None = None, case=None
             else:
                 reply.raw_path, reply.raw_sha256 = storage.store_unmatched(subject.pk, f"reply-{reply.pk}.eml", raw)
                 written.append(reply.raw_path)
-            _decide(reply, suggestion)
+            _decide(reply, suggestion, report=parsed.report)
             reply.save()
     except IntegrityError:
         _cleanup(written)
@@ -957,7 +993,7 @@ def assign(reply: Reply, case: Case) -> Reply:
             reply.raw_path = reply.raw_sha256 = ""
             reply.save()
             _store_case_files(reply, raw, message, written)
-            _decide(reply, suggestion)
+            _decide(reply, suggestion, report=delivery_report(message, reply.from_address))
             reply.save()
     except Exception:
         _cleanup(written)
