@@ -11,7 +11,7 @@ from unlist.subjects.models import Subject
 
 ID_WARNING = (
     "Never upload an ID document (passport, identity card, driving licence) or a message with one attached: "
-    "Unlist does not store them. If the Subject sends ID, they attach it from their own device."
+    "Unlist cannot recognise one and would keep it. If the Subject sends ID, they attach it from their own device."
 )
 
 
