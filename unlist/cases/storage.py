@@ -17,6 +17,8 @@ import shutil
 import sqlite3
 from pathlib import Path
 
+from django.core.exceptions import SuspiciousFileOperation
+
 from unlist import paths
 
 ATTACHMENTS = "attachments"
@@ -31,6 +33,18 @@ def _data_dir() -> Path:
 
 def subject_folder(subject_id: int, data_dir: Path | None = None) -> Path:
     return (data_dir or _data_dir()) / ATTACHMENTS / str(int(subject_id))
+
+
+def stored_file(stored_path: str, data_dir: Path | None = None) -> Path:
+    """The file a row's ``stored_path`` names. Refuses any path outside the attachments folder.
+
+    Unlist writes these paths itself, but a restored backup may come from someone else.
+    """
+    root = Path(data_dir or _data_dir())
+    path = root / stored_path
+    if not path.resolve().is_relative_to((root / ATTACHMENTS).resolve()):
+        raise SuspiciousFileOperation(f"{stored_path!r} is not in the {ATTACHMENTS} folder.")
+    return path
 
 
 def safe_name(name: str) -> str:
@@ -62,13 +76,13 @@ def store_unmatched(subject_id: int, name: str, data: bytes) -> tuple[str, str]:
 
 
 def read_file(stored_path: str) -> bytes:
-    return (_data_dir() / stored_path).read_bytes()
+    return stored_file(stored_path).read_bytes()
 
 
 def delete_file(stored_path: str) -> None:
     """Remove one stored file (an Attachment's or an unmatched reply's); a missing file is fine."""
     if stored_path:
-        (_data_dir() / stored_path).unlink(missing_ok=True)
+        stored_file(stored_path).unlink(missing_ok=True)
 
 
 def delete_attachment(attachment) -> None:
@@ -104,7 +118,7 @@ def store_upload(case, uploaded_file, *, event=None):
 
 
 def attachment_path(attachment, data_dir: Path | None = None) -> Path:
-    return (data_dir or _data_dir()) / attachment.stored_path
+    return stored_file(attachment.stored_path, data_dir)
 
 
 def file_sha256(path: Path) -> str:
@@ -115,9 +129,23 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def delete_subject_attachments(subject) -> None:
-    """``subjects.deletion.before_delete`` hook: remove the Subject's whole attachment folder."""
-    shutil.rmtree(subject_folder(subject.pk), ignore_errors=True)
+def delete_subject_attachments(subject):
+    """``subjects.deletion.before_delete`` hook: remove the Subject's whole attachment folder.
+
+    Returns the step to run once the rows are gone for good; it returns one sentence per problem.
+    """
+    folder = subject_folder(subject.pk)
+
+    def remove() -> list[str]:
+        if not folder.exists():
+            return []
+        failed = []
+        shutil.rmtree(folder, onexc=lambda _function, path, _error: failed.append(str(path)))
+        if not folder.exists():
+            return []
+        return [f"Some attachment files could not be removed. Delete {folder} by hand ({failed[0]} is in the way)."]
+
+    return remove
 
 
 def attachment_problems(rows, data_dir: Path) -> list[str]:
@@ -127,8 +155,12 @@ def attachment_problems(rows, data_dir: Path) -> list[str]:
     """
     problems = []
     for original_name, stored_path, sha256, reference in rows:
-        path = Path(data_dir) / stored_path
         label = f'Attachment "{original_name}" of Case {reference}'
+        try:
+            path = stored_file(stored_path, data_dir)
+        except SuspiciousFileOperation:
+            problems.append(f"{label} points outside {ATTACHMENTS}/ ({stored_path}); Unlist will not open it.")
+            continue
         if not path.is_file():
             problems.append(f"{label} is missing from {ATTACHMENTS}/ ({stored_path}).")
         elif file_sha256(path) != sha256:

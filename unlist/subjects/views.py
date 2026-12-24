@@ -2,11 +2,13 @@
 # Copyright (C) 2026 The Unlist contributors
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from unlist.backup import service as backup_service
 from unlist.core import household
 from unlist.subjects.consent import CONSENT_SCOPE, record_consent, withdraw_consent
 from unlist.subjects.deletion import delete_subject
@@ -163,7 +165,20 @@ def mailbox_add(request, pk):
 @login_required
 def subject_delete(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
+    archives = backup_service.archives_since(subject.created_at)  # these hold a copy of the Subject
     if request.method == "POST":
-        delete_subject(subject)
+        problems = delete_subject(subject)
+        backup_service.clean_up_stale()
+        if request.POST.get("delete_backups") == "yes":
+            kept, delete_problems = backup_service.delete_archives(archives)
+            problems += delete_problems
+        else:
+            kept = archives
+        messages.success(request, f"{subject.name} is deleted.")
+        if kept:
+            names = ", ".join(path.name for path in kept)
+            messages.warning(request, f"Backups that still contain {subject.name}: {names}.")
+        for problem in problems:
+            messages.error(request, problem)
         return redirect("subjects:list")
-    return render(request, "subjects/delete.html", {"subject": subject})
+    return render(request, "subjects/delete.html", {"subject": subject, "archives": archives})
