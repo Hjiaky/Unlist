@@ -27,7 +27,7 @@ Tracked in https://github.com/Hjiaky/Unlist/issues/58; the open mailbox question
 ## Weeks 1 to 2: requests
 
 - [ ] Open Cases for 10 to 20 Organizations, including at least two Brokers.
-- [ ] Read every draft before approving it. Note wording that is wrong, unclear or too long, in English and German.
+- [ ] Read every draft before approving it. Note wording that is wrong, unclear or too long, in English and German, and any Organization that got the wrong language.
 - [ ] Send in import-only mode (`.eml` or `mailto:`), and in live mode if connected. Check that the reference code arrives in the subject line, and that From is the Subject's own address.
 - [ ] Check the computed deadlines against a calendar, especially around public holidays.
 
@@ -36,26 +36,18 @@ Tracked in https://github.com/Hjiaky/Unlist/issues/58; the open mailbox question
 - [ ] Feed replies in by re-importing, uploading `.eml` files or a live scan. Note every mis-match and every wrong suggested outcome.
 - [ ] Note how each Organization answered: data sent, nothing held, ID demanded, portal only, refused, silence.
 - [ ] Use at least one reminder, and if it comes to it, look at (do not necessarily lodge) one Complaint draft and its evidence bundle.
-- [ ] If an ID document is demanded, walk the pushback. Check nothing is ever stored.
-- [ ] Look at the statistics and the breach check. Note anything confusing.
+- [ ] If an ID document is demanded, walk the pushback. Check that no ID document ends up in Unlist.
+- [ ] Look at the statistics and the breach list. Note anything confusing.
 
 ## Legal and data checks before the tag
 
 These are open from the build and need a human eye. Each is listed on its GitHub ticket.
 
-- [ ] **Holiday data** in `unlist/cases/data/holidays.json`, written from memory (#42). Most worth checking:
-  - IT 4 October
-  - PL Christmas Eve
-  - IE St Brigid's Day
-  - DK Great Prayer Day
-  - LU Europe Day
-  - CH
-  - the FI and SE eves
-  - NL Good Friday
+- [ ] **Holiday data** in `unlist/cases/data/holidays.json`: compared in December 2026 with the independent Python `holidays` package for all 17 countries, 2024 to 2040, and no entry was wrong or missing. Left to check at the source: the days that only count for legal time limits, which that package does not know (NL 5 May every year; SE Midsummer, Christmas and New Year's Eve).
 - [ ] **Deadline rules marked uncertain** in #42: the late UK ID request, the UK day-of-receipt count, the EU pause and the extension cut-off.
-- [ ] **Template legal statements** in `unlist/cases/mail_templates/LEGAL-CHECK.md`, especially the ones listed as unsure in #43 and the `id_copy_reply` template from #50.
+- [ ] **Template legal statements** in `unlist/cases/mail_templates/LEGAL-CHECK.md`. The GDPR, UK GDPR, DPA 2018 and EDPB references were compared with EUR-Lex, legislation.gov.uk and the Guidelines in December 2026. Left: the ICO quote in the UK ID pushback and the ICO form link (its site refuses automated reading), and the official German text of the EDPB Guidelines.
 - [ ] **Licence of the template texts:** CC0, decided by agent in #43; confirm.
-- [ ] **UK first step:** the s.164A complaint to the Organization is offered only when both the Subject and the Organization are UK (#52); confirm.
+- [ ] **Which law applies:** requests use UK law when the Organization is relevant only in the UK, or when the Subject lives in the UK and the Organization is relevant there or everywhere; the s.164A step and the Information Commission follow from that (#58); confirm.
 - [ ] **Organization List:** decide the 7 borderline Brokers, and confirm the `[S]` contacts (#41).
 - [ ] **Mail provider presets**, all marked unverified, in `unlist/mail/data/mail-providers.json` (#48).
 - [ ] A native German speaker proofreads `docs/guide/de/` and the German templates.
