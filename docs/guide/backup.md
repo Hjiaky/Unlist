@@ -25,7 +25,7 @@ The backup holds the household's data and replies **in readable form** (only pas
 
 Two ways. Both write the same kind of file.
 
-**In the browser.** Open the backup page (`/backup/`, "Backup" in the settings part of the sidebar) and press **Download backup**. Your browser downloads the file. That download is the only copy: Unlist does not keep one.
+**In the browser.** Open the backup page (`/backup/`: "Settings", then "Backup") and press **Download backup**. Your browser downloads the file. That download is the only copy: Unlist does not keep one.
 
 **From the command line.** In the folder with `compose.yaml`:
 

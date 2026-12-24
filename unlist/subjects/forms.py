@@ -77,5 +77,5 @@ class ConsentForm(forms.Form):
     def __init__(self, *args, subject, **kwargs):
         super().__init__(*args, **kwargs)
         self.subject = subject
-        if not subject.is_child:
-            self.fields["given_by"].choices = [(Consent.GivenBy.SUBJECT.value, Consent.GivenBy.SUBJECT.label)]
+        who = Consent.GivenBy.PARENT if subject.is_child else Consent.GivenBy.SUBJECT
+        self.fields["given_by"].choices = [(who.value, who.label)]

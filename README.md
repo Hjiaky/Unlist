@@ -1,6 +1,6 @@
 # Unlist
 
-Unlist is a self-hosted app that helps one household find out which companies hold their personal data, and ask them in writing to show it and delete it. It does this with your own mail and your own rights under the GDPR and the UK GDPR: you import old mail, Unlist finds the senders, drafts the requests, tracks the deadlines and re-checks later. It is a free alternative to paid services such as DeleteMe and Incogni, and it runs on your own computer.
+Unlist is a self-hosted app that helps one household find out which organizations hold their personal data, and ask them in writing to show it and delete it. It does this with your own mail and your own rights under the GDPR and the UK GDPR: you import old mail, Unlist finds the senders, drafts the requests, tracks the deadlines and re-checks later. It is a free alternative to paid services such as DeleteMe and Incogni, and it runs on your own computer.
 
 One person, the **Operator**, runs it for the people in the household, the **Subjects**, with their consent.
 

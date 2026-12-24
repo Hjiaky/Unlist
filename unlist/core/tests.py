@@ -15,6 +15,7 @@ from django.test import TestCase, override_settings
 from unlist import crypto
 from unlist.core import scheduler
 from unlist.core.models import LoginFailure
+from unlist.paths import BASE_DIR
 
 PASSWORD = "a long enough passphrase"
 
@@ -117,7 +118,7 @@ class NothingFromElsewhereTests(TestCase):
         response = self.client.get("/setup/")
         csp = response["Content-Security-Policy"]
         self.assertIn("default-src 'self'", csp)
-        self.assertIn("script-src 'self'", csp)
+        self.assertIn("script-src 'none'", csp)
         self.assertNotIn("unsafe-inline", csp)
         self.assertEqual(response["X-Frame-Options"], "DENY")
         self.assertEqual(response["X-Content-Type-Options"], "nosniff")
@@ -129,10 +130,10 @@ class NothingFromElsewhereTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Cache-Control"], "no-cache")  # checked again on every load, so never stale
 
-    def test_htmx_is_vendored_with_its_licence(self):
-        static = Path(__file__).resolve().parent / "static" / "unlist"
-        self.assertTrue((static / "htmx.min.js").read_text().startswith("/*! htmx 2.0.11 | Zero-Clause BSD"))
-        self.assertIn("Zero-Clause BSD", (static / "htmx.LICENSE.txt").read_text())
+    def test_no_template_loads_a_script(self):
+        templates = list(BASE_DIR.glob("unlist/**/templates/**/*.html"))
+        self.assertGreater(len(templates), 30)
+        self.assertEqual([path.name for path in templates if "<script" in path.read_text(encoding="utf-8")], [])
 
 
 class CryptoTests(TestCase):

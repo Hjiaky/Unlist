@@ -74,7 +74,7 @@ Alles liegt in **einem Ordner** (`./data`): einer SQLite-Datei und einem Ordner 
 **Nie gespeichert werden:**
 
 - **Inhalte von E-Mails** aus der Suche. Der Text wird nur gelesen, um Bestell-Markierungen und Stichwörter zu erkennen, und dann verworfen. (Antworten auf Ihre Anträge werden als Nachweis vollständig gespeichert.)
-- **Ausweisdokumente.**
+- **Ausweisdokumente**, soweit Unlist es beeinflussen kann: Es fragt nie danach. In Dateien hineinsehen kann es nicht; laden Sie also keine Nachricht mit angehängtem Ausweis hoch.
 
 **Verschlüsselung.** Nur Passwörter und Schlüssel sind verschlüsselt (mit einem Schlüssel außerhalb des Datenordners). Alles andere kann jeder lesen, der den Ordner lesen kann. Schützen Sie den Rechner und die Festplatte. Eine [Sicherung](../backup.md) ist genauso sensibel wie die Daten selbst.
 
@@ -87,13 +87,14 @@ Alles liegt in **einem Ordner** (`./data`): einer SQLite-Datei und einem Ordner 
 | Texte an ein Sprachmodell | Nur wenn Sie das [Sprachmodell](../llm.md) einschalten; ein entferntes Modell ist ein nicht freier Dienst |
 | Der Abruf einer Liste | Nur wenn Sie „Update lists“ drücken, für Listen, die Sie per Adresse abonniert haben |
 | Eine Anfrage an Have I Been Pwned | Nur wenn Sie „Update breach list“ drücken (ein nicht freier Dienst) |
+| Der Abruf einer Webseite | Nur wenn Sie „Find privacy contact“ drücken und eine Adresse einfügen (braucht das Sprachmodell) |
 
 Es gibt **keine Telemetrie**, kein Konto bei Unlist und keine automatische Update-Prüfung. Das Projekt erhält nichts von Ihrer Instanz.
 
 ## Grenzen
 
-- **Nur EU und Vereinigtes Königreich.** Unlist ist auf die DSGVO und die UK GDPR ausgerichtet. Es erledigt keine Opt-out-Formulare nach US-Art. Eine Person aus einem anderen Land lässt sich hinzufügen, aber Rechtstexte und Aufsichtsbehörden sind für EU und Vereinigtes Königreich gedacht.
-- **Englische und deutsche Vorlagen.** Für ein Unternehmen, das eine andere Sprache erwartet, verwendet Unlist Englisch; ein Sprachmodell, falls eingerichtet, kann eine Übersetzung zur Prüfung anbieten. Lesen Sie sie, bevor Sie freigeben.
+- **Nur EU und Vereinigtes Königreich.** Unlist ist auf die DSGVO und die UK GDPR ausgerichtet. Es füllt keine Widerspruchsformulare nach US-Art aus. Eine Person aus einem anderen Land lässt sich hinzufügen, zum Beispiel jemand aus der Schweiz, der mit Unternehmen in der EU zu tun hat, aber die Schreiben stützen sich weiter auf die DSGVO. Unlist weist im Fall darauf hin und schreibt nicht an Unternehmen, die nur in der Schweiz tätig sind, weil dort Schweizer Recht gilt.
+- **Englische und deutsche Vorlagen.** Unlist schreibt auf Deutsch, wenn das Unternehmen in Deutschland, Österreich oder Liechtenstein sitzt und die betroffene Person in einem deutschsprachigen Land lebt, oder wenn die Liste Deutsch vorgibt. Alle anderen bekommen Englisch; ein Sprachmodell, falls eingerichtet, kann eine Übersetzung zur Prüfung anbieten. Lesen Sie sie, bevor Sie freigeben.
 - **Fristen verwenden landesweite gesetzliche Feiertage** für 17 Länder (AT, BE, CH, CZ, DE, DK, ES, FI, FR, GB, IE, IT, LU, NL, PL, PT, SE), aber keine regionalen. Sie wurden aus öffentlichem Wissen über das jeweilige Feiertagsrecht zusammengestellt und **sollten anhand eines amtlichen Kalenders geprüft werden**, wenn ein Datum wichtig ist. Für andere Länder werden nur Wochenenden übersprungen. Drei Tage Karenz vor „überfällig“ gleichen viele Lücken aus.
 - **Kontakte können falsch sein.** Die Unternehmenslisten sind Gemeinschaftsdaten. Ein Kontakt, der nur aus dem Netz gesammelt wurde, wird markiert, und Sie bestätigen ihn vor dem ersten Antrag. Ändert eine Aktualisierung den Kontakt eines Unternehmens, bei dem Sie schon einen Fall haben, wartet sie auf Ihre Entscheidung.
 - **Das Recht ändert sich.** Beispiele zum Zeitpunkt des Schreibens: Im Vereinigten Königreich heißt die Datenschutzbehörde jetzt Information Commission (ihre Webseite sagt noch „ICO“), und 2026 sind neue Regeln zum Anhalten der Frist und zur Beschwerde beim Unternehmen in Kraft getreten. In der EU wurde ein Vorschlag („Digital Omnibus“) vorgelegt, missbräuchliche Auskunftsanträge einzuschränken, aber noch nicht beschlossen, und eine neue Verordnung legt ab dem 2. April 2027 fest, was eine grenzüberschreitende Beschwerde enthalten muss, darunter dass der Antrag zuvor an das Unternehmen gerichtet wurde. Unlists Entwürfe sind darauf ausgelegt, aber eine Version kann hinterherhinken.

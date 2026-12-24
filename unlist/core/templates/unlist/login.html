@@ -8,5 +8,5 @@
   <input type="hidden" name="next" value="{{ next }}">
   <button type="submit" class="primary">Log in</button>
 </form>
-<p class="muted">Forgot the password? Run <code>python manage.py changepassword</code> inside the container.</p>
+<p class="muted">Forgot the password? Run <code>docker compose exec --user unlist unlist python manage.py changepassword</code> with your user name at the end, in the folder of <code>compose.yaml</code>.</p>
 {% endblock %}

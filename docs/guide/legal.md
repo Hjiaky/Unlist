@@ -9,7 +9,7 @@ This page says plainly what Unlist is for, what it leaves to you, and what it ke
 - Unlist helps people use their **own** rights under the GDPR (EU) and the UK GDPR: the right of **access** (Article 15), the right to **erasure** (Article 17) and the right to **object** (Article 21).
 - Requests go out **from the person's own email address**, and **each one is approved** by the Operator first.
 - Unlist never sends a threat, never asks for compensation, and never submits a complaint for you.
-- It never stores ID documents.
+- It never asks for ID documents or keeps a place for them.
 - The data stays on your machine. Nothing leaves unless you turn something on.
 
 ## What the law gives a person
@@ -28,7 +28,7 @@ Useful facts that Unlist builds on:
 - **No reasons are needed** for an access request, and it is free of charge.
 - **One month to answer.** The organization may extend this by up to two further months, but only if it says so, with reasons, within the first month.
 - **An organization may ask for proof of identity only if it has reasonable doubt**, and only for what is proportionate. Demanding a copy of an ID document is generally not appropriate, especially when the person writes from an address the organization already knows.
-- **Complaints to the regulator are free** and made by the person themselves.
+- **Complaints to the Supervisory Authority are free** and made by the person themselves.
 
 ## What Unlist does
 
@@ -44,7 +44,7 @@ Useful facts that Unlist builds on:
 - **It is not legal advice and not a law firm.** It cannot tell you whether an organization's refusal is lawful, whether your own use of Unlist is covered by any exception, or what will happen in court.
 - **It does not guarantee results.** Organizations may refuse, for example because a law requires them to keep the data (Art. 17(3)). The European data protection authorities' 2025 review of erasure requests found that the refusals its authorities examined were "overall justified", and noted that some organizations apply exceptions automatically without checking the individual case. A refusal is not always wrong, and it is not always right.
 - **It does not lodge Complaints.** The Subject lodges their own Complaint with their own Supervisory Authority. Unlist writes a draft and shows where to send it.
-- **It never stores ID documents.** If a Subject decides to send one, they attach it from their own device, ideally with unneeded details blacked out. Unlist records only that ID was sent, and when.
+- **It never asks for ID documents or keeps a place for them.** If a Subject decides to send one, they attach it from their own device, ideally with unneeded details blacked out. Unlist records only that ID was sent, and when. It cannot look inside files, though: do not upload a message with an ID document attached, and if an organization sends one back, dismiss that reply, which deletes it.
 - **It never threatens or demands compensation.** The tone is gentle first: a polite request, then a reminder, then a Complaint draft.
 - **It does not monitor the web, scrape sites, or sign anyone up for anything.** It works from mail you give it and lists you give it.
 
@@ -93,12 +93,12 @@ There is **no telemetry**, no account with Unlist, no automatic update check. Th
 
 ## Limits
 
-- **EU and UK only.** Unlist is built around the GDPR and the UK GDPR. It does not do US-style web-form opt-outs. A Subject in another country can be added, but the legal wording and the complaint authorities are for the EU and UK.
-- **English and German templates.** For an organization that expects another language, Unlist uses English; a language model, if you set one up, can offer a translation to review. Read it before you approve it.
+- **EU and UK only.** Unlist is built around the GDPR and the UK GDPR. It does not do US-style web-form opt-outs. A Subject in another country can be added, for example one living in Switzerland who deals with organizations in the EU, but the letters still rest on the GDPR. Unlist says so on the Case, and it writes nothing to an organization that is only relevant in Switzerland, where Swiss law applies instead.
+- **English and German templates.** Unlist writes in German when the organization sits in Germany, Austria or Liechtenstein and the Subject lives in a German-speaking country, or when the list says the organization wants German. Everyone else gets English; a language model, if you set one up, can offer a translation to review. Read it before you approve it.
 - **Deadlines use national public holidays** that ship with Unlist, for 17 countries, and only national ones: AT, BE, CH, CZ, DE, DK, ES, FI, FR, GB, IE, IT, LU, NL, PL, PT, SE. They were written from public knowledge of each country's holiday law and **should be checked** against an official calendar if a date matters. For other countries only weekends are skipped. A 3-day grace before "overdue" covers many gaps.
 - **Contacts may be wrong.** The Organization Lists are community data. A contact that is only scraped is flagged, and you confirm it before the first request. A list update that changes the contact of an organization you already wrote to waits for your decision.
-- **The law moves.** Examples at the time of writing: in the UK, the data protection regulator is now called the Information Commission (its website still says "ICO"), and new statutory rules on stopping the clock and complaining to the organization came into force in 2026. In the EU, a proposal ("Digital Omnibus") to restrict abusive access requests has been put forward but not adopted, and a new regulation will fix what a cross-border complaint must contain from 2 April 2027, including that the request was made to the organization first. Unlist's drafts are built to fit this, but a release can lag behind.
-- **Some points are unsettled.** For example, the EU rule that the clock pauses while an organization waits for identity information is the European Data Protection Board's interpretation, not the text of the GDPR. National rules on representation before a regulator were not checked.
+- **The law moves.** Examples at the time of writing: in the UK, the Supervisory Authority is now called the Information Commission (its website still says "ICO"), and new statutory rules on stopping the clock and complaining to the organization came into force in 2026. In the EU, a proposal ("Digital Omnibus") to restrict abusive access requests has been put forward but not adopted, and a new regulation will fix what a cross-border complaint must contain from 2 April 2027, including that the request was made to the organization first. Unlist's drafts are built to fit this, but a release can lag behind.
+- **Some points are unsettled.** For example, the EU rule that the clock pauses while an organization waits for identity information is the European Data Protection Board's interpretation, not the text of the GDPR. National rules on representation before a Supervisory Authority were not checked.
 
 The research behind Unlist's wording, with every claim traced to its source, is in `docs/research/gdpr-request-requirements.md` in the repository.
 

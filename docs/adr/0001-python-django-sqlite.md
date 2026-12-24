@@ -16,11 +16,11 @@ Three stacks were weighed:
 
 ## Decision
 
-Build Unlist in **Python with Django**, storing state in **one SQLite file**, with pages rendered on the server and a little local JavaScript (htmx), all inside **one container**.
+Build Unlist in **Python with Django**, storing state in **one SQLite file**, with pages rendered on the server, all inside **one container**.
 
 ## Consequences
 
 - Mail handling rests on the Python standard library (`mailbox`, `email`, `imaplib`, `smtplib`), so the core needs no third-party mail code.
-- Dependencies stay few and free: Django (BSD-3-Clause) and htmx (BSD Zero Clause), plus a bundled Public Suffix List snapshot (MPL-2.0). Each new dependency is checked against the AGPL once, when it is added.
+- Dependencies stay few and free: Django (BSD-3-Clause), gunicorn (MIT) and cryptography (Apache-2.0 or BSD-3-Clause), plus a bundled Public Suffix List snapshot (MPL-2.0). Each new dependency is checked against the AGPL once, when it is added.
 - The image is larger than a Go binary would be. Accepted in exchange for fewer dependencies and less hand-written plumbing.
 - Changing language later would mean a rewrite. That is why this record exists.

@@ -13,18 +13,6 @@ from unlist.paths import BASE_DIR
 COPYRIGHT = "Copyright (C) 2026 The Unlist contributors"
 DEFAULT_SOURCE_URL = "https://github.com/Hjiaky/Unlist/tree/v{version}"
 
-# Every script the pages load. The test suite checks that each <script src> of a rendered
-# page is listed here.
-SCRIPTS = [
-    {
-        "path": "unlist/htmx.min.js",
-        "name": "htmx.min.js",
-        "licence": "0BSD",
-        "licence_file": "unlist/htmx.LICENSE.txt",
-        "source": "https://github.com/bigskysoftware/htmx/tree/v2.0.11",
-    },
-]
-
 
 def source_url() -> str:
     """Where the Corresponding Source of this running version can be had (AGPL section 13).
@@ -56,7 +44,3 @@ def licence(request):
 
 def notices(request):
     return _text("THIRD-PARTY-NOTICES")
-
-
-def javascript(request):
-    return render(request, "legal/javascript.html", {"scripts": SCRIPTS})

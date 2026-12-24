@@ -302,6 +302,13 @@ class LoadingTests(TestCase):
         catalogue.store(FIXTURE[:2], source="x", fetched_at=at(2026, 1, 2), bundled=False)
         self.assertEqual(Breach.objects.count(), 2)
 
+    def test_a_restart_keeps_the_list_the_operator_updated(self):
+        catalogue.store(FIXTURE, source=catalogue.SOURCE_URL, fetched_at=at(2026, 12, 24), bundled=False)
+        self.assertIsNone(catalogue.load_bundled())
+        self.assertEqual(Breach.objects.count(), len(FIXTURE))
+        catalogue.store(FIXTURE, source=catalogue.SOURCE_URL, fetched_at=at(2020, 1, 1), bundled=False)
+        self.assertGreater(catalogue.load_bundled(), 1000)  # a release with a newer list replaces it
+
     def test_load_command_makes_no_request(self):
         with mock.patch("urllib.request.urlopen") as urlopen:
             call_command("load_breaches", stdout=io.StringIO())

@@ -9,5 +9,4 @@ urlpatterns = [
     path("", views.about, name="about"),
     path("licence/", views.licence, name="licence"),
     path("notices/", views.notices, name="notices"),
-    path("javascript/", views.javascript, name="javascript"),
 ]

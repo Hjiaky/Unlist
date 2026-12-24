@@ -243,7 +243,7 @@ async function main() {
       await small.goto(base + '/');
     }
     await small.click('.topbar summary');
-    check(await small.isVisible('.topbar .nav >> text=Statistics'), 'the menu opens without JavaScript of our own');
+    check(await small.isVisible('.topbar .nav >> text=Statistics'), 'the menu opens without JavaScript');
     const unique = [...new Set(errors)];
     check(unique.length === 0, `no browser errors${unique.length ? ': ' + unique.join('; ') : ''}`);
   } finally {

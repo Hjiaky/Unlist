@@ -193,7 +193,6 @@ class EveryPageTests(HouseholdMixin, TestCase):
             "legal:about": reverse("legal:about"),
             "legal:licence": reverse("legal:licence"),
             "legal:notices": reverse("legal:notices"),
-            "legal:javascript": reverse("legal:javascript"),
             "backup:overview": reverse("backup:overview"),
         }
 

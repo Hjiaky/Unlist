@@ -603,7 +603,8 @@ The Apache-2.0 alternative is in LICENSE.APACHE of the cryptography distribution
 
 The binary wheel statically links Rust crates and OpenSSL. The installed wheel
 (cryptography 50.0.2) ships only the three licence files above and no list of
-the bundled crates' licences, so none can be reproduced here.
+the bundled crates' licences, so none can be reproduced here. The exact crates are
+in src/rust/Cargo.lock of the source release at https://pypi.org/project/cryptography/.
 
 === cffi (MIT-0) ===
 
@@ -664,25 +665,14 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT 
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-=== htmx (0BSD) ===
+=== Debian system packages (various free licences) ===
 
-htmx 2.0.11, https://htmx.org. Licence: Zero-Clause BSD (0BSD). Served from this
-instance as /static/unlist/htmx.min.js. No notice is required; it is listed so
-that the JavaScript is clearly free (see /about/javascript/).
-
-Zero-Clause BSD
-=============
-
-Permission to use, copy, modify, and/or distribute this software for
-any purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL
-WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
-FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
-DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
-AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
-OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+The container image is built on the official python:3.13-slim image, which holds a
+minimal Debian (https://www.debian.org). Unlist changes none of its packages. The
+licence of each one is in the image, at /usr/share/doc/<package>/copyright; several
+are under the GPL or LGPL. Debian publishes the source of every package version at
+https://sources.debian.org and https://snapshot.debian.org; `dpkg-query -W` inside the
+container lists the versions.
 
 === Python (PSF-2.0) ===
 

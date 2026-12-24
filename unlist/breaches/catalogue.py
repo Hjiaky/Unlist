@@ -90,7 +90,7 @@ def store(records, *, source, fetched_at, bundled):
 
 
 def load_bundled(*, force=False):
-    """Load the bundled snapshot. Local file only. Returns the count, or None when already loaded."""
+    """Load the bundled snapshot. Local file only. Returns the count, or None if it (or a newer one) is there."""
     with open(BUNDLED_FILE, encoding="utf-8") as handle:
         document = json.load(handle)
     fetched_at = datetime.fromisoformat(document["fetched"]).replace(tzinfo=UTC)
@@ -104,6 +104,8 @@ def load_bundled(*, force=False):
         and current.count == Breach.objects.count()
     ):
         return None
+    if not force and current and not current.bundled and current.fetched_at >= fetched_at:
+        return None  # the Operator updated the list; keep it until a release brings a newer one
     return store(document["breaches"], source=document["source"], fetched_at=fetched_at, bundled=True)
 
 

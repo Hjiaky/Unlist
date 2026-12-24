@@ -14,7 +14,6 @@ from django.test import SimpleTestCase, TestCase
 
 import unlist
 from unlist.legal import licence_check
-from unlist.legal.views import SCRIPTS
 from unlist.paths import BASE_DIR
 
 PSL_DIR = BASE_DIR / "unlist" / "mail" / "data"
@@ -23,7 +22,7 @@ PSL_DIR = BASE_DIR / "unlist" / "mail" / "data"
 class AboutTests(TestCase):
     def test_reachable_before_setup_and_without_login(self):
         self.assertFalse(get_user_model().objects.exists())
-        for path in ["/about/", "/about/licence/", "/about/notices/", "/about/javascript/"]:
+        for path in ["/about/", "/about/licence/", "/about/notices/"]:
             self.assertEqual(self.client.get(path).status_code, 200, path)
 
     def test_reachable_without_login_once_the_operator_exists(self):
@@ -37,7 +36,7 @@ class AboutTests(TestCase):
         self.assertIn("WITHOUT ANY WARRANTY", body)
         self.assertIn(unlist.__version__, body)
         self.assertIn(f'href="https://github.com/Hjiaky/Unlist/tree/v{unlist.__version__}"', body)
-        for link in ["/about/licence/", "/about/notices/", "/about/javascript/"]:
+        for link in ["/about/licence/", "/about/notices/"]:
             self.assertIn(f'href="{link}"', body)
         self.assertIn("UNLIST_SOURCE_URL", body)
 
@@ -67,20 +66,6 @@ class AboutTests(TestCase):
             response = self.client.get(path)
             self.assertTrue(response["Content-Type"].startswith("text/plain"), path)
             self.assertIn(marker, response.content.decode())
-
-    def test_javascript_labels_table_lists_htmx(self):
-        body = self.client.get("/about/javascript/").content.decode()
-        self.assertIn('id="jslicense-labels1"', body)
-        self.assertIn("/static/unlist/htmx.min.js", body)
-        self.assertIn("0BSD", body)
-        self.assertIn("https://github.com/bigskysoftware/htmx", body)
-
-    def test_every_script_a_page_loads_is_in_the_table(self):
-        page = self.client.get("/about/").content.decode()
-        sources = re.findall(r'<script[^>]*\ssrc="([^"]+)"', page)
-        self.assertTrue(sources)
-        listed = {"/static/" + script["path"] for script in SCRIPTS}
-        self.assertLessEqual(set(sources), listed)
 
 
 class VersionTests(SimpleTestCase):

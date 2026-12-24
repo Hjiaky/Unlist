@@ -94,7 +94,3 @@ class Consent(models.Model):
 
     def __str__(self):
         return f"Consent of {self.subject} at {self.given_at:%Y-%m-%d}"
-
-    @property
-    def is_active(self):
-        return self.withdrawn_at is None

@@ -19,7 +19,7 @@ There is only ever one Operator. Unlist does not hide one Subject's data from th
 In the sidebar choose "Add a Subject" (the page is at `/subjects/add/`). Enter:
 
 - **Name**, as Organizations know the person.
-- **Country of residence.** It decides which Supervisory Authority (the data protection regulator) a Complaint would go to.
+- **Country of residence.** It decides which law and language Unlist uses, and which Supervisory Authority a Complaint would go to.
 - **An email address.** More can be added later. Unlist matches mail by address.
 - **Year of birth** (optional). Needed only to recognise children.
 - **Who holds parental responsibility** (for a child).
@@ -129,13 +129,13 @@ You can review several drafts at once on one screen listing every recipient.
 
 Replies come back to the Subject's mailbox, not to Unlist. Bring them in:
 
-- **One reply at a time:** on the Case page, upload the reply as an `.eml` file (save the email from your mail program). Do not upload anything with an ID document attached; Unlist does not store those.
+- **One reply at a time:** on the Case page, upload the reply as an `.eml` file (save the email from your mail program). Do not upload anything with an ID document attached: Unlist cannot tell, and would keep it with the Case.
 - **In a later import:** replies found in a new mbox import are matched and offered.
 - **With a live connection:** replies are read and attached automatically.
 
-Unlist matches a reply to a Case, in this order: by the email's reply headers, by the reference code in the subject line (for example `[Ref U-7KQ3]`), or by the sender's authenticated domain if that Organization has exactly one open Case for the Subject. Anything left goes to the **review queue** (`/cases/replies/`), where you assign it to a Case or dismiss it. Only matched mail is kept.
+Unlist matches a reply to a Case, in this order: by the email's reply headers, by the reference code in the subject line (for example `[Ref U-7KQ3]`), or by the sender's authenticated domain if that Organization has exactly one open Case for the Subject. Anything left goes to the **review queue** (`/cases/replies/`), where you assign it to a Case or dismiss it. Everything else is left alone: mail that has nothing to do with a Case is not kept, and what you dismiss is deleted.
 
-Bounces (delivery failure notices) put the Case in "undeliverable" automatically, and the clock never started. Fix the Organization's contact, then prepare the request again. Auto-replies are attached without changing anything.
+Bounces (delivery failure notices) put the Case in "undeliverable" automatically. Fix the Organization's contact, then prepare the email again. If the request itself bounced, its clock never started; if only a reminder or an answer bounced, the request's deadline stays. Auto-replies are attached without changing anything.
 
 For every other reply, Unlist **suggests** what happened, using keyword rules (or a language model if you set one up). **You confirm it.** The outcomes are: it holds nothing, it sent the data (a Listing exists), it confirms removal (with or without a Suppression Record for Brokers), it refused or did only part (you write down the exception it cited), it asked for ID or more details, it asks which data is meant, or it announced an extension.
 
@@ -168,7 +168,7 @@ You can change the interval, or choose "close", for one Case or one Organization
 
 ## Complaints
 
-A Complaint goes to the **Supervisory Authority** (the data protection regulator) of the Subject's country. Unlist offers a draft after a missed deadline plus a reminder, after a refusal, or after repeated ID demands. It never offers one before the request was sent.
+A Complaint goes to the **Supervisory Authority** (the public office that enforces data protection) of the Subject's country, or to the UK's Information Commission if the request was made under UK law. Unlist offers a draft after a missed deadline plus a reminder, after a refusal, or after repeated ID demands. It never offers one before the request was sent.
 
 A Complaint draft contains the Subject's details, the Organization's identity, a dated timeline from the Case, the problem in plain words, what is being asked for, and the earlier contact. You can download the evidence (the sent request with its headers, the reminder, the replies). In the UK, a short complaint to the Organization itself comes first, which the Subject may skip.
 

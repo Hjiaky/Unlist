@@ -299,6 +299,8 @@ class ViewTests(DataDirMixin, TestCase):
         self.client.post(f"/subjects/{adult.pk}/consent/", {"given_by": "parent", "confirm": "on"})
         self.assertFalse(adult.has_active_consent())
         child = make_subject(name="Kid", year_of_birth=born_years_ago(10))
+        self.client.post(f"/subjects/{child.pk}/consent/", {"given_by": "subject", "confirm": "on"})
+        self.assertFalse(child.consents.exists())
         self.client.post(f"/subjects/{child.pk}/consent/", {"given_by": "parent", "confirm": "on"})
         self.assertEqual(child.consents.get().given_by, "parent")
 

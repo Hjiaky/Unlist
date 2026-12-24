@@ -253,5 +253,3 @@ COUNTRIES = (
     ("ZM", "Zambia"),
     ("ZW", "Zimbabwe"),
 )
-
-COUNTRY_CODES = frozenset(code for code, _ in COUNTRIES)

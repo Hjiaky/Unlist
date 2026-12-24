@@ -16,7 +16,7 @@ One Django app per area, all registered in `unlist/settings.py` and mounted in `
 | `unlist.breaches` | `/breaches/` | breach catalogue snapshot and matching |
 | `unlist.stats` | `/statistics/` | statistics dashboard and monthly snapshots |
 | `unlist.llm` | `/llm/` | the optional LLM endpoint and its four jobs |
-| `unlist.legal` | `/about/` | About page, source link, notices, JavaScript licence page |
+| `unlist.legal` | `/about/` | About page, source link, notices |
 | `unlist.backup` | `/backup/` | backup and restore commands and the settings button |
 
 - Each app has `models.py`, `views.py`, `urls.py` (with `app_name`), `templates/<app>/`, `tests.py` (or a `tests/` package) and its own migrations. **Only touch other apps when the ticket requires it.**

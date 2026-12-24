@@ -68,19 +68,6 @@ def parse_override(field, text):
     return value
 
 
-def override_text(field, value):
-    """The form text for an existing value (inverse of parse_override)."""
-    if value is None:
-        return ""
-    if field == merge.DOMAINS or (field in merge.FIELDS and merge.FIELDS[field][1] == "list"):
-        return "\n".join(value)
-    if isinstance(value, bool):
-        return "yes" if value else "no"
-    if isinstance(value, (dict, list)):
-        return json.dumps(value, ensure_ascii=False)
-    return str(value)
-
-
 def set_override(slug, field, value, note=""):
     LocalOverride.objects.update_or_create(organization_slug=slug, field=field, defaults={"value": value, "note": note})
     loading.recompute()

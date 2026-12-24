@@ -24,7 +24,7 @@ python manage.py load_bundled_lists   # bundled Organization Lists; local files 
 python manage.py load_breaches        # bundled Have I Been Pwned breach list (CC BY 4.0); local file only
 
 if [ "$#" -gt 0 ]; then
-  exec "$@"   # e.g. `docker compose run --rm unlist python manage.py changepassword`
+  exec "$@"   # e.g. `docker compose run --rm unlist python manage.py changepassword <name>`
 fi
 
 python manage.py run_scheduler &

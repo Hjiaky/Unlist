@@ -5,7 +5,7 @@
 <p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
 <h1>Breaches at Organizations that know {{ subject.name }}</h1>
 <p class="card">{{ not_a_claim }}</p>
-{% if not catalogue %}<p class="warn">No breach list is loaded. See <a href="{% url 'breaches:index' %}">Breach check</a>.</p>{% endif %}
+{% if not catalogue %}<p class="warn">No breach list is loaded. See <a href="{% url 'breaches:index' %}">Breach list</a>.</p>{% endif %}
 
 {% if rows %}
 <div class="table-wrap">

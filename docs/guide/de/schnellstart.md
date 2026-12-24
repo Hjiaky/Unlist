@@ -37,9 +37,9 @@ Was die Befehle tun:
 | Ordner | Inhalt |
 |---|---|
 | `./data` | Alles, was Unlist weiß: eine SQLite-Datei, die Anhänge und die Sicherungen. Enthält persönliche Daten. |
-| `./key` | Der Schlüssel, der gespeicherte Postfach-Passwörter verschlüsselt. Er liegt bewusst **nicht** in `data`, damit eine Sicherung von `data` den Schlüssel nicht enthält. |
+| `./key` | Der Schlüssel, der gespeicherte Passwörter und Zugangsschlüssel verschlüsselt. Er liegt bewusst **nicht** in `data`, damit eine Sicherung von `data` den Schlüssel nicht enthält. |
 
-Verlieren Sie den Schlüssel, geht nichts anderes verloren: Sie müssen nur Postfach-Passwörter neu eingeben.
+Verlieren Sie den Schlüssel, geht nichts anderes verloren: Sie müssen nur die Postfach-Passwörter und, falls eingerichtet, den Schlüssel für das Sprachmodell neu eingeben.
 
 ## Öffnen
 
