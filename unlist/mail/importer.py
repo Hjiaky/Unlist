@@ -34,6 +34,7 @@ from unlist import paths
 from unlist.mail import psl, scanner
 from unlist.mail.models import Discovery, ImportRun, SeenMessage, UnassignedSender
 from unlist.organizations import lookup, services
+from unlist.subjects.deletion import claim_import_file
 
 log = logging.getLogger("unlist.mail")
 
@@ -343,7 +344,7 @@ def clean_up_stale(now=None):
 def import_mbox(subject, upload, *, mailbox=None, background=None):
     """Import an uploaded mbox for `subject`. Returns the ImportRun, finished unless run in the background."""
     clean_up_stale()
-    path = store_upload(upload)
+    path = claim_import_file(subject, store_upload(upload))
     run = ImportRun.objects.create(
         subject=subject,
         mailbox=mailbox,

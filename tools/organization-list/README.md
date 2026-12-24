@@ -24,7 +24,7 @@ The checkouts are read as data only: JSON is parsed, nothing in them runs, and t
 
 - `organizations.json` (CC0): header (name, licence, credit, homepage, version, date, `schema_version`, source commit) plus one record per line and the obsolete records with their redirects.
 - `jdm-domains.json` (**MIT**, with JustDeleteMe's notice verbatim in its header): JustDeleteMe domains mapped onto official slugs. A separate list because MIT data cannot go into the CC0 list.
-- `supervisory-authorities.json` (CC0): the 57 upstream Supervisory Authority records, unchanged.
+- `supervisory-authorities.json` (CC0): the 57 upstream Supervisory Authority records, unchanged. The bundled copy has newer contacts for CZ, HR, IE, IS, LI, PL and SK, taken from the [EDPB member list](https://www.edpb.europa.eu/about-edpb/about-edpb/members_en) on 2026-12-24; carry them over when you bundle a new build, unless upstream has caught up.
 - copies of `ambiguous-domains.json` and `schema.json`.
 
 It prints a report and exits with status 1, listing every error, when the result is not publishable. Unlist bundles the output in `unlist/organizations/data/`.

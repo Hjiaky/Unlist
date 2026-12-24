@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/hjiaky/unlist-organizations/blob/main/schema.json",
   "title": "Unlist Organization List",
-  "description": "One Organization List file: a header and its records. Schema version 1. Field names follow datenanfragen/data where a field exists there. Validators only need: type, properties, required, additionalProperties, items, enum, pattern, minItems, minLength, uniqueItems, minimum, format (date, uri, email, domain) and local $ref.",
+  "description": "One Organization List file: a header and its records. Schema version 1. Field names follow datenanfragen/data where a field exists there. Validators only need: type, properties, required, additionalProperties, items, enum, pattern, minItems, minLength, uniqueItems, minimum, maximum, format (date, uri, email, domain) and local $ref.",
   "type": "object",
   "required": [
     "header",
@@ -260,6 +260,7 @@
             "null"
           ],
           "minimum": 1,
+          "maximum": 36500,
           "description": "Days between re-checks; null uses Unlist's default."
         },
         "last-checked": {

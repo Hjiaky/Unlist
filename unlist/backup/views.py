@@ -11,17 +11,17 @@ from unlist.backup import service
 @login_required
 @require_GET
 def overview(request):
-    last = service.last_backup()
-    return render(request, "backup/overview.html", {"last_backup": last[0] if last else None})
+    return render(request, "backup/overview.html", {"last_backup": service.last_backup()})
 
 
 @login_required
 @require_POST
 def download(request):
-    """Create a fresh archive (a copy stays in DATA_DIR/backups) and stream it."""
-    archive = service.create_backup()
-    response = FileResponse(
-        open(archive, "rb"), as_attachment=True, filename=archive.name, content_type="application/gzip"
-    )
+    """Create a fresh archive and stream it. No copy stays on the server."""
+    with service.temporary_backup() as archive:
+        # The open file stays readable after the block removes it; closing the response frees the space.
+        response = FileResponse(
+            open(archive, "rb"), as_attachment=True, filename=archive.name, content_type="application/gzip"
+        )
     response["Cache-Control"] = "no-store"
     return response

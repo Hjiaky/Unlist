@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
+import ipaddress
 from datetime import timedelta
 
 from django.conf import settings
@@ -26,12 +27,21 @@ from unlist.subjects.models import Subject
 
 
 def client_address(request) -> str:
-    """The client's address. Behind the Operator's reverse proxy, the last hop it appended."""
+    """The client's address. Behind the Operator's reverse proxy, the last hop it appended.
+
+    The header is believed only from a peer on this machine or a private network, where the proxy
+    is. Someone on that network who reaches Unlist past the proxy can still forge it, so the
+    install guide has the port closed to everyone but the proxy.
+    """
+    peer = request.META.get("REMOTE_ADDR") or "0.0.0.0"
     if settings.BEHIND_PROXY:
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        if forwarded:
-            return forwarded.split(",")[-1].strip()
-    return request.META.get("REMOTE_ADDR", "0.0.0.0")
+        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[-1].strip()
+        try:
+            if not ipaddress.ip_address(peer).is_global:
+                return str(ipaddress.ip_address(forwarded))
+        except ValueError:  # no header, or not an address
+            pass
+    return peer
 
 
 def _recent_failures(address):

@@ -38,7 +38,7 @@ Read it out to the person, or let them read it, and tick the confirmation. The r
 
 **Children** (under 18, by the year of birth): a parent or guardian agrees and you record "a parent". From age 12 the Subject is flagged as needing their own involvement: talk to them, because a child's data rights belong to the child, and the parent acts on their behalf only as long as that is appropriate. Unlist cannot judge that for you.
 
-Consent can be **withdrawn** at any time. Open Cases for that Subject then stop. **Deleting a Subject** erases their Cases, replies, attachments, discovery results, details, consent record and stored credentials, after one confirmation.
+Consent can be **withdrawn** at any time. Open Cases for that Subject then stop. **Deleting a Subject** erases their Cases, replies, attachments, discovery results, details, consent record and stored credentials, after one confirmation. Backups are separate: the delete page names the ones that still contain the Subject and offers to delete those in the `backups` folder.
 
 ## Import mail
 

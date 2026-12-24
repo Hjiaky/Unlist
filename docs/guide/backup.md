@@ -10,12 +10,13 @@ Unlist never reminds you to back up. It only shows the date of the last backup o
 
 - A consistent copy of the SQLite database: Subjects, consent records, Cases, drafts, replies, discoveries, overrides, settings.
 - The `attachments` folder: replies and evidence files.
-- Django's signing secret (`django_secret`).
+- Your own letter templates, if you wrote any (`mail_templates/<language>/<kind>.txt` in the data folder).
 - A `manifest.json` with the Unlist version, the date, and a checksum for every file. Restore checks the checksums.
 
 **Does not contain:**
 
 - **The encryption key.** This is on purpose. A stolen backup then cannot reveal the stored mailbox and language-model passwords. Keep the key in a separate place. See [the key](install.md#the-key).
+- **Login sessions and Django's signing secret.** A stolen backup holds no working login, only a hash of your password. The restored instance makes its own secret, and you log in again with your password.
 - Earlier backups, and temporary import files.
 
 The backup holds the household's data and replies **in readable form** (only passwords are encrypted). Treat it like the data itself.
@@ -24,7 +25,7 @@ The backup holds the household's data and replies **in readable form** (only pas
 
 Two ways. Both write the same kind of file.
 
-**In the browser.** Open the backup page (`/backup/`, "Backup" in the settings part of the sidebar) and press **Download backup**. Your browser downloads the file. A copy also stays in the `backups` folder of the data directory.
+**In the browser.** Open the backup page (`/backup/`, "Backup" in the settings part of the sidebar) and press **Download backup**. Your browser downloads the file. That download is the only copy: Unlist does not keep one.
 
 **From the command line.** In the folder with `compose.yaml`:
 
@@ -34,7 +35,7 @@ docker compose exec --user unlist unlist python manage.py backup
 
 It prints the path of the file inside the container, for example `/data/backups/unlist-backup-20261126-213450.tar.gz`. Because `./data` is mounted at `/data`, that file is on your computer at `./data/backups/unlist-backup-20261126-213450.tar.gz`. The file is readable only by its owner (the container's user), so you may need `sudo` to copy it. To write somewhere else inside the container, add `--output <folder>`.
 
-Why `--user unlist`? Without it, the command runs as root inside the container and may create the `backups` folder owned by root, which the web page's download button then cannot write to.
+Why `--user unlist`? Without it, the command runs as root inside the container and may create the `backups` folder owned by root, which the command cannot write to later as `unlist`.
 
 ## Keep backups safe
 
@@ -43,11 +44,12 @@ The backup file is personal data about several people.
 - **Store it encrypted and private.** For example, an encrypted disk or an encrypted archive (`age`, GnuPG, or a VeraCrypt volume). Do not put it in a shared folder or an unencrypted cloud drive.
 - **Keep the key apart.** Store the key file in a different place from the backups, such as a password manager.
 - **Copy it off the machine.** A backup that sits only in `./data/backups` is lost together with the disk.
-- Delete old backups you no longer need. The `backups` folder grows by one file each time.
+- Delete old backups you no longer need. The backup command adds one file to the `backups` folder each time.
+- **Deleting a Subject does not reach into backups by itself.** The delete page lists the archives in the `backups` folder that still contain the Subject and offers to delete them. Copies you keep elsewhere are yours to delete.
 
 ## Restore into an empty instance
 
-Restore **only works into an empty instance**: no Operator account, no Subject or Case data, no stored attachments. If it finds data, it refuses and writes nothing. That keeps a restore from mixing two households.
+Restore **only works into an empty instance**: no Operator account, no Subject or Case data, no stored attachments, no letter templates of your own. If it finds data, it refuses and writes nothing. That keeps a restore from mixing two households.
 
 You need: the backup file, and (if you want stored passwords to keep working) your saved copy of the key.
 
@@ -67,9 +69,9 @@ You need: the backup file, and (if you want stored passwords to keep working) yo
    docker compose run --rm unlist python manage.py restore /data/backups/unlist-backup-20261126-213450.tar.gz
    ```
 
-   Replace the file name with yours. The command prepares the folders, checks the archive and its checksums, restores the database, attachments and signing secret, brings the database up to date (an archive from an older release has an older schema), and checks that every file is there. At the end, it tells you whether the key fits. The start script runs first, as for every command: it prepares the folders and loads the bundled Organization Lists and breach list, which do not count as data, so the instance still counts as empty.
+   Replace the file name with yours. The command prepares the folders, checks the archive and its checksums, restores the database, attachments and letter templates, brings the database up to date (an archive from an older release has an older schema), and checks that every file is there. At the end, it tells you whether the key fits. The start script runs first, as for every command: it prepares the folders and loads the bundled Organization Lists and breach list, which do not count as data, so the instance still counts as empty.
 
-3. **Start Unlist** (it must be restarted to use the restored signing secret) and sign in with the Operator account from the backup:
+3. **Start Unlist** and sign in with the Operator account from the backup:
 
    ```sh
    docker compose up -d

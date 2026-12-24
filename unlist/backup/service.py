@@ -2,14 +2,17 @@
 # Copyright (C) 2026 The Unlist contributors
 """Backup and restore of an Unlist data directory (spec section 14).
 
-An archive holds exactly: `unlist.sqlite3` (a consistent online copy), `attachments/`,
-`django_secret` and `manifest.json`. The encryption key is never part of it, and nothing
-outside the data directory is ever read.
+An archive holds exactly: `unlist.sqlite3` (a consistent online copy), `attachments/`, the
+Operator's own letter templates (`mail_templates/<lang>/<kind>.txt`) and `manifest.json`. The
+encryption key is never part of it, and nothing outside the data directory is ever read. Login
+sessions and Django's signing secret stay out too, so a stolen archive holds no working login; a
+fresh instance makes its own secret on first start (`unlist.bootstrap`).
 """
 
 import hashlib
 import io
 import json
+import logging
 import os
 import re
 import shutil
@@ -17,16 +20,23 @@ import sqlite3
 import tarfile
 import tempfile
 import tomllib
-from datetime import UTC, datetime
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
 
 from unlist import paths
 
+log = logging.getLogger("unlist.backup")
+
 DB_NAME = "unlist.sqlite3"
-SECRET_NAME = "django_secret"
+SECRET_NAME = "django_secret"  # only in archives of 1.0.0b1 and earlier; ignored on restore
 ATTACHMENTS = "attachments"
+TEMPLATE_RE = re.compile(r"mail_templates/[a-z]{2,3}/[a-z0-9_]+\.txt")  # as unlist.cases.templating looks them up
 BACKUPS = "backups"
 MANIFEST = "manifest.json"
+LAST_BACKUP = "last-backup.txt"  # when the last backup was made, as one line of text
+DOWNLOAD_PREFIX = ".download-"
+STALE_AFTER = timedelta(days=1)  # an unfinished archive this old was cut off by a crash or restart
 ARCHIVE_RE = re.compile(r"^unlist-backup-(\d{8}-\d{6})(?:-(\d+))?\.tar\.gz$")
 
 # Tables that exist in an instance that was only migrated, or that hold no household data.
@@ -45,6 +55,9 @@ BUNDLED_DATA_TABLES = {
     "breaches_breach",
     "breaches_breachcatalogue",
 }
+
+# Emptied in the archived copy: they would let its holder in, or say who tried to log in.
+UNARCHIVED_TABLES = ("django_session", "core_loginfailure")
 
 
 class BackupError(Exception):
@@ -90,7 +103,12 @@ def _copy_database(source: Path, target: Path):
         try:
             src.backup(dst)
             dst.execute("PRAGMA journal_mode=DELETE")  # one self-contained file, no -wal sidecar
+            tables = {name for (name,) in dst.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            for table in UNARCHIVED_TABLES:
+                if table in tables:
+                    dst.execute(f'DELETE FROM "{table}"')
             dst.commit()
+            dst.execute("VACUUM")  # deleted rows, also earlier ones, leave no trace in free pages
         finally:
             dst.close()
     finally:
@@ -121,6 +139,14 @@ def _attachment_files(base: Path):
                 yield full, f"{ATTACHMENTS}/{full.relative_to(base).as_posix()}"
 
 
+def _template_files(root: Path):
+    """The Operator's letter templates below the data directory, as (path, archive name)."""
+    for path in sorted(root.glob("mail_templates/*/*.txt")):
+        name = path.relative_to(root).as_posix()
+        if TEMPLATE_RE.fullmatch(name) and path.is_file() and path.resolve().is_relative_to(root.resolve()):
+            yield path, name
+
+
 def _unique_archive_path(output: Path, now: datetime) -> Path:
     stamp = now.strftime("%Y%m%d-%H%M%S")
     path = output / f"unlist-backup-{stamp}.tar.gz"
@@ -137,6 +163,7 @@ def create_backup(output: Path | None = None, now: datetime | None = None) -> Pa
     if not db.exists():
         raise BackupError(f"No database at {db}: nothing to back up.")
     now = now or datetime.now(UTC)
+    clean_up_stale(now)
     output = Path(output) if output else backups_dir()
     output.mkdir(parents=True, exist_ok=True, mode=0o700)
 
@@ -144,9 +171,8 @@ def create_backup(output: Path | None = None, now: datetime | None = None) -> Pa
         db_copy = Path(tmp) / DB_NAME
         _copy_database(db, db_copy)
         sources: list[tuple[Path, str]] = [(db_copy, DB_NAME)]
-        if (root / SECRET_NAME).is_file():
-            sources.append((root / SECRET_NAME, SECRET_NAME))
         sources.extend(_attachment_files(root / ATTACHMENTS))
+        sources.extend(_template_files(root))
 
         manifest = {
             "unlist_version": unlist_version(),
@@ -176,23 +202,69 @@ def create_backup(output: Path | None = None, now: datetime | None = None) -> Pa
             partial.unlink(missing_ok=True)
             raise
     os.chmod(final, 0o600)
+    (root / LAST_BACKUP).write_text(now.isoformat(timespec="seconds") + "\n", encoding="utf-8")
     return final
 
 
-def last_backup() -> tuple[datetime, Path] | None:
-    """Newest archive in the backups folder, dated by its file name. No table needed."""
+@contextmanager
+def temporary_backup():
+    """An archive that exists only inside the ``with`` block (in the data directory, never the system temp folder)."""
+    with tempfile.TemporaryDirectory(dir=data_dir(), prefix=DOWNLOAD_PREFIX) as folder:
+        yield create_backup(Path(folder))
+
+
+def clean_up_stale(now: datetime | None = None) -> None:
+    """Remove unfinished archives that a crash or restart left behind: each is a full copy of the data."""
+    cutoff = ((now or datetime.now(UTC)) - STALE_AFTER).timestamp()
+    leftovers = [*data_dir().glob(f"{DOWNLOAD_PREFIX}*"), *backups_dir().glob(".backup-*")]
+    leftovers += backups_dir().glob("*.tar.gz.partial")
+    for path in leftovers:
+        try:
+            if path.stat().st_mtime < cutoff:
+                shutil.rmtree(path) if path.is_dir() else path.unlink()
+        except OSError:
+            log.warning("Could not remove the unfinished backup %s", path, exc_info=True)
+
+
+def _archive_date(path: Path) -> datetime:
+    """When an archive was made: by its name, else (renamed files) by its modification time."""
+    match = ARCHIVE_RE.match(path.name)
+    if match:
+        try:
+            return datetime.strptime(match[1], "%Y%m%d-%H%M%S").replace(tzinfo=UTC)
+        except ValueError:
+            pass
+    return datetime.fromtimestamp(path.stat().st_mtime, UTC)
+
+
+def archives_since(moment: datetime) -> list[Path]:
+    """The archives in the backups folder made at or after ``moment``, oldest first."""
     folder = backups_dir()
     if not folder.is_dir():
-        return None
-    found = []
-    for path in folder.iterdir():
-        match = ARCHIVE_RE.match(path.name)
-        if match and path.is_file():
-            found.append((datetime.strptime(match[1], "%Y%m%d-%H%M%S").replace(tzinfo=UTC), int(match[2] or 1), path))
-    if not found:
-        return None
-    when, _, path = max(found, key=lambda item: item[:2])
-    return when, path
+        return []
+    dated = [(_archive_date(path), path) for path in folder.glob("*.tar.gz") if path.is_file()]
+    return [path for when, path in sorted(dated) if when >= moment.replace(microsecond=0)]
+
+
+def delete_archives(archives: list[Path]) -> tuple[list[Path], list[str]]:
+    """Delete these archives. Returns the ones that are still there and one sentence per problem."""
+    kept, problems = [], []
+    for path in archives:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as error:
+            kept.append(path)
+            problems.append(f"The backup {path.name} could not be deleted ({error.strerror}). Delete it by hand.")
+    return kept, problems
+
+
+def last_backup() -> datetime | None:
+    """When the last backup was made (download or command): the marker file, else the newest archive."""
+    try:
+        return datetime.fromisoformat((data_dir() / LAST_BACKUP).read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        archives = archives_since(datetime.min.replace(tzinfo=UTC))  # made before the marker existed
+        return _archive_date(archives[-1]) if archives else None
 
 
 # ---------------------------------------------------------------- restore
@@ -210,7 +282,8 @@ def _safe_name(name: str) -> str:
         or re.match(r"^[A-Za-z]:", name)
     ):
         raise BackupError(f"The archive is unsafe: it contains the path {name!r}.")
-    if not (name in (DB_NAME, SECRET_NAME) or (pure.parts[0] == ATTACHMENTS and len(pure.parts) > 1)):
+    in_attachments = pure.parts[0] == ATTACHMENTS and len(pure.parts) > 1
+    if not (name in (DB_NAME, SECRET_NAME) or in_attachments or TEMPLATE_RE.fullmatch(name)):
         raise BackupError(f"The archive is unsafe: it contains the unexpected path {name!r}.")
     return name
 
@@ -261,7 +334,7 @@ def read_manifest(archive: Path) -> dict:
 def instance_problems(root: Path, db: Path) -> list[str]:
     """Why this instance is not empty. Empty means: no Operator account, no row in any table
     except Django's own bookkeeping (migrations, content types, permissions, sessions), and
-    no file in `attachments/`. Bundled data loaded on every start does not count. A missing
+    no file in `attachments/` and no letter template. Bundled data loaded on every start does not count. A missing
     database file counts as empty."""
     problems = []
     if db.exists():
@@ -279,6 +352,8 @@ def instance_problems(root: Path, db: Path) -> list[str]:
             con.close()
     if any(_attachment_files(root / ATTACHMENTS)):
         problems.append("the attachments folder already holds files")
+    if any(_template_files(root)):
+        problems.append("the mail_templates folder already holds letter templates")
     return problems
 
 
@@ -301,6 +376,8 @@ def restore_backup(archive: Path) -> dict:
         with tarfile.open(archive, "r:gz") as tar:
             for entry in manifest["files"]:
                 name = entry["path"]
+                if name == SECRET_NAME:
+                    continue  # this instance keeps its own signing secret
                 target = staging / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 digest = hashlib.sha256()
@@ -314,14 +391,10 @@ def restore_backup(archive: Path) -> dict:
         for sidecar in (db, Path(f"{db}-wal"), Path(f"{db}-shm")):
             sidecar.unlink(missing_ok=True)
         os.replace(staging / DB_NAME, db)
-        if (staging / SECRET_NAME).exists():
-            os.replace(staging / SECRET_NAME, root / SECRET_NAME)
-            os.chmod(root / SECRET_NAME, 0o600)
-        if (staging / ATTACHMENTS).exists():
-            for src, name in _attachment_files(staging / ATTACHMENTS):
-                dest = root / name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                os.replace(src, dest)
+        for src, name in [*_attachment_files(staging / ATTACHMENTS), *_template_files(staging)]:
+            dest = root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src, dest)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     (root / ATTACHMENTS).mkdir(exist_ok=True)
@@ -334,6 +407,8 @@ def check_restored(manifest: dict) -> list[str]:
     root = data_dir()
     problems = []
     for entry in manifest["files"]:
+        if entry["path"] == SECRET_NAME:
+            continue
         path = root / entry["path"]
         if not path.is_file():
             problems.append(f"{entry['path']} is missing after restore.")
