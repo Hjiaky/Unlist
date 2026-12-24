@@ -41,7 +41,7 @@ class Command(BaseCommand):
             self.stderr.write(f"Problem: {problem}")
 
         self.report_key()
-        self.stdout.write("Restart Unlist so it picks up the restored signing secret.")
+        self.stdout.write("Restart Unlist, then log in with the Operator account from the backup.")
         if problems:
             raise CommandError("The restore finished, but the checks above found problems.")
 

@@ -15,7 +15,8 @@
   <form method="post" action="{% url 'backup:download' %}">{% csrf_token %}
     <button type="submit" class="primary">Download backup</button>
   </form>
-  <p class="muted">A copy is also kept in the <code>backups</code> folder of the data directory.</p>
+  <p class="muted">The download is the only copy: Unlist does not keep one. The command <code>python manage.py backup</code>
+    writes archives to the <code>backups</code> folder of the data directory instead.</p>
 </section>
 
 <section class="card">

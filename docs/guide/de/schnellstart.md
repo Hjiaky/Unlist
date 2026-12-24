@@ -66,7 +66,7 @@ Alles Weitere steht in der [Anleitung „First run“](../first-run.md) (englisc
 
 ## Sicherung
 
-Machen Sie vor jedem Update eine Sicherung: Seite „Backup“ im Programm, Knopf „Download backup“. Die Sicherung enthält die Daten des Haushalts, aber **nicht** den Schlüssel. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
+Machen Sie vor jedem Update eine Sicherung: Seite „Backup“ im Programm, Knopf „Download backup“. Die Sicherung enthält die Daten des Haushalts und Ihre eigenen Briefvorlagen (Ordner `mail_templates` in `data`), aber **nicht** den Schlüssel. Der Download ist die einzige Kopie; Unlist behält keine. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
 
 ## Aktualisieren
 
