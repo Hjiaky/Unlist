@@ -112,7 +112,7 @@ class NothingFromElsewhereTests(TestCase):
         with override_settings(STATIC_ROOT=Path(__file__).resolve().parent / "static"):
             response = self.client.get("/static/unlist/unlist.css")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("max-age", response["Cache-Control"])
+        self.assertEqual(response["Cache-Control"], "no-cache")  # checked again on every load, so never stale
 
     def test_htmx_is_vendored_with_its_licence(self):
         static = Path(__file__).resolve().parent / "static" / "unlist"
