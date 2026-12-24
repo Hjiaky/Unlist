@@ -19,7 +19,7 @@ cd Unlist
 docker compose up -d --build
 ```
 
-Open <http://localhost:8000>. The first page asks you to create the Operator account. Continue with [first run](first-run.md).
+Open <http://localhost:8000> right away. The first page asks you to create the Operator account, and whoever on your network opens it first gets it. If someone was there before you, run `docker compose down`, delete the `data` folder and start again. Continue with [first run](first-run.md).
 
 ## The compose file, line by line
 
@@ -51,7 +51,7 @@ Both are created on the first start, next to `compose.yaml`.
 
 | Folder | What is in it | Back it up? |
 |---|---|---|
-| `./data` | The SQLite database `unlist.sqlite3`, the stored attachments (replies and evidence), Django's signing secret, and the `backups` folder | Yes, see [backup](backup.md). It holds personal data, so keep it private. |
+| `./data` | The SQLite database `unlist.sqlite3`, the stored attachments (replies and evidence), Django's signing secret, and the `backups` folder (archives made with the backup command). Only the container's user (UID 1000) can open the folder; your own user may need `sudo` | Yes, see [backup](backup.md). It holds personal data, so keep it private. |
 | `./key` | `unlist.key`, the key that encrypts stored mailbox passwords and the language-model key | Yes, but **separately** from `./data` |
 
 ### The key
@@ -104,18 +104,20 @@ If you want to reach Unlist over the internet or want encryption on your own net
      - "127.0.0.1:8000:8000"
    ```
 
+   If the proxy runs on another machine, let only that machine reach port 8000 (a firewall rule, or a private network between the two). Behind a proxy, Unlist takes the client's address for the login limit from the proxy's `X-Forwarded-For` header, so anyone on your network who can reach port 8000 directly could get around that limit.
+
 3. Restart: `docker compose up -d`.
 
 With `UNLIST_PUBLIC_ORIGIN` set, Unlist:
 
 - accepts requests only for that host name (and `localhost` / `127.0.0.1`),
-- trusts the `X-Forwarded-Proto` header from the proxy,
+- trusts the `X-Forwarded-Proto` header from the proxy, and the last address in `X-Forwarded-For` when the proxy itself has a private address,
 - marks cookies as secure (browsers send them only over HTTPS), and
 - sends an HTTP Strict Transport Security header for one year.
 
 So: **the proxy must pass the original `Host` header and set `X-Forwarded-Proto: https`**, and after you set the option, signing in at `http://<ip>:8000` no longer works. Use the HTTPS address. (On the same machine, `http://localhost:8000` is still accepted as a host, but secure cookies mean the login may not stick over plain HTTP in some browsers.)
 
-Two more points for the proxy: a mail export upload can be many gigabytes, so do not limit the request body size, and Unlist allows a slow request up to 10 minutes.
+Two more points for the proxy: a mail export upload can be many gigabytes, so do not limit the request body size, and a few requests can take minutes, so allow a slow answer (10 minutes in the example below).
 
 ### Caddy
 

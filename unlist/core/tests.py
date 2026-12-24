@@ -74,6 +74,20 @@ class LoginTests(TestCase):
         ok = self.client.post("/login/", {"username": "operator", "password": PASSWORD}, REMOTE_ADDR="10.0.0.8")
         self.assertEqual(ok.status_code, 302)
 
+    @override_settings(LOGIN_MAX_FAILURES=3, BEHIND_PROXY=True)
+    def test_the_forwarded_address_counts_only_from_a_private_peer(self):
+        def attempt(peer, forwarded):
+            data = {"username": "operator", "password": "x"}
+            response = self.client.post("/login/", data, REMOTE_ADDR=peer, HTTP_X_FORWARDED_FOR=forwarded)
+            return response.status_code
+
+        # Straight from the internet, past the proxy: a new forged address each time does not help.
+        self.assertEqual([attempt("8.8.8.8", f"203.0.113.{n}") for n in range(4)], [200, 200, 200, 429])
+        # Through the proxy, each client counts for itself, by the entry the proxy appended.
+        self.assertEqual([attempt("172.18.0.1", f"1.2.3.{n}, 9.9.9.9") for n in range(4)], [200, 200, 200, 429])
+        self.assertEqual(attempt("172.18.0.1", "9.9.9.10"), 200)
+        self.assertEqual(attempt("172.18.0.1", "not an address"), 200)
+
     def test_success_clears_failures(self):
         self.client.post("/login/", {"username": "operator", "password": "x"})
         self.client.post("/login/", {"username": "operator", "password": PASSWORD})
