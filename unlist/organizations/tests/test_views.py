@@ -88,8 +88,9 @@ class ViewTests(TestCase):
         fetch.assert_not_called()
 
     def test_pending_change_side_by_side_and_accept(self):
-        hooks.has_case.append(lambda slug: True)
-        self.addCleanup(hooks.has_case.clear)
+        patcher = mock.patch.object(hooks, "has_case", [lambda slug: True])
+        patcher.start()
+        self.addCleanup(patcher.stop)
         loading.apply_list_document(self.high, document([{**ACME, "email": "new@acme.example"}], name="High"))
         loading.recompute()
         change = PendingContactChange.objects.get()

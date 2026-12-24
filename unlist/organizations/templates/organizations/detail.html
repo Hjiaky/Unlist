@@ -10,7 +10,7 @@
 </div>
 <p class="muted">Slug <code>{{ organization.slug }}</code>{% if organization.aliases %}, also known as {% for alias in organization.aliases %}<code>{{ alias }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
 {% if organization.obsolete %}<p class="card warn">This record is obsolete and has no successor.</p>{% endif %}
-{% if not organization.listed %}<p class="card warn">No subscribed list has this Organization any more. It is kept because a Case refers to it.</p>{% endif %}
+{% if not organization.listed %}<p class="card warn">No subscribed list has this Organization any more. It is kept because a Case or a discovery refers to it.</p>{% endif %}
 {% if organization.is_stub %}<p class="card">A local stub: no list knows this Organization. Add a contact below; nothing is sent until there is one.</p>
 {% elif not organization.contact_confirmed %}<p class="card warn">This record is {{ organization.quality }}. Confirm the contact (add it as a local override) before the first request.</p>{% endif %}
 {% if pending %}<p class="card warn">A list update changes this Organization's contact. <a href="{% url 'organizations:pending' %}">Review it</a>.</p>{% endif %}
