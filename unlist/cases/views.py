@@ -474,6 +474,8 @@ def reply_assign(request, pk):
 UPLOAD_REASONS = {
     "own": "Not taken in: it was sent from the Subject's own address. Only the Organization's replies are kept.",
     "duplicate": "Not taken in: this message was taken in before.",
+    "no_consent": "Not taken in: the Subject has no active consent. Record it on the Subject's page first.",
+    "superseded": "Not taken in: this bounce is about an earlier email. The one sent after it is what counts.",
 }
 
 
