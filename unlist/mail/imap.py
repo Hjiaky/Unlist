@@ -428,13 +428,16 @@ def scan_connection(connection, *, run=None, now=None):
     except (OSError, imaplib.IMAP4.error) as error:
         problem = network_problem(error, "IMAP", host, port)
     except Exception as error:
-        log.exception("IMAP scan of %s failed", mailbox)
+        if ImportRun.objects.filter(pk=run.pk).exists():
+            log.exception("IMAP scan of %s failed", mailbox)
         problem = f"The scan stopped: {error.__class__.__name__}: {error}"
     else:
         connection.last_scan_at = timezone.now()
         connection.last_error = ""
         connection.save(update_fields=["last_scan_at", "last_error"])
         return run
+    if not ImportRun.objects.filter(pk=run.pk).exists():
+        return run  # the Subject was deleted during the scan
     run.failure = problem[:2000]
     run.save(update_fields=["failure"])
     connection.record_error(problem)

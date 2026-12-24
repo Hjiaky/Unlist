@@ -85,7 +85,7 @@ def chat(settings, messages: list[dict], *, timeout: float = TIMEOUT) -> str:
         raise LlmError("The LLM's answer is too large.")
     try:
         content = json.loads(body.decode("utf-8", errors="replace"))["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError) as error:
+    except (ValueError, KeyError, IndexError, TypeError, RecursionError) as error:
         raise LlmError("The LLM's answer is not in the OpenAI chat format.") from error
     if not isinstance(content, str):
         raise LlmError("The LLM's answer has no text.")
@@ -101,6 +101,8 @@ def parse_json_object(text: str) -> dict:
         except ValueError:
             start = text.find("{", start + 1)
             continue
+        except RecursionError as error:
+            raise LlmError("The LLM's answer is nested too deeply.") from error
         if isinstance(found, dict):
             return found
         start = text.find("{", start + 1)

@@ -24,6 +24,8 @@ from unlist.organizations import lookup
 from unlist.organizations import services as organization_services
 from unlist.organizations.models import Domain, LocalOverride, Organization
 from unlist.subjects.consent import ConsentRequired, withdraw_consent
+from unlist.subjects.deletion import delete_subject
+from unlist.subjects.models import Subject
 
 LATER_ORDER = b"""From 1789000000000000011@xxx Wed Oct 01 09:00:00 +0000 2025
 Authentication-Results: mx.google.com; dkim=pass header.i=@bigshop.de; dmarc=pass header.from=bigshop.de
@@ -192,6 +194,20 @@ class ImportTests(DataDirMixin, TestCase):
         self.assertIn("no active consent", run.failure)
         self.assertFalse(Discovery.objects.exists())
         self.assertFalse(SeenMessage.objects.exists())
+
+    def test_deleting_the_subject_during_an_import_ends_it_quietly(self):
+        def messages(box):
+            yield from mailbox.mbox(FIXTURES / "discovery.mbox", create=False)
+            delete_subject(Subject.objects.get(pk=self.subject.pk))
+
+        with mock.patch.object(importer, "_messages", messages), self.assertNoLogs("unlist.mail", "WARNING"):
+            run = importer.start_run(self.subject)
+            path = importer.store_upload(fixture_upload())
+            importer.scan_mbox_file(run, path)
+        self.assertFalse(ImportRun.objects.exists())
+        self.assertFalse(Discovery.objects.exists())
+        self.assertFalse(SeenMessage.objects.exists())
+        self.assertEqual(self.leftover_files(), [])
 
     def test_one_import_at_a_time(self):
         running = importer.start_run(self.subject)

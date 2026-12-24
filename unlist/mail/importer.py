@@ -39,6 +39,7 @@ from unlist.mail import psl, scanner
 from unlist.mail.models import Discovery, ImportRun, SeenMessage, UnassignedSender
 from unlist.organizations import lookup, services
 from unlist.subjects.consent import ConsentRequired, require_consent
+from unlist.subjects.deletion import claim_import_file
 
 log = logging.getLogger("unlist.mail")
 
@@ -356,20 +357,24 @@ def scan_mbox_file(run, path):
         finally:
             box.close()
     except Exception as error:
+        if not ImportRun.objects.filter(pk=run.pk).exists():
+            log.info("mbox import %s ended: its Subject was deleted", run.pk)
+            return
         if isinstance(error, ConsentRequired):
             run.failure = str(error)
         else:
             log.exception("mbox import %s failed", run.pk)
             run.failure = f"The import stopped: {error.__class__.__name__}: {error}"[:2000]
-        ImportRun.objects.filter(pk=run.pk).update(failure=run.failure)  # nothing, if the Subject was deleted
+        ImportRun.objects.filter(pk=run.pk).update(failure=run.failure)
     finally:
         Path(path).unlink(missing_ok=True)
 
 
 def _scan_in_thread(run_pk, path):
     try:
-        run = ImportRun.objects.select_related("subject").get(pk=run_pk)
-        scan_mbox_file(run, path)
+        run = ImportRun.objects.select_related("subject").filter(pk=run_pk).first()
+        if run is not None:  # else its Subject was deleted meanwhile
+            scan_mbox_file(run, path)
     finally:
         Path(path).unlink(missing_ok=True)
         connections.close_all()
@@ -411,7 +416,7 @@ def import_mbox(subject, upload, *, mailbox=None, background=None):
         filename=os.path.basename(getattr(upload, "name", "") or "")[:255],
     )
     try:
-        path = store_upload(upload)
+        path = claim_import_file(subject, store_upload(upload))
     except BaseException as error:
         run.failure = f"The upload could not be stored: {error}"[:2000]
         run.save(update_fields=["failure"])

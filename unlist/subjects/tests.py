@@ -1,10 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
+import email
+import os
+import subprocess
+import sys
+import tempfile
+from unittest import mock
+
 from django.apps import apps
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.db import DatabaseError
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
+from unlist.mail import importer
+from unlist.mail.tests.helpers import DataDirMixin, fixture_upload
+from unlist.paths import BASE_DIR
 from unlist.subjects import consent as consent_module
 from unlist.subjects import deletion
 from unlist.subjects.consent import ConsentRequired, record_consent, require_consent, withdraw_consent
@@ -131,9 +142,88 @@ class DeletionTests(TestCase):
         self.assertEqual(seen, [True])
         self.assertFalse(Subject.objects.exists())
 
+    def test_after_delete_steps_run_last_and_their_problems_are_returned(self):
+        subject = make_subject()
 
-class ViewTests(TestCase):
+        def hook(s):
+            return lambda: ["gone" if not Subject.objects.exists() else "still there"]
+
+        def broken(s):
+            def step():
+                raise OSError("disk trouble")
+
+            return step
+
+        with mock.patch.object(deletion, "before_delete", [broken, hook]), self.assertLogs("unlist.subjects", "ERROR"):
+            problems = delete_subject(subject)
+        self.assertEqual(len(problems), 2)
+        self.assertIn("disk trouble", problems[0])
+        self.assertEqual(problems[1], "gone")
+
+
+class DeletionDuringImportTests(DataDirMixin, TestCase):
+    def test_a_running_import_stops_and_its_file_is_removed(self):
+        subject, other = make_subject(), make_subject(name="Bo")
+        waiting = []
+
+        def capture(run, path):  # the import has stored the file and is about to scan it
+            waiting.append((run, path))
+
+        with mock.patch.object(importer, "scan_mbox_file", capture):
+            for each in (subject, other):
+                record_consent(each, "subject")
+                importer.import_mbox(each, fixture_upload(), background=False)
+        (run, path), (_, kept) = waiting
+        in_the_thread = Subject.objects.get(pk=subject.pk)
+        with open(path, "rb", buffering=0) as reading:
+            reading.readline()
+            self.assertEqual(delete_subject(subject), [])
+            self.assertEqual(reading.read(), b"")  # emptied under the import that reads it
+        self.assertFalse(path.exists())
+        self.assertGreater(kept.stat().st_size, 0)
+        # The import finds the consent or its run gone and stops, whatever it still had in memory.
+        message = email.message_from_string("From: a@example.org\n\nhi")
+        read = []
+
+        def endless():
+            while len(read) < 100:
+                read.append(1)
+                yield message
+
+        with mock.patch.object(importer, "PROGRESS_EVERY", 3), self.assertRaises((ConsentRequired, DatabaseError)):
+            importer.scan_messages(in_the_thread, endless(), run=run)
+        self.assertLessEqual(len(read), 3)
+
+
+class DeletionOnDiskTests(SimpleTestCase):
+    def test_no_trace_stays_in_the_database_files(self):
+        # Django's test database is in memory, so use a real file with the app's own PRAGMAs.
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "UNLIST_TESTING": "1", "UNLIST_DATA_DIR": tmp, "UNLIST_KEY_FILE": f"{tmp}/key"}
+            code = (
+                "import django; django.setup()\n"
+                "from django.core.management import call_command\n"
+                "call_command('migrate', verbosity=0)\n"
+                "from unlist.subjects.deletion import delete_subject\n"
+                "from unlist.subjects.models import Subject\n"
+                "s = Subject.objects.create(name='Zelda Quillfeather', country='DE')\n"
+                "for n in range(200): s.details.create(kind='other', value=f'Quillfeather {n}')\n"
+                "assert delete_subject(s) == []\n"
+                "from pathlib import Path\n"
+                f"files = list(Path({tmp!r}).glob('unlist.sqlite3*'))\n"
+                "print(len(files), sum(p.read_bytes().count(b'Quillfeather') for p in files))\n"
+            )
+            env["DJANGO_SETTINGS_MODULE"] = "unlist.settings"
+            done = subprocess.run([sys.executable, "-c", code], cwd=BASE_DIR, env=env, capture_output=True, text=True)
+        self.assertEqual(done.stderr, "")
+        files, found = map(int, done.stdout.split())
+        self.assertGreater(files, 1)  # the -wal file is there, emptied
+        self.assertEqual(found, 0)
+
+
+class ViewTests(DataDirMixin, TestCase):
     def setUp(self):
+        super().setUp()
         get_user_model().objects.create_user("operator", password=PASSWORD)
 
     def login(self):
@@ -242,6 +332,31 @@ class ViewTests(TestCase):
         self.assertTrue(Subject.objects.exists())
         self.client.post(f"/subjects/{subject.pk}/delete/")
         self.assertFalse(Subject.objects.exists())
+
+    def test_delete_names_the_backups_that_hold_the_subject_and_deletes_them_when_asked(self):
+        self.login()
+        backups = self.data_dir / "backups"
+        backups.mkdir()
+        before, after = (
+            backups / "unlist-backup-20200101-000000.tar.gz",
+            backups / "unlist-backup-20990101-000000.tar.gz",
+        )
+        for path in (before, after):
+            path.write_bytes(b"x")
+        subject = make_subject()
+        page = self.client.get(f"/subjects/{subject.pk}/delete/")
+        self.assertContains(page, after.name)
+        self.assertNotContains(page, before.name)
+        self.assertContains(page, "downloaded or copied elsewhere")
+
+        response = self.client.post(f"/subjects/{subject.pk}/delete/", follow=True)
+        self.assertContains(response, f"Backups that still contain Ada: {after.name}")
+        self.assertTrue(after.exists())
+
+        subject = make_subject()
+        response = self.client.post(f"/subjects/{subject.pk}/delete/", {"delete_backups": "yes"}, follow=True)
+        self.assertNotContains(response, "still contain")
+        self.assertEqual(list(backups.iterdir()), [before])
 
     def test_detail_of_unknown_subject_is_404(self):
         self.login()

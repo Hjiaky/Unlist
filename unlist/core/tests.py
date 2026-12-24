@@ -9,6 +9,7 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase, override_settings
 
 from unlist import crypto
@@ -74,6 +75,20 @@ class LoginTests(TestCase):
         ok = self.client.post("/login/", {"username": "operator", "password": PASSWORD}, REMOTE_ADDR="10.0.0.8")
         self.assertEqual(ok.status_code, 302)
 
+    @override_settings(LOGIN_MAX_FAILURES=3, BEHIND_PROXY=True)
+    def test_the_forwarded_address_counts_only_from_a_private_peer(self):
+        def attempt(peer, forwarded):
+            data = {"username": "operator", "password": "x"}
+            response = self.client.post("/login/", data, REMOTE_ADDR=peer, HTTP_X_FORWARDED_FOR=forwarded)
+            return response.status_code
+
+        # Straight from the internet, past the proxy: a new forged address each time does not help.
+        self.assertEqual([attempt("8.8.8.8", f"203.0.113.{n}") for n in range(4)], [200, 200, 200, 429])
+        # Through the proxy, each client counts for itself, by the entry the proxy appended.
+        self.assertEqual([attempt("172.18.0.1", f"1.2.3.{n}, 9.9.9.9") for n in range(4)], [200, 200, 200, 429])
+        self.assertEqual(attempt("172.18.0.1", "9.9.9.10"), 200)
+        self.assertEqual(attempt("172.18.0.1", "not an address"), 200)
+
     def test_success_clears_failures(self):
         self.client.post("/login/", {"username": "operator", "password": "x"})
         self.client.post("/login/", {"username": "operator", "password": PASSWORD})
@@ -112,7 +127,7 @@ class NothingFromElsewhereTests(TestCase):
         with override_settings(STATIC_ROOT=Path(__file__).resolve().parent / "static"):
             response = self.client.get("/static/unlist/unlist.css")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("max-age", response["Cache-Control"])
+        self.assertEqual(response["Cache-Control"], "no-cache")  # checked again on every load, so never stale
 
     def test_htmx_is_vendored_with_its_licence(self):
         static = Path(__file__).resolve().parent / "static" / "unlist"
@@ -170,6 +185,13 @@ class BootstrapTests(TestCase):
             self.assertEqual(key.read_text(), first_key)
             self.assertFalse(str(key).startswith(str(data)))
             self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(data.stat().st_mode & 0o777, 0o700)
+
+
+class DatabaseTests(TestCase):
+    def test_deleted_rows_are_overwritten(self):
+        with connection.cursor() as cursor:
+            self.assertEqual(cursor.execute("PRAGMA secure_delete").fetchone()[0], 1)
 
 
 class SchedulerTests(TestCase):

@@ -43,7 +43,9 @@ Verlieren Sie den Schlüssel, geht nichts anderes verloren: Sie müssen nur Post
 
 ## Öffnen
 
-Öffnen Sie <http://localhost:8000>. Von einem anderen Gerät im selben Netz: `http://<Name oder IP-Adresse des Rechners>:8000`.
+Öffnen Sie <http://localhost:8000> und legen Sie gleich nach dem Start das Betreiber-Konto an: Wer die Seite in Ihrem Netz zuerst aufruft, bekommt es. War jemand schneller, stoppen Sie Unlist (`docker compose down`), löschen den Ordner `data` und starten neu.
+
+Von einem anderen Gerät im selben Netz: `http://<Name oder IP-Adresse des Rechners>:8000`.
 
 Diese Verbindung ist **unverschlüsselt (HTTP)**. Das ist in einem vertrauenswürdigen Heimnetz vertretbar, aber nicht über das Internet. Für den Zugriff von außen brauchen Sie einen eigenen HTTPS-Reverse-Proxy (siehe [Installation, englisch](../install.md#behind-your-own-https-reverse-proxy)). Leiten Sie Port 8000 nicht am Router weiter.
 
@@ -66,7 +68,7 @@ Alles Weitere steht in der [Anleitung „First run“](../first-run.md) (englisc
 
 ## Sicherung
 
-Machen Sie vor jedem Update eine Sicherung: Seite „Backup“ im Programm, Knopf „Download backup“. Die Sicherung enthält die Daten des Haushalts, aber **nicht** den Schlüssel. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
+Machen Sie vor jedem Update eine Sicherung: Seite „Backup“ im Programm, Knopf „Download backup“. Die Sicherung enthält die Daten des Haushalts und Ihre eigenen Briefvorlagen (Ordner `mail_templates` in `data`), aber **nicht** den Schlüssel. Der Download ist die einzige Kopie; Unlist behält keine. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
 
 ## Aktualisieren
 

@@ -129,6 +129,8 @@ def validate(value, schema, root=None, path="$"):
     if "enum" in schema and value not in schema["enum"]:
         errors.append(f"{path}: {value!r} is not one of {schema['enum']}")
     if isinstance(value, str):
+        if any("\ud800" <= char <= "\udfff" for char in value):  # cannot be stored as text
+            return [f"{path}: contains an invalid character"]
         if len(value) < schema.get("minLength", 0):
             errors.append(f"{path}: too short")
         if "pattern" in schema and not re.search(schema["pattern"], value):
@@ -137,6 +139,8 @@ def validate(value, schema, root=None, path="$"):
             errors.append(f"{path}: {value!r} is not a valid {schema['format']}")
     if _type_ok(value, "number") and "minimum" in schema and value < schema["minimum"]:
         errors.append(f"{path}: {value!r} is below {schema['minimum']}")
+    if _type_ok(value, "number") and "maximum" in schema and value > schema["maximum"]:
+        errors.append(f"{path}: larger than {schema['maximum']}")
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
             errors.append(f"{path}: needs at least {schema['minItems']} items")

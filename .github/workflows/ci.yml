@@ -59,7 +59,8 @@ jobs:
           docker logs unlist
           curl -sf http://localhost:8000/setup/ | grep -q "Create the Operator account"
           test -s key/unlist.key
-          test ! -e data/unlist.key
+          sudo test -s data/unlist.sqlite3   # sudo: the data folder is private to the container's user
+          sudo test ! -e data/unlist.key
       - name: Base image licences (spec section 15, item 9)
         run: |
           # Every system package in the image, with its source package and whether its
