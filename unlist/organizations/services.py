@@ -182,8 +182,7 @@ def add_list(url):
     """Subscribe to a list by URL (lowest priority) and fetch it once, as the Operator asked."""
     position = (OrganizationList.objects.aggregate(top=Max("position"))["top"] or 0) + 1
     organization_list = OrganizationList.objects.create(name=url[:200], url=url, position=position)
-    if loading.update_list(organization_list):
-        loading.recompute()
+    loading.update_list(organization_list)
     return organization_list
 
 

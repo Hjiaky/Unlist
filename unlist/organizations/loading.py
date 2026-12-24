@@ -385,11 +385,19 @@ def fetch_url(url):
 
 
 def update_list(organization_list):
-    """Fetch and load one subscribed list. Errors are stored on the list; the previous version stays."""
+    """Fetch, load and merge one subscribed list. Errors are stored on the list; the previous version stays.
+
+    Loading and merging succeed or fail together, so a list whose records cannot be merged never
+    stays behind to break every later recompute.
+    """
     try:
         document = json.loads(fetch_url(organization_list.url))
-        apply_list_document(organization_list, document)
-    except (OSError, ValueError, ListError) as error:
+        with transaction.atomic():
+            apply_list_document(organization_list, document)
+            recompute()
+    except Exception as error:  # the list is someone else's file: whatever it breaks, keep the previous version
+        if not isinstance(error, (OSError, ValueError, ListError)):
+            log.exception("Could not load the list %s", organization_list.url)
         organization_list.last_error = f"{timezone.now():%Y-%m-%d %H:%M}: {error}"
         organization_list.save(update_fields=["last_error"])
         return False
@@ -397,12 +405,11 @@ def update_list(organization_list):
 
 
 def update_lists():
-    """The "Update lists" button: fetch every enabled subscribed list, then recompute once.
+    """The "Update lists" button: fetch, load and merge every enabled subscribed list.
 
     Bundled lists are not fetched; they change only with a new Unlist release.
     """
     results = {}
     for organization_list in OrganizationList.objects.filter(enabled=True, bundled=False).exclude(url=""):
         results[organization_list.pk] = update_list(organization_list)
-    recompute()
     return results

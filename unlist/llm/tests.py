@@ -326,6 +326,10 @@ class ClientTests(KeyMixin, TestCase):
         with self.assertRaises(client.LlmError):
             client.parse_json_object("no json here")
 
+    def test_a_deeply_nested_answer_is_an_llm_error(self):
+        with self.assertRaises(client.LlmError):
+            client.parse_json_object('{"a":' + "[" * 30_000)
+
 
 # --- Disabled: nothing is contacted and every job falls back ---------------------------------
 

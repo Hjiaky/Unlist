@@ -4,8 +4,11 @@
 standalone SQLite files in temporary data directories: `unlist.paths.DATA_DIR` is patched
 and everything in `unlist.backup.service` derives its paths from it at call time."""
 
+import hashlib
 import io
+import json
 import os
+import shutil
 import sqlite3
 import stat
 import tarfile
@@ -23,6 +26,7 @@ from django.test import SimpleTestCase, TestCase
 from unlist import crypto, paths
 from unlist.backup import hooks, service
 from unlist.backup.management.commands import restore as restore_command
+from unlist.cases import templating
 
 ATTACHMENTS = {
     "attachments/1/reply.eml": b"From: a@example.org\n\nHello\n",
@@ -50,6 +54,10 @@ def make_instance(root, rows=(("Ada",), ("Grace",)), attachments=ATTACHMENTS):
     con.execute("INSERT INTO django_migrations (app, name, applied) VALUES ('core', '0001_initial', 'now')")
     con.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT)")
     con.executemany("INSERT INTO people (name) VALUES (?)", rows)
+    con.execute("CREATE TABLE django_session (session_key TEXT, session_data TEXT)")
+    con.execute("INSERT INTO django_session VALUES ('LIVESESSIONKEY', 'x')")
+    con.execute("CREATE TABLE core_loginfailure (id INTEGER PRIMARY KEY, address TEXT)")
+    con.execute("INSERT INTO core_loginfailure (address) VALUES ('192.0.2.77')")
     con.commit()
     return con  # left open: Unlist keeps running during a backup
 
@@ -105,8 +113,61 @@ class BackupRestoreTests(TempDirTestCase):
             self.assertEqual(service.check_restored(manifest), [])
         self.assertEqual(rows_of(self.target), [(1, "Ada"), (2, "Grace")])
         self.assertEqual(attachment_files(self.target), ATTACHMENTS)
-        self.assertEqual((self.target / "django_secret").read_text(), "signing-secret")
         self.assertFalse((self.target / "unlist.sqlite3-wal").exists())
+        self.assertFalse((self.target / "django_secret").exists())  # bootstrap makes a new one
+
+    def test_nothing_in_the_archive_helps_to_log_in(self):
+        archive = self.backup_source()
+        with tarfile.open(archive) as tar:
+            self.assertNotIn("django_secret", tar.getnames())
+            database = tar.extractfile(service.DB_NAME).read()
+        self.assertIn(b"Grace", database)
+        self.assertNotIn(b"LIVESESSIONKEY", database)  # also not in free pages
+        self.assertNotIn(b"192.0.2.77", database)
+        kept = self.live.execute(
+            "SELECT (SELECT count(*) FROM django_session), (SELECT count(*) FROM core_loginfailure)"
+        )
+        self.assertEqual(kept.fetchone(), (1, 1))  # the running instance is untouched
+
+    def test_the_operators_letter_templates_are_kept(self):
+        own = {
+            "mail_templates/de/access_request.txt": b"Subject: Auskunft\n\nMeine Fassung\n",
+            "mail_templates/en/uk_complaint_to_organization.txt": b"Subject: Complaint\n\nMine\n",
+        }
+        for name in (*own, "mail_templates/notes.txt", "mail_templates/de/access_request.txt~"):
+            (self.source / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.source / name).write_bytes(own.get(name, b"not a template"))
+        archive = self.backup_source()
+        with data_dir_at(self.target):
+            self.assertEqual(service.check_restored(service.restore_backup(archive)), [])
+            restored = {p.relative_to(self.target).as_posix(): p.read_bytes() for p in self.target.rglob("*.txt")}
+            self.assertEqual(restored, own)
+            self.assertEqual(templating.template_path("access_request", "de").read_bytes(), own[next(iter(own))])
+            (self.target / service.DB_NAME).unlink()
+            shutil.rmtree(self.target / "attachments")
+            with self.assertRaisesRegex(service.BackupError, "letter templates"):
+                service.restore_backup(archive)  # never over templates that are already there
+
+    def test_every_template_the_app_looks_for_has_a_path_a_backup_accepts(self):
+        for kind in templating.KINDS:
+            self.assertRegex(f"mail_templates/de/{kind}.txt", rf"^{service.TEMPLATE_RE.pattern}$")
+
+    def test_an_older_archive_does_not_bring_its_signing_secret(self):
+        def as_written_by_1_0_0b1(members):
+            manifest = json.loads(members["manifest.json"])
+            secret = b"old-secret"
+            manifest["files"].append(
+                {"path": "django_secret", "sha256": hashlib.sha256(secret).hexdigest(), "size": len(secret)}
+            )
+            members["manifest.json"], members["django_secret"] = json.dumps(manifest).encode(), secret
+
+        archive = rewrite_archive(self.backup_source(), self.tmp / "old.tar.gz", as_written_by_1_0_0b1)
+        self.target.mkdir()
+        (self.target / "django_secret").write_text("own-secret")
+        with data_dir_at(self.target):
+            self.assertEqual(service.check_restored(service.restore_backup(archive)), [])
+        self.assertEqual((self.target / "django_secret").read_text(), "own-secret")
+        self.assertEqual(len(rows_of(self.target)), 2)
 
     def test_manifest_contents(self):
         archive = self.backup_source(now=datetime(2026, 3, 4, 5, 6, 7, tzinfo=UTC))
@@ -118,7 +179,7 @@ class BackupRestoreTests(TempDirTestCase):
         self.assertTrue(manifest["unlist_version"])
         self.assertEqual(
             {f["path"] for f in manifest["files"]},
-            {"unlist.sqlite3", "django_secret", *ATTACHMENTS},
+            {"unlist.sqlite3", *ATTACHMENTS},
         )
         for entry in manifest["files"]:
             self.assertEqual(len(entry["sha256"]), 64)
@@ -144,7 +205,36 @@ class BackupRestoreTests(TempDirTestCase):
         with data_dir_at(self.source):
             second = service.create_backup(now=now)
             self.assertNotEqual(first, second)
-            self.assertEqual(service.last_backup()[1], second)
+            self.assertEqual(service.last_backup(), now)
+
+    def test_last_backup_of_an_instance_without_the_marker(self):
+        self.backup_source(now=datetime(2026, 1, 1, tzinfo=UTC))
+        with data_dir_at(self.source):
+            service.create_backup(now=datetime(2026, 2, 1, tzinfo=UTC))
+            (self.source / service.LAST_BACKUP).unlink()  # archives made by 1.0.0b1
+            self.assertEqual(service.last_backup(), datetime(2026, 2, 1, tzinfo=UTC))
+
+    def test_unfinished_archives_are_removed_after_a_day(self):
+        self.backup_source()
+        old = [self.source / ".download-old", self.source / "backups" / ".backup-old"]
+        for folder in old:
+            folder.mkdir()
+            (folder / "unlist.sqlite3").write_bytes(b"copy")
+            os.utime(folder, (0, 0))
+        new = self.source / ".download-new"
+        new.mkdir()
+        with data_dir_at(self.source):
+            service.clean_up_stale()
+        self.assertEqual([folder.exists() for folder in (*old, new)], [False, False, True])
+
+    def test_archives_since(self):
+        first = self.backup_source(now=datetime(2026, 1, 1, tzinfo=UTC))
+        with data_dir_at(self.source):
+            second = service.create_backup(now=datetime(2026, 2, 1, tzinfo=UTC))
+            renamed = second.with_name("before-the-move.tar.gz")
+            shutil.copy(second, renamed)  # no date in the name: its modification time counts
+            self.assertEqual(service.archives_since(datetime(2026, 2, 1, 0, 0, 0, 5, tzinfo=UTC)), [second, renamed])
+            self.assertEqual(service.archives_since(datetime(2025, 1, 1, tzinfo=UTC)), [first, second, renamed])
 
     def test_key_file_is_never_in_the_archive(self):
         key = crypto.generate_key()
@@ -269,7 +359,17 @@ class RestoreRefusalTests(TempDirTestCase):
         self.assertFalse(self.target.exists())
 
     def test_path_traversal_members_are_rejected(self):
-        for bad in ["../escape.txt", "/etc/escape.txt", "attachments/../../escape.txt", "other/file"]:
+        for bad in [
+            "../escape.txt",
+            "/etc/escape.txt",
+            "attachments/../../escape.txt",
+            "other/file",
+            "mail_templates/escape.txt",
+            "mail_templates/../escape.txt",
+            "mail_templates/de/../../../escape.txt",
+            "mail_templates/de/more/escape.txt",
+            "mail_templates/de/escape.py",
+        ]:
             archive = rewrite_archive(self.archive, self.tmp / "bad.tar.gz", lambda m, bad=bad: m.update({bad: b"x"}))
             with data_dir_at(self.target), self.assertRaisesRegex(service.BackupError, "unsafe"):
                 service.restore_backup(archive)
@@ -277,8 +377,6 @@ class RestoreRefusalTests(TempDirTestCase):
             self.assertFalse((self.tmp / "escape.txt").exists())
 
     def test_traversal_listed_only_in_the_manifest_is_rejected(self):
-        import json
-
         def edit(members):
             manifest = json.loads(members["manifest.json"])
             manifest["files"].append({"path": "../escape.txt", "sha256": "0" * 64, "size": 0})
@@ -421,15 +519,18 @@ class BackupViewTests(TempDirTestCase, TestCase):
         service.create_backup(now=datetime(2026, 5, 6, 7, 8, 9, tzinfo=UTC))
         self.assertIn("6 May 2026, 07:08", self.client.get("/backup/").content.decode())
 
-    def test_download_returns_an_archive_and_keeps_a_copy(self):
+    def test_download_returns_an_archive_and_keeps_no_copy(self):
         self.login()
         response = self.client.post("/backup/download/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment", response["Content-Disposition"])
+        self.assertEqual(list(self.source.rglob("*.tar.gz")), [])  # already gone while it streams
+        self.assertEqual(list(self.source.glob(".download-*")), [])
         body = b"".join(response.streaming_content)
-        kept = list((self.source / "backups").glob("unlist-backup-*.tar.gz"))
-        self.assertEqual(len(kept), 1)
-        self.assertEqual(kept[0].read_bytes(), body)
+        self.assertEqual(int(response["Content-Length"]), len(body))
+        page = self.client.get("/backup/").content.decode()
+        self.assertNotIn("No backup has been made", page)
+        self.assertIn(f"{datetime.now(UTC):%Y, }", page)
         with tarfile.open(fileobj=io.BytesIO(body)) as tar:
             self.assertIn("manifest.json", tar.getnames())
 

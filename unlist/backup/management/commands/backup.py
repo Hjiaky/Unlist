@@ -8,7 +8,7 @@ from unlist.backup import service
 
 
 class Command(BaseCommand):
-    help = "Write one backup archive of this instance (database, attachments, signing secret). Unlist can keep running."
+    help = "Write one backup archive (database, attachments, own letter templates). Unlist can keep running."
 
     def add_arguments(self, parser):
         parser.add_argument("--output", metavar="DIR", help="Folder for the archive (default: DATA_DIR/backups).")

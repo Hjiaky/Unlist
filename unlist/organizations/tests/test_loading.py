@@ -251,6 +251,35 @@ class FetchTests(TestCase):
         self.assertIn("unreachable", organization_list.last_error)
         self.assertTrue(ListRecord.objects.filter(slug="acme").exists())
 
+    def test_a_hostile_record_is_skipped_and_named(self):
+        organization_list = subscribed_list()
+        bad = [
+            {"slug": "huge", "name": "Huge", "recheck-default": 10**30},
+            {"slug": "broken", "name": "Broken \ud800 name"},
+        ]
+        with mock.patch.object(loading, "fetch_url", return_value=as_bytes(document([ACME, *bad]))):
+            self.assertEqual(loading.update_lists(), {organization_list.pk: True})
+        organization_list.refresh_from_db()
+        self.assertEqual(len(organization_list.notes), 2)
+        self.assertEqual(set(Organization.objects.values_list("slug", flat=True)), {"acme"})
+
+    def test_a_list_that_cannot_be_merged_changes_nothing(self):
+        organization_list = subscribed_list()
+        loading.apply_list_document(organization_list, document([ACME]))
+        loading.recompute()
+        changed = as_bytes(document([{**ACME, "slug": "other"}], version="2"))
+        with (
+            mock.patch.object(loading, "fetch_url", return_value=changed),
+            mock.patch.object(loading, "recompute", side_effect=OverflowError("too large")),
+            self.assertLogs("unlist.organizations", "ERROR"),
+        ):
+            self.assertEqual(loading.update_lists(), {organization_list.pk: False})
+        organization_list.refresh_from_db()
+        self.assertIn("too large", organization_list.last_error)
+        self.assertEqual(organization_list.version, "1")
+        self.assertEqual([r.slug for r in organization_list.records.all()], ["acme"])
+        services.set_override("acme", "phone", "+44 20 1")  # later merges still work
+
     def test_bundled_lists_are_never_fetched(self):
         OrganizationList.objects.create(name="bundled", bundled=True, bundled_file="organizations.json")
         with mock.patch.object(loading, "fetch_url") as fetch:
