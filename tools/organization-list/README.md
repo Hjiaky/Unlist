@@ -17,8 +17,10 @@ This directory is meant to become its own repository, `hjiaky/unlist-organizatio
 ```sh
 git clone https://github.com/datenanfragen/data /tmp/upstream/data
 git clone https://github.com/jdm-contrib/jdm /tmp/upstream/jdm
-python3 -I build.py /tmp/upstream/data --jdm /tmp/upstream/jdm --out dist --date 2026-11-26
+python3 -I build.py /tmp/upstream/data --jdm /tmp/upstream/jdm --out dist --date 2026-11-26 --version 2026.11.26.1
 ```
+
+`--date` is the day of the upstream checkouts. Give a new `--version` whenever the result differs, also when only a file in this directory changed: an instance loads a bundled list again only when its version is new.
 
 The checkouts are read as data only: JSON is parsed, nothing in them runs, and the commit is read from `.git` without running git. The build writes to `--out`:
 
@@ -29,12 +31,14 @@ The checkouts are read as data only: JSON is parsed, nothing in them runs, and t
 
 It prints a report and exits with status 1, listing every error, when the result is not publishable. Unlist bundles the output in `unlist/organizations/data/`.
 
-The current snapshot was built from `datenanfragen/data` at `4f6385518492d0c15dddf0ac3e487098ccdc922a` (2026-11-26) and `jdm-contrib/jdm` at `b75bc1463f85993fd87f7215907d61fe243e25bd` (2026-11-24).
+The current snapshot (version 2026.11.26.1) was built from `datenanfragen/data` at `4f6385518492d0c15dddf0ac3e487098ccdc922a` (2026-11-26) and `jdm-contrib/jdm` at `b75bc1463f85993fd87f7215907d61fe243e25bd` (2026-11-24).
 
 ## Rules the build applies
 
 - **Upstream fields** keep their datenanfragen names. Fax numbers, PGP keys, custom template paths, `facet-group` and `nsfw` are dropped; a suggested transport of `fax` becomes `letter`.
-- **Domains.** A `domains` field in `organizations/` or `brokers/` is a claim, and a domain claimed by two records **fails the build**. Otherwise the host of the upstream `web` URL becomes the record's domain, unless another record has the same host (72 such hosts, mostly churches, schools and company groups, are left unassigned and listed in the report) or the host is in `ambiguous-domains.json`. A domain here is the lowercase host without a leading `www.`; the Public Suffix List is not used yet, so `shop.example.co.uk` stays as it is.
+- **Domains.** A `domains` field in `organizations/` or `brokers/` is a claim, and a domain claimed by two records **fails the build**. Otherwise the host of the upstream `web` URL becomes the record's domain, unless another record has the same host (55 such hosts, mostly churches, schools and company groups, are left unassigned and listed in the report) or the host is in `ambiguous-domains.json`. A domain here is the lowercase host without a leading `www.`, `www2.`, `ssl.` or `secure.`; the Public Suffix List is not used yet, so `shop.example.co.uk` stays as it is.
+- **Domains named by hand.** Mail comes from `paypal.de` or `rewe.de`, not from the web address in the record. Where it is certain which legal entity a well-known domain belongs to, `organizations/<slug>.json` names it. A domain that several national companies share (`ikea.com`, `hm.com` for the British branch, `deloitte.com`) stays unnamed; an empty `domains` list says that a record must not get its web host.
+- **Email addresses** with an internationalized domain are published in ASCII form.
 - **Named-person addresses.** An email whose local part reads like `firstname.lastname` (and contains none of the role words listed in `build.py`) is published without the email, with a note, until it is fixed upstream. Four records are affected in this snapshot: `acnw3`, `dlrg-de`, `elitenetzwerk-bayern`, `kirchenkreis-altholstein`.
 - **Obsolete records** are carried over with their reason and redirect. A redirect to a slug that no longer exists is dropped and reported.
 - **Validation.** Every published record is checked against `schema.json` with a small built-in validator (no `jsonschema` dependency). An invalid record fails the build; fix it in `organizations/<slug>.json` and report it upstream.
@@ -67,3 +71,4 @@ These seven rows are marked borderline in the research. They are neither flagged
 - `asos-shop`: `web` is `httsp://www.asos.com` (corrected here in `organizations/asos-shop.json`).
 - `callcredit-gb`: stale after the TransUnion rebrand (see its note).
 - The four named-person email addresses above.
+- `vrbank-muenchen-land`: `email` contains invisible soft hyphens (removed by the build).

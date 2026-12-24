@@ -181,6 +181,21 @@ def host_domain(value):
     return host if _DOMAIN_RE.match(host) else None
 
 
+def web_domain(url):
+    """The domain of a `web` URL. A `www2.`, `ssl.` or `secure.` is a server name, not part of the domain."""
+    domain = host_domain(url)
+    return re.sub(r"^(?:www\d+|ssl|secure)\.(?=[^.]+\.)", "", domain) if domain else None
+
+
+def ascii_email(email):
+    """An address with its domain in ASCII form, which every mail server takes, and no soft hyphens in it."""
+    local, _, domain = email.replace("\u00ad", "").rpartition("@")
+    try:
+        return f"{local}@{domain.encode('idna').decode('ascii')}" if domain else email
+    except UnicodeError:
+        return email
+
+
 def looks_like_person(email):
     """True when the local part reads like firstname.lastname (a named person's mailbox)."""
     local = email.split("@", 1)[0].lower()
@@ -229,6 +244,8 @@ def convert_upstream(record):
     out = {key: record[key] for key in UPSTREAM_FIELDS if key in record}
     if out.get("suggested-transport-medium") == "fax":  # Unlist sends no fax; a letter goes to the same address
         out["suggested-transport-medium"] = "letter"
+    if isinstance(out.get("email"), str):
+        out["email"] = ascii_email(out["email"])
     return out
 
 
@@ -314,7 +331,7 @@ def build(upstream, overlay_dir=HERE, jdm=None, version=None, date=None, upstrea
     for slug, record in records.items():
         if slug in explicit_domains:
             continue
-        domain = host_domain(record.get("web", ""))
+        domain = web_domain(record.get("web", ""))
         if not domain or domain in claims:
             continue
         if is_ambiguous(domain):
