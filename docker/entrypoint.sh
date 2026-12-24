@@ -5,6 +5,7 @@
 # One container, two processes: the web server and the scheduler (ADR 0001).
 # If either stops, the container stops, so the Operator's restart policy brings both back.
 set -euo pipefail
+umask 077   # the database, attachments and backups are readable by Unlist's own user only
 
 # Docker creates missing bind-mount folders owned by root. Hand them to the unprivileged
 # `unlist` user, then continue as that user; nothing below runs as root.
@@ -27,7 +28,11 @@ if [ "$#" -gt 0 ]; then
 fi
 
 python manage.py run_scheduler &
+# Threads, because a plain worker is blocked by every slow upload and every connection a browser
+# opens in advance without using it.
 gunicorn unlist.wsgi:application \
+  --worker-class gthread \
+  --threads 16 \
   --bind "0.0.0.0:${UNLIST_PORT:-8000}" \
   --workers "${UNLIST_WORKERS:-2}" \
   --timeout 600 \

@@ -23,6 +23,10 @@ def _write_private(path, text):
 
 def ensure_state():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        DATA_DIR.chmod(0o700)  # the database is readable text: keep other users of the machine out
+    except OSError as error:  # some network and FAT volumes have no permissions
+        print(f"Unlist: could not make {DATA_DIR} private ({error}).", file=sys.stderr)
     (DATA_DIR / "attachments").mkdir(exist_ok=True)
 
     secret = DATA_DIR / "django_secret"

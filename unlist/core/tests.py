@@ -9,6 +9,7 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase, override_settings
 
 from unlist import crypto
@@ -184,6 +185,13 @@ class BootstrapTests(TestCase):
             self.assertEqual(key.read_text(), first_key)
             self.assertFalse(str(key).startswith(str(data)))
             self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(data.stat().st_mode & 0o777, 0o700)
+
+
+class DatabaseTests(TestCase):
+    def test_deleted_rows_are_overwritten(self):
+        with connection.cursor() as cursor:
+            self.assertEqual(cursor.execute("PRAGMA secure_delete").fetchone()[0], 1)
 
 
 class SchedulerTests(TestCase):
