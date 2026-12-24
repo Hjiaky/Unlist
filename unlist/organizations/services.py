@@ -22,7 +22,7 @@ class OverrideError(ValueError):
 def parse_override(field, text):
     """Turn the Operator's text for `field` into a list-format value, or raise OverrideError."""
     text = (text or "").strip()
-    if field == merge.DOMAINS:
+    if field in (merge.DOMAINS, merge.EXTRA_DOMAINS):
         domains = []
         for line in text.split():
             domain = normalize_domain(line)
@@ -46,7 +46,7 @@ def parse_override(field, text):
             raise OverrideError("enter yes or no")
         value = text.lower() in ("yes", "true")
     elif kind == "int":
-        if text and not text.isdigit():
+        if text and not text.isdecimal():
             raise OverrideError("enter a number of days, or leave it empty")
         value = int(text) if text else None
     elif kind == "date":
@@ -71,6 +71,14 @@ def parse_override(field, text):
 def set_override(slug, field, value, note=""):
     LocalOverride.objects.update_or_create(organization_slug=slug, field=field, defaults={"value": value, "note": note})
     loading.recompute()
+
+
+def add_domain(organization, domain):
+    """Add one domain to an Organization, locally. Its other domains keep coming from the lists."""
+    override = LocalOverride.objects.filter(organization_slug=organization.slug, field=merge.EXTRA_DOMAINS).first()
+    known = override.value if override else []
+    value = parse_override(merge.EXTRA_DOMAINS, "\n".join([*known, domain]))
+    set_override(organization.slug, merge.EXTRA_DOMAINS, value, note="assigned from mail discovery")
 
 
 def delete_override(override):
@@ -103,8 +111,8 @@ def create_stub(domain, name=None):
         number += 1
         slug = f"{base}-{number}"
     name = (name or "").strip() or domain
-    LocalOverride.objects.create(organization_slug=slug, field="name", value=name, note="local stub")
-    LocalOverride.objects.create(organization_slug=slug, field=merge.DOMAINS, value=[domain], note="local stub")
+    LocalOverride.objects.create(organization_slug=slug, field="name", value=name, note=loading.STUB_NOTE)
+    LocalOverride.objects.create(organization_slug=slug, field=merge.DOMAINS, value=[domain], note=loading.STUB_NOTE)
     organization = Organization.objects.create(
         slug=slug,
         name=name,
@@ -150,7 +158,9 @@ def contribution(organization):
     """The Operator's overrides for one Organization as a record in the list format, ready to propose."""
     record = {"slug": organization.slug, "name": organization.name}
     for override in LocalOverride.objects.filter(organization_slug=organization.slug).order_by("field"):
-        if merge.has_value(override.value):  # a cleared value cannot be expressed in a record
+        if override.field == merge.EXTRA_DOMAINS:  # in a record they are plain domains
+            record[merge.DOMAINS] = organization.domains
+        elif merge.has_value(override.value):  # a cleared value cannot be expressed in a record
             record[override.field] = override.value
     return record
 

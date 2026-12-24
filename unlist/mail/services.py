@@ -9,9 +9,9 @@ from django.core.exceptions import FieldError
 from django.db import transaction
 
 from unlist.mail import scanner
-from unlist.mail.importer import add_to_discovery, tally_of
+from unlist.mail.importer import assign_to
 from unlist.mail.models import Discovery, UnassignedSender
-from unlist.organizations import merge
+from unlist.organizations import lookup
 from unlist.organizations import services as organization_services
 
 log = logging.getLogger("unlist.mail")
@@ -35,14 +35,20 @@ def case_organization_ids(subject):
 
 
 def pursue(discovery):
-    """Open a Case for the discovery's Subject and Organization; mark it pursued. Raises PursueError."""
+    """Open a Case for the discovery's Subject and Organization; mark it pursued. Raises PursueError.
+
+    An Organization that moved (an obsolete record with a redirect) is pursued at the record it moved to.
+    """
+    organization = lookup.get(discovery.organization.slug)
+    if organization is None:
+        raise PursueError(f"{discovery.organization.name} no longer exists, according to the Organization Lists.")
     try:
         from unlist.cases.services import open_case
     except ImportError as error:
         raise PursueError("Cases cannot be opened yet in this version.") from error
     try:
         with transaction.atomic():
-            case = open_case(discovery.subject, discovery.organization)
+            case = open_case(discovery.subject, organization)
     except Exception as error:  # open_case refuses with its own errors (no consent, no confirmed contact)
         raise PursueError(f"{discovery.organization.name}: {error}") from error
     discovery.status = Discovery.Status.PURSUED
@@ -99,29 +105,27 @@ def unignore_sender(sender):
 def assign_sender(sender, organization):
     """Assign a sender to an Organization and move its counts into a Discovery. Raises AssignError.
 
-    An unknown domain is stored as a local domain override of the Organization, so later
+    An unknown domain is stored as a local addition to the Organization's domains, so later
     scans (for every Subject) map it on their own; other Subjects' open senders on that
     domain are moved at once. A shared mail or platform domain can never belong to one
     Organization, so for it only this sender (this display name, this Subject) is assigned.
     """
     if organization.obsolete:
         raise AssignError(f"{organization.name} is obsolete; choose the Organization it moved to.")
+    sender.refresh_from_db()
+    if sender.status == UnassignedSender.Status.ASSIGNED and sender.organization is not None:
+        raise AssignError(f"{sender} is already assigned to {sender.organization.name}.")
     senders = [sender]
     if not sender.ambiguous:
-        domains = sorted(set(organization.domains) | {sender.domain})
         try:
-            value = organization_services.parse_override(merge.DOMAINS, "\n".join(domains))
+            organization_services.add_domain(organization, sender.domain)
         except organization_services.OverrideError as error:
             raise AssignError(str(error)) from error
-        organization_services.set_override(
-            organization.slug, merge.DOMAINS, value, note=f"{sender.domain} assigned from mail discovery"
-        )
+        organization.refresh_from_db()
         senders += list(
             UnassignedSender.objects.filter(
                 domain=sender.domain, ambiguous=False, status=UnassignedSender.Status.OPEN
             ).exclude(pk=sender.pk)
         )
     for item in senders:
-        add_to_discovery(item.subject, organization, tally_of(item))
-        item.status, item.organization = UnassignedSender.Status.ASSIGNED, organization
-        item.save(update_fields=["status", "organization", "updated_at"])
+        assign_to(item, organization)

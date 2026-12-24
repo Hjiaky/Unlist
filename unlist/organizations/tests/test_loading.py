@@ -38,6 +38,27 @@ class BundledListTests(TestCase):
         self.assertEqual(lookup.by_domain("datenschutz@schufa.de"), schufa)
         self.assertEqual(lookup.by_domain("https://www.schufa.de/en/"), schufa)
 
+    def test_well_known_senders_are_found(self):
+        for domain, slug in {
+            "paypal.de": "paypal",
+            "mail.paypal.com": "paypal",
+            "info.otto.de": "otto-handel",
+            "dhl.de": "dhl-paket-gmbh",
+            "facebookmail.com": "facebook",
+            "wdr.de": "wdr",
+            "rewe.de": "rewe-shop",
+        }.items():
+            self.assertEqual(getattr(lookup.by_domain(domain), "slug", None), slug, domain)
+        self.assertIsNone(lookup.by_domain("deloitte.com"))  # shared by many national companies
+
+    def test_mail_services_that_send_for_many_are_ambiguous(self):
+        for domain in ["12.brevosend.com", "firma.atlassian.net", "privaterelay.appleid.com"]:
+            self.assertTrue(lookup.is_ambiguous(domain), domain)
+
+    def test_contact_addresses_are_ascii(self):
+        odd = [o.slug for o in Organization.objects.exclude(email="") if not o.email.isascii()]
+        self.assertEqual(odd, [])
+
     def test_jdm_domains_add_to_official_records(self):
         self.assertEqual(lookup.by_domain("zalando.co.uk").slug, "zalando")
         self.assertIn("zalando.co.uk", Organization.objects.get(slug="zalando").domains)
@@ -157,13 +178,18 @@ class RecomputeTests(TestCase):
         self.assertEqual(lookup.get("oldco").slug, "newco")
         self.assertEqual(lookup.by_domain("oldco.example").slug, "newco")
 
-    def test_organizations_that_leave_every_list_are_removed_unless_a_case_needs_them(self):
+    def test_organizations_that_leave_every_list_are_removed_unless_in_use(self):
         self.load([ACME, {"slug": "kept", "name": "Kept"}])
-        hooks.has_case.append(lambda slug: slug == "kept")
-        self.addCleanup(hooks.has_case.clear)
-        self.load([])
+        kept = Organization.objects.get(slug="kept").pk
+        with mock.patch.object(hooks, "in_use", [lambda: [kept]]):
+            self.load([])
         self.assertFalse(Organization.objects.filter(slug="acme").exists())
         self.assertFalse(Organization.objects.get(slug="kept").listed)
+
+    def test_a_record_with_an_unreadable_address_is_skipped(self):
+        self.load([ACME, {"slug": "broken", "name": "Broken", "web": "http://[bad"}])
+        self.assertEqual(set(Organization.objects.values_list("slug", flat=True)), {"acme"})
+        self.assertIn("broken: skipped", OrganizationList.objects.get(url__contains="high").notes[0])
 
 
 class ContactReviewTests(TestCase):
@@ -171,8 +197,9 @@ class ContactReviewTests(TestCase):
         self.organization_list = subscribed_list()
         loading.apply_list_document(self.organization_list, document([ACME]))
         loading.recompute()
-        hooks.has_case.append(lambda slug: slug == "acme")
-        self.addCleanup(hooks.has_case.clear)
+        patcher = mock.patch.object(hooks, "has_case", [lambda slug: slug == "acme"])
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def update_with(self, record, version="2"):
         with mock.patch.object(

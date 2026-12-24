@@ -137,6 +137,9 @@ class OrganizationDomainTests(SimpleTestCase):
         self.assertEqual(domains.registrable_domain("Orders@Mail.Example.COM"), "example.com")
         self.assertIsNone(domains.registrable_domain("not a domain"))
 
+    def test_overlong_hosts_are_no_hosts(self):
+        self.assertIsNone(psl.registrable_domain("a." * 100_000 + "example.com"))
+
     def test_candidates_stop_at_the_registrable_domain(self):
         self.assertEqual(
             domains.candidates("a.b.example.co.uk"), ["a.b.example.co.uk", "b.example.co.uk", "example.co.uk"]

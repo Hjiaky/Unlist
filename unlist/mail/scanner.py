@@ -9,12 +9,14 @@ message from an mbox, or just its headers, as an IMAP scan would fetch them) and
 - Identity: the registrable domain of `From:`, trusted only when the topmost
   `Authentication-Results` header (the one the receiving provider added) shows
   `dmarc=pass`, or `dkim=pass` for a domain with the same registrable domain as `From:`.
+- Dates: `Date:`, or when it is missing or absurd, the newest `Received:` header or the mbox
+  `From ` line; None when none of them gives a plausible date.
 - Bulk: any `List-*` header, `Precedence: bulk|list|junk`, or `Auto-Submitted` other than `no`.
 - Evidence, strongest first: schema.org order or booking markup in the HTML body,
   transaction keywords, account keywords, bulk, none.
-- Skipped: no usable `From:`, Gmail Takeout's Spam and Trash, personal mail (no bulk
-  markers and a personal-mailbox provider, or one of the Subject's own addresses), and
-  unauthenticated mail.
+- Skipped: no usable `From:`, Gmail Takeout's Spam and Trash, personal mail (written from a
+  personal-mailbox provider, posted by a person to a discussion list, or from one of the
+  Subject's own addresses), and unauthenticated mail.
 
 The body is read only to look for markup, and only for mail that is not skipped. Nothing
 from it is returned except the evidence kind.
@@ -31,6 +33,7 @@ from functools import cache
 from pathlib import Path
 
 from unlist.mail import psl
+from unlist.organizations.domains import is_ambiguous
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -52,19 +55,29 @@ SKIP_UNAUTHENTICATED = "unauthenticated"
 SUBJECT_MAX = 300
 HTML_MAX = 2 * 1024 * 1024  # bytes of one HTML part searched for markup
 PARTS_MAX = 50
-SPAM_LABELS = {"spam", "trash", "junk"}
+HEADER_MAX = 20_000  # characters of one header value that are read
+EARLIEST_DATE = datetime.datetime(1990, 1, 1, tzinfo=datetime.UTC)  # earlier Date headers are broken clocks
+# Gmail writes a Takeout export's system labels in the account's language.
+SPAM_LABELS = {"spam", "trash", "bin", "junk", "papierkorb", "corbeille", "papelera", "cestino", "prullenbak"}
 BULK_PRECEDENCE = {"bulk", "list", "junk"}
 MARKUP_TYPE = re.compile(r"^(?:https?://schema\.org/)?(Order|Invoice|ParcelDelivery|\w*Reservation)$", re.IGNORECASE)
 MICRODATA = re.compile(
-    r"""itemtype\s*=\s*["']?\s*https?://schema\.org/(?:Order|Invoice|ParcelDelivery|\w*Reservation)\b""", re.IGNORECASE
-)
-JSON_LD = re.compile(
-    r"""<script\b[^>]*\btype\s*=\s*["']?application/ld\+json["']?[^>]*>(.*?)</script\s*>""", re.IGNORECASE | re.DOTALL
-)
-JSON_LD_TYPE = re.compile(
-    r""""@type"\s*:\s*\[?\s*"(?:https?://schema\.org/)?(?:Order|Invoice|ParcelDelivery|\w*Reservation)\"""",
+    r"""itemtype\s{0,20}=\s{0,20}["']?\s{0,20}https?://schema\.org/"""
+    r"""(?:Order|Invoice|ParcelDelivery|\w{0,40}Reservation)\b""",
     re.IGNORECASE,
 )
+# HTML comes from strangers: every repeat here is bounded, so that no input takes quadratic time.
+SCRIPT_START = re.compile(r"<script\b", re.IGNORECASE)
+SCRIPT_END = re.compile(r"</script", re.IGNORECASE)
+SCRIPT_TAG_MAX = 1000  # characters of one <script ...> tag
+JSON_LD_ATTRIBUTE = re.compile(r"""\btype\s{0,20}=\s{0,20}["']?application/ld\+json""", re.IGNORECASE)
+JSON_LD_TYPE = re.compile(
+    r""""@type"\s{0,20}:\s{0,20}\[?\s{0,20}"(?:https?://schema\.org/)?"""
+    r"""(?:Order|Invoice|ParcelDelivery|\w{0,40}Reservation)\"""",
+    re.IGNORECASE,
+)
+REPLY_SUBJECT = re.compile(r"\s*(?:re|aw|antw|sv|fwd?|wg)\s*:", re.IGNORECASE)
+NO_REPLY = re.compile(r"(?:no|do-?not)[-_.]?reply", re.IGNORECASE)
 # Methods an Authentication-Results header may report (RFC 8601 and the IANA registry).
 AUTH_METHODS = {
     "arc",
@@ -129,7 +142,7 @@ def personal_mail_providers():
 
 
 def is_personal_domain(domain):
-    """True for a personal-mailbox provider such as gmail.com or hotmail.co.uk."""
+    """True if the domain belongs to a personal-mailbox provider such as gmail.com or hotmail.co.uk."""
     registrable = psl.registrable_domain(domain or "")
     if not registrable:
         return False
@@ -153,20 +166,26 @@ def keyword_rules():
 # Headers --------------------------------------------------------------------------------
 
 
+def _storable(text):
+    """`text` without the lone surrogates some charsets decode to, which no database can store."""
+    return text.encode("utf-8", errors="replace").decode("utf-8")
+
+
 def _header_text(value):
     """A header value as text, with RFC 2047 encoded words decoded and whitespace collapsed."""
     if value is None:
         return ""
+    raw = str(value)[:HEADER_MAX]
     try:
-        text = str(email.header.make_header(email.header.decode_header(str(value))))
+        text = str(email.header.make_header(email.header.decode_header(raw)))
     except (UnicodeError, LookupError, ValueError, email.errors.HeaderParseError):
-        text = str(value)
-    return " ".join(text.split())
+        text = raw
+    return " ".join(_storable(text).split())
 
 
 def _sender(message):
     """(display name, address) of the first From: address."""
-    values = [str(v) for v in message.get_all("From", [])]
+    values = [_storable(str(v)[:HEADER_MAX]) for v in message.get_all("From", [])[:PARTS_MAX]]
     if not values:
         return "", ""
     try:
@@ -179,19 +198,32 @@ def _sender(message):
     return "", ""
 
 
-def _date(message):
-    value = message.get("Date")
-    if not value:
-        return None
+def _plausible_date(value):
+    """A date header as an aware datetime, or None if it is unreadable, before 1990 or in the future."""
     try:
-        date = email.utils.parsedate_to_datetime(str(value))
-    except (TypeError, ValueError, IndexError, OverflowError):
+        date = email.utils.parsedate_to_datetime(str(value)[:200])
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=datetime.UTC)
+        latest = datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=1)  # clocks differ a little
+        return date if EARLIEST_DATE <= date <= latest else None
+    except (AttributeError, TypeError, ValueError, IndexError, OverflowError):
         return None
-    if date is None:
-        return None
-    if date.tzinfo is None:
-        date = date.replace(tzinfo=datetime.UTC)
-    return date
+
+
+def _date(message):
+    """When the message was sent: `Date:`, else when it arrived (`Received:`, the mbox `From ` line), else None."""
+    values = [message.get("Date")]
+    received = message.get("Received")  # the topmost one, added last
+    if received:
+        values.append(str(received)[:HEADER_MAX].rpartition(";")[2])
+    get_from = getattr(message, "get_from", None)  # only on messages read from an mbox
+    if get_from is not None:
+        values.append((get_from() or "").partition(" ")[2])
+    for value in values:
+        date = _plausible_date(value) if value else None
+        if date is not None:
+            return date
+    return None
 
 
 def is_bulk(message):
@@ -209,6 +241,35 @@ def is_bulk(message):
     return False
 
 
+def is_posted_by_a_person(message, sender_domain):
+    """True for a message someone posted to a discussion list.
+
+    Such a list says where to post (`List-Post: <mailto:...>`), and the author's domain is not
+    the list's. The list may matter to the Subject; the author is a private person.
+    """
+    post = re.search(r"mailto:[^>?\s@]{1,200}@([^>?\s]{1,253})", str(message.get("List-Post", ""))[:HEADER_MAX])
+    return post is not None and psl.registrable_domain(post[1]) != sender_domain
+
+
+def is_personal(message, address, host, domain):
+    """True for mail a person wrote, judged by the headers alone.
+
+    A person's mailbox is at the provider's domain itself: `info.vodafone.de` or
+    `notify.proton.me` is the provider's own mail. So is a no-reply address, and `rechnung@` at a
+    provider that is mostly something else (a phone company), though not at a freemail domain.
+    """
+    if is_posted_by_a_person(message, domain):
+        return True
+    if host != domain or not is_personal_domain(domain):
+        return False
+    auto = str(message.get("Auto-Submitted", "")).split(";", 1)[0].strip().lower()
+    if auto != "auto-replied" and any(name.lower().startswith("list-") for name in message.keys()):
+        return False  # a newsletter; an absence note is personal, whatever else it is marked with
+    if NO_REPLY.match(address):
+        return False
+    return is_ambiguous(domain) or _sender_evidence(address) is None
+
+
 def _is_spam(message):
     labels = message.get("X-Gmail-Labels")
     if not labels:
@@ -219,8 +280,17 @@ def _is_spam(message):
 # Authentication-Results (RFC 8601) --------------------------------------------------------
 
 
+class _Suspicious(ValueError):
+    """An Authentication-Results header whose quoting may hide results the sender wrote."""
+
+
 def _strip_comments(value):
-    """Remove (nested) parenthesised comments outside quoted strings."""
+    """Remove (nested) parenthesised comments outside quoted strings.
+
+    Raises _Suspicious for a quote inside a comment or one that is never closed: providers copy
+    the envelope sender into comments, and `"x) dmarc=pass ("@evil.example` would end the
+    comment early and pass for the provider's own result.
+    """
     out, depth, quoted, escaped = [], 0, False, False
     for char in value:
         if escaped:
@@ -235,7 +305,9 @@ def _strip_comments(value):
             out.append(char)
             if char == '"':
                 quoted = False
-        elif char == '"' and depth == 0:
+        elif char == '"':
+            if depth:
+                raise _Suspicious(value[:200])
             quoted = True
             out.append(char)
         elif char == "(":
@@ -244,7 +316,14 @@ def _strip_comments(value):
             depth -= 1
         elif depth == 0:
             out.append(char)
+    if quoted:
+        raise _Suspicious(value[:200])
     return "".join(out)
+
+
+# A ";" or one token; whitespace and ";" inside a quoted string belong to the token.
+_AUTH_TOKEN = re.compile(r""";|(?:[^\s";\\]|\\.|"(?:[^"\\]|\\.)*")+""")
+_AUTH_SPACED_EQUALS = re.compile(r"""("(?:[^"\\]|\\.)*")|\s?=\s?""")
 
 
 def parse_authentication_results(value):
@@ -252,28 +331,29 @@ def parse_authentication_results(value):
 
     Tolerant: comments are dropped, spaces around "=" are allowed, the authserv-id may be
     missing (as in some Microsoft headers), and results are recognised by their method
-    name even where a ";" between them is missing.
+    name even where a ";" between them is missing. What is inside a quoted string stays one
+    value. A header with misleading quotes gives no results at all.
     """
-    text = re.sub(r"\s*=\s*", "=", _strip_comments(" ".join(str(value).split())))
-    segments = [segment.strip() for segment in text.split(";")]
+    try:
+        text = " ".join(_strip_comments(" ".join(str(value)[:HEADER_MAX].split())).split())
+    except _Suspicious:
+        return "", []
+    text = _AUTH_SPACED_EQUALS.sub(lambda match: match[1] or "=", text)
+    tokens = _AUTH_TOKEN.findall(text)
     authserv_id = ""
-    if segments and segments[0]:
-        first = segments[0].split()
-        if first and "=" not in first[0]:
-            authserv_id = first[0].lower()
-            segments[0] = " ".join(first[1:])
+    if tokens and tokens[0] != ";" and "=" not in tokens[0]:
+        authserv_id = tokens[0].lower()
     results = []
-    for segment in segments:
-        for token in segment.split():
-            key, sep, val = token.partition("=")
-            if not sep:
-                continue
-            key, val = key.lower(), val.strip('"')
-            method = key.split("/", 1)[0]
-            if "." not in key and method in AUTH_METHODS:
-                results.append((method, val.lower(), {}))
-            elif results:
-                results[-1][2][key] = val
+    for token in tokens:
+        key, sep, val = token.partition("=")
+        if not sep:
+            continue
+        key, val = key.lower(), val.strip('"')
+        method = key.split("/", 1)[0]
+        if "." not in key and method in AUTH_METHODS:
+            results.append((method, val.lower(), {}))
+        elif results:
+            results[-1][2].setdefault(key, val)
     return authserv_id, results
 
 
@@ -285,17 +365,24 @@ def _domain_of(value):
 
 
 def is_authenticated(message, sender_domain):
-    """True if the topmost Authentication-Results shows DMARC pass, or a DKIM pass aligned with `sender_domain`."""
+    """True if the topmost Authentication-Results shows DMARC pass, or a DKIM pass aligned with `sender_domain`.
+
+    A DMARC failure anywhere in that header beats every pass. A sender without a DMARC policy
+    (`none`, `bestguesspass`) can still pass by its aligned DKIM signature.
+    """
     if not sender_domain:
         return False
     headers = message.get_all("Authentication-Results") or []
     if not headers:
         return False
     _, results = parse_authentication_results(headers[0])
+    dmarc = {result for method, result, _ in results if method == "dmarc"}
+    if not dmarc <= {"pass", "none", "bestguesspass", "temperror"}:
+        return False
     for method, result, properties in results:
         if result != "pass":
             continue
-        if method == "dmarc":
+        if method == "dmarc" and dmarc == {"pass"}:
             header_from = properties.get("header.from")
             if not header_from or _domain_of(header_from) == sender_domain:
                 return True
@@ -341,15 +428,30 @@ def _has_type(node, depth=0):
     return False
 
 
+def _json_ld_blocks(html):
+    """The contents of each `<script type="application/ld+json">`, in one pass over the HTML."""
+    position = 0
+    while (start := SCRIPT_START.search(html, position)) is not None:
+        position = start.end()
+        tag_end = html.find(">", position, position + SCRIPT_TAG_MAX)
+        if tag_end < 0 or not JSON_LD_ATTRIBUTE.search(html, position, tag_end):
+            continue
+        end = SCRIPT_END.search(html, tag_end)
+        if end is None:
+            return
+        yield html[tag_end + 1 : end.start()]
+        position = end.end()
+
+
 def html_has_order_markup(html):
     """True if HTML carries schema.org Order, Invoice, ParcelDelivery or *Reservation (JSON-LD or Microdata)."""
     if MICRODATA.search(html):
         return True
-    for block in JSON_LD.findall(html):
+    for block in _json_ld_blocks(html):
         try:
             if _has_type(json.loads(block.strip())):
                 return True
-        except ValueError:
+        except (ValueError, RecursionError):
             if JSON_LD_TYPE.search(block):
                 return True
     return False
@@ -378,14 +480,21 @@ def _local_words(address):
     return [word for word in re.split(r"[^a-z0-9äöüß]+", local.lower()) if word]
 
 
+def _sender_evidence(sender_address):
+    """TRANSACTION, ACCOUNT or None from the From: local part alone."""
+    words = _local_words(sender_address)
+    for kind, (_, prefixes) in keyword_rules().items():
+        if any(word.startswith(prefix) for word in words for prefix in prefixes):
+            return kind
+    return None
+
+
 def keyword_evidence(subject, sender_address):
     """TRANSACTION, ACCOUNT or None from the subject line and the From: local part."""
-    subject = subject.lower()
-    words = _local_words(sender_address)
-    for kind, (pattern, prefixes) in keyword_rules().items():
-        if pattern is not None and pattern.search(subject):
-            return kind
-        if any(word.startswith(prefix) for word in words for prefix in prefixes):
+    lowered = subject.lower()
+    by_sender = _sender_evidence(sender_address)
+    for kind, (pattern, _) in keyword_rules().items():
+        if kind == by_sender or (pattern is not None and pattern.search(lowered)):
             return kind
     return None
 
@@ -398,6 +507,8 @@ def scan(message, own_addresses=()):
     display_name, address = _sender(message)
     host = psl.normalize_host(address.rsplit("@", 1)[1]) if address else None
     domain = psl.registrable_domain(host) if host else None
+    if domain and "_" in host:  # not a valid host name, and no Organization List can hold it
+        host = domain
     date = _date(message)
     message_id = _header_text(message.get("Message-ID")).strip()
     base = {
@@ -413,13 +524,16 @@ def scan(message, own_addresses=()):
     if _is_spam(message):
         return ScanResult(**base, skip=SKIP_SPAM)
     bulk = is_bulk(message)
-    if address in own_addresses or (not bulk and is_personal_domain(domain)):
+    if address in own_addresses or is_personal(message, address, host, domain):
         return ScanResult(**base, is_bulk=bulk, skip=SKIP_PERSONAL)
     if not is_authenticated(message, domain):
         return ScanResult(**base, is_bulk=bulk, skip=SKIP_UNAUTHENTICATED)
     subject = _header_text(message.get("Subject"))[:SUBJECT_MAX]
     if has_order_markup(message):
         evidence = ORDER_MARKUP
+    elif not bulk and (REPLY_SUBJECT.match(subject) or message.get("In-Reply-To")):
+        # A conversation: "Re: Rechnung" from someone's own domain is a person, not an account.
+        evidence = _sender_evidence(address) or NONE
     else:
         evidence = keyword_evidence(subject, address) or (BULK if bulk else NONE)
     return ScanResult(**base, subject=subject, authenticated=True, is_bulk=bulk, evidence=evidence)

@@ -32,12 +32,23 @@ def upload(request, pk):
     return _upload(request, pk)
 
 
+def _no_consent(subject):
+    return f"{subject.name} has no active consent, so Unlist does not read their mail. Record the consent first."
+
+
 @csrf_protect
 def _upload(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
+    if not subject.has_active_consent():
+        messages.error(request, _no_consent(subject))
+        return redirect("subjects:consent", pk=pk)
     form = MboxUploadForm(request.POST or None, request.FILES or None, subject=subject)
     if request.method == "POST" and form.is_valid():
-        run = importer.import_mbox(subject, form.cleaned_data["file"], mailbox=form.cleaned_data["mailbox"])
+        try:
+            run = importer.import_mbox(subject, form.cleaned_data["file"], mailbox=form.cleaned_data["mailbox"])
+        except importer.ImportRunning as error:
+            messages.error(request, str(error))
+            return redirect("mail:discoveries", pk=subject.pk)
         if run.failure:
             messages.error(request, run.failure)
         elif run.finished_at is None:
@@ -296,11 +307,15 @@ def test_connection(request, pk, mailbox_pk):
 @require_POST
 def scan_now(request, pk, mailbox_pk):
     item = _connection(pk, mailbox_pk)
-    importer.clean_up_stale()  # a scan cut off by a restart must not block a new one
-    if imap.is_running(item):
-        messages.info(request, "A scan of this mailbox is already running.")
+    subject = item.mailbox.subject
+    if not subject.has_active_consent():
+        messages.error(request, _no_consent(subject))
+        return redirect("subjects:consent", pk=pk)
+    try:
+        run = imap.start_scan(item)
+    except importer.ImportRunning as error:
+        messages.info(request, str(error))
         return redirect("mail:connection", pk=pk, mailbox_pk=mailbox_pk)
-    run = imap.start_scan(item)
     if run.failure:
         messages.error(request, run.failure)
     elif run.finished_at is None:

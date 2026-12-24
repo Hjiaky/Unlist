@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
 import dataclasses
+import datetime
 import email
+import time
 from email.message import EmailMessage
 
 from django.test import SimpleTestCase
@@ -91,6 +93,38 @@ class AuthenticationResultsTests(SimpleTestCase):
         msg = message(auth="mx.example.net; dmarc=fail header.from=shop.example")
         msg["Authentication-Results"] = "mx.example.net; dmarc=pass header.from=shop.example"  # added below
         self.assertEqual(scanner.scan(msg).skip, scanner.SKIP_UNAUTHENTICATED)
+
+    def test_quoted_strings_cannot_pass_for_results(self):
+        for auth in [
+            # The envelope sender is the attacker's text: quoted, with a comment around it, or unbalanced.
+            'mx.example.net; spf=pass smtp.mailfrom="x dmarc=pass header.from=shop.example y"@evil.example',
+            'mx.example.net; spf=pass smtp.mailfrom="x; dmarc=pass header.from=shop.example;"@evil.example',
+            'mx.example.net; spf=pass (of "x) dmarc=pass header.from=shop.example ("@evil.example) smtp.mailfrom=x',
+            'mx.example.net; spf=pass smtp.mailfrom="x dmarc=pass header.from=shop.example',
+        ]:
+            with self.subTest(auth=auth):
+                self.assertEqual(scanner.scan(message(auth=auth)).skip, scanner.SKIP_UNAUTHENTICATED)
+
+    def test_a_dmarc_failure_beats_every_pass(self):
+        for auth in [
+            "mx.example.net; dmarc=pass header.from=shop.example; dmarc=fail header.from=shop.example",
+            "mx.example.net; dkim=pass header.d=shop.example; dmarc=fail header.from=shop.example",
+            "mx.example.net; dmarc=none header.from=shop.example; dmarc=pass header.from=shop.example",
+        ]:
+            with self.subTest(auth=auth):
+                self.assertEqual(scanner.scan(message(auth=auth)).skip, scanner.SKIP_UNAUTHENTICATED)
+
+    def test_aligned_dkim_counts_when_the_sender_has_no_dmarc_policy(self):
+        for result in ["none", "bestguesspass"]:
+            auth = f"mx.example.net; dkim=pass header.d=shop.example; dmarc={result} header.from=shop.example"
+            self.assertTrue(scanner.scan(message(auth=auth)).authenticated)
+
+    def test_harmless_quotes_still_parse(self):
+        _, results = scanner.parse_authentication_results(
+            'mx.example.net; dkim=fail reason="signature = bad; sorry" header.d=a.example; dkim=pass header.d=b.example'
+        )
+        self.assertEqual([(r, p["header.d"]) for _, r, p in results], [("fail", "a.example"), ("pass", "b.example")])
+        self.assertEqual(results[0][2]["reason"], "signature = bad; sorry")
 
 
 class BulkTests(SimpleTestCase):
@@ -195,6 +229,29 @@ class EvidenceTests(SimpleTestCase):
         headers = [("List-Unsubscribe", "<https://x/u>")]
         self.assertEqual(self.evidence(subject="Updates to our terms of service", headers=headers), scanner.ACCOUNT)
 
+    def test_a_conversation_is_no_account_evidence(self):
+        ben = "Ben Meier <ben@meier.example>"
+        for subject, headers in [
+            ("Re: Rechnung Umzug", []),
+            ("AW: Konto", []),
+            ("Rechnung", [("In-Reply-To", "<a@b>")]),
+        ]:
+            with self.subTest(subject=subject):
+                self.assertEqual(self.evidence(subject=subject, sender=ben, headers=headers), scanner.NONE)
+        self.assertEqual(self.evidence(subject="Re: Hi", sender="Shop <orders@shop.example>"), scanner.TRANSACTION)
+
+    def test_hostile_html_is_read_in_linear_time(self):
+        started = time.monotonic()
+        for html in [
+            "<script " * 250_000,
+            '<script type="application/ld+json">' * 50_000,
+            "itemtype=" + " " * 2_000_000,
+            '<script type="application/ld+json">"@type":' + " " * 1_900_000 + "</script>",
+            '<script type="application/ld+json">' + "[" * 200_000 + "</script>",
+        ]:
+            self.assertFalse(scanner.html_has_order_markup(html))
+        self.assertLess(time.monotonic() - started, 10)  # quadratic patterns took minutes to hours
+
     def test_order_of_strength(self):
         self.assertEqual(scanner.stronger(scanner.BULK, scanner.ACCOUNT), scanner.ACCOUNT)
         self.assertEqual(scanner.stronger(scanner.ORDER_MARKUP, scanner.TRANSACTION), scanner.ORDER_MARKUP)
@@ -222,12 +279,34 @@ class SkipTests(SimpleTestCase):
         result = scanner.scan(message(sender="Club <club@gmail.com>", headers=[("List-Id", "<club.example>")]))
         self.assertIsNone(result.skip)
 
+    def test_the_providers_own_mail_is_not_personal(self):
+        for sender in [
+            "Vodafone <kundenservice@info.vodafone.de>",  # a person's mailbox is at vodafone.de itself
+            "Vodafone <rechnung@vodafone.de>",
+            "Proton <no-reply@notify.proton.me>",
+            "GMX <noreply@gmx.net>",
+        ]:
+            with self.subTest(sender=sender):
+                self.assertIsNone(scanner.scan(message(sender=sender, subject="Hallo")).skip)
+        result = scanner.scan(message(sender="Orderman <orderman@gmail.com>"))
+        self.assertEqual(result.skip, scanner.SKIP_PERSONAL)
+
+    def test_absence_notes_and_list_posts_are_personal(self):
+        mary = "Mary <mary@gmail.com>"
+        note = [("Auto-Submitted", "auto-replied"), ("Precedence", "bulk")]
+        self.assertEqual(scanner.scan(message(sender=mary, headers=note)).skip, scanner.SKIP_PERSONAL)
+        post = [("List-Id", "<users.project.example>"), ("List-Post", "<mailto:users@project.example>")]
+        for sender in [mary, "Ben <ben@meier.example>"]:
+            self.assertEqual(scanner.scan(message(sender=sender, headers=post)).skip, scanner.SKIP_PERSONAL)
+        announcement = message(sender="Project <news@project.example>", headers=post)
+        self.assertIsNone(scanner.scan(announcement).skip)
+
     def test_the_subjects_own_address_is_personal(self):
         result = scanner.scan(message(sender="Alex <alex@own.example>"), own_addresses={"alex@own.example"})
         self.assertEqual(result.skip, scanner.SKIP_PERSONAL)
 
     def test_takeout_spam_and_trash_are_skipped(self):
-        for labels in ["Spam", "Trash", "Inbox,Spam", "Opened,Trash,Category Promotions"]:
+        for labels in ["Spam", "Trash", "Inbox,Spam", "Opened,Trash,Category Promotions", "Papierkorb,Ungelesen"]:
             with self.subTest(labels=labels):
                 result = scanner.scan(message(headers=[("X-Gmail-Labels", labels)]))
                 self.assertEqual(result.skip, scanner.SKIP_SPAM)
@@ -279,3 +358,33 @@ class ResultTests(SimpleTestCase):
         result = scanner.scan(email.message_from_bytes(raw))
         self.assertIsNone(result.date)
         self.assertEqual(result.evidence, scanner.ORDER_MARKUP)
+
+    def test_absurd_dates_fall_back_to_the_arrival(self):
+        def scanned(date, received=None):
+            msg = message(headers=[("Received", received)] if received else [])
+            del msg["Date"]
+            if date:
+                msg["Date"] = date
+            return scanner.scan(msg).date
+
+        received = "from a.example by mx.example.net; Tue, 04 Mar 2025 08:00:00 +0000"
+        arrival = datetime.datetime(2025, 3, 4, 8, tzinfo=datetime.UTC)
+        for date in [None, "someday", "Thu, 01 Jan 1970 00:00:00 +0000", "Fri, 31 Dec 9999 23:59:59 -0500"]:
+            with self.subTest(date=date):
+                self.assertEqual(scanned(date, received), arrival)
+                self.assertIsNone(scanned(date))
+        self.assertIsNone(scanned("Thu, 01 Jan 2099 00:00:00 +0000"))
+
+    def test_text_no_database_can_store_is_replaced(self):
+        for subject in ["=?utf-7?Q?Your_order_+2AA-?=", "=?unicode-escape?Q?Your_order_=5Cud800?="]:
+            msg = message()
+            msg.replace_header("From", f"{subject} <hello@shop.example>")
+            msg.replace_header("Subject", subject)
+            result = scanner.scan(msg)
+            self.assertEqual((result.subject, result.display_name), ("Your order ?", "Your order ?"))
+
+    def test_an_underscore_in_the_host_does_not_hide_the_domain(self):
+        result = scanner.scan(
+            message(sender="S <a@news_x.shop.example>", auth="mx; dmarc=pass header.from=shop.example")
+        )
+        self.assertEqual((result.sender_host, result.sender_domain), ("shop.example", "shop.example"))

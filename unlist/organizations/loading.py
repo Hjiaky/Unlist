@@ -34,6 +34,7 @@ BUNDLED = [("organizations.json", "Unlist official Organization List"), ("jdm-do
 USER_AGENT = "Unlist (self-hosted; Organization List update requested by the Operator)"
 MAX_LIST_BYTES = 32 * 1024 * 1024
 FETCH_TIMEOUT = 30
+STUB_NOTE = "local stub"  # on the overrides Unlist makes itself for an Organization on no list
 
 
 class ListError(Exception):
@@ -72,7 +73,10 @@ def apply_list_document(organization_list, document):
     def take(entry, index, kind, errors_for, target):
         slug = entry.get("slug") if isinstance(entry, dict) else None
         label = slug if isinstance(slug, str) else f"{kind} {index + 1}"
-        errors = errors_for(entry) if isinstance(entry, dict) else [f"{kind} is not an object"]
+        try:
+            errors = errors_for(entry) if isinstance(entry, dict) else [f"{kind} is not an object"]
+        except ValueError as error:  # such as an address urllib refuses to parse
+            errors = [str(error)]
         if errors:
             kept = isinstance(slug, str) and slug in previous
             notes.append(f"{label}: skipped ({errors[0]})" + ("; previous version kept" if kept else ""))
@@ -246,16 +250,50 @@ def list_inputs():
 
 
 def override_map():
-    overrides = {}
+    """({slug: {field: value}}, {stub slug: the fields of it that Unlist made and nobody changed since})."""
+    overrides, stubs = {}, {}
     for override in LocalOverride.objects.order_by("created_at", "id"):
         overrides.setdefault(override.organization_slug, {})[override.field] = override.value
-    return overrides
+        if override.note == STUB_NOTE:
+            stubs.setdefault(override.organization_slug, set()).add(override.field)
+    return overrides, stubs
+
+
+def _follow_moves(result):
+    """Move local overrides and everything the other apps keep about an Organization to its new slug."""
+    rows = {}
+    for override in LocalOverride.objects.filter(organization_slug__in=result.moved):
+        rows.setdefault(override.organization_slug, []).append(override)
+    for old, overrides in rows.items():
+        new = result.moved[old]
+        notes = {override.field: override.note for override in overrides if override.note != STUB_NOTE}
+        current = dict(LocalOverride.objects.filter(organization_slug=new).values_list("field", "value"))
+        for field, value in result.overrides.get(new, {}).items():
+            if field not in current or current[field] != value:
+                LocalOverride.objects.update_or_create(
+                    organization_slug=new,
+                    field=field,
+                    defaults={"value": value, "note": notes.get(field) or f"moved from {old}"},
+                )
+        LocalOverride.objects.filter(pk__in=[override.pk for override in overrides]).delete()
+
+    used = hooks.organizations_in_use()
+    organizations = {o.slug: o for o in Organization.objects.filter(slug__in={*result.moved, *result.moved.values()})}
+    for old, new in result.moved.items():
+        if old in organizations and organizations[old].pk in used:
+            for hook in list(hooks.moved):
+                hook(organizations[old], organizations[new])
+            PendingContactChange.objects.filter(organization=organizations[old]).delete()
 
 
 @transaction.atomic
 def recompute():
-    """Recompute every Organization from the enabled lists and the local overrides."""
-    result = merge.merge(list_inputs(), override_map())
+    """Recompute every Organization from the enabled lists and the local overrides.
+
+    What the other apps keep about an Organization follows it when a list redirects it or its
+    slug changes. An Organization that is on no list any more stays while anything refers to it.
+    """
+    result = merge.merge(list_inputs(), *override_map())
     existing = {o.slug: o for o in Organization.objects.all()}
     pending = {p.organization_id: p for p in PendingContactChange.objects.all()}
     fields = [attr for attr, _ in merge.FIELDS.values()] + [
@@ -276,20 +314,21 @@ def recompute():
             continue
         old_contact = {name: getattr(organization, merge.FIELDS[name][0]) for name in merge.CONTACT_FIELDS}
         new_contact = _contact(values)
-        from_lists = any(
-            old_contact[name] != new_contact[name] and merged.sources.get(name) != merge.LOCAL
+        # Fields a list wants to change. The Operator's own overrides always apply at once.
+        held = [
+            name
             for name in merge.CONTACT_FIELDS
-        )
-        held = organization.pk in pending
-        if old_contact != new_contact and from_lists and (held or hooks.organization_has_case(slug)):
+            if old_contact[name] != new_contact[name] and merged.sources.get(name) != merge.LOCAL
+        ]
+        if held and (organization.pk in pending or hooks.organization_has_case(slug)):
             # Keep the contact the Case was started with until the Operator accepts the change.
             change = pending.get(organization.pk) or PendingContactChange(organization=organization)
-            if change.pk is None or change.new != new_contact:
-                change.old = change.old if change.pk else old_contact
-                change.new = new_contact
+            kept = {name: old_contact[name] if name in held else new_contact[name] for name in merge.CONTACT_FIELDS}
+            if change.pk is None or change.new != new_contact or change.old != kept:
+                change.old, change.new = kept, new_contact
                 change.new_sources = {name: merged.sources.get(name, "") for name in merge.CONTACT_FIELDS}
                 change.save()
-            for name in merge.CONTACT_FIELDS:
+            for name in held:
                 attribute = merge.FIELDS[name][0]
                 values[attribute] = getattr(organization, attribute)
                 if name in organization.field_sources:
@@ -316,8 +355,11 @@ def recompute():
     Organization.objects.bulk_create(to_create, batch_size=500)
     Organization.objects.bulk_update(to_update, fields, batch_size=500)
 
+    _follow_moves(result)
+
     gone = set(existing) - set(result.organizations) - set(result.obsolete)
-    keep = {slug for slug in gone if hooks.organization_has_case(slug)}
+    used = hooks.organizations_in_use()
+    keep = {slug for slug in gone if existing[slug].pk in used}
     Organization.objects.filter(slug__in=keep, listed=True).update(listed=False)
     Organization.objects.filter(slug__in=gone - keep).delete()
 

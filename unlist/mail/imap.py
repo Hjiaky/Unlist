@@ -39,8 +39,9 @@ from django.utils import timezone
 
 from unlist import crypto
 from unlist.mail import psl, scanner
-from unlist.mail.importer import scan_messages
+from unlist.mail.importer import clean_up_stale, scan_messages, start_run
 from unlist.mail.models import ImportRun
+from unlist.subjects.consent import ConsentRequired, require_consent
 
 log = logging.getLogger("unlist.mail")
 
@@ -51,10 +52,10 @@ RUN_IN_BACKGROUND = True  # "Scan now" runs in a thread; tests switch it off
 REPLY_SLACK = datetime.timedelta(days=1)  # clock skew allowed before a Case was opened
 
 HEADER_FIELDS = (
-    "From Sender Reply-To Date Subject Message-ID In-Reply-To References List-Id List-Unsubscribe "
+    "From Sender Reply-To Date Subject Message-ID In-Reply-To References List-Id List-Post List-Unsubscribe "
     "List-Unsubscribe-Post Precedence Auto-Submitted Authentication-Results Content-Type X-Gmail-Labels"
 )
-HEADER_FETCH = f"(BODY.PEEK[HEADER.FIELDS ({HEADER_FIELDS})])"
+HEADER_FETCH = f"(INTERNALDATE BODY.PEEK[HEADER.FIELDS ({HEADER_FIELDS})])"
 FULL_FETCH = "(BODY.PEEK[])"
 
 AUTH_FAILED = (
@@ -68,6 +69,7 @@ AUTH_FAILED = (
 
 _LIST_LINE = re.compile(rb'^\((?P<flags>[^)]*)\)\s+(?P<delimiter>"(?:[^"\\]|\\.)*"|NIL)\s*(?P<name>.*)$', re.I)
 _LITERAL = re.compile(rb"\{\d+\}$")
+_INTERNALDATE = re.compile(rb'\bINTERNALDATE "([^"\r\n]{1,40})"', re.I)
 _UID = re.compile(rb"\bUID (\d+)", re.I)
 _MESSAGE_ID = re.compile(r"<[^<>\s]+>")
 _REFERENCE = re.compile(r"\bU-[0-9A-Z]{4,}\b")
@@ -217,17 +219,27 @@ def uids_after(client, last_uid):
     return sorted(uid for uid in found if uid > last_uid)
 
 
+def _with_arrival(attributes, raw):
+    """The message with the server's INTERNALDATE, if given, as its topmost ``Received`` header.
+
+    Discovery falls back to it when a message has no usable ``Date``.
+    """
+    match = _INTERNALDATE.search(attributes)
+    return b"Received: by the IMAP server; " + match[1].strip() + b"\r\n" + raw if match else raw
+
+
 def parse_fetch(data):
     """(uid, bytes) for each message literal in a UID FETCH response."""
     pending = None
     for item in data or []:
         if isinstance(item, tuple) and len(item) >= 2:
             match = _UID.search(item[0])
+            raw = _with_arrival(item[0], item[1])
             if match:
-                yield int(match[1]), item[1]
+                yield int(match[1]), raw
                 pending = None
             else:
-                pending = item[1]  # the UID may follow the literal
+                pending = raw  # the UID may follow the literal
         elif isinstance(item, bytes) and pending is not None:
             match = _UID.search(item)
             if match:
@@ -395,32 +407,37 @@ def _scan(client, connection, run):
 def scan_connection(connection, *, run=None, now=None):
     """Scan a live mailbox once. Returns the ImportRun; on failure its ``failure`` says why.
 
-    The problem is also kept on the connection (``last_error``) for the Operator.
+    The problem is also kept on the connection (``last_error``) for the Operator. Raises
+    ConsentRequired or ImportRunning (see ``importer.start_run``) when it may not start at all.
     """
     mailbox = connection.mailbox
+    if run is None:
+        run = start_run(mailbox.subject, mailbox=mailbox, source=ImportRun.Source.IMAP)
     connection.last_attempt_at = now or timezone.now()
     connection.save(update_fields=["last_attempt_at"])
-    if run is None:
-        run = ImportRun.objects.create(subject=mailbox.subject, mailbox=mailbox, source=ImportRun.Source.IMAP)
     host, port = connection.imap_host, connection.imap_port
     try:
+        require_consent(mailbox.subject)
         client = open_imap(connection)
         try:
             _scan(client, connection, run)
         finally:
             logout(client)
-    except ConnectionProblem as error:
+    except (ConnectionProblem, ConsentRequired) as error:
         problem = str(error)
     except (OSError, imaplib.IMAP4.error) as error:
         problem = network_problem(error, "IMAP", host, port)
     except Exception as error:
-        log.exception("IMAP scan of %s failed", mailbox)
+        if ImportRun.objects.filter(pk=run.pk).exists():
+            log.exception("IMAP scan of %s failed", mailbox)
         problem = f"The scan stopped: {error.__class__.__name__}: {error}"
     else:
         connection.last_scan_at = timezone.now()
         connection.last_error = ""
         connection.save(update_fields=["last_scan_at", "last_error"])
         return run
+    if not ImportRun.objects.filter(pk=run.pk).exists():
+        return run  # the Subject was deleted during the scan
     run.failure = problem[:2000]
     run.save(update_fields=["failure"])
     connection.record_error(problem)
@@ -447,12 +464,13 @@ def _scan_in_thread(connection_pk, run_pk):
 
 
 def start_scan(connection, *, background=None):
-    """Start a scan the Operator asked for. Returns the ImportRun (finished unless run in the background)."""
-    from unlist.mail.importer import clean_up_stale
+    """Start a scan the Operator asked for. Returns the ImportRun (finished unless run in the background).
 
+    Raises ConsentRequired or ImportRunning.
+    """
     clean_up_stale()
     mailbox = connection.mailbox
-    run = ImportRun.objects.create(subject=mailbox.subject, mailbox=mailbox, source=ImportRun.Source.IMAP)
+    run = start_run(mailbox.subject, mailbox=mailbox, source=ImportRun.Source.IMAP)
     if RUN_IN_BACKGROUND if background is None else background:
         threading.Thread(
             target=_scan_in_thread, args=(connection.pk, run.pk), name=f"imap-scan-{run.pk}", daemon=True

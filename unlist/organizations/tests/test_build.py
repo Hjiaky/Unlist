@@ -120,6 +120,25 @@ class BuildTests(SimpleTestCase):
         self.assertNotIn("domains", records["delta"])
         self.assertEqual(report["shared_web_domains_dropped"], {"shared.example": ["delta", "gamma"]})
 
+    def test_server_names_in_the_web_address_are_not_part_of_the_domain(self):
+        for host, domain in {
+            "www2.alpha.example": "alpha.example",
+            "secure.alpha.example": "alpha.example",
+            "shop.alpha.example": "shop.alpha.example",
+            "secure.example": "secure.example",
+        }.items():
+            self.assertEqual(build.web_domain(f"https://{host}/privacy"), domain)
+
+    def test_an_empty_domains_list_claims_nothing(self):
+        self.write(self.overlay / "organizations" / "alpha.json", {"domains": []})
+        self.assertNotIn("domains", self.records(self.run_build()[0])["alpha"])
+
+    def test_internationalized_email_domains_become_ascii(self):
+        self.write_company(company("alpha", email="datenschutz@günstig.example"))
+        email = self.records(self.run_build()[0])["alpha"]["email"]
+        self.assertEqual(email, "datenschutz@xn--gnstig-3ya.example")
+        self.assertEqual(build.ascii_email("daten\u00adschutz@Bank.example"), "datenschutz@Bank.example")
+
     def test_overlay_and_broker_records(self):
         self.write(self.overlay / "organizations" / "alpha.json", {"broker": True, "last-checked": "2026-11-26"})
         broker = {"slug": "newbroker", "name": "New Broker Ltd", "domains": ["newbroker.example"], "broker": True}

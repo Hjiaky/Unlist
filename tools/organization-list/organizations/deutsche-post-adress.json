@@ -1,3 +1,6 @@
 {
-  "broker": true
+  "broker": true,
+  "domains": [
+    "postadress.de"
+  ]
 }

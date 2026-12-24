@@ -16,6 +16,7 @@ more label.
 from functools import cache
 from pathlib import Path
 
+HOST_MAX = 253  # characters; longer names cannot exist in the DNS
 PSL_FILE = Path(__file__).resolve().parent / "data" / "public_suffix_list.dat"
 
 
@@ -66,7 +67,7 @@ def normalize_host(host):
     if not isinstance(host, str):
         return None
     host = host.strip().rstrip(".")
-    if not host or host.startswith(".") or ".." in host:
+    if not host or len(host) > HOST_MAX or host.startswith(".") or ".." in host:
         return None
     return _ascii_name(host)
 

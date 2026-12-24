@@ -6,6 +6,7 @@ import os
 from unittest import mock
 
 from django.apps import apps
+from django.core.management import call_command
 from django.test import TestCase
 
 from unlist.mail import importer, scanner, services
@@ -20,7 +21,11 @@ from unlist.mail.tests.helpers import (
     make_subject,
 )
 from unlist.organizations import lookup
+from unlist.organizations import services as organization_services
 from unlist.organizations.models import Domain, LocalOverride, Organization
+from unlist.subjects.consent import ConsentRequired, withdraw_consent
+from unlist.subjects.deletion import delete_subject
+from unlist.subjects.models import Subject
 
 LATER_ORDER = b"""From 1789000000000000011@xxx Wed Oct 01 09:00:00 +0000 2025
 Authentication-Results: mx.google.com; dkim=pass header.i=@bigshop.de; dmarc=pass header.from=bigshop.de
@@ -170,6 +175,58 @@ class ImportTests(DataDirMixin, TestCase):
         self.assertIsNone(run.finished_at)
         self.assertEqual(self.leftover_files(), [])
 
+    def test_nothing_is_imported_without_consent(self):
+        withdraw_consent(self.subject)
+        with self.assertRaises(ConsentRequired):
+            self.import_fixture()
+        with self.assertRaises(ConsentRequired):
+            importer.scan_messages(self.subject, [])
+        self.assertFalse(ImportRun.objects.exists())
+        self.assertEqual(self.leftover_files(), [])
+
+    def test_consent_withdrawn_during_an_import_stops_it(self):
+        def messages(box):
+            yield from mailbox.mbox(FIXTURES / "discovery.mbox", create=False)
+            withdraw_consent(self.subject)
+
+        with mock.patch.object(importer, "_messages", messages):
+            run = self.import_fixture()
+        self.assertIn("no active consent", run.failure)
+        self.assertFalse(Discovery.objects.exists())
+        self.assertFalse(SeenMessage.objects.exists())
+
+    def test_deleting_the_subject_during_an_import_ends_it_quietly(self):
+        def messages(box):
+            yield from mailbox.mbox(FIXTURES / "discovery.mbox", create=False)
+            delete_subject(Subject.objects.get(pk=self.subject.pk))
+
+        with mock.patch.object(importer, "_messages", messages), self.assertNoLogs("unlist.mail", "WARNING"):
+            run = importer.start_run(self.subject)
+            path = importer.store_upload(fixture_upload())
+            importer.scan_mbox_file(run, path)
+        self.assertFalse(ImportRun.objects.exists())
+        self.assertFalse(Discovery.objects.exists())
+        self.assertFalse(SeenMessage.objects.exists())
+        self.assertEqual(self.leftover_files(), [])
+
+    def test_one_import_at_a_time(self):
+        running = importer.start_run(self.subject)
+        with self.assertRaises(importer.ImportRunning):
+            self.import_fixture()
+        self.assertEqual(ImportRun.objects.count(), 1)
+        self.assertEqual(self.leftover_files(), [])
+        importer.start_run(make_subject("Blake"))  # another Subject's mail may be imported meanwhile
+        ImportRun.objects.filter(pk=running.pk).update(failure="stopped")
+        self.assertEqual(self.import_fixture().failure, "")
+
+    def test_a_message_with_impossible_headers_does_not_stop_the_import(self):
+        bad = LATER_ORDER.replace(b"Neue Herbstmode", b"=?utf-7?Q?Ihre_Bestellung_+2AA-?=")
+        bad = bad.replace(b"Date: Wed, 01 Oct 2025 09:00:00 +0000", b"Date: Fri, 31 Dec 9999 23:59:59 -0500")
+        run = self.import_fixture(extra=bad)
+        self.assertEqual((run.failure, run.total, run.errors), ("", 11, 0))
+        # The date is the one the mbox itself records for the message.
+        self.assertEqual(self.discovery("bigshop").last_seen.isoformat(), "2025-10-01T09:00:00+00:00")
+
     def test_mboxo_quoting_is_handled_by_the_standard_library(self):
         box = mailbox.mbox(FIXTURES / "discovery.mbox", create=False)
         self.assertEqual(len(box), 10)
@@ -188,6 +245,17 @@ class ImportTests(DataDirMixin, TestCase):
         self.assertIn("interrupted", old.failure)
         self.assertFalse(leftover.exists())
 
+    def test_the_container_start_cleans_up_what_a_restart_cut_off(self):
+        run = importer.start_run(self.subject)
+        importer.import_dir().mkdir(parents=True)
+        (importer.import_dir() / "cut-off.mbox").write_bytes(b"x")
+        importer.clean_up_stale()
+        self.assertTrue(importer.is_running(self.subject))  # it may well be alive
+        call_command("clean_up_imports")
+        run.refresh_from_db()
+        self.assertIn("interrupted", run.failure)
+        self.assertEqual(self.leftover_files(), [])
+
 
 class AssignTests(DataDirMixin, TestCase):
     def setUp(self):
@@ -200,13 +268,31 @@ class AssignTests(DataDirMixin, TestCase):
         sender = UnassignedSender.objects.get(domain="unknownnews.example")
         brand = Organization.objects.get(slug="brand")
         services.assign_sender(sender, brand)
-        override = LocalOverride.objects.get(organization_slug="brand", field="domains")
-        self.assertEqual(override.value, ["brand.example", "unknownnews.example"])
+        override = LocalOverride.objects.get(organization_slug="brand")
+        self.assertEqual((override.field, override.value), ("extra-domains", ["unknownnews.example"]))
         self.assertEqual(lookup.by_domain("unknownnews.example").slug, "brand")
         discovery = Discovery.objects.get(subject=self.subject, organization=brand)
         self.assertEqual(discovery.email_count, 2)  # the newsletter plus the sender's one email
         sender.refresh_from_db()
         self.assertEqual((sender.status, sender.organization), ("assigned", brand))
+
+    def test_a_sender_is_assigned_only_once(self):
+        sender = UnassignedSender.objects.get(domain="unknownnews.example")
+        again = UnassignedSender.objects.get(pk=sender.pk)  # the same form, sent twice
+        services.assign_sender(sender, Organization.objects.get(slug="brand"))
+        with self.assertRaises(services.AssignError):
+            services.assign_sender(again, Organization.objects.get(slug="payco"))
+        self.assertEqual(Discovery.objects.get(organization__slug="brand").email_count, 2)
+        self.assertEqual(Discovery.objects.get(organization__slug="payco").email_count, 1)
+
+    def test_senders_whose_organization_became_known_are_assigned_by_the_next_import(self):
+        other = make_subject("Blake")
+        organization_services.create_stub("unknownnews.example")  # say, from an order in Blake's mail
+        importer.scan_messages(other, [])
+        sender = UnassignedSender.objects.get(subject=self.subject, domain="unknownnews.example")
+        self.assertEqual(sender.status, "assigned")
+        stub = lookup.by_domain("unknownnews.example")
+        self.assertEqual(Discovery.objects.get(subject=self.subject, organization=stub).email_count, 1)
 
     def test_assign_a_shared_domain_sender_without_an_override(self):
         sender = UnassignedSender.objects.get(domain="beehiiv.com")

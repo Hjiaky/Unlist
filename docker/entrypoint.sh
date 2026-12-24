@@ -27,6 +27,7 @@ if [ "$#" -gt 0 ]; then
   exec "$@"   # e.g. `docker compose run --rm unlist python manage.py changepassword <name>`
 fi
 
+python manage.py clean_up_imports     # imports a restart cut off; nothing can be running yet
 python manage.py run_scheduler &
 # Threads, because a plain worker is blocked by every slow upload and every connection a browser
 # opens in advance without using it.

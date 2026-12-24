@@ -171,6 +171,7 @@ class DeletionDuringImportTests(DataDirMixin, TestCase):
 
         with mock.patch.object(importer, "scan_mbox_file", capture):
             for each in (subject, other):
+                record_consent(each, "subject")
                 importer.import_mbox(each, fixture_upload(), background=False)
         (run, path), (_, kept) = waiting
         in_the_thread = Subject.objects.get(pk=subject.pk)
@@ -180,7 +181,7 @@ class DeletionDuringImportTests(DataDirMixin, TestCase):
             self.assertEqual(reading.read(), b"")  # emptied under the import that reads it
         self.assertFalse(path.exists())
         self.assertGreater(kept.stat().st_size, 0)
-        # The import's next progress save finds its run gone and stops, whatever it still had in memory.
+        # The import finds the consent or its run gone and stops, whatever it still had in memory.
         message = email.message_from_string("From: a@example.org\n\nhi")
         read = []
 
@@ -189,9 +190,9 @@ class DeletionDuringImportTests(DataDirMixin, TestCase):
                 read.append(1)
                 yield message
 
-        with mock.patch.object(importer, "PROGRESS_EVERY", 3), self.assertRaises(DatabaseError):
+        with mock.patch.object(importer, "PROGRESS_EVERY", 3), self.assertRaises((ConsentRequired, DatabaseError)):
             importer.scan_messages(in_the_thread, endless(), run=run)
-        self.assertEqual(len(read), 3)
+        self.assertLessEqual(len(read), 3)
 
 
 class DeletionOnDiskTests(SimpleTestCase):

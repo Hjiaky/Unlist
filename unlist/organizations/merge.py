@@ -9,13 +9,17 @@ Pure functions, no database:
   conflict, recorded for the Organization page.
 - Domains are the exception: an Organization's domains are the union of every list's
   domains for it (a domain-only list such as JustDeleteMe adds domains to records it
-  shares a slug with). A local override of `domains` replaces the union.
+  shares a slug with). A local override of `domains` replaces the union; local
+  `extra-domains` are added to it, so later list updates still count.
 - Records are matched by slug, or, when slugs differ, by a shared domain. One Organization
   takes at most one record from each list.
 - A domain claimed by two Organizations matches neither, until a local override settles
   it: the Organization whose overridden `domains` names it wins.
 - Obsolete records redirect: a record whose slug a list marks obsolete joins the
-  redirect target.
+  redirect target, and so do its local overrides. The target's own overrides win, and
+  domains the old record had are added to the target's, never put in their place.
+- A local stub (made from mail, its domain not edited since) joins the one Organization
+  that a list gives its domain to.
 """
 
 from dataclasses import dataclass, field
@@ -47,7 +51,8 @@ FIELDS = {
     "last-checked": ("last_checked", "date"),
 }
 DOMAINS = "domains"
-OVERRIDABLE = (*FIELDS, DOMAINS)
+EXTRA_DOMAINS = "extra-domains"  # local only: added to the domains the lists give
+OVERRIDABLE = (*FIELDS, DOMAINS, EXTRA_DOMAINS)
 CONTACT_FIELDS = ("email", "address", "webform")
 MAX_REDIRECTS = 20
 
@@ -86,6 +91,8 @@ class MergeResult:
     claims: list  # (domain, list key or None for a local override, organization slug)
     owners: dict  # domain -> owning organization slug, or None while conflicted
     domain_conflicts: dict  # domain -> sorted claiming slugs
+    moved: dict  # slug that is no Organization of its own any more -> the slug it goes by now
+    overrides: dict  # Organization slug -> {field: value}, as applied
 
 
 def domain_owners(claims):
@@ -137,9 +144,26 @@ def _resolve(slug, redirects):
     return current, current != slug
 
 
-def merge(lists, overrides=None):
-    """Merge ordered `lists` (ListInput) and `overrides` ({slug: {field: value}}) into a MergeResult."""
+def _join_overrides(target, values, *, redirected):
+    """Add the overrides `values` of another slug to `target`; what `target` has already wins."""
+    values = dict(values)
+    extra = set(target.get(EXTRA_DOMAINS) or ()) | set(values.pop(EXTRA_DOMAINS, None) or ())
+    if redirected:  # another legal entity: its domains come along, they do not replace the target's
+        extra |= set(values.pop(DOMAINS, None) or ())
+    for name, value in values.items():
+        target.setdefault(name, value)
+    if extra:
+        target[EXTRA_DOMAINS] = sorted(extra)
+
+
+def merge(lists, overrides=None, stubs=()):
+    """Merge ordered `lists` (ListInput) and `overrides` ({slug: {field: value}}) into a MergeResult.
+
+    `stubs` maps the slug of each local stub to the names of its overrides that Unlist made and
+    the Operator never changed.
+    """
     overrides = overrides or {}
+    stubs = dict(stubs)
     redirects = _redirects(lists)
     clusters = {}  # cluster slug -> MergedOrganization
     slug_index = {}  # any slug -> cluster slug
@@ -174,13 +198,24 @@ def merge(lists, overrides=None):
 
     # Local overrides for slugs that no list has make local-only Organizations (stubs).
     resolved_overrides = {}
+    moved = {}
+    placed = []  # (key, whether another legal entity's, values)
     for slug, values in overrides.items():
-        canonical, _ = _resolve(slug, redirects)
+        canonical, redirected = _resolve(slug, redirects)
         canonical = canonical or slug
         key = slug_index.get(canonical, canonical)
+        if key not in clusters and DOMAINS in stubs.get(slug, ()):
+            owners = {k for d in values.get(DOMAINS) or () for k in domain_index.get(d, ())}
+            if len(owners) == 1:  # a list knows this Organization now
+                key = next(iter(owners))
+                values = {name: value for name, value in values.items() if name not in stubs[slug]}
         if key not in clusters:
             clusters[key] = MergedOrganization(slug=key, local_only=True)
-        resolved_overrides.setdefault(key, {}).update(values)
+        if key != slug:
+            moved[slug] = key
+        placed.append((key != slug, key, redirected, values))
+    for _, key, redirected, values in sorted(placed, key=lambda item: item[0]):  # an Organization's own come first
+        _join_overrides(resolved_overrides.setdefault(key, {}), values, redirected=redirected)
 
     claims = []
     for key, cluster in clusters.items():
@@ -204,13 +239,15 @@ def merge(lists, overrides=None):
                     claims.append((domain, lists[i].key, key))
         local = resolved_overrides.get(key, {})
         for name, value in local.items():
-            if name == DOMAINS:
+            if name in (DOMAINS, EXTRA_DOMAINS):
                 continue
             cluster.values[name] = value
             cluster.sources[name] = LOCAL
         if DOMAINS in local:
             domain_sources = {domain: [LOCAL] for domain in local[DOMAINS]}
-            claims.extend((domain, None, key) for domain in local[DOMAINS])
+        for domain in local.get(EXTRA_DOMAINS) or ():
+            domain_sources.setdefault(domain, []).append(LOCAL)
+        claims.extend((domain, None, key) for domain, sources in domain_sources.items() if LOCAL in sources)
         cluster.domain_sources = dict(sorted(domain_sources.items()))
         cluster.domains = sorted(domain_sources)
         if cluster.local_only:
@@ -218,6 +255,7 @@ def merge(lists, overrides=None):
             cluster.values["quality"] = "local"
             cluster.sources.setdefault("quality", LOCAL)
         cluster.aliases = sorted({s for _, s in members} - {key})
+        moved.update({alias: key for alias in cluster.aliases})
 
     owners = domain_owners(claims)
     claimants = {}
@@ -231,6 +269,8 @@ def merge(lists, overrides=None):
             continue
         target, _ = _resolve(slug, redirects)
         obsolete[slug] = {"name": name, "redirect_to": target if target in clusters else None}
+        if target in clusters:
+            moved[slug] = target
 
     return MergeResult(
         organizations=clusters,
@@ -238,4 +278,6 @@ def merge(lists, overrides=None):
         claims=claims,
         owners=owners,
         domain_conflicts=conflicts,
+        moved={slug: key for slug, key in moved.items() if slug not in clusters},
+        overrides=resolved_overrides,
     )

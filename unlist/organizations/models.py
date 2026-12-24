@@ -86,7 +86,7 @@ class Organization(models.Model):
     aliases = models.JSONField(default=list, blank=True)
     obsolete = models.BooleanField(default=False)
     redirect_to = models.CharField(max_length=200, blank=True)
-    listed = models.BooleanField(default=True, help_text="False when no list has it any more but a Case keeps it.")
+    listed = models.BooleanField(default=True, help_text="False when no list has it any more but something keeps it.")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

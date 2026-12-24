@@ -12,6 +12,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from unlist import paths
 from unlist.organizations import loading
 from unlist.organizations.tests.helpers import document, subscribed_list
+from unlist.subjects.consent import record_consent
 from unlist.subjects.models import Subject
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -37,6 +38,7 @@ def fixture_upload(name="discovery.mbox", extra=b""):
 def make_subject(name="Alex"):
     subject = Subject.objects.create(name=name, country="DE")
     subject.mailboxes.create(email="alex@example.org")
+    record_consent(subject, "subject")
     return subject
 
 

@@ -50,7 +50,9 @@ Bundled lists do not update that way. They change with Unlist releases (see [upg
 
 A list entry may be out of date or wrong. On an Organization's page you can **override** any field locally: the contact, its domains, the request language, the Broker flag, the re-check interval and so on. Your overrides beat every list, and they survive updates. You can delete an override again.
 
-An organization on no list becomes a **local stub**. Nothing is sent to a stub until you have confirmed its contact.
+Overriding **domains** replaces the lists' domains. To only add some, use **extra-domains**, as Unlist does when you assign a sender: domains that later list updates bring then still count.
+
+An organization on no list becomes a **local stub**. Nothing is sent to a stub until you have confirmed its contact. When a list later has an Organization with that domain, the stub becomes that Organization, with everything you did for it.
 
 A contact marked *scraped* is flagged, and you confirm it before the first request.
 
@@ -67,5 +69,5 @@ If you fixed a contact or found a missing Organization, others can benefit.
 ## Good to know
 
 - A Broker is marked everywhere in Unlist. Brokers come back more often, so they get a shorter re-check interval (90 days).
-- The official list is a snapshot. Organizations move and merge. When an old record has a replacement, its open Cases are carried over with their history and deadlines.
+- The official list is a snapshot. Organizations move and merge. When an old record has a replacement, its Cases are carried over with their history and deadlines, along with what was found in the mail, and a note on each Case says so. If you already have a Case at the replacement, both stay.
 - Contact data is only as good as its source. Where an entry looks wrong, trust the organization's own privacy page over any list.
