@@ -33,7 +33,7 @@
 </table>
 </div>
 {% else %}
-<p>No known breaches at the Organizations {{ subject.name }} deals with. This is not proof that none happened: sensitive breaches, breaches without a domain and breaches HIBP does not list are not shown.</p>
+<p>No known breaches at the Organizations {{ subject.name }} deals with. This is not proof that none happened: breaches without a domain (unless you assigned them), breaches HIBP does not list, and breaches at Organizations Unlist does not know are not shown.</p>
 {% endif %}
 {% include "breaches/_attribution.html" %}
 {% endblock %}

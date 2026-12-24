@@ -225,6 +225,12 @@ class UpdateTests(Base):
         self.assertEqual(response.status_code, 405)
         urlopen.assert_not_called()
 
+    def test_an_empty_page_says_what_is_left_out(self):
+        Breach.objects.all().delete()
+        response = self.client.get(f"/breaches/subjects/{self.subject.pk}/")
+        self.assertContains(response, "breaches without a domain (unless you assigned them)")
+        self.assertNotContains(response, "sensitive")  # they are shown like any other
+
     def test_viewing_pages_never_fetches(self):
         with mock.patch("urllib.request.urlopen") as urlopen:
             self.client.get("/breaches/")
