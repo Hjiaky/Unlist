@@ -3,6 +3,7 @@
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from unlist.organizations.merge import CONTACT_FIELDS, LOCAL, OVERRIDABLE
 
@@ -59,7 +60,7 @@ class Organization(models.Model):
         ("verified", _("verified")),
         ("imported", _("imported")),
         ("scraped", _("scraped")),
-        ("local", _("local")),
+        ("local", pgettext_lazy("quality", "local")),
     ]
     CHANNEL_CHOICES = [("email", _("email")), ("letter", _("letter")), ("webform", _("web form"))]
 
@@ -179,7 +180,8 @@ class PendingContactChange(models.Model):
         ordering = ["created_at"]
 
     def rows(self):
-        return [(name, self.old.get(name, ""), self.new.get(name, "")) for name in CONTACT_FIELDS]
+        labels = {"email": _("Email address"), "address": _("Postal address"), "webform": _("Web form")}
+        return [(labels[name], self.old.get(name, ""), self.new.get(name, "")) for name in CONTACT_FIELDS]
 
 
 class SupervisoryAuthority(models.Model):

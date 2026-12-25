@@ -98,7 +98,7 @@ msgstr "fällig am"
 
 #: unlist/core/household.py
 msgid "Live connection"
-msgstr "Live-Verbindung"
+msgstr "Postfach-Verbindung"
 
 #: unlist/core/household.py
 msgid "Import only"
@@ -613,15 +613,15 @@ msgstr "Welche Listen die Organisationen beschreiben, in welcher Reihenfolge, un
 
 #: unlist/core/templates/unlist/settings.html
 msgid "Mailbox connections"
-msgstr "Postfachverbindungen"
+msgstr "Postfach-Verbindungen"
 
 #: unlist/core/templates/unlist/settings.html
 msgid "Optional, per Subject: a live connection scans a mailbox over IMAP and sends approved requests from it. Without one, mail is imported from a file and requests are handed over."
-msgstr "Optional, je Person: Eine Live-Verbindung durchsucht ein Postfach über IMAP und sendet freigegebene Anträge daraus. Ohne sie werden E-Mails aus einer Datei importiert, und die Anträge werden Ihnen zum Senden übergeben."
+msgstr "Optional, je Person: Eine Postfach-Verbindung durchsucht ein Postfach über IMAP und sendet freigegebene Anträge daraus. Ohne sie werden E-Mails aus einer Datei importiert, und die Anträge werden Ihnen zum Senden übergeben."
 
 #: unlist/core/templates/unlist/settings.html
 msgid "live connection"
-msgstr "Live-Verbindung"
+msgstr "Postfach-Verbindung"
 
 #: unlist/core/templates/unlist/settings.html
 msgid "import only"
@@ -722,3 +722,11 @@ msgid "{n} email sent."
 msgid_plural "{n} emails sent."
 msgstr[0] "{n} E-Mail gesendet."
 msgstr[1] "{n} E-Mails gesendet."
+
+#: unlist/crypto.py
+msgid "This secret was stored with a different encryption key."
+msgstr "Diese Zugangsdaten wurden mit einem anderen Schlüssel gespeichert."
+
+#: unlist/crypto.py
+msgid "No encryption key: set UNLIST_KEY or provide {file}. Mailbox and LLM credentials must be entered again once a key is set."
+msgstr "Kein Schlüssel zur Verschlüsselung: Setzen Sie UNLIST_KEY oder legen Sie {file} an. Danach müssen die Zugangsdaten für Postfach und Sprachmodell neu eingegeben werden."

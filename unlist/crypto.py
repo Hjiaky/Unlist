@@ -11,6 +11,7 @@ import os
 from functools import cache
 
 from cryptography.fernet import Fernet, InvalidToken
+from django.utils.translation import gettext as _
 
 from unlist.paths import KEY_FILE
 
@@ -35,8 +36,10 @@ def _fernet() -> Fernet:
             key = KEY_FILE.read_text().strip()
         except FileNotFoundError:
             raise MissingKey(
-                f"No encryption key: set UNLIST_KEY or provide {KEY_FILE}. "
-                "Mailbox and LLM credentials must be entered again once a key is set."
+                _(
+                    "No encryption key: set UNLIST_KEY or provide {file}. Mailbox and LLM credentials must be entered "
+                    "again once a key is set."
+                ).format(file=KEY_FILE)
             ) from None
     return Fernet(key.encode("ascii"))
 
@@ -49,7 +52,7 @@ def decrypt(token: str) -> str:
     try:
         return _fernet().decrypt(token.encode("ascii")).decode("utf-8")
     except InvalidToken:
-        raise WrongKey("This secret was stored with a different encryption key.") from None
+        raise WrongKey(_("This secret was stored with a different encryption key.")) from None
 
 
 def reset_cache():

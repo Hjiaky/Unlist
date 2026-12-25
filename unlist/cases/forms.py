@@ -18,7 +18,12 @@ ID_WARNING = _(
 
 
 class DateInput(forms.DateInput):
+    """The browser's date field. Its value is always ISO, however the browser shows it."""
+
     input_type = "date"
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs, format="%Y-%m-%d")
 
 
 def _not_in_future(day):

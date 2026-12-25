@@ -6,6 +6,8 @@ This page takes you from a freshly started Unlist to your first requests, the re
 
 The words used here are the ones in the app. An **Operator** is you. A **Subject** is a person whose data you want removed. An **Organization** is any company that may hold a Subject's data. A **Case** is everything Unlist does for one Subject at one Organization. A **Broker** is an Organization that collects and sells or publishes personal data. A **Listing** is an Organization's record about a Subject.
 
+Unlist is in English and German and follows the language of your browser; there is no setting for it. The letters to Organizations have their own language, whatever yours is.
+
 ## Create the Operator
 
 Open Unlist in your browser. Until an Operator exists, every page sends you to the setup page (`/setup/`).

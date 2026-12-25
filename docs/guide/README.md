@@ -19,7 +19,7 @@ Optional extras, each off until you turn it on:
 - **[Schnellstart](de/schnellstart.md)**: Installation, erster Start, erste Anfragen.
 - **[Rechtliches: was Unlist tut und was nicht](de/rechtliches.md)**
 
-The other pages exist in English only.
+The other pages exist in English only. The app itself is in English and German and follows the language of your browser.
 
 ## Other documents in the repository
 

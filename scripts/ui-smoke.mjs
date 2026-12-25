@@ -243,6 +243,46 @@ async function main() {
         console.log('       sticking out:', culprits.join(', '));
       }
     }
+
+    console.log('In German');
+    const deutsch = await browser.newContext({
+      viewport: { width: PHONE, height: 844 },
+      deviceScaleFactor: 1,
+      locale: 'de-DE',
+      storageState: await context.storageState(),
+    });
+    const klein = await deutsch.newPage();
+    klein.on('pageerror', (error) => errors.push(String(error)));
+    await klein.goto(base + '/?view=table');
+    check((await klein.getAttribute('html', 'lang')) === 'de', 'a German browser gets German pages');
+    check(await klein.isVisible('h1:has-text("Zu erledigen")'), 'with German headings');
+    await klein.goto(caseUrl + 'outcome/');
+    check(/^\d{4}-\d\d-\d\d$/.test(await klein.inputValue('input[type=date]')), 'date fields are filled in');
+    await klein.selectOption('#id_outcome', 'nothing_held');
+    await klein.click('main button[type=submit]');
+    check(await klein.isVisible('.messages .success:has-text("Eingetragen")'), 'an answer can be recorded in German');
+    await klein.click('button:has-text("zurücknehmen")');
+    check(await klein.isVisible('.messages .success:has-text("Zurückgenommen")'), 'and taken back');
+    for (const url of pages) {
+      const shown = url.replace(base, '');
+      await klein.goto(base + shown);
+      const width = await klein.evaluate(() => document.documentElement.scrollWidth);
+      check(width <= PHONE, `${shown} fits ${PHONE} px in German (scrollWidth ${width})`);
+      if (width > PHONE) {
+        // Name the elements that stick out, to make the failure easy to fix.
+        const culprits = await klein.evaluate((limit) => {
+          const found = [];
+          for (const element of document.querySelectorAll('body *')) {
+            const box = element.getBoundingClientRect();
+            if (box.right > limit + 1 && !element.parentElement.closest('.table-wrap, .board')) {
+              found.push(`${element.tagName.toLowerCase()}.${element.className} (${Math.round(box.right)} px)`);
+            }
+          }
+          return found.slice(0, 5);
+        }, PHONE);
+        console.log('       sticking out:', culprits.join(', '));
+      }
+    }
     await small.goto(base + '/');
     check(await small.isVisible('.topbar summary'), 'at phone width the sidebar is a menu in the top bar');
     check(!(await small.isVisible('.sidebar')), 'and the sidebar itself is hidden');

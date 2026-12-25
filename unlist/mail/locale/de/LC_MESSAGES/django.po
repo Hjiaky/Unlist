@@ -95,7 +95,7 @@ msgstr "Die Verbindung brach beim Abholen von Antworten ab. Der nächste Scan ma
 
 #: unlist/mail/imap.py
 msgid "The stored app password cannot be read ({error}) Enter it again."
-msgstr "Das gespeicherte App-Passwort lässt sich nicht lesen. Geben Sie es neu ein. (Meldung auf Englisch: {error})"
+msgstr "Das gespeicherte App-Passwort lässt sich nicht lesen: {error} Geben Sie es neu ein."
 
 #: unlist/mail/imap.py
 msgid "IMAP allows only ASCII characters in the user name and password here."
@@ -585,7 +585,7 @@ msgstr "Alle anzeigen"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "Tick"
-msgstr "Auswahl"
+msgstr "Ankreuzen"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "Organization"
@@ -602,7 +602,7 @@ msgstr "Zeitraum"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "Tick %(name)s"
-msgstr "%(name)s auswählen"
+msgstr "%(name)s ankreuzen"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "on no list"
@@ -630,7 +630,7 @@ msgstr "neu"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "No Organization matches."
-msgstr "Keine Organisation passt."
+msgstr "Keine passende Organisation."
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "No Organizations found yet."
@@ -638,11 +638,11 @@ msgstr "Noch keine Organisationen gefunden."
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "Pursue the ticked ones"
-msgstr "Für die ausgewählten Fälle eröffnen"
+msgstr "Für die angekreuzten Organisationen Fälle eröffnen"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "Ignore them"
-msgstr "Ausgewählte ignorieren"
+msgstr "Angekreuzte ignorieren"
 
 #: unlist/mail/templates/mail/discoveries.html
 msgid "Un-ignore them"
@@ -740,7 +740,7 @@ msgstr "Andere Anbieter"
 
 #: unlist/mail/templates/mail/upload.html
 msgid "Most mail programs can save a folder as mbox. In Thunderbird, add the account, then use the ImportExportTools NG add-on: right-click the folder, \"Export folder\" (or \"Save all messages\") as mbox. Providers with their own export (for example Fastmail, Posteo, mailbox.org) usually offer mbox or a format Thunderbird can open."
-msgstr "Die meisten Mailprogramme können einen Ordner als mbox speichern. Richten Sie in Thunderbird das Konto ein und verwenden Sie das Add-on ImportExportTools NG: Klicken Sie mit der rechten Maustaste auf den Ordner und exportieren Sie ihn (oder speichern Sie alle Nachrichten) als mbox. Anbieter mit eigenem Export (zum Beispiel Fastmail, Posteo, mailbox.org) bieten meist mbox oder ein Format an, das Thunderbird öffnen kann."
+msgstr "Die meisten E-Mail-Programme können einen Ordner als mbox speichern. Richten Sie in Thunderbird das Konto ein und verwenden Sie das Add-on ImportExportTools NG: Klicken Sie mit der rechten Maustaste auf den Ordner und exportieren Sie ihn (oder speichern Sie alle Nachrichten) als mbox. Anbieter mit eigenem Export (zum Beispiel Fastmail, Posteo, mailbox.org) bieten meist mbox oder ein Format an, das Thunderbird öffnen kann."
 
 #: unlist/mail/templates/mail/upload.html
 msgid "Outlook.com and Microsoft 365"
@@ -782,7 +782,7 @@ msgstr "Nichts zu eröffnen: keine neue Organisation mit Hinweis auf ein Konto."
 
 #: unlist/mail/views.py
 msgid "Tick the Organizations first."
-msgstr "Wählen Sie zuerst Organisationen aus."
+msgstr "Kreuzen Sie zuerst Organisationen an."
 
 #: unlist/mail/views.py
 msgid "The scan has started. A first scan of a large mailbox takes a while: reload to see it."

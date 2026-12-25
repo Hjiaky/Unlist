@@ -99,8 +99,9 @@ def collect(app: str) -> dict:
     """{(context, text): (plural, [files])} in the order of the files."""
     found = {}
     folder = ROOT / "unlist" / app
-    for path in sorted([*folder.rglob("*.html"), *folder.rglob("*.py")]):
-        parts = path.relative_to(folder).parts
+    shared = (ROOT / "unlist").glob("*.py") if app == "core" else ()  # modules that belong to no app
+    for path in sorted([*folder.rglob("*.html"), *folder.rglob("*.py"), *shared]):
+        parts = path.relative_to(ROOT / "unlist").parts
         if "tests" in parts or "migrations" in parts or path.name.startswith("test"):
             continue
         read = template_texts if path.suffix == ".html" else python_texts

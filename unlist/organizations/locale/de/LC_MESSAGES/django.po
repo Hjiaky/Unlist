@@ -21,7 +21,7 @@ msgstr "Wert"
 
 #: unlist/organizations/forms.py
 msgid "Lists and domains: one per line. Yes/no fields: yes or no. Empty clears the value."
-msgstr "Listen und Domains: eine je Zeile. Ja/Nein-Felder: yes oder no. Leer löscht den Wert."
+msgstr "Listen und Domains: eine je Zeile. Ja/Nein-Felder: ja oder nein. Leer löscht den Wert."
 
 #: unlist/organizations/forms.py
 msgid "Note"
@@ -61,6 +61,7 @@ msgid "scraped"
 msgstr "automatisch gesammelt"
 
 #: unlist/organizations/models.py
+msgctxt "quality"
 msgid "local"
 msgstr "selbst angelegt"
 
@@ -77,6 +78,18 @@ msgstr "Brief"
 #: unlist/organizations/models.py
 #: unlist/organizations/templates/organizations/list.html
 msgid "web form"
+msgstr "Webformular"
+
+#: unlist/organizations/models.py
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: unlist/organizations/models.py
+msgid "Postal address"
+msgstr "Postanschrift"
+
+#: unlist/organizations/models.py
+msgid "Web form"
 msgstr "Webformular"
 
 #: unlist/organizations/services.py
@@ -105,7 +118,7 @@ msgstr "{domain} ist eine gemeinsam genutzte Mail- oder Plattform-Domain"
 
 #: unlist/organizations/services.py
 msgid "enter yes or no"
-msgstr "geben Sie yes oder no ein"
+msgstr "geben Sie ja oder nein ein"
 
 #: unlist/organizations/services.py
 msgid "{line} is not a domain"
@@ -216,6 +229,7 @@ msgid "Each field comes from the highest Organization List that has it; a local 
 msgstr "Jedes Feld stammt aus der obersten Organisationsliste, die es hat. Eine eigene Angabe gilt vor allen Listen."
 
 #: unlist/organizations/templates/organizations/detail.html
+msgctxt "source list"
 msgid "From"
 msgstr "Aus"
 
@@ -303,7 +317,7 @@ msgstr "Keine Organisationen gefunden."
 
 #: unlist/organizations/templates/organizations/list.html
 msgid "Previous"
-msgstr "Zurück"
+msgstr "Vorherige Seite"
 
 #: unlist/organizations/templates/organizations/list.html
 msgid "Page %(number)s of %(total)s"
@@ -311,7 +325,7 @@ msgstr "Seite %(number)s von %(total)s"
 
 #: unlist/organizations/templates/organizations/list.html
 msgid "Next"
-msgstr "Weiter"
+msgstr "Nächste Seite"
 
 #: unlist/organizations/templates/organizations/lists.html
 msgid "Organization Lists"
@@ -410,7 +424,7 @@ msgstr "Kontaktänderungen"
 
 #: unlist/organizations/templates/organizations/pending.html
 msgid "Contact changes to review"
-msgstr "Kontaktänderungen zur Prüfung"
+msgstr "Kontaktänderungen zu prüfen"
 
 #: unlist/organizations/templates/organizations/pending.html
 msgid "A list update changed the contact of an Organization you have a Case with. The old contact stays in use until you accept the new one."

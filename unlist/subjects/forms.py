@@ -5,6 +5,7 @@ import unicodedata
 from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from unlist.subjects.countries import COUNTRIES
 from unlist.subjects.models import Consent, IdentifyingDetail, Mailbox, Subject
@@ -73,7 +74,11 @@ class IdentifyingDetailForm(forms.ModelForm):
     class Meta:
         model = IdentifyingDetail
         fields = ["kind", "value", "organization_label"]
-        labels = {"kind": _("Kind"), "value": _("Value"), "organization_label": _("Organization (optional)")}
+        labels = {
+            "kind": _("Kind"),
+            "value": pgettext_lazy("detail", "Value"),
+            "organization_label": _("Organization (optional)"),
+        }
 
     def __init__(self, *args, subject, **kwargs):
         super().__init__(*args, **kwargs)

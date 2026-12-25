@@ -1054,6 +1054,7 @@ msgid "Kind"
 msgstr "Art"
 
 #: unlist/subjects/forms.py
+msgctxt "detail"
 msgid "Value"
 msgstr "Angabe"
 
@@ -1104,7 +1105,7 @@ msgstr "Nur Import"
 #: unlist/subjects/models.py
 #: unlist/subjects/templates/subjects/detail.html
 msgid "Live connection"
-msgstr "Live-Verbindung"
+msgstr "Postfach-Verbindung"
 
 #: unlist/subjects/models.py
 msgid "Customer number"
@@ -1385,7 +1386,7 @@ msgstr "Land %(country)s."
 
 #: unlist/subjects/templates/subjects/detail.html
 msgid "live connection"
-msgstr "Live-Verbindung"
+msgstr "Postfach-Verbindung"
 
 #: unlist/subjects/templates/subjects/detail.html
 msgid "import only"

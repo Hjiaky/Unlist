@@ -50,7 +50,7 @@ Then open <http://localhost:8000> (or `http://<this machine>:8000` from another 
 | [Backup and restore](docs/guide/backup.md) | What a backup holds, how to restore, how to test it |
 | [What Unlist does and does not do](docs/guide/legal.md) | The legal basis, its limits, and what data Unlist keeps |
 | [Organization Lists](docs/guide/organization-lists.md) | Where the contact data comes from, and how to update or improve it |
-| [Schnellstart](docs/guide/de/schnellstart.md), [Rechtliches](docs/guide/de/rechtliches.md) | The two most important pages in German |
+| [Schnellstart](docs/guide/de/schnellstart.md), [Rechtliches](docs/guide/de/rechtliches.md) | The two most important pages in German. The app itself is in English and German and follows your browser |
 
 The index is [docs/guide/README.md](docs/guide/README.md). For contributors: the specification is `docs/spec/v1.0.0-rc1.md`, the vocabulary is `GLOSSARY.md`, and the principles are in `AGENTS.md`.
 

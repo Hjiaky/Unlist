@@ -83,12 +83,12 @@ Alles liegt in **einem Ordner** (`./data`): einer SQLite-Datei und einem Ordner 
 | Was | Wann |
 |---|---|
 | Die E-Mails, die Sie freigeben, an das Unternehmen | Wenn Sie freigeben und versenden (oder selbst senden) |
-| Postfachzugriff über IMAP und SMTP | Nur bei einer eingerichteten [Postfach-Verbindung](../live-connection.md); regelmäßige Neuprüfungen nur, wenn Sie sie einschalten |
-| Texte an ein Sprachmodell | Nur wenn Sie das [Sprachmodell](../llm.md) einschalten; ein entferntes Modell ist ein nicht freier Dienst |
-| Der Abruf einer Liste | Nur wenn Sie „Update lists“ drücken, für Listen, die Sie per Adresse abonniert haben |
-| Eine Anfrage an Have I Been Pwned | Nur wenn Sie „Update breach list“ drücken (ein nicht freier Dienst) |
-| Der Abruf einer Webseite | Nur wenn Sie „Find privacy contact“ drücken und eine Adresse einfügen (braucht das Sprachmodell) |
-| Namen, Fälle und Daten, an einen KI-Assistenten | Nur wenn Sie [einen verbinden](../mcp.md) (englisch); ein Assistent in der Cloud ist ein nicht freier Dienst |
+| Postfachzugriff über IMAP und SMTP | Nur bei einer eingerichteten [Postfach-Verbindung](../live-connection.md); automatische erneute Scans nur, wenn Sie sie einschalten |
+| Texte an ein Sprachmodell | Nur wenn Sie das [Sprachmodell](../llm.md) einschalten; ein externes Modell ist ein unfreier Dienst |
+| Der Abruf einer Liste | Nur wenn Sie „Listen aktualisieren“ drücken, für Listen, die Sie per Adresse abonniert haben |
+| Eine Anfrage an Have I Been Pwned | Nur wenn Sie „Liste der Datenlecks aktualisieren“ drücken (ein unfreier Dienst) |
+| Der Abruf einer Webseite | Nur wenn Sie „Datenschutzkontakt suchen“ drücken und eine Adresse einfügen (braucht das Sprachmodell) |
+| Namen, Fälle und Daten, an einen KI-Assistenten | Nur wenn Sie [einen verbinden](../mcp.md) (englisch); ein Assistent in der Cloud ist ein unfreier Dienst |
 
 Es gibt **keine Telemetrie**, kein Konto bei Unlist und keine automatische Update-Prüfung. Das Projekt erhält nichts von Ihrer Instanz.
 

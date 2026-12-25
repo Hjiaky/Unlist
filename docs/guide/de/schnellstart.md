@@ -4,7 +4,9 @@
 
 Unlist ist eine Anwendung, die Sie selbst betreiben. Sie hilft Ihnen und Ihrem Haushalt herauszufinden, welche Unternehmen persönliche Daten über Sie haben, und diese Unternehmen höflich um Auskunft und Löschung zu bitten. Grundlage sind Ihre eigenen Rechte nach der DSGVO (und, im Vereinigten Königreich, der UK GDPR). Unlist ist **kein Rechtsrat** und keine Anwaltskanzlei (siehe [Rechtliches](rechtliches.md)).
 
-Die Person, die Unlist betreibt, heißt hier **Betreiber** (im englischen Programm „Operator“). Die Menschen, für die er handelt, heißen **Betroffene** („Subjects“). **Wichtig:** Die Oberfläche von Unlist ist auf Englisch. Die Begriffe in Klammern helfen Ihnen, die Seiten zu finden.
+Wer Unlist betreibt, heißt hier **Betreiber**. Die Menschen, für die er handelt, heißen **betroffene Personen**, in Unlist oft kurz „Person“. Ein Unternehmen, ein Verein oder eine Behörde mit Daten über sie heißt **Organisation**.
+
+Die Oberfläche folgt der Sprache Ihres Browsers: Steht dort Deutsch vor Englisch, ist Unlist auf Deutsch. Eine Einstellung in Unlist gibt es dafür nicht. Die Briefe an Organisationen haben ihre eigene Sprache, unabhängig davon (siehe [Rechtliches](rechtliches.md)). Meldungen im Protokoll und in der Befehlszeile bleiben englisch.
 
 ## Was Sie brauchen
 
@@ -52,14 +54,14 @@ Diese Verbindung ist **unverschlüsselt (HTTP)**. Das ist in einem vertrauenswü
 ## Erste Schritte in Unlist
 
 1. **Betreiber anlegen.** Beim ersten Aufruf bittet Unlist um einen Benutzernamen und ein Passwort (mindestens 12 Zeichen). Notieren Sie den Benutzernamen.
-2. **Betroffene Person hinzufügen** („Add a Subject“): Name, Wohnland (es bestimmt die zuständige **Aufsichtsbehörde**), eine E-Mail-Adresse. Bei Kindern: Geburtsjahr und wer die elterliche Sorge hat.
-3. **Einwilligung festhalten** („Record consent“). Unlist erstellt nichts, bevor die Einwilligung der Person festgehalten ist. Bei Kindern willigt ein Elternteil ein; ab 12 Jahren sollte das Kind selbst einbezogen werden.
-4. **E-Mails importieren** („Import mail“). Unlist erkennt Unternehmen daran, wer der Person geschrieben hat.
+2. **Person hinzufügen**: Name, Wohnland (es bestimmt die zuständige **Aufsichtsbehörde**), eine E-Mail-Adresse. Bei Kindern: Geburtsjahr und wer die elterliche Sorge hat.
+3. **Einwilligung festhalten.** Unlist erstellt nichts, bevor die Einwilligung der Person festgehalten ist. Bei Kindern willigt ein Elternteil ein; ab 12 Jahren sollte das Kind selbst einbezogen werden.
+4. **E-Mails importieren.** Unlist erkennt Unternehmen daran, wer der Person geschrieben hat.
    - **Gmail:** Auf `takeout.google.com` alles abwählen, nur **Mail** auswählen, den Export erstellen (es kann Stunden oder Tage dauern), das Archiv entpacken und die Datei mit der Endung `.mbox` im Ordner `Takeout/Mail/` hochladen. Die Menüs von Google ändern sich; diese Schritte folgen dem Hilfetext in Unlist.
-   - **Andere Anbieter:** Die meisten Mailprogramme können einen Ordner als mbox speichern, zum Beispiel Thunderbird mit dem Zusatz ImportExportTools NG.
+   - **Andere Anbieter:** Die meisten E-Mail-Programme können einen Ordner als mbox speichern, zum Beispiel Thunderbird mit dem Zusatz ImportExportTools NG.
    - **Outlook.com und Microsoft 365** lassen sich nur über eine Datei importieren (Microsoft erlaubt für IMAP keine Passwortanmeldung mehr).
-5. **Gefundene Unternehmen ansehen** („Discovered Organizations“). Die Liste ist nach der Stärke des Belegs sortiert: Bestellungen und Rechnungen vor Konto-Mails vor Newslettern. Mit „Pursue“ eröffnen Sie einen **Fall** und lassen einen Auskunftsantrag entwerfen, mit „Ignore“ lassen Sie das Unternehmen aus.
-6. **Entwürfe prüfen und freigeben.** **Jede E-Mail, die im Namen einer Person versendet wird, wartet auf Ihre Freigabe.** Ohne Postfach-Verbindung („nur Import“) versendet Unlist nichts selbst: Sie laden die `.eml`-Datei herunter oder öffnen den `mailto:`-Link, senden die E-Mail aus dem eigenen Postfach der Person und drücken dann „Mark sent“ mit dem **echten Absendedatum**. Ab diesem Datum läuft die Frist.
+5. **Gefundene Organisationen ansehen**. Die Liste ist nach der Stärke des Belegs sortiert: Bestellungen und Rechnungen vor Konto-Mails vor Newslettern. Mit „Fall eröffnen“ legen Sie einen **Fall** an und lassen einen Auskunftsantrag entwerfen, mit „Ignorieren“ lassen Sie die Organisation aus.
+6. **Entwürfe prüfen und freigeben.** **Jede E-Mail, die im Namen einer Person versendet wird, wartet auf Ihre Freigabe.** Ohne Postfach-Verbindung („nur Import“) versendet Unlist nichts selbst: Sie laden die `.eml`-Datei herunter oder öffnen den `mailto:`-Link, senden die E-Mail aus dem eigenen Postfach der Person und drücken dann „Als gesendet markieren“ mit dem **echten Absendedatum**. Ab diesem Datum läuft die Frist.
 7. **Antworten einspielen:** Speichern Sie die E-Mail als `.eml` und laden Sie sie beim Fall hoch, oder importieren Sie das Postfach später erneut. Unlist schlägt vor, was die Antwort bedeutet; **Sie bestätigen**.
 8. **Fristen:** Unternehmen haben **einen Monat** Zeit. Unlist rechnet das Datum aus und zeigt den Rechenweg. Nach der Frist plus 3 Tagen Karenz bereitet es eine **Erinnerung** vor, danach den Entwurf einer **Beschwerde**.
 9. **Beschwerde:** Eine Beschwerde reichen die Betroffenen **selbst** bei ihrer Aufsichtsbehörde ein. Unlist übermittelt sie nie, es schreibt nur den Entwurf.
@@ -68,7 +70,7 @@ Alles Weitere steht in der [Anleitung „First run“](../first-run.md) (englisc
 
 ## Sicherung
 
-Machen Sie vor jedem Update eine Sicherung: Seite „Backup“ im Programm, Knopf „Download backup“. Die Sicherung enthält die Daten des Haushalts und Ihre eigenen Briefvorlagen (Ordner `mail_templates` in `data`), aber **nicht** den Schlüssel. Der Download ist die einzige Kopie; Unlist behält keine. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
+Machen Sie vor jedem Update eine Sicherung: Seite „Sicherung“ unter „Einstellungen“, Knopf „Sicherung herunterladen“. Die Sicherung enthält die Daten des Haushalts und Ihre eigenen Briefvorlagen (Ordner `mail_templates` in `data`), aber **nicht** den Schlüssel. Der Download ist die einzige Kopie; Unlist behält keine. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
 
 ## Aktualisieren
 

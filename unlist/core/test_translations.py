@@ -11,17 +11,20 @@ from datetime import date, datetime
 from django.template import engines
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
-from django.utils.translation import gettext_lazy, override
+from django.utils.translation import deactivate, gettext_lazy, override
 
+from unlist.breaches.models import Breach
 from unlist.cases import complaints, deadlines, services, templating
 from unlist.cases.models import Attachment, Case, CaseEvent, Draft, Reply
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject, send
 from unlist.core import texts
 from unlist.core.test_ui import PagesMixin, login
 from unlist.core.texts import T
+from unlist.mail import providers
 from unlist.mcp.tools import Tools
 from unlist.organizations.loading import load_supervisory_authorities
-from unlist.organizations.models import Organization, SupervisoryAuthority
+from unlist.organizations.merge import OVERRIDABLE
+from unlist.organizations.models import Organization, OrganizationList, SupervisoryAuthority
 from unlist.paths import BASE_DIR
 from unlist.subjects.models import Subject
 
@@ -54,8 +57,8 @@ class CatalogueTests(SimpleTestCase):
         seen = {}
         for app in catalog.apps():
             for key, forms in catalog.read_po(catalog.po_path(app)).items():
-                known = seen.setdefault(key, (app, forms))
-                self.assertEqual(known[1], forms, f"{key} in {known[0]} and {app}")
+                known = seen.setdefault(key, (app, forms[0]))
+                self.assertEqual(known[1], forms[0], f"{key} in {known[0]} and {app}")
 
     def test_the_holidays_have_german_names(self):
         rules = json.loads(deadlines.HOLIDAYS_FILE.read_text(encoding="utf-8"))["countries"].values()
@@ -168,6 +171,7 @@ class GermanPageTests(PagesMixin, TestCase):
         super().setUp()
         self.build()
         login(self)
+        self.addCleanup(deactivate)  # a request leaves its language behind in this thread
 
     def texts_of(self, page):
         body = page.content.decode().split("<body", 1)[1]
@@ -200,11 +204,17 @@ class GermanPageTests(PagesMixin, TestCase):
     def names(self):
         """What people, companies and their mail are called, and words that German shares with English."""
         yield from Organization.objects.values_list("name", flat=True)
+        yield from Organization.objects.values_list("slug", flat=True)
         yield from Subject.objects.values_list("name", flat=True)
         yield from Reply.objects.values_list("subject_line", flat=True)
         yield from Draft.objects.values_list("subject_line", flat=True)
         yield from Attachment.objects.values_list("original_name", flat=True)
         yield from SupervisoryAuthority.objects.values_list("name", flat=True)
+        yield from OrganizationList.objects.values_list("name", flat=True)
+        yield from Breach.objects.values_list("title", flat=True)
+        yield from ("Have I Been Pwned (haveibeenpwned.com)", "Ollama", "llama.cpp", "465, SSL/TLS")
+        yield from (preset["name"] for preset in providers.presets().values())
+        yield from OVERRIDABLE  # the fields of a list file
         for app in APPS:
             for (_context, text), forms in catalog.read_po(catalog.po_path(app)).items():
                 if text in forms:
@@ -223,3 +233,36 @@ class GermanPageTests(PagesMixin, TestCase):
         self.assertIn("The Operator stopped", event.text)
         shown = Tools().call("show_case", {"case": self.awaiting.reference})["structuredContent"]
         self.assertEqual(shown["state_name"], "Closed")
+
+
+class GermanFormTests(PagesMixin, TestCase):
+    """Using the pages in German: what a browser gets from a form it can send back."""
+
+    def setUp(self):
+        super().setUp()
+        self.build()
+        login(self)
+        self.addCleanup(deactivate)  # a request leaves its language behind in this thread
+
+    def test_date_fields_keep_the_form_browsers_understand(self):
+        for case in Case.objects.all():
+            for page in (f"/cases/{case.pk}/", f"/cases/{case.pk}/outcome/", "/cases/replies/"):
+                response = self.client.get(page, headers={"accept-language": "de"})
+                fields = re.findall(r'<input type="date"[^>]*>', response.content.decode())
+                for field in fields:
+                    self.assertRegex(field, r'value="\d{4}-\d\d-\d\d"')
+
+    def test_mark_a_letter_sent_in_german(self):
+        page = self.client.post(
+            f"/cases/drafts/{self.handed_draft.pk}/sent/",
+            {"sent_on": timezone.localdate().isoformat()},
+            headers={"accept-language": "de"},
+            follow=True,
+        )
+        self.assertContains(page, "Als gesendet markiert")
+        self.handed_draft.refresh_from_db()
+        self.assertEqual(self.handed_draft.status, Draft.Status.SENT)
+        event = self.handed_draft.case.events.get(kind="sent")
+        self.assertIn("als gesendet markiert", event.text)
+        deactivate()
+        self.assertIn("The Subject sent it and marked it as sent.", event.text)

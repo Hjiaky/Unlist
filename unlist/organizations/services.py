@@ -43,9 +43,9 @@ def parse_override(field, text):
     elif kind == "list":
         value = [line.strip() for line in text.splitlines() if line.strip()]
     elif kind == "bool":
-        if text.lower() not in ("yes", "no", "true", "false"):
+        if text.lower() not in ("yes", "no", "true", "false", "ja", "nein"):
             raise OverrideError(_("enter yes or no"))
-        value = text.lower() in ("yes", "true")
+        value = text.lower() in ("yes", "true", "ja")
     elif kind == "int":
         if text and not text.isdecimal():
             raise OverrideError(_("enter a number of days, or leave it empty"))

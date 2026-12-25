@@ -419,7 +419,7 @@ msgstr "Das Sprachmodell ist nicht eingeschaltet. Richten Sie es auf der Seite â
 
 #: unlist/llm/views.py
 msgid "email"
-msgstr "E-Mail-Adresse"
+msgstr "E-Mail"
 
 #: unlist/llm/views.py
 msgid "address"
