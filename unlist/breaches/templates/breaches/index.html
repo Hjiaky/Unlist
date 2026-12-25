@@ -9,7 +9,7 @@
 <section class="card">
   <h2>{% translate "Breach list" %}</h2>
   {% if catalogue %}
-  <p>{% if catalogue.bundled %}{% blocktranslate trimmed count n=catalogue.count with date=catalogue.fetched_at|date:"Y-m-d" %}{{ n }} breaches, bundled with this release, dated {{ date }}.{% plural %}{{ n }} breaches, bundled with this release, dated {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate trimmed count n=catalogue.count with date=catalogue.fetched_at|date:"Y-m-d" %}{{ n }} breaches, fetched from Have I Been Pwned, dated {{ date }}.{% plural %}{{ n }} breaches, fetched from Have I Been Pwned, dated {{ date }}.{% endblocktranslate %}{% endif %}
+  <p>{% if catalogue.bundled %}{% blocktranslate trimmed count n=catalogue.count with date=catalogue.fetched_at|date:"Y-m-d" %}{{ n }} breach, bundled with this release, dated {{ date }}.{% plural %}{{ n }} breaches, bundled with this release, dated {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate trimmed count n=catalogue.count with date=catalogue.fetched_at|date:"Y-m-d" %}{{ n }} breach, fetched from Have I Been Pwned, dated {{ date }}.{% plural %}{{ n }} breaches, fetched from Have I Been Pwned, dated {{ date }}.{% endblocktranslate %}{% endif %}
   {% blocktranslate trimmed count n=assignments %}{{ n }} hand assignment.{% plural %}{{ n }} hand assignments.{% endblocktranslate %}</p>
   {% else %}
   <p>{% blocktranslate trimmed %}No breach list is loaded. Run <code>python manage.py load_breaches</code>, or update it below.{% endblocktranslate %}</p>

@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
+import unicodedata
+
 from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -8,8 +10,18 @@ from unlist.subjects.countries import COUNTRIES
 from unlist.subjects.models import Consent, IdentifyingDetail, Mailbox, Subject
 
 
+def _countries():
+    """The countries by name in the reader's language, with accents where people look for them (Ägypten, Åland)."""
+
+    def plain(name):
+        return "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).casefold()
+
+    named = sorted(((code, str(name)) for code, name in COUNTRIES), key=lambda country: plain(country[1]))
+    return [("", _("Choose a country")), *named]
+
+
 class SubjectForm(forms.ModelForm):
-    country = forms.ChoiceField(label=_("Country"), choices=[("", _("Choose a country"))] + list(COUNTRIES))
+    country = forms.ChoiceField(label=_("Country"), choices=_countries)
     email = forms.EmailField(label=_("Email address"))
 
     class Meta:

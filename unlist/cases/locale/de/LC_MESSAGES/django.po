@@ -445,15 +445,15 @@ msgstr "Schweden"
 
 #: unlist/cases/deadlines.py
 msgid "Switzerland"
-msgstr "der Schweiz"
+msgstr "Schweiz"
 
 #: unlist/cases/deadlines.py
 msgid "the Netherlands"
-msgstr "den Niederlanden"
+msgstr "Niederlande"
 
 #: unlist/cases/deadlines.py
 msgid "the United Kingdom (England and Wales)"
-msgstr "dem Vereinigten Königreich (England und Wales)"
+msgstr "Vereinigtes Königreich (England und Wales)"
 
 #: unlist/cases/deadlines.py
 msgid "a weekend day"
@@ -575,7 +575,7 @@ msgstr "{skipped}. Fällt ein Fristende auf ein Wochenende oder einen Feiertag, 
 
 #: unlist/cases/deadlines.py
 msgid "a public holiday in {country}: {holiday}"
-msgstr "ein Feiertag in {country}: {holiday}"
+msgstr "ein Feiertag ({country}): {holiday}"
 
 #: unlist/cases/deadlines.py
 msgid "Request sent on {date}; the clock starts on that day. Art. 12(3) GDPR: the Organization must answer within one month of receipt, counted under Reg. 1182/71 as EDPB Guidelines 01/2022 paras. 160-161 explain."
@@ -1602,6 +1602,23 @@ msgstr "Stichwortregeln"
 msgid "LLM"
 msgstr "Sprachmodell"
 
+#: unlist/cases/recheck_views.py
+msgid "Early re-check prepared: a fresh Access Request waits for approval."
+msgstr "Vorzeitige erneute Prüfung vorbereitet: Ein neuer Auskunftsantrag wartet auf die Freigabe."
+
+#: unlist/cases/recheck_views.py
+msgid "Why re-check early"
+msgstr "Warum vorzeitig erneut prüfen"
+
+#: unlist/cases/recheck_views.py
+msgid "Recorded on the Case. For example: new mail from the Organization since its last answer."
+msgstr "Wird beim Fall vermerkt. Zum Beispiel: neue E-Mails der Organisation seit ihrer letzten Antwort."
+
+#: unlist/cases/recheck_views.py
+#: unlist/cases/rechecks.py
+msgid "Say why the re-check should come early."
+msgstr "Geben Sie an, warum die erneute Prüfung früher stattfinden soll."
+
 #: unlist/cases/rechecks.py
 msgid "no re-check: the re-check setting is “close”"
 msgstr "keine erneute Prüfung: Sie steht auf „close“"
@@ -1625,10 +1642,6 @@ msgstr "Abstand geändert: Die erneute Prüfung verschiebt sich von {old} auf {n
 #: unlist/cases/rechecks.py
 msgid "Re-check setting changed: the re-check moves to {new}."
 msgstr "Abstand geändert: Die erneute Prüfung ist jetzt am {new}."
-
-#: unlist/cases/rechecks.py
-msgid "Say why the re-check should come early."
-msgstr "Geben Sie an, warum die erneute Prüfung früher stattfinden soll."
 
 #: unlist/cases/replies.py
 msgid "Files are attached"
@@ -2569,11 +2582,11 @@ msgstr "Alle Personen"
 
 #: unlist/cases/templates/cases/list.html
 msgid "State"
-msgstr "Status"
+msgstr "Stand"
 
 #: unlist/cases/templates/cases/list.html
 msgid "Any state"
-msgstr "Jeder Status"
+msgstr "Jeder Stand"
 
 #: unlist/cases/templates/cases/list.html
 msgid "Any result"
@@ -2881,7 +2894,7 @@ msgstr "Zurückgenommen. Der Fall ist wie zuvor."
 
 #: unlist/cases/views.py
 msgid "No answer from the Organization can be recorded in this state."
-msgstr "In diesem Status kann keine Antwort der Organisation eingetragen werden."
+msgstr "Beim jetzigen Stand kann keine Antwort der Organisation eingetragen werden."
 
 #: unlist/cases/views.py
 msgid "Draft discarded."
@@ -2953,7 +2966,7 @@ msgstr "Freigeben und an {recipient} senden (Unlist sendet)"
 
 #: unlist/cases/views.py
 msgid "Done. This Case is now: {state}."
-msgstr "Erledigt. Status dieses Falls: {state}."
+msgstr "Erledigt. Stand dieses Falls: {state}."
 
 #: unlist/cases/views.py
 msgid "Enter another address than the one that bounced."
@@ -2961,7 +2974,7 @@ msgstr "Geben Sie eine andere Adresse ein als die, von der die E-Mail zurückkam
 
 #: unlist/cases/views.py
 msgid "Recorded. This Case is now: {state}."
-msgstr "Eingetragen. Status dieses Falls: {state}."
+msgstr "Eingetragen. Stand dieses Falls: {state}."
 
 #: unlist/cases/views.py
 msgid "A mistake? Take it back below."

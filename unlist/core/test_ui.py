@@ -135,11 +135,8 @@ REDIRECTS = {
 }
 
 
-class EveryPageTests(HouseholdMixin, TestCase):
-    def setUp(self):
-        super().setUp()
-        self.build()
-        login(self)
+class PagesMixin(HouseholdMixin):
+    """The household, and an address for every page a person can open."""
 
     def urls(self):
         subject, case = self.subject.pk, self.paused.pk
@@ -196,6 +193,13 @@ class EveryPageTests(HouseholdMixin, TestCase):
             "legal:notices": reverse("legal:notices"),
             "backup:overview": reverse("backup:overview"),
         }
+
+
+class EveryPageTests(PagesMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.build()
+        login(self)
 
     def test_every_url_name_is_covered(self):
         covered = set(self.urls()) | POST_ONLY

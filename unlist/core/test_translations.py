@@ -14,14 +14,16 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy, override
 
 from unlist.cases import complaints, deadlines, services, templating
-from unlist.cases.models import CaseEvent
+from unlist.cases.models import Attachment, Case, CaseEvent, Draft, Reply
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject, send
 from unlist.core import texts
-from unlist.core.test_ui import HouseholdMixin, login
+from unlist.core.test_ui import PagesMixin, login
 from unlist.core.texts import T
 from unlist.mcp.tools import Tools
 from unlist.organizations.loading import load_supervisory_authorities
+from unlist.organizations.models import Organization, SupervisoryAuthority
 from unlist.paths import BASE_DIR
+from unlist.subjects.models import Subject
 
 
 def load_catalog():
@@ -33,16 +35,17 @@ def load_catalog():
 
 
 catalog = load_catalog()
+APPS = [app for app in catalog.apps() if app != "mcp"]  # what the Assistant reads stays English
 
 
 class CatalogueTests(SimpleTestCase):
     def test_every_text_is_marked(self):
-        for app in catalog.apps():
+        for app in APPS:
             with self.subTest(app=app):
                 self.assertEqual(catalog.unmarked(app), [])
 
     def test_every_text_has_its_german(self):
-        for app in catalog.apps():
+        for app in APPS:
             with self.subTest(app=app):
                 self.assertEqual(catalog.problems(app), [])
 
@@ -150,7 +153,7 @@ class LetterTests(TestCase):
         self.assertEqual(german, templating.render("authority_letter", "en", context))
 
 
-class GermanPageTests(HouseholdMixin, TestCase):
+class GermanPageTests(PagesMixin, TestCase):
     """Every page is shown in both languages; a text that is the same in both was forgotten."""
 
     # Names, addresses, numbers and what the lists, letters and replies say are the same in every language.
@@ -175,13 +178,19 @@ class GermanPageTests(HouseholdMixin, TestCase):
         return {" ".join(html.unescape(text).split()) for text in spoken if re.search(r"[A-Za-z]{3}", text)}
 
     def test_no_english_is_left(self):
-        known = {name for name in self.names()}
-        for name, url in self.urls().items():
+        pages = dict(self.urls())
+        known = set(self.names())
+        for case in Case.objects.all():  # each state has its own texts
+            pages[f"{case.state} {case.pk}"] = f"/cases/{case.pk}/"
+            pages[f"{case.state} {case.pk} answer"] = f"/cases/{case.pk}/outcome/"
+        for name, url in pages.items():
             with self.subTest(page=name):
                 english = self.client.get(url)
+                if english.status_code != 200:
+                    continue
                 german = self.client.get(url, headers={"accept-language": "de"})
                 self.assertEqual(german.status_code, english.status_code)
-                if "text/html" not in german.get("Content-Type", "") or german.status_code != 200:
+                if "text/html" not in german.get("Content-Type", ""):
                     continue
                 self.assertEqual(german["Content-Language"], "de")
                 self.assertContains(german, '<html lang="de">')
@@ -189,10 +198,17 @@ class GermanPageTests(HouseholdMixin, TestCase):
                 self.assertEqual({t for t in same if t not in known}, set())
 
     def names(self):
-        from unlist.organizations.models import Organization
-
-        for organization in Organization.objects.all():
-            yield organization.name
+        """What people, companies and their mail are called, and words that German shares with English."""
+        yield from Organization.objects.values_list("name", flat=True)
+        yield from Subject.objects.values_list("name", flat=True)
+        yield from Reply.objects.values_list("subject_line", flat=True)
+        yield from Draft.objects.values_list("subject_line", flat=True)
+        yield from Attachment.objects.values_list("original_name", flat=True)
+        yield from SupervisoryAuthority.objects.values_list("name", flat=True)
+        for app in APPS:
+            for (_context, text), forms in catalog.read_po(catalog.po_path(app)).items():
+                if text in forms:
+                    yield text
 
     def test_another_language_gets_english(self):
         page = self.client.get("/", headers={"accept-language": "fr"})

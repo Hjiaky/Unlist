@@ -6,6 +6,8 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from unlist.cases import rechecks, services
@@ -17,8 +19,8 @@ class EarlyRecheckForm(forms.Form):
     reason = forms.CharField(
         max_length=500,
         widget=forms.Textarea(attrs={"rows": 2}),
-        label="Why re-check early",
-        help_text="Recorded on the Case. For example: new mail from the Organization since its last answer.",
+        label=_("Why re-check early"),
+        help_text=_("Recorded on the Case. For example: new mail from the Organization since its last answer."),
     )
 
 
@@ -28,12 +30,13 @@ def early_recheck(request, pk):
     case = get_object_or_404(Case.objects.select_related("subject", "organization"), pk=pk)
     form = EarlyRecheckForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Say why the re-check should come early.")
+        messages.error(request, gettext("Say why the re-check should come early."))
         return redirect("cases:detail", pk=pk)
     try:
         rechecks.early_recheck(case, form.cleaned_data["reason"])
     except (services.CaseError, ConsentRequired) as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Early re-check prepared: a fresh Access Request waits for approval.")
+        text = gettext("Early re-check prepared: a fresh Access Request waits for approval.")
+        messages.success(request, text)
     return redirect("cases:detail", pk=pk)

@@ -161,13 +161,13 @@ msgid "Shows publicly known breaches at the Organizations a Subject deals with. 
 msgstr "Zeigt öffentlich bekannte Datenlecks bei den Organisationen, mit denen eine betroffene Person zu tun hat. Dabei wird nie eine E-Mail-Adresse nachgeschlagen und nichts über eine Person irgendwohin gesendet."
 
 #: unlist/breaches/templates/breaches/index.html
-msgid "%(n)s breaches, bundled with this release, dated %(date)s."
+msgid "%(n)s breach, bundled with this release, dated %(date)s."
 msgid_plural "%(n)s breaches, bundled with this release, dated %(date)s."
 msgstr[0] "%(n)s Datenleck, mit dieser Version mitgeliefert, Stand %(date)s."
 msgstr[1] "%(n)s Datenlecks, mit dieser Version mitgeliefert, Stand %(date)s."
 
 #: unlist/breaches/templates/breaches/index.html
-msgid "%(n)s breaches, fetched from Have I Been Pwned, dated %(date)s."
+msgid "%(n)s breach, fetched from Have I Been Pwned, dated %(date)s."
 msgid_plural "%(n)s breaches, fetched from Have I Been Pwned, dated %(date)s."
 msgstr[0] "%(n)s Datenleck, von Have I Been Pwned abgerufen, Stand %(date)s."
 msgstr[1] "%(n)s Datenlecks, von Have I Been Pwned abgerufen, Stand %(date)s."
@@ -188,7 +188,7 @@ msgstr "Liste der Datenlecks aktualisieren"
 
 #: unlist/breaches/templates/breaches/index.html
 msgid "Pressing the button sends one request to an outside service, Have I Been Pwned (haveibeenpwned.com), a proprietary online service (nonfree). Unlist is complete without it: the bundled list works offline. Nothing is fetched unless you press it."
-msgstr "Ein Klick auf die Schaltfläche sendet eine Anfrage an einen externen Dienst, Have I Been Pwned (haveibeenpwned.com), einen proprietären Onlinedienst (unfreier Dienst). Unlist ist auch ohne ihn vollständig: Die mitgelieferte Liste funktioniert ohne Internet. Ohne Ihren Klick wird nichts abgerufen."
+msgstr "Ein Klick auf den Knopf sendet eine Anfrage an einen externen Dienst, Have I Been Pwned (haveibeenpwned.com), einen proprietären Onlinedienst (unfreier Dienst). Unlist ist auch ohne ihn vollständig: Die mitgelieferte Liste funktioniert ohne Internet. Ohne Ihren Klick wird nichts abgerufen."
 
 #: unlist/breaches/templates/breaches/index.html
 msgid "Breaches at the Organizations of each Subject"

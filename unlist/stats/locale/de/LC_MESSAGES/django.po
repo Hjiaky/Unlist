@@ -83,7 +83,7 @@ msgstr "Derzeit gelöscht: <a class=\"stat\" href=\"%(removed_url)s\">%(removed)
 
 #: unlist/stats/templates/stats/index.html
 msgid "<strong>Holding data:</strong> a Listing was found at the Organization and has not been removed, or, with no Listing known, the mail showed an account or better and no Case closed as \"nothing held\" or \"removed\"."
-msgstr "<strong>Mit Daten:</strong> Bei der Organisation wurde ein Datensatz gefunden und noch nicht gelöscht, oder es ist kein Datensatz bekannt, die E-Mails deuten aber mindestens auf ein Konto hin und kein Fall wurde mit „nichts gespeichert“ oder „gelöscht“ geschlossen."
+msgstr "<strong>Mit Daten:</strong> Bei der Organisation wurde ein Datensatz gefunden und noch nicht gelöscht, oder es ist kein Datensatz bekannt, die E-Mails deuten aber mindestens auf ein Konto hin und kein Fall wurde mit „nichts gespeichert“ oder „gelöscht“ abgeschlossen."
 
 #: unlist/stats/templates/stats/index.html
 msgid "<strong>Removed:</strong> the Organization confirmed the removal, and no Listing has been found since."
@@ -131,7 +131,7 @@ msgstr "Hinweis in der E-Mail"
 
 #: unlist/stats/templates/stats/index.html
 msgid "No Subjects yet."
-msgstr "Noch keine Person."
+msgstr "Noch keine Personen."
 
 #: unlist/stats/templates/stats/index.html
 msgid "Per Organization"

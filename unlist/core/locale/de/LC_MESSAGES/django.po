@@ -37,11 +37,11 @@ msgstr "Von Hand zu senden oder zu entscheiden."
 
 #: unlist/core/household.py
 msgid "Waiting"
-msgstr "Wartet"
+msgstr "Wartet auf Antwort"
 
 #: unlist/core/household.py
 msgid "On the Organization."
-msgstr "Auf die Organisation."
+msgstr "Die Organisation ist am Zug."
 
 #: unlist/core/household.py
 msgctxt "Cases"
@@ -50,7 +50,7 @@ msgstr "Erledigt"
 
 #: unlist/core/household.py
 msgid "Closed, or resting until a re-check."
-msgstr "Geschlossen oder ruht bis zur erneuten Prüfung."
+msgstr "Abgeschlossen oder ruht bis zur erneuten Prüfung."
 
 #: unlist/core/household.py
 msgid "Sent by hand"
@@ -266,9 +266,9 @@ msgid "Text of the letter"
 msgstr "Text des Schreibens"
 
 #: unlist/core/templates/unlist/approve_summary.html
-msgid "Approve all %(n)s"
+msgid "Approve it"
 msgid_plural "Approve all %(n)s"
-msgstr[0] "%(n)s freigeben"
+msgstr[0] "Freigeben"
 msgstr[1] "Alle %(n)s freigeben"
 
 #: unlist/core/templates/unlist/approve_summary.html
@@ -405,9 +405,9 @@ msgid "How it leaves"
 msgstr "Versandweg"
 
 #: unlist/core/templates/unlist/home.html
-msgid "Review all %(n)s<span class=\"visually-hidden\"> drafts for %(subject)s</span>"
+msgid "Review it<span class=\"visually-hidden\">: the draft for %(subject)s</span>"
 msgid_plural "Review all %(n)s<span class=\"visually-hidden\"> drafts for %(subject)s</span>"
-msgstr[0] "%(n)s prüfen<span class=\"visually-hidden\">: Entwurf für %(subject)s</span>"
+msgstr[0] "Prüfen<span class=\"visually-hidden\">: Entwurf für %(subject)s</span>"
 msgstr[1] "Alle %(n)s prüfen<span class=\"visually-hidden\">: Entwürfe für %(subject)s</span>"
 
 #: unlist/core/templates/unlist/home.html
@@ -497,7 +497,7 @@ msgstr "Vorschlag"
 
 #: unlist/core/templates/unlist/home.html
 msgid "(no subject)"
-msgstr "(kein Betreff)"
+msgstr "(ohne Betreff)"
 
 #: unlist/core/templates/unlist/home.html
 msgid "Not matched"
@@ -513,7 +513,7 @@ msgstr "Überfällig, unzustellbar oder festgefahren"
 
 #: unlist/core/templates/unlist/home.html
 msgid "Gentle first: a reminder before any Complaint draft."
-msgstr "Erst freundlich: eine Erinnerung vor jedem Beschwerdeentwurf."
+msgstr "Erst höflich: eine Erinnerung vor jedem Beschwerdeentwurf."
 
 #: unlist/core/templates/unlist/home.html
 msgid "State"
@@ -641,7 +641,7 @@ msgstr "Sprachmodell (optional)"
 
 #: unlist/core/templates/unlist/settings.html
 msgid "A language model can help with four jobs. Off unless you switch it on. A local, free model is recommended; a remote one is a nonfree service."
-msgstr "Ein Sprachmodell kann bei vier Aufgaben helfen. Es ist aus, solange Sie es nicht einschalten. Empfohlen wird ein lokales, freies Modell; ein entferntes ist ein unfreier Dienst."
+msgstr "Ein Sprachmodell kann bei vier Aufgaben helfen. Es ist aus, solange Sie es nicht einschalten. Empfohlen wird ein lokales, freies Modell; ein externes ist ein unfreier Dienst."
 
 #: unlist/core/templates/unlist/settings.html
 msgid "Backup"

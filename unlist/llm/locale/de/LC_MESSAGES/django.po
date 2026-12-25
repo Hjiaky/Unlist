@@ -279,7 +279,7 @@ msgstr "Optionales Sprachmodell"
 
 #: unlist/llm/templates/llm/settings.html
 msgid "<strong>Unlist is complete without an LLM.</strong> It is off unless you switch it on here. When it is on, a language model helps with four jobs; everything it says is a suggestion, marked with where it came from. It changes nothing and sends nothing until you press the button that applies it, and every email still waits for your approval."
-msgstr "<strong>Unlist ist auch ohne Sprachmodell vollständig.</strong> Es ist aus, solange Sie es nicht hier einschalten. Ist es an, hilft ein Sprachmodell bei vier Aufgaben. Alles, was es sagt, ist ein Vorschlag, gekennzeichnet mit seiner Herkunft. Es ändert nichts und sendet nichts, bis Sie auf die Schaltfläche klicken, die den Vorschlag anwendet, und jede E-Mail wartet weiterhin auf Ihre Freigabe."
+msgstr "<strong>Unlist ist auch ohne Sprachmodell vollständig.</strong> Es ist aus, solange Sie es nicht hier einschalten. Ist es an, hilft ein Sprachmodell bei vier Aufgaben. Alles, was es sagt, ist ein Vorschlag, gekennzeichnet mit seiner Herkunft. Es ändert nichts und sendet nichts, bis Sie den Knopf drücken, der den Vorschlag anwendet, und jede E-Mail wartet weiterhin auf Ihre Freigabe."
 
 #: unlist/llm/templates/llm/settings.html
 msgid "<strong>Recommended: a local, free model</strong> that runs on this machine or your own network, such as <a href=\"https://ollama.com/\" rel=\"noopener noreferrer\">Ollama</a> or the server of <a href=\"https://github.com/ggml-org/llama.cpp\" rel=\"noopener noreferrer\">llama.cpp</a>. Then nothing leaves your network. For example, with Ollama:"

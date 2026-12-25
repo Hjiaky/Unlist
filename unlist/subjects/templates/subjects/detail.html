@@ -80,7 +80,7 @@
 <section class="card" id="consent" aria-labelledby="h-consent">
   <h2 id="h-consent">{% translate "Consent" %}</h2>
   {% if consent %}
-  <p>{% if consent.given_by == "parent" %}{% blocktranslate with day=consent.given_at|day %}Consent recorded on {{ day }}, given by a parent (for a child).{% endblocktranslate %}{% else %}{% blocktranslate with day=consent.given_at|day %}Consent recorded on {{ day }}, given by the subject.{% endblocktranslate %}{% endif %}</p>
+  <p>{% if consent.given_by == "parent" %}{% blocktranslate with day=consent.given_at|day %}Consent recorded on {{ day }}, given by a parent (for a child).{% endblocktranslate %}{% else %}{% blocktranslate with day=consent.given_at|day %}Consent recorded on {{ day }}, given by the Subject.{% endblocktranslate %}{% endif %}</p>
   <p class="muted">{{ consent.scope_text }}</p>
   <form method="post" action="{% url 'subjects:consent_withdraw' subject.pk %}">{% csrf_token %}
     <button type="submit">{% translate "Withdraw consent" %}</button></form>

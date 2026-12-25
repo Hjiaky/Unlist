@@ -251,7 +251,7 @@ class UpdateTests(Base):
         catalogue_row = BreachCatalogue.objects.get()
         self.assertFalse(catalogue_row.bundled)
         self.assertEqual(catalogue_row.count, 1)
-        self.assertContains(response, "1 breaches")
+        self.assertContains(response, "1 breach, fetched from")
         self.assertContains(response, "outside service")
 
     def test_failure_changes_nothing(self):

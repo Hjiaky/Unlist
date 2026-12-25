@@ -20,7 +20,7 @@
   {% endwith %}{% endfor %}
   </ul>
   <div class="actions">
-    <button type="submit" name="confirm" value="yes" class="primary">{% blocktranslate count n=items|length %}Approve all {{ n }}{% plural %}Approve all {{ n }}{% endblocktranslate %}</button>
+    <button type="submit" name="confirm" value="yes" class="primary">{% blocktranslate count n=items|length %}Approve it{% plural %}Approve all {{ n }}{% endblocktranslate %}</button>
     <a href="{% url 'home' %}">{% translate "Back, approve nothing" %}</a>
   </div>
 </form>

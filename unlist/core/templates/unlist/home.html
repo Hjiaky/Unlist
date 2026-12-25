@@ -51,7 +51,7 @@
       {% for group in draft_groups %}
       <tbody>
         <tr class="group"><th colspan="5" scope="rowgroup"><span class="bar"><span>{{ group.subject.name }} <span class="count">{{ group.drafts|length }}</span></span>
-          <button form="batch" type="submit" name="subject" value="{{ group.subject.pk }}" class="small">{% blocktranslate count n=group.drafts|length with subject=group.subject.name %}Review all {{ n }}<span class="visually-hidden"> drafts for {{ subject }}</span>{% plural %}Review all {{ n }}<span class="visually-hidden"> drafts for {{ subject }}</span>{% endblocktranslate %}</button></span></th></tr>
+          <button form="batch" type="submit" name="subject" value="{{ group.subject.pk }}" class="small">{% blocktranslate count n=group.drafts|length with subject=group.subject.name %}Review it<span class="visually-hidden">: the draft for {{ subject }}</span>{% plural %}Review all {{ n }}<span class="visually-hidden"> drafts for {{ subject }}</span>{% endblocktranslate %}</button></span></th></tr>
         {% for item in group.drafts %}{% with draft=item.draft %}
         <tr>
           <td class="select-cell"><input type="checkbox" form="batch" name="draft" value="{{ draft.pk }}" id="draft-{{ draft.pk }}" aria-label="{% blocktranslate with kind=draft.get_kind_display organization=draft.case.organization.name subject=draft.case.subject.name %}Tick the {{ kind }} to {{ organization }} for {{ subject }}{% endblocktranslate %}"></td>

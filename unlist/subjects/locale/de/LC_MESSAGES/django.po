@@ -1025,6 +1025,10 @@ msgid "Uploaded mail could not be removed. Delete {path} by hand ({error})."
 msgstr "Hochgeladene E-Mails konnten nicht entfernt werden. Löschen Sie {path} von Hand ({error})."
 
 #: unlist/subjects/forms.py
+msgid "Choose a country"
+msgstr "Land wählen"
+
+#: unlist/subjects/forms.py
 #: unlist/subjects/templates/subjects/list.html
 msgid "Country"
 msgstr "Land"
@@ -1084,10 +1088,6 @@ msgstr "Bestätigen Sie, dass die Einwilligung erteilt wurde."
 #: unlist/subjects/forms.py
 msgid "{name} knows this and agrees"
 msgstr "{name} weiß davon und ist einverstanden"
-
-#: unlist/subjects/forms.py
-msgid "Choose a country"
-msgstr "Land wählen"
 
 #: unlist/subjects/models.py
 msgid "ISO 3166-1 alpha-2 code of the country of residence."
@@ -1356,7 +1356,7 @@ msgid "Consent recorded on %(day)s, given by a parent (for a child)."
 msgstr "Einwilligung festgehalten am %(day)s, erteilt von einem Elternteil (für ein Kind)."
 
 #: unlist/subjects/templates/subjects/detail.html
-msgid "Consent recorded on %(day)s, given by the subject."
+msgid "Consent recorded on %(day)s, given by the Subject."
 msgstr "Einwilligung festgehalten am %(day)s, erteilt von der betroffenen Person."
 
 #: unlist/subjects/templates/subjects/detail.html
@@ -1449,7 +1449,7 @@ msgstr "keine Einwilligung"
 
 #: unlist/subjects/templates/subjects/list.html
 msgid "No Subjects yet."
-msgstr "Noch keine Person."
+msgstr "Noch keine Personen."
 
 #: unlist/subjects/templates/subjects/mailbox_add.html
 msgid "Add an email address for %(name)s · Unlist"
@@ -1492,7 +1492,7 @@ msgstr "Zu erledigen"
 
 #: unlist/subjects/views.py
 msgid "Waiting"
-msgstr "Wartet"
+msgstr "Wartet auf Antwort"
 
 #: unlist/subjects/views.py
 msgid "Backups that still contain {name}: {names}."
