@@ -101,11 +101,17 @@ def organization_detail(request, slug):
 def add_override(request, slug):
     organization = get_object_or_404(Organization, slug=slug)
     form = OverrideForm(request.POST)
+    if organization.obsolete:
+        messages.error(request, f"{organization.name} no longer exists, so there is nothing to change.")
+        return redirect("organizations:detail", slug=organization.slug)
     if form.is_valid():
         services.set_override(
             organization.slug, form.cleaned_data["field"], form.cleaned_data["parsed"], form.cleaned_data["note"]
         )
-        if form.cleaned_data["field"] == "email":
+        organization = Organization.objects.filter(slug=slug).first() or organization
+        if form.cleaned_data["field"] == "email" and form.cleaned_data["parsed"]:
+            if organization.writes_to[0] != "email":  # entering an address means: write there
+                services.set_override(slug, "suggested-transport-medium", "email")
             messages.success(request, f"Saved. Unlist writes to {organization.name} at {form.cleaned_data['parsed']}.")
         else:
             messages.success(request, f"Local override for {form.cleaned_data['field']} saved.")

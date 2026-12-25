@@ -243,7 +243,7 @@ def has_unread_reply(case) -> bool:
     return case.replies.filter(status=Reply.Status.TO_CONFIRM).exists()
 
 
-def _read_first(case) -> None:
+def read_first(case) -> None:
     if has_unread_reply(case):
         raise CaseError(f"A reply from {case.organization} waits to be confirmed. Read it before this step.")
 
@@ -593,10 +593,12 @@ def can_take_back(case) -> CaseEvent | None:
 
 def take_back(case) -> CaseEvent:
     """Undo the latest step because it was entered by mistake. The Case is as before; a note says so."""
+    from unlist.cases import storage
     from unlist.cases.models import Reply
 
     with transaction.atomic():
         case.refresh_from_db()
+        require_consent(case.subject)
         event = can_take_back(case)
         if event is None:
             raise IllegalStep("There is no step to take back: something happened after it.")
@@ -609,11 +611,14 @@ def take_back(case) -> CaseEvent:
             case.drafts.filter(pk=before["draft"]).update(status=before["draft_status"], sent_on=None)
             case.events.filter(kind=CaseEvent.Kind.ID_SENT, details__draft=before["draft"]).delete()
         Reply.objects.filter(event=event).update(status=Reply.Status.TO_CONFIRM, event=None, decided_at=None)
+        uploads = list(event.attachments.filter(reply=None))  # came with the mistaken entry; a reply keeps its own
         event.delete()
         note = _record(
             case, CaseEvent.Kind.NOTE, _today(None), f"Taken back: “{what}” of {day} was entered by mistake."
         )
         refresh_deadline(case)
+    for attachment in uploads:
+        storage.delete_attachment(attachment)
     return note
 
 
@@ -919,7 +924,7 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
         _check_answer_day(case, action, on)
         if action is Action.EXTENSION_ANNOUNCED and _is_overdue(case) and not _extension_counts(case, on, details):
             text = "The Organization announced an extension. It does not count, so the Case stays overdue."
-            return _record(case, action.value, on, text, details=details)
+            return _record(case, action.value, on, text, details={**details, "before": _snapshot(case)})
         _result, event, _draft = _step(
             case,
             action,
@@ -1003,7 +1008,7 @@ def ask_reconsider(case, *, on: date | None = None) -> Draft:
 
 def send_reminder(case, *, on: date | None = None) -> Draft:
     """For an overdue Case: draft a polite reminder (gentle first)."""
-    _read_first(case)
+    read_first(case)
     return _draft_step(case, Action.SEND_REMINDER, on)
 
 
@@ -1172,7 +1177,7 @@ def draft_complaint(case, *, on: date | None = None) -> CaseEvent:
 
     The registered ``complaint_drafters`` (``complaints.on_complaint_drafted``) then prepare it.
     """
-    _read_first(case)
+    read_first(case)
     with transaction.atomic():
         require_consent(case.subject)
         event = _step(case, Action.DRAFT_COMPLAINT, _today(on), event_kind=CaseEvent.Kind.COMPLAINT_DRAFTED)[1]

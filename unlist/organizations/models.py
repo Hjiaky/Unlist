@@ -100,6 +100,15 @@ class Organization(models.Model):
         return self.quality == "local"
 
     @property
+    def writes_to(self):
+        """(channel, recipient) of a letter: the preferred channel if its contact is known, else email, form, post."""
+        contacts = {"email": self.email, "webform": self.webform, "letter": self.address}
+        for channel in (self.preferred_channel, "email", "webform", "letter"):
+            if contacts.get(channel):
+                return channel, contacts[channel].strip()
+        return "", ""
+
+    @property
     def has_contact(self):
         return bool(self.email or self.address or self.webform)
 

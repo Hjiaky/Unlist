@@ -182,17 +182,23 @@ def _raw_header(value):
             except UnicodeDecodeError:
                 part = part.decode("latin-1")
         parts.append(part)
-    return "".join(parts)
+    text = "".join(parts)
+    if "=?" not in text:
+        return text
+    # Some mix both: "=?utf-8?q?Best=C3=A4tigung?= für Sie". The standard library turns what is not
+    # an encoded word into bytes this way, and nothing but this way turns it back.
+    words = email.header.decode_header(text)
+    return "".join(w if isinstance(w, str) else w.decode(charset or "raw-unicode-escape") for w, charset in words)
 
 
 def _header_text(value):
     """A header value as text, with RFC 2047 encoded words decoded and whitespace collapsed."""
     if value is None:
         return ""
-    if isinstance(value, email.header.Header):
-        return " ".join(_storable(_raw_header(value)).split())[:HEADER_MAX]
     raw = str(value)[:HEADER_MAX]
     try:
+        if isinstance(value, email.header.Header):
+            return " ".join(_storable(_raw_header(value)).split())[:HEADER_MAX]
         text = str(email.header.make_header(email.header.decode_header(raw)))
     except (UnicodeError, LookupError, ValueError, email.errors.HeaderParseError):
         text = raw
@@ -261,12 +267,9 @@ def is_posted_by_a_person(message, sender_domain):
     """True for a message someone posted to a discussion list.
 
     Such a list says where to post (`List-Post: <mailto:...>`), and the author's domain is not
-    the list's. The list may matter to the Subject; the author is a private person. Marketing
-    mail differs: it has the one-click header the large providers ask for, or its post address is
-    at the same name in another country (shop.co.uk, shop.com).
+    the list's. The list may matter to the Subject; the author is a private person. A company's
+    own newsletter differs: its post address is at the same name in another country (shop.co.uk).
     """
-    if message.get("List-Unsubscribe-Post"):
-        return False
     post = re.search(r"mailto:[^>?\s@]{1,200}@([^>?\s]{1,253})", str(message.get("List-Post", ""))[:HEADER_MAX])
     listed = psl.registrable_domain(post[1]) if post is not None else None
     return listed is not None and listed.partition(".")[0] != (sender_domain or "").partition(".")[0]
@@ -279,11 +282,11 @@ def is_absence_note(message):
 
 
 def is_shop_mail(message, address):
-    """An order or account message, also one that reached the Subject through a family's mail group."""
-    subject = _header_text(message.get("Subject"))[:SUBJECT_MAX]
-    if has_order_markup(message) or _sender_evidence(address) is not None:
-        return True
-    return REPLY_SUBJECT.match(subject) is None and keyword_evidence(subject, address) is not None
+    """A shop's own message, also one that reached the Subject through a family's mail group.
+
+    The subject line proves nothing here: club members write "Rechnung vom Grillfest" too.
+    """
+    return has_order_markup(message) or _sender_evidence(address) is not None
 
 
 def is_personal(message, address, host, domain):

@@ -17,6 +17,7 @@ from unlist.cases import sending, services
 from unlist.cases.lifecycle import State
 from unlist.cases.models import Case, CaseEvent, Draft
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject
+from unlist.organizations.models import LocalOverride, Organization
 
 
 class CaseViewTests(TestCase):
@@ -158,6 +159,16 @@ class CaseViewTests(TestCase):
         self.client.post(f"/cases/{case.pk}/contact/", {"email": "dpo@acme.example"})
         case.refresh_from_db()
         self.assertEqual((case.state, case.pending_draft.recipient), (State.AWAITING_APPROVAL, "dpo@acme.example"))
+
+    def test_a_bounce_from_an_organization_that_is_gone_changes_nobodys_contact(self):
+        case = self.bounced()
+        Organization.objects.filter(slug="acme").update(obsolete=True, redirect_to="new")
+        for data in ({"email": "dpo@acme.example"}, {"again": "yes"}):
+            page = self.client.post(f"/cases/{case.pk}/contact/", data, follow=True)
+            self.assertContains(page, "no longer exists")
+        case.refresh_from_db()
+        self.assertEqual(case.state, State.UNDELIVERABLE)
+        self.assertFalse(LocalOverride.objects.exists())
 
     def test_a_bounce_can_be_tried_again_when_asked(self):
         case = self.bounced()

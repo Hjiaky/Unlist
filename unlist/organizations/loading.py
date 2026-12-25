@@ -237,7 +237,7 @@ def _contact(values):
     return {name: values[merge.FIELDS[name][0]] for name in merge.CONTACT_FIELDS}
 
 
-def _unlisted_values(organization, merged):
+def _unlisted_values(organization, merged, overrides):
     """An Organization no list has any more, but the Operator has overrides for: keep what is known.
 
     Only what the lists said stays; an override the Operator has removed since does not.
@@ -251,8 +251,9 @@ def _unlisted_values(organization, merged):
     sources = {name: source for name, source in organization.field_sources.items() if source != merge.LOCAL}
     sources.update({name: merge.LOCAL for name in merged.sources if name != "quality"})
     values["quality"] = organization.quality
-    values["domains"] = sorted({*organization.domains, *merged.domains})
-    if merged.domains:
+    replaced = merge.DOMAINS in overrides or organization.field_sources.get("domains") == merge.LOCAL
+    values["domains"] = sorted(merged.domains if replaced else {*organization.domains, *merged.domains})
+    if replaced:
         sources["domains"] = merge.LOCAL
     return {**values, "field_sources": sources, "obsolete": False, "redirect_to": "", "listed": False}
 
@@ -356,7 +357,7 @@ def recompute():
     for slug, merged in result.organizations.items():
         organization = existing.get(slug)
         if merged.local_only and organization is not None and not organization.is_stub and not organization.obsolete:
-            values = _unlisted_values(organization, merged)
+            values = _unlisted_values(organization, merged, result.overrides.get(slug, {}))
             changed = {key: value for key, value in values.items() if getattr(organization, key) != value}
             for key, value in changed.items():
                 setattr(organization, key, value)

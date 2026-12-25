@@ -597,8 +597,9 @@ def _answers(facts, who: str) -> str:
     story = [e for e in facts.current if e.kind in kinds or _sent_kind(e) == DraftKind.RECONSIDER]
     story.sort(key=lambda event: event.pk)
     text, refused = "", False
-    for event in story:
+    for index, event in enumerate(story):
         day = d(event.occurred_on)
+        objected = any(_sent_kind(later) for later in story[index + 1 :])  # the Subject asked for the rest
         if event.kind == CaseEvent.Kind.REFUSED:
             exception = " ".join((event.exception_text or "").split()).rstrip(".")
             if de:
@@ -614,11 +615,10 @@ def _answers(facts, who: str) -> str:
                 text += f" relying on: “{exception}”." if exception else " without naming a legal reason."
             refused = True
         elif event.kind == CaseEvent.Kind.LISTING_FOUND:
-            text += (
-                f" Am {day} hat {org} geantwortet, aus meiner Sicht aber unvollständig."
-                if de
-                else f" On {day} {who} answered, but in my view not completely."
-            )
+            if de:
+                text += f" Am {day} hat {org} geantwortet{', aus meiner Sicht aber unvollständig' if objected else ''}."
+            else:
+                text += f" On {day} {who} answered{', but in my view not completely' if objected else ''}."
         elif de:
             text += f" Am {day} habe ich darum gebeten, die Antwort noch einmal zu prüfen."
         else:
@@ -647,14 +647,17 @@ def _refusal_text(facts) -> str:
     return text + f" I ask you to examine whether {what}."
 
 
-def _given_words(facts) -> str:
-    """What the Subject did give the Organization before it asked again."""
+def _given_words(facts, *, early: bool = False) -> str:
+    """What the Subject did give the Organization between the pushback and the last demand (``early``: before it)."""
     de, d = facts.lang == "de", facts.d
     words = {
         DraftKind.DETAILS_REPLY: ("die verlangten Angaben geschickt", "I sent the details asked for"),
         DraftKind.ID_COPY_REPLY: ("einen Identitätsnachweis geschickt", "I sent proof of my identity"),
     }
-    given = [e for kind in words for e in facts.sent(kind) if facts.asks and e.pk < facts.asks[-1].pk]
+    after, before = (facts.pushbacks[-1].pk if facts.pushbacks else 0), (facts.asks[-1].pk if facts.asks else 0)
+    if early:
+        after, before = 0, min(after, before)
+    given = [e for kind in words for e in facts.sent(kind) if after < e.pk < before]
     text = ""
     for event in sorted(given, key=lambda e: e.pk):
         what = words[_sent_kind(event)]
@@ -676,11 +679,11 @@ def _infringement(facts) -> str:
         first = d(facts.asks[0].occurred_on) if facts.asks else ""
         again = d(facts.asks[-1].occurred_on) if facts.asks else ""
         pushback = d(facts.pushbacks[-1].occurred_on) if facts.pushbacks else ""
-        given = _given_words(facts)
+        given, early = _given_words(facts), _given_words(facts, early=True)
         if de:
             return (
                 f"Am {sent} habe ich bei {org} ein {req} gestellt. Am {first} verlangte {org} einen Identitätsnachweis "
-                f"oder weitere Angaben. Am {pushback} habe ich erklärt, warum ich keine Ausweiskopie schicken "
+                f"oder weitere Angaben.{early} Am {pushback} habe ich erklärt, warum ich keine Ausweiskopie schicken "
                 f"möchte, und andere Wege angeboten, meine Identität zu bestätigen.{given} Am {again} hat "
                 f"{org} die Forderung wiederholt. Nach Art. 12 Abs. 6 {law} darf der Verantwortliche zusätzliche "
                 "Informationen nur bei begründeten Zweifeln an der Identität verlangen, und nur soweit sie zur "
@@ -688,8 +691,8 @@ def _infringement(facts) -> str:
                 "Anfrage."
             )
         return (
-            f"I made an {req} to {org} on {sent}. On {first} it asked for proof of identity or further details. On "
-            f"{pushback} I explained why I would rather not send a copy of an identity document, and offered other "
+            f"I made an {req} to {org} on {sent}. On {first} it asked for proof of identity or further details.{early} "
+            f"On {pushback} I explained why I would rather not send a copy of an identity document, and offered other "
             f"ways to confirm my identity.{given} On {again} it repeated the demand. Under Article 12(6) {law} it may "
             "ask for additional information only where it has reasonable doubts about my identity, and only as far as "
             "needed to confirm it. I believe the demand goes beyond that and keeps my request from being answered."
@@ -1102,7 +1105,8 @@ def _uk_context(case, events):
     elif facts.ground is Ground.ID_DEMAND and facts.asks:
         pushback = d(facts.pushbacks[-1].occurred_on) if facts.pushbacks else ""
         infringement = (
-            f"You asked for proof of identity or further details on {d(facts.asks[0].occurred_on)}. On {pushback} I "
+            f"You asked for proof of identity or further details on {d(facts.asks[0].occurred_on)}."
+            f"{_given_words(facts, early=True)} On {pushback} I "
             "explained why I would rather not send a copy of an identity document, and offered other ways to confirm "
             f"my identity.{_given_words(facts)} But on {d(facts.asks[-1].occurred_on)} you repeated the demand. Under "
             "Article 12(6) UK GDPR you may ask for additional information only where you have reasonable doubts about "
@@ -1203,6 +1207,7 @@ def _require_draft_state(case):
 
     if case.state != State.COMPLAINT_DRAFT:
         raise services.IllegalStep("There is no Complaint draft.")
+    services.read_first(case)
 
 
 def on_complaint_drafted(case) -> None:

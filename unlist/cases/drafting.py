@@ -198,15 +198,8 @@ def format_date(day: date | None, lang: str) -> str:
 
 
 def choose_channel(organization) -> tuple[str, str]:
-    """(channel, recipient): the preferred channel if its contact is known, else email, web form, letter."""
-    contacts = {"email": organization.email, "webform": organization.webform, "letter": organization.address}
-    preferred = organization.preferred_channel
-    if preferred in contacts and contacts[preferred]:
-        return preferred, contacts[preferred].strip()
-    for channel in ("email", "webform", "letter"):
-        if contacts[channel]:
-            return channel, contacts[channel].strip()
-    return "", ""
+    """(channel, recipient) of a letter to this Organization."""
+    return organization.writes_to
 
 
 def _organization_names(organization) -> set[str]:

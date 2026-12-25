@@ -273,6 +273,10 @@ def case_contact(request, pk):
     case = get_object_or_404(Case.objects.select_related("subject", "organization"), pk=pk)
     old, new = services.bounced_address(case), (request.POST.get("email") or "").strip()
     try:
+        if case.organization.obsolete:
+            raise services.CaseError(
+                f"{case.organization} no longer exists, so nothing can be sent to it. Stop this Case."
+            )
         if request.POST.get("again") != "yes":
             if not new or new.lower() == old.lower():
                 raise services.CaseError("Enter another address than the one that bounced.")
@@ -326,7 +330,8 @@ def case_outcome(request, pk):
         else:
             if data["file"]:
                 storage.store_upload(case, data["file"], event=event)
-            messages.success(request, f"Recorded. This Case is now: {case.state_label}. A mistake? Take it back below.")
+            undo = " A mistake? Take it back below." if services.can_take_back(case) else ""
+            messages.success(request, f"Recorded. This Case is now: {case.state_label}.{undo}")
             return redirect("cases:detail", pk=pk)
     return render(request, "cases/outcome.html", {"case": case, "form": form})
 

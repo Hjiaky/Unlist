@@ -173,7 +173,7 @@ def approve_batch(request):
         letters = "1 letter is" if by_hand == 1 else f"{by_hand} letters are"
         text = f"{letters} approved, but not sent yet. Send from the Subject's own mail app, as listed below."
         messages.success(request, text)
-        return redirect(reverse("home") + "?view=table#h-send")
+        return redirect(reverse("home") + "#h-send")
     return redirect("home")
 
 

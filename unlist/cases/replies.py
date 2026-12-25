@@ -175,7 +175,9 @@ RULES: list[tuple[str, list[re.Pattern]]] = [
             r"\bwhich (personal )?(data|information) (you are|you're) (requesting|looking for|interested in)",
             r"\bnarrow (down )?(your|the) request",
             r"bitte (präzisieren|konkretisieren|spezifizieren)",
-            r"welche[nrs]? (daten|informationen|konto|zeitraum|dienst|vertrag)\b.{0,60}\b(sie|ihre|es geht|geht es)\b",
+            # "welche Daten meinen Sie", not "welche Daten wir über Sie gespeichert haben"
+            r"welche[nrs]? (daten|informationen|konto|zeitraum|dienst|vertrag)\b"
+            r"(?!.{0,60}\b(wir|gespeichert|verarbeitet|verarbeiten)\b).{0,60}\b(sie|ihre|es geht|geht es)\b",
             r"auf welche\b.{0,40}\bbezieh",
         ),
     ),

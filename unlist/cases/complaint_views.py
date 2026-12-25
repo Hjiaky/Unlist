@@ -66,6 +66,7 @@ def complaint(request, pk):
     if lodged is not None:
         return render(request, "cases/complaint.html", context)
     try:
+        services.read_first(case)  # the text would say what the reply may contradict
         if progress.stage == complaints.Stage.UK_ORGANIZATION:
             letter = complaints.uk_letter(case)
             context["uk_letter"] = letter

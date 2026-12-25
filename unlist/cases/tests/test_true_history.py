@@ -67,6 +67,50 @@ class ComplaintTests(LateCase):
         self.assertNotIn("It has not answered that", self.text(case))
         self.assertNotIn("keine weitere Antwort", self.text(case, "de"))
 
+    def test_no_complaint_text_while_a_reply_is_unread(self):
+        self.client.force_login(get_user_model().objects.create_user("operator", password="a long enough passphrase"))
+        send(self.after_tick(self.sent_case(), 40), days(40))
+        case = self.after_tick(services.Case.objects.get(), 70)
+        services.draft_complaint(case, on=days(71))
+        page = f"/cases/{case.pk}/complaint/"
+        silent = (
+            "Eine Antwort in der Sache habe ich nicht erhalten"
+            if b"nicht erhalten" in self.client.get(page).content
+            else "It has not answered my request"
+        )
+        self.assertContains(self.client.get(page), silent)
+        unread = replies.Reply.objects.create(
+            subject=self.subject, case=case, source="mbox", dedup_key="k", received_at=timezone.now()
+        )
+        self.assertNotContains(self.client.get(page), silent)
+        with self.assertRaisesMessage(services.CaseError, "waits to be confirmed"):
+            complaints.mark_lodged(case, on=days(72))
+        replies.dismiss(unread)
+        self.assertContains(self.client.get(page), silent)
+
+    def test_the_order_of_what_was_sent_is_kept(self):
+        case = self.sent_case()
+        services.record_outcome(case, "id_or_details_asked", on=days(2))
+        services.send_details(case, ["Customer number: 1"], on=days(3))
+        send(case, days(3))
+        services.record_outcome(case, "id_or_details_asked", on=days(4))
+        services.push_back(case, on=days(5))
+        send(case, days(5))
+        services.record_outcome(case, "id_or_details_asked", on=days(6))
+        services.draft_complaint(case, on=days(7))
+        words = {"en": ("the details asked for", "explained why"), "de": ("Angaben geschickt", "erklärt, warum")}
+        for lang, (given, explained) in words.items():
+            text = self.text(case, lang)
+            self.assertLess(text.index(given), text.index(explained))
+            self.assertEqual(text.count(given), 1)
+
+    def test_a_complete_answer_is_not_called_incomplete(self):
+        case = self.sent_case()
+        services.record_outcome(case, "listing_found", on=days(5))
+        services.record_outcome(case, "refused", on=days(8), exception="B")
+        services.draft_complaint(case, on=days(9))
+        self.assertIn("On 8 March 2025 it answered. On 11 March 2025 it refused", self.text(case))
+
     def test_a_question_is_not_silence_either(self):
         case = self.sent_case()
         services.record_outcome(case, "refused", on=days(5), exception="A")

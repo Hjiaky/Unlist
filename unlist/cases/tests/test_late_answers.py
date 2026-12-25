@@ -6,17 +6,21 @@ In import-only mode mail is read long after it came, so by then the scheduler ha
 the Case overdue and drafted a reminder.
 """
 
+import tempfile
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
-from unlist.cases import jobs, rechecks, replies, services
+from unlist import paths
+from unlist.cases import jobs, rechecks, replies, services, storage
 from unlist.cases.lifecycle import Action, State
 from unlist.cases.models import Case, Reply
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject, send
+from unlist.subjects.consent import ConsentRequired, withdraw_consent
 
 
 def days(n):
@@ -313,6 +317,31 @@ class TakeBackTests(LateCase):
         services.take_back(case)
         reply.refresh_from_db()
         self.assertEqual((reply.status, reply.event), ("to_confirm", None))
+
+    def test_not_without_consent(self):
+        case = self.sent_case()
+        services.record_outcome(case, "nothing_held", on=days(5))
+        withdraw_consent(self.subject)
+        with self.assertRaises(ConsentRequired):
+            services.take_back(case)
+        case.refresh_from_db()
+        self.assertEqual(case.state, State.CLOSED)
+
+    def test_the_file_uploaded_with_it_goes_too(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(paths, "DATA_DIR", Path(folder)):
+            case = self.sent_case()
+            event = services.record_outcome(case, "refused", on=days(5))
+            path = storage.attachment_path(storage.store_attachment(case, "wrong.pdf", b"x", event=event))
+            kept = storage.store_attachment(case, "right.pdf", b"y")
+            services.take_back(case)
+            self.assertEqual((path.exists(), list(case.attachments.all())), (False, [kept]))
+
+    def test_an_extension_that_does_not_count(self):
+        case = self.after_tick(self.sent_case(), 40)
+        reminder = case.pending_draft
+        services.record_outcome(case, "extension_announced", on=days(39))
+        services.take_back(case)
+        self.assertEqual((case.pending_draft, case.events.filter(kind="extension_announced").count()), (reminder, 0))
 
     def test_not_after_something_else_happened(self):
         case = self.sent_case()

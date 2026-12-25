@@ -526,6 +526,9 @@ class RulesTests(SimpleTestCase):
         for body, outcome in (
             ("Auf welche Daten bezieht sich Ihre Anfrage?", "clarification_asked"),
             ("Welchen Zeitraum meinen Sie?", "clarification_asked"),
+            ("Bitte teilen Sie uns mit, welche Daten Sie meinen.", "clarification_asked"),
+            ("Anbei erhalten Sie eine Übersicht, welche Daten wir über Sie gespeichert haben.", "listing_found"),
+            ("Wir haben alle Ihre Daten gelöscht. Welche Daten wir über Sie hatten, steht unten.", "removed"),
             ("Hiermit erteilen wir Ihnen die gewünschte Auskunft.", "listing_found"),
             ("Ihre Auskunft finden Sie im Anhang.", "listing_found"),
         ):

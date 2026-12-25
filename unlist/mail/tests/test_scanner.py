@@ -305,17 +305,18 @@ class SkipTests(SimpleTestCase):
         def post(domain):
             return ("List-Post", f"<mailto:list@{domain}>")
 
-        shop = "Shop <info@shop.example>"
         for name, sender, subject, headers, evidence in [
-            ("list host", shop, "Sale", [post("mailer.example"), ("List-Unsubscribe-Post", "x")], scanner.BULK),
             ("other country", "Shop <info@shop.com>", "Sale", [post("shop.co.uk")], scanner.BULK),
-            ("family group", shop, "Your order 123", [post("googlegroups.com")], scanner.TRANSACTION),
+            ("family group", "Shop <orders@shop.example>", "Hi", [post("googlegroups.com")], scanner.TRANSACTION),
             ("provider", "Sky <info@sky.com>", "News", [("Precedence", "bulk")], scanner.BULK),
             ("provider", "Vodafone <info@vodafone.de>", "Neu", [("Auto-Submitted", "auto-generated")], scanner.BULK),
         ]:
             with self.subTest(name, sender=sender):
                 found = scanner.scan(message(sender=sender, subject=subject, headers=headers))
                 self.assertEqual((found.skip, found.evidence), (None, evidence))
+        for subject in ("[Verein] Rechnung vom Grillfest", "[Verein] Willkommen im neuen Jahr"):
+            club = message(sender="Anna <anna@mueller.example>", subject=subject, headers=[post("verein.example")])
+            self.assertEqual(scanner.scan(club).skip, scanner.SKIP_PERSONAL)
         absent = message(sender="Mary <mary@web.de>", subject="Abwesenheitsnotiz", headers=[("Precedence", "bulk")])
         self.assertEqual(scanner.scan(absent).skip, scanner.SKIP_PERSONAL)
 
@@ -415,3 +416,6 @@ class RawHeaderTests(SimpleTestCase):
             raw = "From: Shop <hello@shop.example>\nSubject: Rechnung für Köln\n\nHi".encode(encoding)
             found = scanner._header_text(email.message_from_bytes(raw)["Subject"])
             self.assertEqual(found, "Rechnung für Köln")
+        mixed = "Subject: =?utf-8?q?Best=C3=A4tigung?= für Sie\n\nHi".encode()
+        found = scanner._header_text(email.message_from_bytes(mixed)["Subject"])
+        self.assertEqual(found, "Bestätigung für Sie")

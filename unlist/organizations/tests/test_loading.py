@@ -216,6 +216,13 @@ class RecomputeTests(TestCase):
         target = Organization.objects.get(slug="new")
         self.assertEqual((target.name, target.email, target.comments), ("New", "p@new.example", ["slow"]))
 
+    def test_domains_set_by_hand_replace_those_of_an_unlisted_organization(self):
+        self.load([ACME])
+        services.set_override("acme", "comments", ["x"])
+        self.load([])
+        services.set_override("acme", "domains", ["right.example"])
+        self.assertEqual(Organization.objects.get(slug="acme").domains, ["right.example"])
+
     def test_a_contact_entered_for_an_organization_that_is_gone_stays_its_own(self):
         self.load([ACME])
         services.set_override("acme", "email", "mine@acme.example")

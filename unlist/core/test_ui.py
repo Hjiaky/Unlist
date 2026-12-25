@@ -328,7 +328,7 @@ class NeedsYouTests(HouseholdMixin, TestCase):
             draft.refresh_from_db()
             self.assertEqual(draft.status, Draft.Status.HANDED_OVER)
         self.assertContains(response, "2 letters are approved, but not sent yet")
-        self.assertRedirects(response, "/?view=table#h-send")
+        self.assertRedirects(response, "/#h-send")
 
     def test_batch_reports_each_draft_that_cannot_be_approved(self):
         good = self.awaiting.pending_draft

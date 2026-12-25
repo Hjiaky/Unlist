@@ -7,6 +7,7 @@ from unittest import TestCase
 
 from unlist.cases import drafting, lifecycle
 from unlist.cases.lifecycle import Action, CaseState, DraftKind, Request, State, transition
+from unlist.organizations.models import Organization
 
 
 def run(state, *actions):
@@ -174,10 +175,11 @@ class DraftingTests(TestCase):
         )
 
     def test_channel_and_dates(self):
-        self.assertEqual(drafting.choose_channel(organization()), ("email", "privacy@shop.example"))
-        letter = organization(email="", address="Shop GmbH\nStraße 1", preferred_channel="letter")
+        email = "privacy@shop.example"
+        self.assertEqual(drafting.choose_channel(Organization(email=email)), ("email", email))
+        letter = Organization(address="Shop GmbH\nStraße 1", preferred_channel="letter")
         self.assertEqual(drafting.choose_channel(letter), ("letter", "Shop GmbH\nStraße 1"))
-        preferred_missing = organization(preferred_channel="webform")
+        preferred_missing = Organization(email=email, preferred_channel="webform")
         self.assertEqual(drafting.choose_channel(preferred_missing)[0], "email")
         from datetime import date
 

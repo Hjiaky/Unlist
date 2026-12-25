@@ -6,7 +6,7 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from unlist.organizations import hooks, loading
+from unlist.organizations import hooks, loading, services
 from unlist.organizations.models import LocalOverride, Organization, OrganizationList, PendingContactChange
 from unlist.organizations.tests.helpers import as_bytes, document, subscribed_list
 
@@ -29,6 +29,22 @@ class ViewTests(TestCase):
         self.client.logout()
         for url in ["/organizations/", "/organizations/o/acme/", "/organizations/lists/", "/organizations/pending/"]:
             self.assertEqual(self.client.get(url).status_code, 302, url)
+
+    def test_an_address_entered_is_the_one_written_to(self):
+        services.set_override("acme", "webform", "https://acme.example/privacy")
+        services.set_override("acme", "suggested-transport-medium", "webform")
+        self.assertContains(self.client.get("/organizations/o/acme/"), "Its web form")
+        url = "/organizations/o/acme/override/"
+        response = self.client.post(url, {"field": "email", "value": "dpo@acme.example"}, follow=True)
+        self.assertContains(response, "Unlist writes to ACME Ltd at dpo@acme.example")
+        self.assertEqual(Organization.objects.get(slug="acme").writes_to, ("email", "dpo@acme.example"))
+        response = self.client.post(url, {"field": "email", "value": ""}, follow=True)
+        self.assertNotContains(response, "Unlist writes to ACME Ltd at")
+
+    def test_an_organization_that_is_gone_cannot_be_given_a_contact(self):
+        Organization.objects.filter(slug="acme").update(obsolete=True, redirect_to="beta")
+        self.client.post("/organizations/o/acme/override/", {"field": "email", "value": "x@acme.example"})
+        self.assertFalse(LocalOverride.objects.exists())
 
     def test_list_and_search(self):
         response = self.client.get("/organizations/")

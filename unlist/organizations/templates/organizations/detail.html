@@ -15,8 +15,10 @@
 <section class="card{% if not organization.contact_confirmed %} card-accent{% endif %}">
   <h2>Where Unlist writes to</h2>
   {% if organization.contact_confirmed and organization.has_contact %}
-  <p>{% if organization.email %}<strong class="anywhere">{{ organization.email }}</strong>{% elif organization.webform %}Its web form: <a class="anywhere" href="{{ organization.webform }}" rel="noopener noreferrer">{{ organization.webform }}</a>{% else %}By post:{% endif %}</p>
-  {% if not organization.email and not organization.webform %}<pre class="address">{{ organization.address }}</pre>{% endif %}
+  {% with to=organization.writes_to %}
+  <p>{% if to.0 == "email" %}<strong class="anywhere">{{ to.1 }}</strong>{% elif to.0 == "webform" %}Its web form: <a class="anywhere" href="{{ to.1 }}" rel="noopener noreferrer">{{ to.1 }}</a>{% else %}By post:{% endif %}</p>
+  {% if to.0 == "letter" %}<pre class="address">{{ to.1 }}</pre>{% endif %}
+  {% endwith %}
   {% elif organization.is_stub %}
   <p>No list knows this Organization yet. Look for its privacy address on its website, usually under “Privacy”, and enter it here. Until then nothing can be prepared.</p>
   {% else %}
@@ -24,7 +26,7 @@
   {% endif %}
   <form method="post" action="{% url 'organizations:add_override' organization.slug %}" class="inline">{% csrf_token %}
     <input type="hidden" name="field" value="email">
-    <label for="id_contact">{% if organization.contact_confirmed and organization.email %}Another address{% else %}Privacy address{% endif %}</label>
+    <label for="id_contact">{% if organization.contact_confirmed %}Write to this email address instead{% else %}Privacy address{% endif %}</label>
     <input type="email" name="value" id="id_contact" required{% if not organization.contact_confirmed %} value="{{ organization.email }}"{% endif %}>
     <button type="submit"{% if not organization.contact_confirmed %} class="primary"{% endif %}>Save</button>
   </form>
