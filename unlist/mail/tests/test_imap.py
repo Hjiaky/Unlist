@@ -390,6 +390,26 @@ class ScheduledRescanTests(ScanTestCase):
         self.assertIsNotNone(self.run_job(start + datetime.timedelta(hours=6)))
         self.assertEqual(len(self.server.clients), 2)
 
+    def test_a_mailbox_disconnected_meanwhile_does_not_block_later_imports(self):
+        self.connection.scheduled_rescans = True
+        self.connection.save()
+        stale = MailboxConnection.objects.select_related("mailbox__subject").get()
+        self.connection.delete()
+        with self.server.installed():
+            run = imap.scan_connection(stale)
+        run.refresh_from_db()
+        self.assertTrue(run.failure)
+        self.assertFalse(run.running)
+
+    def test_consent_withdrawn_during_the_job_does_not_stop_the_other_mailboxes(self):
+        from unlist.mail import jobs
+
+        self.connection.scheduled_rescans = True
+        self.connection.save()
+        with mock.patch.object(jobs, "due_connections", return_value=[self.connection, self.connection]):
+            withdraw_consent(self.subject)
+            self.assertIsNone(self.run_job(timezone.now()))
+
     def test_failing_connection_is_not_retried_sooner(self):
         self.connection.scheduled_rescans = True
         self.connection.save()

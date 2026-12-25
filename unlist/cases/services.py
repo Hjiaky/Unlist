@@ -218,7 +218,25 @@ CASE_ACTIONS = (
 
 def available_actions(case) -> list[Action]:
     """The Case-level steps (buttons) legal right now."""
-    return lifecycle.allowed(case_state(case), CASE_ACTIONS)
+    actions = lifecycle.allowed(case_state(case), CASE_ACTIONS)
+    if has_unread_reply(case):
+        actions = [action for action in actions if action not in AFTER_READING]
+    return actions
+
+
+# Both say that no (proper) answer came, so a reply that waits to be read has to be read first.
+AFTER_READING = (Action.SEND_REMINDER, Action.DRAFT_COMPLAINT)
+
+
+def has_unread_reply(case) -> bool:
+    from unlist.cases.models import Reply
+
+    return case.replies.filter(status=Reply.Status.TO_CONFIRM).exists()
+
+
+def _read_first(case) -> None:
+    if has_unread_reply(case):
+        raise CaseError(f"A reply from {case.organization} waits to be confirmed. Read it before this step.")
 
 
 def available_outcomes(case) -> list[Action]:
@@ -471,6 +489,8 @@ def _step(
     """
     case.refresh_from_db()
     before = case_state(case)
+    if action in lifecycle.OUTCOMES or (action is Action.MARK_SENT and not transition_args.get("sent")):
+        details = {**(details or {}), "before": _snapshot(case)}  # what take_back() restores
     if action is Action.REMOVED:
         transition_args["suppression_confirmed"] = bool(suppression_confirmed)
     result = lifecycle.transition(before, action, **transition_args)
@@ -504,6 +524,59 @@ def _step(
     )
     refresh_deadline(case)
     return result, event, draft
+
+
+def _snapshot(case) -> dict:
+    pending = case.pending_draft
+    return {
+        "state": str(case.state),
+        "request": case.request,
+        "result": case.result,
+        "recheck_on": case.recheck_on.isoformat() if case.recheck_on else None,
+        "draft": pending.pk if pending else None,
+        "draft_status": str(pending.status) if pending else None,
+    }
+
+
+# Events that say something about a Case without moving it.
+_REMARKS = (
+    CaseEvent.Kind.NOTE,
+    CaseEvent.Kind.ID_SENT,
+    CaseEvent.Kind.AUTHORITY_LETTER,
+    CaseEvent.Kind.PORTAL_HANDED_OVER,
+)
+
+
+def can_take_back(case) -> CaseEvent | None:
+    """The latest step, if the Operator entered it by hand (an answer, or "sent") and nothing followed it."""
+    latest = case.events.exclude(kind__in=_REMARKS).order_by("-id").first()
+    return latest if latest is not None and latest.details.get("before") else None
+
+
+def take_back(case) -> CaseEvent:
+    """Undo the latest step because it was entered by mistake. The Case is as before; a note says so."""
+    from unlist.cases.models import Reply
+
+    with transaction.atomic():
+        case.refresh_from_db()
+        event = can_take_back(case)
+        if event is None:
+            raise IllegalStep("There is no step to take back: something happened after it.")
+        before = event.details["before"]
+        what, day = event.get_kind_display(), deadlines.format_date(event.occurred_on)
+        case.state, case.request, case.result = before["state"], before["request"], before["result"]
+        case.recheck_on = date.fromisoformat(before["recheck_on"]) if before["recheck_on"] else None
+        case.save()
+        if before["draft"]:
+            case.drafts.filter(pk=before["draft"]).update(status=before["draft_status"], sent_on=None)
+            case.events.filter(kind=CaseEvent.Kind.ID_SENT, details__draft=before["draft"]).delete()
+        Reply.objects.filter(event=event).update(status=Reply.Status.TO_CONFIRM, event=None, decided_at=None)
+        event.delete()
+        note = _record(
+            case, CaseEvent.Kind.NOTE, _today(None), f"Taken back: “{what}” of {day} was entered by mistake."
+        )
+        refresh_deadline(case)
+    return note
 
 
 def _draft_step(case, action, on, event_kind=CaseEvent.Kind.DRAFTED, **extra) -> Draft:
@@ -759,6 +832,10 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
     if action is Action.EXTENSION_ANNOUNCED:
         details["with_reasons"] = bool(details.get("with_reasons", False))
     with transaction.atomic():
+        case.refresh_from_db()
+        if action is Action.EXTENSION_ANNOUNCED and _is_overdue(case) and not _extension_counts(case, on, details):
+            text = "The Organization announced an extension. It does not count, so the Case stays overdue."
+            return _record(case, action.value, on, text, details=details)
         _result, event, _draft = _step(
             case,
             action,
@@ -781,6 +858,23 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
                     event.details["text"] += " It does not count, so the deadline stays as it was."
                 event.save(update_fields=["details"])
     return event
+
+
+def _is_overdue(case) -> bool:
+    """Overdue, also while the reminder about it waits for approval or to be sent."""
+    pending = case.pending_draft
+    return case.state == State.OVERDUE or (pending is not None and pending.return_state == State.OVERDUE)
+
+
+def _extension_counts(case, on: date, details: dict) -> bool:
+    """Whether an extension announced on ``on`` would move the deadline (in time, and with reasons)."""
+    found = _deadline_input(case)
+    if found is None:
+        return False
+    kind, events = found
+    announced = deadlines.Event(deadlines.EventKind.EXTENSION_ANNOUNCED, on, with_reasons=details["with_reasons"])
+    law, country = drafting.jurisdiction_for(case.organization, case.subject), drafting.country_for(case.organization)
+    return deadlines.compute_deadline(law, country, [*events, announced], kind=kind).extensions[-1].accepted
 
 
 def keep_listing(case, *, on: date | None = None) -> CaseEvent:
@@ -809,6 +903,7 @@ def ask_reconsider(case, *, on: date | None = None) -> Draft:
 
 def send_reminder(case, *, on: date | None = None) -> Draft:
     """For an overdue Case: draft a polite reminder (gentle first)."""
+    _read_first(case)
     return _draft_step(case, Action.SEND_REMINDER, on)
 
 
@@ -930,6 +1025,14 @@ def authority_letter(case, operator_name: str, *, on: date | None = None) -> Cas
     )
 
 
+def bounced_address(case) -> str:
+    """Where the email went that came back, for a Case whose email bounced."""
+    if case.state != State.UNDELIVERABLE:
+        return ""
+    sent = [event for event in _events(case) if event.kind == CaseEvent.Kind.SENT]
+    return sent[-1].details.get("recipient", "") if sent else ""
+
+
 def fix_contact(case, *, on: date | None = None) -> Draft:
     """After a bounce, once the Organization's contact is corrected: draft what bounced again."""
     return _draft_step(case, Action.FIX_CONTACT, on)
@@ -969,6 +1072,7 @@ def draft_complaint(case, *, on: date | None = None) -> CaseEvent:
 
     The registered ``complaint_drafters`` (``complaints.on_complaint_drafted``) then prepare it.
     """
+    _read_first(case)
     with transaction.atomic():
         require_consent(case.subject)
         event = _step(case, Action.DRAFT_COMPLAINT, _today(on), event_kind=CaseEvent.Kind.COMPLAINT_DRAFTED)[1]

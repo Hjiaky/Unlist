@@ -118,7 +118,7 @@ class NothingFromElsewhereTests(TestCase):
         response = self.client.get("/setup/")
         csp = response["Content-Security-Policy"]
         self.assertIn("default-src 'self'", csp)
-        self.assertIn("script-src 'none'", csp)
+        self.assertIn("script-src 'self'", csp)
         self.assertNotIn("unsafe-inline", csp)
         self.assertEqual(response["X-Frame-Options"], "DENY")
         self.assertEqual(response["X-Content-Type-Options"], "nosniff")
@@ -130,10 +130,12 @@ class NothingFromElsewhereTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Cache-Control"], "no-cache")  # checked again on every load, so never stale
 
-    def test_no_template_loads_a_script(self):
+    def test_copy_js_is_the_only_script(self):
         templates = list(BASE_DIR.glob("unlist/**/templates/**/*.html"))
         self.assertGreater(len(templates), 30)
-        self.assertEqual([path.name for path in templates if "<script" in path.read_text(encoding="utf-8")], [])
+        loading = {path.name: path.read_text(encoding="utf-8").count("<script") for path in templates}
+        self.assertEqual({name: count for name, count in loading.items() if count}, {"base.html": 1})
+        self.assertEqual([path.name for path in BASE_DIR.glob("unlist/**/static/**/*.js")], ["copy.js"])
 
 
 class CryptoTests(TestCase):

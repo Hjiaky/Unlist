@@ -9,7 +9,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils.text import slugify
 
-from unlist.organizations import loading, merge, validation
+from unlist.organizations import hooks, loading, merge, validation
 from unlist.organizations.domains import is_ambiguous, normalize_domain
 from unlist.organizations.lookup import by_domain
 from unlist.organizations.models import Domain, LocalOverride, Organization, OrganizationList
@@ -84,6 +84,18 @@ def add_domain(organization, domain):
 def delete_override(override):
     override.delete()
     loading.recompute()
+
+
+def remove_unused_stubs():
+    """Forget the local stubs that nothing refers to any more and the Operator never added anything to."""
+    touched = LocalOverride.objects.exclude(note=loading.STUB_NOTE).values("organization_slug")
+    unused = (
+        Organization.objects.filter(quality="local")
+        .exclude(slug__in=touched)
+        .exclude(pk__in=hooks.organizations_in_use())
+    )
+    LocalOverride.objects.filter(organization_slug__in=list(unused.values_list("slug", flat=True))).delete()
+    unused.delete()
 
 
 @transaction.atomic

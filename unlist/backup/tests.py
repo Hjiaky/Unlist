@@ -225,7 +225,32 @@ class BackupRestoreTests(TempDirTestCase):
         new.mkdir()
         with data_dir_at(self.source):
             service.clean_up_stale()
-        self.assertEqual([folder.exists() for folder in (*old, new)], [False, False, True])
+            self.assertEqual([folder.exists() for folder in (*old, new)], [False, False, True])
+            service.clean_up_stale(everything=True)  # at container start none can be in use
+        self.assertFalse(new.exists())
+
+    def test_attachments_that_come_and_go_meanwhile(self):
+        self.backup_source()
+        copy, early = service._copy_database, self.source / "attachments" / "early.pdf"
+        early.write_bytes(b"was there when the database was copied")
+        late = self.source / "attachments" / "late.pdf"
+
+        def meanwhile(source, target):
+            late.write_bytes(b"came with a new reply")
+            copy(source, target)
+            early.unlink()
+
+        with data_dir_at(self.source), mock.patch.object(service, "_copy_database", meanwhile):
+            archive = service.create_backup(self.tmp / "out")
+        with tarfile.open(archive) as tar:
+            self.assertLessEqual({"attachments/early.pdf", "attachments/late.pdf"}, set(tar.getnames()))
+
+    def test_a_marker_that_cannot_be_written_does_not_fail_the_backup(self):
+        self.backup_source()
+        (self.source / service.LAST_BACKUP).unlink(missing_ok=True)
+        (self.source / service.LAST_BACKUP).mkdir()
+        with data_dir_at(self.source), self.assertLogs("unlist.backup", "WARNING"):
+            self.assertTrue(service.create_backup(self.tmp / "out").exists())
 
     def test_archives_since(self):
         first = self.backup_source(now=datetime(2026, 1, 1, tzinfo=UTC))

@@ -105,7 +105,10 @@ def add_override(request, slug):
         services.set_override(
             organization.slug, form.cleaned_data["field"], form.cleaned_data["parsed"], form.cleaned_data["note"]
         )
-        messages.success(request, f"Local override for {form.cleaned_data['field']} saved.")
+        if form.cleaned_data["field"] == "email":
+            messages.success(request, f"Saved. Unlist writes to {organization.name} at {form.cleaned_data['parsed']}.")
+        else:
+            messages.success(request, f"Local override for {form.cleaned_data['field']} saved.")
     else:
         for errors in form.errors.values():
             for error in errors:

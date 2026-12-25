@@ -414,9 +414,11 @@ def scan_connection(connection, *, run=None, now=None):
     if run is None:
         run = start_run(mailbox.subject, mailbox=mailbox, source=ImportRun.Source.IMAP)
     connection.last_attempt_at = now or timezone.now()
-    connection.save(update_fields=["last_attempt_at"])
     host, port = connection.imap_host, connection.imap_port
     try:
+        still_there = type(connection).objects.filter(pk=connection.pk)
+        if not still_there.update(last_attempt_at=connection.last_attempt_at):
+            raise ConnectionProblem("The mailbox was disconnected.")
         require_consent(mailbox.subject)
         client = open_imap(connection)
         try:

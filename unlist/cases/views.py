@@ -26,12 +26,15 @@ from unlist.cases.forms import (
 )
 from unlist.cases.lifecycle import Action, State
 from unlist.cases.models import Attachment, Case, CaseEvent, Draft, Reply
+from unlist.organizations import services as organization_services
 from unlist.organizations.models import Organization
 from unlist.subjects.consent import ConsentRequired
 from unlist.subjects.models import Subject
 
 ERRORS = (services.CaseError, ConsentRequired)
 SEARCH_LIMIT = 50
+# Here the Organization answered already: the main button is the Subject's decision, not another answer.
+DECIDE_STATES = (State.PAUSED, State.LISTING_FOUND, State.REFUSED)
 
 # Case-level buttons and the service each one calls. Sending details and sending ID have their
 # own pages (the Operator picks the details; the Subject's ID decision is explained first).
@@ -66,6 +69,11 @@ RESULT_CHOICES = [
     ("kept", "Kept by choice"),
 ]
 YES_NO = {"yes": True, "no": False}
+CASE_ORDERS = {
+    "due": (F("due_date").asc(nulls_last=True), F("recheck_on").asc(nulls_last=True), "organization__name"),
+    "organization": ("organization__name", "subject__name"),
+    "newest": ("-updated_at",),
+}
 
 
 def _result_matches(standing, result) -> bool:
@@ -79,7 +87,12 @@ def case_list(request):
     """Every Case, filtered by Subject, state, result, Organization (slug or id) and Broker (yes/no)."""
     from unlist.stats.figures import case_standing  # the statistics' own definition of an outcome
 
-    cases = Case.objects.select_related("subject", "organization").order_by("subject__name", "organization__name")
+    order = request.GET.get("order", "")
+    by = CASE_ORDERS.get(order, ("subject__name", "organization__name"))
+    cases = Case.objects.select_related("subject", "organization").order_by(*by)
+    query = (request.GET.get("q") or "").strip()
+    if query:
+        cases = cases.filter(Q(organization__name__icontains=query) | Q(reference__iexact=query))
     subject_id = _int_or_none(request.GET.get("subject"))
     state = request.GET.get("state", "")
     result = request.GET.get("result", "")
@@ -121,7 +134,9 @@ def case_list(request):
         "selected_broker": broker,
         "organization": organization,
         "organization_key": organization_key,
-        "filtered": bool(subject_id or state or result or broker or organization_key),
+        "query": query,
+        "order": order if order in CASE_ORDERS else "",
+        "filtered": bool(query or subject_id or state or result or broker or organization_key),
     }
     return render(request, "cases/list.html", context)
 
@@ -167,20 +182,18 @@ def case_new(request):
 
 
 def _draft_view(draft):
-    """What the detail page shows for one draft: hand-over links and the approve button's wording."""
+    """What the detail page shows for one draft: the approve button's wording and the digest it approves."""
     view = {"draft": draft, "seen": sending.fingerprint(draft)}
     if draft.status == Draft.Status.AWAITING_APPROVAL:
         if sending.will_send(draft):
             view["approve_label"] = f"Approve and send to {draft.recipient} (Unlist sends it)"
         elif draft.channel == Draft.Channel.EMAIL:
-            view["approve_label"] = f"Approve and hand over to the Subject, to send to {draft.recipient}"
+            view["approve_label"] = f"Approve, then send it by hand to {draft.recipient}"
         elif draft.channel == Draft.Channel.WEBFORM:
-            view["approve_label"] = f"Approve and hand over to the Subject, to submit at {draft.recipient}"
+            view["approve_label"] = f"Approve, then submit it at {draft.recipient}"
         else:
             address = ", ".join(draft.recipient.split("\n"))
-            view["approve_label"] = f"Approve and hand over to the Subject, to post to {address}"
-    if draft.status == Draft.Status.HANDED_OVER and draft.channel == Draft.Channel.EMAIL:
-        view["mailto"] = sending.mailto_link(draft)
+            view["approve_label"] = f"Approve, then post it to {address}"
     return view
 
 
@@ -193,10 +206,16 @@ def case_detail(request, pk):
     labels = dict(lifecycle.ACTION_LABELS)
     if asked == lifecycle.ASKED_CLARIFICATION:
         labels[Action.SEND_DETAILS] = "Answer the question"
+    available = services.available_actions(case)
+    # Stopping is at the bottom of the page, and a bounce has its own form for the new address.
     actions = [
         (action.value, labels[action], reverse(pages[action], args=[pk]) if action in pages else "")
-        for action in services.available_actions(case)
+        for action in available
+        if action not in (Action.STOP, Action.FIX_CONTACT)
     ]
+    pending = case.pending_draft
+    to_send = pending if pending and pending.status != Draft.Status.AWAITING_APPROVAL else None
+    bounced = services.bounced_address(case) if Action.FIX_CONTACT in available else ""
     context = {
         "case": case,
         "events": case.events.all(),
@@ -214,6 +233,14 @@ def case_detail(request, pk):
         "mark_sent_form": MarkSentForm(),
         "recheck_form": RecheckForm(initial={"recheck_override": case.recheck_override}),
         "recheck_intervals": services.recheck_intervals(case),
+        "unread": case.replies.filter(status=Reply.Status.TO_CONFIRM).order_by("received_at", "id").first(),
+        "to_approve": pending if pending and not to_send else None,
+        "to_send": to_send,
+        "mailto": sending.mailto_link(to_send) if to_send and to_send.channel == Draft.Channel.EMAIL else "",
+        "bounced_address": bounced,
+        "can_stop": Action.STOP in available,
+        "decide": case.state in DECIDE_STATES and bool(actions),
+        "take_back": services.can_take_back(case),
         "outside_gdpr": drafting.outside_gdpr(case.subject),
     }
     return render(request, "cases/detail.html", context)
@@ -231,6 +258,39 @@ def case_action(request, pk, action):
         service(case)
     except ERRORS as error:
         messages.error(request, str(error))
+    return redirect("cases:detail", pk=pk)
+
+
+@login_required
+@require_POST
+def case_contact(request, pk):
+    """After a bounce: keep the new privacy address (or try the old one again) and prepare the email again."""
+    case = get_object_or_404(Case.objects.select_related("subject", "organization"), pk=pk)
+    old, new = services.bounced_address(case), (request.POST.get("email") or "").strip()
+    try:
+        if request.POST.get("again") != "yes":
+            if not new or new.lower() == old.lower():
+                raise services.CaseError("Enter another address than the one that bounced.")
+            value = organization_services.parse_override("email", new)
+            organization_services.set_override(case.organization.slug, "email", value, note=f"after {old} bounced")
+        services.fix_contact(case)
+    except (*ERRORS, organization_services.OverrideError) as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "The email is prepared again. It waits for your approval.")
+    return redirect("cases:detail", pk=pk)
+
+
+@login_required
+@require_POST
+def case_take_back(request, pk):
+    case = get_object_or_404(Case, pk=pk)
+    try:
+        services.take_back(case)
+    except ERRORS as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Taken back. The Case is as it was before.")
     return redirect("cases:detail", pk=pk)
 
 
@@ -346,7 +406,8 @@ def _handed_over(draft):
 def draft_eml(request, pk):
     draft = _draft(pk)
     _handed_over(draft)
-    response = HttpResponse(sending.eml_bytes(draft), content_type="message/rfc822")
+    unsent = draft.status == Draft.Status.HANDED_OVER
+    response = HttpResponse(sending.eml_bytes(draft, to_send=unsent), content_type="message/rfc822")
     response["Content-Disposition"] = f'attachment; filename="{sending.eml_filename(draft)}"'
     return response
 
@@ -435,7 +496,9 @@ def reply_confirm(request, pk):
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"Recorded on Case {reply.case.reference}.")
+        case = reply.case
+        case.refresh_from_db()
+        messages.success(request, f"{case.organization.name}: recorded. {case.state_label}. Next: {case.next_actor}.")
     return _back(request, reply)
 
 

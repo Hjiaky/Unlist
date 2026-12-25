@@ -65,7 +65,8 @@ class OutcomeForm(forms.Form):
 
     def __init__(self, *args, outcomes=(), **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["outcome"].choices = [(o.value, lifecycle.OUTCOME_LABELS[o]) for o in outcomes]
+        labels = [(o.value, lifecycle.OUTCOME_LABELS[o]) for o in outcomes]
+        self.fields["outcome"].choices = [("", "Choose what happened…"), *labels]
         self.fields["occurred_on"].initial = timezone.localdate()
 
     def clean_occurred_on(self):

@@ -11,8 +11,9 @@
   <ul>{% for archive in archives %}<li><code>{{ archive.name }}</code></li>{% endfor %}</ul>
   <p><label class="check"><input type="checkbox" name="delete_backups" value="yes"> Delete these backups too. They hold the whole household, so make a new one afterwards.</label></p>
   {% endif %}
+  {% if unreadable %}<p class="warn">Unlist may not read its <code>backups</code> folder, so it cannot say which backups still contain {{ subject.name }}. Look there yourself. Restarting the container usually repairs this.</p>{% endif %}
   <button type="submit" class="primary">Delete permanently</button>
 </form>
-<p class="muted">Unlist cannot erase what is outside it: backups you downloaded or copied elsewhere, the mail in {{ subject.name }}'s own mailbox, and requests already sent. The names of Organizations found in their mail stay in the Organization list.</p>
+<p class="muted">Unlist cannot erase what is outside it: backups you downloaded or copied elsewhere, the mail in {{ subject.name }}'s own mailbox, and requests already sent. Organizations you entered details for stay in the Organization list; the ones that only came from their mail go.</p>
 <p><a href="{% url 'subjects:detail' subject.pk %}">Cancel</a></p>
 {% endblock %}

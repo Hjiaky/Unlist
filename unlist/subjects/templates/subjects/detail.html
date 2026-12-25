@@ -53,7 +53,7 @@
 <p class="calm">{{ found|length }} Organization{{ found|length|pluralize }} found in the mail {{ found|length|pluralize:"is,are" }} waiting for a decision. <a href="{% url 'mail:discoveries' subject.pk %}">Pursue or ignore them</a>.</p>
 {% endif %}
 <div class="table-wrap">
-  <table class="table">
+  <table class="table stack">
     <caption class="visually-hidden">Cases of {{ subject.name }}</caption>
     <thead><tr><th>Organization</th><th>State</th><th>Next date</th><th>Who acts next</th></tr></thead>
     <tbody>
@@ -61,10 +61,10 @@
       <tr>
         <td><a href="{% url 'cases:detail' case.pk %}">{{ case.organization.name }}</a>{% include "unlist/_broker.html" with organization=case.organization %}
           {% if row.awaiting %}<div class="muted small">To <span class="recipient">{{ row.awaiting.draft.recipient }}</span></div>{% endif %}</td>
-        <td><span class="pill{% if row.column == 'you' %} pill-you{% elif row.column == 'resting' or row.column == 'closed' %} pill-quiet{% endif %}">{{ case.state_label }}</span>
+        <td><span class="pill{% if row.column == 'you' %} pill-you{% elif row.column == 'done' %} pill-quiet{% endif %}">{{ case.state_label }}</span>
           {% if row.reply_waiting %}<div class="small"><a href="{% url 'cases:replies' %}">A reply to confirm</a></div>{% endif %}</td>
-        <td class="nowrap">{% if row.date %}{{ row.date_label }} {{ row.date|date:"j M Y" }}{% else %}<span class="muted">none</span>{% endif %}</td>
-        <td class="muted">{{ case.next_actor }}</td>
+        <td class="nowrap">{% if row.date %}{{ row.date_label }} {{ row.date|date:"j M Y" }}{% endif %}</td>
+        <td class="muted" data-label="Acts next">{{ case.next_actor }}</td>
       </tr>
     {% endwith %}{% empty %}
       <tr><td colspan="4" class="muted">{% if tab == "all" %}No Cases yet. Pursue an Organization from the mail, or open a Case by hand.{% else %}Nothing here.{% endif %}</td></tr>
@@ -80,7 +80,7 @@
   <h2 id="h-consent">Consent</h2>
   {% if consent %}
   <p>Consent recorded on {{ consent.given_at|date:"j F Y" }}, given by {{ consent.get_given_by_display|lower }}.</p>
-  <p class="muted">{{ consent.scope }}</p>
+  <p class="muted">{{ consent.scope_text }}</p>
   <form method="post" action="{% url 'subjects:consent_withdraw' subject.pk %}">{% csrf_token %}
     <button type="submit">Withdraw consent</button></form>
   {% else %}

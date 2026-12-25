@@ -1,6 +1,6 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% load case_panels llm %}
+{% load case_panels copy llm %}
 {% block title %}{{ case.reference }} · {{ case.organization.name }} · Unlist{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{% url 'subjects:detail' case.subject.pk %}">{{ case.subject.name }}</a> › Case <code>{{ case.reference }}</code></p>
@@ -10,16 +10,32 @@
 </div>
 
 <section class="card card-accent" aria-labelledby="h-state">
+  {% if unread %}
+  <h2 id="h-state">A reply is waiting to be read</h2>
+  <p>{{ case.organization.name }} wrote on {{ unread.received_at|date:"j F Y" }}.{% if unread.suggested_outcome %} Unlist thinks it says: <strong>{{ unread.suggested_label }}</strong>.{% endif %} Reminders and Complaints wait until you have read it.</p>
+  <p><a class="button primary" href="{% url 'cases:replies' %}#reply-{{ unread.pk }}">Read and confirm the reply</a></p>
+  {% else %}
   <h2 id="h-state">{{ case.state_label }}</h2>
-  <p>{{ case.state_text }}</p>
+  {% if not bounced_address %}<p>{{ case.state_text }}</p>{% endif %}
+  {% endif %}
+  {% if to_send %}{% include "cases/_handover.html" with draft=to_send form=mark_sent_form %}{% endif %}
+  {% if bounced_address %}
+  <form method="post" action="{% url 'cases:contact' case.pk %}" class="item">{% csrf_token %}
+    <p>The email to <strong class="anywhere">{{ bounced_address }}</strong> came back. Look for the privacy address on the Organization's website, usually under “Privacy”.</p>
+    <div class="field"><label for="id_new_email">Its privacy address</label> <input type="email" name="email" id="id_new_email"></div>
+    <div class="actions"><button type="submit" class="primary">Save it and prepare the email again</button>
+      <button type="submit" name="again" value="yes" formnovalidate>Try the same address again</button>
+      <a href="{% url 'organizations:detail' case.organization.slug %}">Use a web form or letter instead</a></div>
+  </form>
+  {% endif %}
   <dl class="fields">
-    <dt>Who acts next</dt><dd>{{ case.next_actor }}</dd>
-    {% if case.request %}<dt>Request in flight</dt><dd>{{ case.get_request_display }}</dd>{% endif %}
+    {% if not unread and not to_send and not bounced_address %}<dt>Who acts next</dt><dd>{{ case.next_actor }}</dd>{% endif %}
+    {% if case.request %}<dt>Asked for</dt><dd>{{ case.get_request_display }}</dd>{% endif %}
     {% if case.result %}<dt>Result</dt><dd>{{ case.result }}</dd>{% endif %}
     {% if case.recheck_on %}<dt>Re-check</dt><dd>{{ case.recheck_on|date:"j F Y" }}</dd>{% endif %}
     {% if deadline_shown %}
       {% if deadline.paused %}
-      <dt>Deadline</dt><dd>Paused since {{ deadline.paused_since|date:"j F Y" }}, until the Subject answers.</dd>
+      <dt>Deadline</dt><dd>Paused since {{ deadline.paused_since|date:"j F Y" }}, until {{ case.subject.name }} answers.</dd>
       {% else %}
       <dt>Deadline</dt><dd>{{ deadline.due_date|date:"l j F Y" }}{% if deadline.extended %} (extended){% endif %}</dd>
       {% if deadline.reminder_due_date %}<dt>Reminder answer due</dt><dd>{{ deadline.reminder_due_date|date:"l j F Y" }}</dd>{% endif %}
@@ -28,14 +44,14 @@
       <dt>Rule used</dt><dd>{% if deadline.jurisdiction == "UK" %}UK GDPR{% else %}GDPR{% endif %}, country {{ deadline.country|default:"unknown" }}{% if deadline.holidays_known %}, public holidays counted{% else %}, weekends only{% endif %} <a href="#deadline-steps">How it was worked out</a></dd>
     {% endif %}
   </dl>
-  {% if actions or can_record_outcome %}
-  <h3>Next step</h3>
+  {% if to_approve or actions or can_record_outcome %}
   <div class="actions">
-    {% if can_record_outcome %}<a class="button primary" href="{% url 'cases:outcome' case.pk %}">Record the Organization's answer</a>{% endif %}
+    {% if to_approve %}<a class="button primary" href="#draft-{{ to_approve.pk }}">Read and approve the draft</a>{% endif %}
     {% for value, label, url in actions %}
-    {% if url %}<a class="button" href="{{ url }}">{{ label }}</a>
-    {% else %}<form method="post" action="{% url 'cases:action' case.pk value %}">{% csrf_token %}<button type="submit">{{ label }}</button></form>{% endif %}
+    {% if url %}<a class="button{% if forloop.first and decide %} primary{% endif %}" href="{{ url }}">{{ label }}</a>
+    {% else %}<form method="post" action="{% url 'cases:action' case.pk value %}">{% csrf_token %}<button type="submit"{% if forloop.first and decide %} class="primary"{% endif %}>{{ label }}</button></form>{% endif %}
     {% endfor %}
+    {% if can_record_outcome %}<a class="button{% if not decide and not unread and not to_send and not to_approve and not bounced_address %} primary{% endif %}" href="{% url 'cases:outcome' case.pk %}">{% if decide or to_send or to_approve or bounced_address %}Another answer arrived{% else %}Record the Organization's answer{% endif %}</a>{% endif %}
   </div>
   {% endif %}
 </section>
@@ -67,16 +83,16 @@
 <section class="card" aria-labelledby="h-drafts">
   <h2 id="h-drafts">Drafts</h2>
   {% for item in drafts %}{% with draft=item.draft %}
-  <article class="item{% if draft.status == 'discarded' or draft.status == 'sent' %} item-quiet{% endif %}">
+  <article id="draft-{{ draft.pk }}" class="item{% if draft.status == 'discarded' or draft.status == 'sent' %} item-quiet{% endif %}">
     <header>
       <strong>{{ draft.get_kind_display }}</strong> · {{ draft.get_status_display }}
       <div class="muted">{{ draft.get_channel_display }} to <span class="recipient">{{ draft.recipient }}</span> · from {{ draft.sender }} · {{ draft.lang }}{% if draft.sent_on %} · sent {{ draft.sent_on|date:"j F Y" }}{% endif %}</div>
     </header>
     {% if draft.is_pending %}
-    <p class="subject-line">{{ draft.subject_line }}</p>
-    <pre class="text">{{ draft.body }}</pre>
+    <p class="subject-line" id="copy-subject">{{ draft.subject_line }}</p>
+    <pre class="text" id="copy-body" lang="{{ draft.lang }}">{{ draft.body }}</pre>
     {% else %}
-    <details><summary>{{ draft.subject_line }}</summary><pre class="text">{{ draft.body }}</pre></details>
+    <details><summary>{{ draft.subject_line }}</summary><pre class="text" lang="{{ draft.lang }}">{{ draft.body }}</pre></details>
     {% endif %}
 
     {% if draft.status == "awaiting_approval" %}
@@ -86,32 +102,10 @@
       {% llm_adapt_button draft %}
       <form method="post" action="{% url 'cases:draft_discard' draft.pk %}">{% csrf_token %}<button type="submit">Discard</button></form>
     </div>
-    {% elif draft.status == "handed_over" or draft.status == "approved" %}
-    <div class="handover">
-      {% if draft.status == "approved" %}
-      <p class="warn">Unlist started sending this and has no confirmation from the mail server. If this stays for more than a few minutes, it may or may not have been sent: look in the mailbox for a copy, a reply or a bounce. If it was sent, mark it sent. If not, send it from the mail app below, or discard it.</p>
-      {% endif %}
-      {% if draft.kind == "id_copy_reply" %}<p class="warn">The Subject attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it.</p>{% endif %}
-      {% if draft.channel == "email" %}
-      <p>Send this from <strong>{{ draft.sender }}</strong> to <strong class="anywhere">{{ draft.recipient }}</strong>, then mark it sent.</p>
-      <p><a href="{% url 'cases:draft_eml' draft.pk %}">Download the .eml</a> · <a href="{{ item.mailto }}">Open in the mail app (mailto)</a></p>
-      {% elif draft.channel == "webform" %}
-      <p>Submit the text above at the Organization's web form, then mark it sent: <a class="anywhere" href="{{ draft.recipient }}" rel="noopener noreferrer">{{ draft.recipient }}</a></p>
-      {% else %}
-      <p>Print the letter, have it signed, post it to the address below, then mark it sent.</p>
-      <pre class="text">{{ draft.recipient }}</pre>
-      <p><a href="{% url 'cases:draft_letter' draft.pk %}">Printable letter</a></p>
-      {% endif %}
-      <div class="actions">
-        <form method="post" action="{% url 'cases:draft_sent' draft.pk %}" class="inline">{% csrf_token %}
-          {{ mark_sent_form.sent_on.label_tag }} {{ mark_sent_form.sent_on }}
-          <button type="submit" class="primary">Mark sent</button>
-        </form>
-        <form method="post" action="{% url 'cases:draft_discard' draft.pk %}" class="inline">{% csrf_token %}<button type="submit">Discard</button></form>
-      </div>
-    </div>
+    {% elif draft.is_pending %}
+    <form method="post" action="{% url 'cases:draft_discard' draft.pk %}">{% csrf_token %}<button type="submit" class="small">Discard</button></form>
     {% elif draft.status == "sent" and draft.channel == "email" %}
-    <p><a href="{% url 'cases:draft_eml' draft.pk %}">Download the .eml</a>{% if draft.message_id %} <span class="muted anywhere">Message-ID {{ draft.message_id }}</span>{% endif %}</p>
+    <p><a href="{% url 'cases:draft_eml' draft.pk %}">Download the .eml</a></p>
     {% endif %}
   </article>
   {% endwith %}{% empty %}
@@ -165,6 +159,9 @@
     </li>
     {% endfor %}
   </ol>
+  {% if take_back %}
+  <form method="post" action="{% url 'cases:take_back' case.pk %}" class="inline">{% csrf_token %}<button type="submit" class="small">Take back “{{ take_back.get_kind_display }}”</button> <span class="muted">if it was entered by mistake. The Case is then as before.</span></form>
+  {% endif %}
   {% if deadline %}
   <h3 id="deadline-steps">How the deadline was worked out</h3>
   <ol class="deadline-steps">
@@ -194,4 +191,10 @@
   </form>
   <p class="helptext">{{ recheck_form.recheck_override.help_text }}</p>
 </section>
+{% if can_stop %}
+<details class="stop"><summary>Stop pursuing this Organization</summary>
+  <p>The Case closes and a waiting draft is discarded. Nothing is deleted, and you can reopen the Case later.</p>
+  <form method="post" action="{% url 'cases:action' case.pk 'stop' %}">{% csrf_token %}<button type="submit">Stop this Case</button></form>
+</details>
+{% endif %}
 {% endblock %}

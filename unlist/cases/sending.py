@@ -97,8 +97,12 @@ def build_message(draft) -> EmailMessage:
     return message
 
 
-def eml_bytes(draft) -> bytes:
-    return bytes(build_message(draft))
+def eml_bytes(draft, *, to_send: bool = False) -> bytes:
+    """The email as a file. ``to_send`` asks mail apps that know it (Outlook) to open it for sending."""
+    message = build_message(draft)
+    if to_send:
+        message["X-Unsent"] = "1"
+    return bytes(message)
 
 
 def eml_filename(draft) -> str:

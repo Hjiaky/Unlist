@@ -94,3 +94,8 @@ class Consent(models.Model):
 
     def __str__(self):
         return f"Consent of {self.subject} at {self.given_at:%Y-%m-%d}"
+
+    @property
+    def scope_text(self):
+        """The scope without its version number, for people."""
+        return self.scope.partition(": ")[2] or self.scope

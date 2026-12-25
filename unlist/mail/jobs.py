@@ -34,6 +34,7 @@ def due_connections(now):
 @job
 def rescan_live_mailboxes(now):
     from unlist.mail import imap, importer
+    from unlist.subjects.consent import ConsentRequired
 
     importer.clean_up_stale(now)  # a scan cut off by a restart must not block re-scans
 
@@ -43,6 +44,8 @@ def rescan_live_mailboxes(now):
             run = imap.scan_connection(connection, now=now)
         except importer.ImportRunning:
             continue  # it is still due at the next tick
+        except ConsentRequired:
+            continue  # withdrawn since this job started
         if run.failure:
             failed += 1
         else:

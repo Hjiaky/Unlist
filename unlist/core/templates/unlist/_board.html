@@ -5,7 +5,7 @@
   <section class="board-col{% if column.key == 'you' %} you{% endif %}" aria-labelledby="col-{{ column.key }}">
     <h2 id="col-{{ column.key }}">{{ column.heading }} <span class="count">{{ column.total }}</span></h2>
     {% if column.text %}<p class="muted small">{{ column.text }}</p>{% endif %}
-    {% if column.key == "you" and has_drafts %}<p><button form="batch" type="submit" class="small">Review the ticked drafts</button></p>{% endif %}
+    {% if column.key == "you" and has_drafts %}<p class="sticky-actions top"><button form="batch" type="submit" class="small">Review the ticked drafts</button></p>{% endif %}
     <ul>
       {% for row in column.rows %}{% with case=row.case %}
       <li class="board-card">
@@ -23,14 +23,14 @@
         <div class="org">{{ discovery.organization.name }}{% include "unlist/_broker.html" with organization=discovery.organization %}</div>
         <div class="meta">{% if show_subject %}{{ discovery.subject.name }} · {% endif %}{{ discovery.get_evidence_display }}</div>
         <div class="actions">
-          <form method="post" action="{% url 'mail:pursue' discovery.subject_id discovery.pk %}">{% csrf_token %}<button type="submit" class="small">Pursue</button></form>
-          <form method="post" action="{% url 'mail:ignore' discovery.subject_id discovery.pk %}">{% csrf_token %}<button type="submit" class="small">Ignore</button></form>
+          <form method="post" action="{% url 'mail:pursue' discovery.subject_id discovery.pk %}">{% csrf_token %}<button type="submit" class="small">Pursue<span class="visually-hidden"> {{ discovery.organization.name }}</span></button></form>
+          <form method="post" action="{% url 'mail:ignore' discovery.subject_id discovery.pk %}">{% csrf_token %}<button type="submit" class="small">Ignore<span class="visually-hidden"> {{ discovery.organization.name }}</span></button></form>
         </div>
       </li>
       {% endfor %}
       {% if not column.total %}<li class="muted small">Empty</li>{% endif %}
     </ul>
-    {% if column.more > 0 %}<p class="small">{% if column.more_url %}<a href="{{ column.more_url }}">{{ column.more }} more</a>{% else %}{{ column.more }} more on the discovery lists{% endif %}</p>{% endif %}
+    {% if column.more > 0 %}<p class="small">{% if column.more_url %}<a href="{{ column.more_url }}">{{ column.more }} more</a>{% else %}{{ column.more }} more: open a Subject, then “Found in the mail”{% endif %}</p>{% endif %}
   </section>
   {% endfor %}
 </div>

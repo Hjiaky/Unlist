@@ -378,7 +378,7 @@ def _case_row(case) -> dict:
         "broker": case.organization.broker,
         "state": case.state,
         "state_name": case.state_label,
-        "acts_next": case.next_actor,
+        "acts_next": lifecycle.NEXT_ACTOR[State(case.state)],
         "next_date": {"what": label, "on": _day(on)} if on else None,
     }
 

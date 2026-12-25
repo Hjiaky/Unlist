@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
+import importlib
 from unittest import mock
 
+from django.apps import apps as django_apps
 from django.test import TestCase
 
 from unlist.organizations import hooks, loading, lookup, services
@@ -186,6 +188,30 @@ class RecomputeTests(TestCase):
         self.assertFalse(Organization.objects.filter(slug="acme").exists())
         self.assertFalse(Organization.objects.get(slug="kept").listed)
 
+    def test_an_override_does_not_wipe_an_organization_that_leaves_every_list(self):
+        self.load([{**ACME, "phone": "+44 20 1"}])
+        services.set_override("acme", "comments", ["slow to answer"])
+        services.set_override("acme", "phone", "+44 20 9")
+        self.load([])
+        acme = Organization.objects.get(slug="acme")
+        self.assertEqual((acme.name, acme.email), ("ACME Ltd", "privacy@acme.example"))
+        self.assertEqual((acme.quality, acme.listed, acme.phone), ("verified", False, "+44 20 9"))
+        self.assertIn("acme.example", acme.domains)
+        services.delete_override(LocalOverride.objects.get(field="phone"))
+        acme.refresh_from_db()
+        self.assertEqual((acme.phone, acme.email), ("", "privacy@acme.example"))
+        self.load([ACME])
+        acme.refresh_from_db()
+        self.assertEqual((acme.listed, acme.comments), (True, ["slow to answer"]))
+
+    def test_a_redirect_to_a_slug_another_list_knows_differently(self):
+        new = {"slug": "rnew", "name": "R new", "domains": ["r.example"]}
+        loading.apply_list_document(self.high, document([{**new, "slug": "rt", "name": "R"}], name="High"))
+        gone = [{"slug": "r-old", "name": "R old", "redirect-to": "rnew"}]
+        loading.apply_list_document(self.low, document([new], obsolete=gone, name="Low"))
+        loading.recompute()
+        self.assertEqual(lookup.get("r-old").slug, "rt")
+
     def test_a_record_with_an_unreadable_address_is_skipped(self):
         self.load([ACME, {"slug": "broken", "name": "Broken", "web": "http://[bad"}])
         self.assertEqual(set(Organization.objects.values_list("slug", flat=True)), {"acme"})
@@ -316,6 +342,18 @@ class StubTests(TestCase):
         services.set_override(stub.slug, "email", "privacy@shop.example")
         self.assertTrue(Organization.objects.get(slug=stub.slug).contact_confirmed)
 
+    def test_a_stub_stays_out_of_an_organization_the_operator_said_does_not_own_the_domain(self):
+        organization_list = subscribed_list()
+        holding = {"slug": "holding", "name": "Holding", "email": "p@holding.example"}
+        holding["domains"] = ["holding.example", "shop.example"]
+        loading.apply_list_document(organization_list, document([holding]))
+        loading.recompute()
+        services.set_override("holding", "domains", ["holding.example"])
+        stub = services.create_stub("shop.example")
+        services.set_override(stub.slug, "email", "right@shop.example")
+        self.assertEqual(lookup.by_domain("shop.example"), stub)
+        self.assertEqual(lookup.get("holding").email, "p@holding.example")
+
     def test_create_stub_returns_a_known_organization(self):
         organization_list = subscribed_list()
         loading.apply_list_document(organization_list, document([ACME]))
@@ -337,3 +375,23 @@ class ContributionTests(TestCase):
         record = services.contribution(Organization.objects.get(slug="acme"))
         self.assertEqual(record, {"slug": "acme", "name": "ACME Ltd", "email": "dpo@acme.example"})
         self.assertEqual(record_errors(record), [])
+
+
+class AssignedDomainMigrationTests(TestCase):
+    def test_old_assignments_add_to_the_domains_instead_of_freezing_them(self):
+        migration = importlib.import_module("unlist.organizations.migrations.0003_assigned_domains")
+        note = "assigned from mail discovery"
+        make = LocalOverride.objects.create
+        make(organization_slug="acme", field="domains", value=["acme.example", "x.example"], note=note)
+        make(organization_slug="beta", field="domains", value=["b.example"], note=note)
+        make(organization_slug="beta", field="extra-domains", value=["c.example"], note=note)
+        make(organization_slug="own", field="domains", value=["own.example"], note="mine")
+        migration.add_instead_of_replace(django_apps, None)
+        self.assertEqual(
+            sorted(LocalOverride.objects.values_list("organization_slug", "field", "value")),
+            [
+                ("acme", "extra-domains", ["acme.example", "x.example"]),
+                ("beta", "extra-domains", ["b.example", "c.example"]),
+                ("own", "domains", ["own.example"]),
+            ],
+        )

@@ -79,3 +79,5 @@ class ConsentForm(forms.Form):
         self.subject = subject
         who = Consent.GivenBy.PARENT if subject.is_child else Consent.GivenBy.SUBJECT
         self.fields["given_by"].choices = [(who.value, who.label)]
+        name = (subject.parental_responsibility or "A parent") if subject.is_child else subject.name
+        self.fields["confirm"].label = f"{name} knows this and agrees"

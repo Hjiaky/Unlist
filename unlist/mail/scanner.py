@@ -77,6 +77,7 @@ JSON_LD_TYPE = re.compile(
     re.IGNORECASE,
 )
 REPLY_SUBJECT = re.compile(r"\s*(?:re|aw|antw|sv|fwd?|wg)\s*:", re.IGNORECASE)
+ABSENCE_SUBJECT = re.compile(r"out of (the )?office|automatic reply|abwesen|automatische antwort", re.IGNORECASE)
 NO_REPLY = re.compile(r"(?:no|do-?not)[-_.]?reply", re.IGNORECASE)
 # Methods an Authentication-Results header may report (RFC 8601 and the IANA registry).
 AUTH_METHODS = {
@@ -171,10 +172,25 @@ def _storable(text):
     return text.encode("utf-8", errors="replace").decode("utf-8")
 
 
+def _raw_header(value):
+    """A header with bytes above 127 and no declared charset, as many shops send it: UTF-8, else Latin-1."""
+    parts = []
+    for part, _charset in email.header.decode_header(value):
+        if isinstance(part, bytes):
+            try:
+                part = part.decode("utf-8")
+            except UnicodeDecodeError:
+                part = part.decode("latin-1")
+        parts.append(part)
+    return "".join(parts)
+
+
 def _header_text(value):
     """A header value as text, with RFC 2047 encoded words decoded and whitespace collapsed."""
     if value is None:
         return ""
+    if isinstance(value, email.header.Header):
+        return " ".join(_storable(_raw_header(value)).split())[:HEADER_MAX]
     raw = str(value)[:HEADER_MAX]
     try:
         text = str(email.header.make_header(email.header.decode_header(raw)))
@@ -245,10 +261,29 @@ def is_posted_by_a_person(message, sender_domain):
     """True for a message someone posted to a discussion list.
 
     Such a list says where to post (`List-Post: <mailto:...>`), and the author's domain is not
-    the list's. The list may matter to the Subject; the author is a private person.
+    the list's. The list may matter to the Subject; the author is a private person. Marketing
+    mail differs: it has the one-click header the large providers ask for, or its post address is
+    at the same name in another country (shop.co.uk, shop.com).
     """
+    if message.get("List-Unsubscribe-Post"):
+        return False
     post = re.search(r"mailto:[^>?\s@]{1,200}@([^>?\s]{1,253})", str(message.get("List-Post", ""))[:HEADER_MAX])
-    return post is not None and psl.registrable_domain(post[1]) != sender_domain
+    listed = psl.registrable_domain(post[1]) if post is not None else None
+    return listed is not None and listed.partition(".")[0] != (sender_domain or "").partition(".")[0]
+
+
+def is_absence_note(message):
+    """An automatic answer from a person's own mailbox."""
+    auto = str(message.get("Auto-Submitted", "")).split(";", 1)[0].strip().lower()
+    return auto == "auto-replied" or ABSENCE_SUBJECT.search(_header_text(message.get("Subject"))) is not None
+
+
+def is_shop_mail(message, address):
+    """An order or account message, also one that reached the Subject through a family's mail group."""
+    subject = _header_text(message.get("Subject"))[:SUBJECT_MAX]
+    if has_order_markup(message) or _sender_evidence(address) is not None:
+        return True
+    return REPLY_SUBJECT.match(subject) is None and keyword_evidence(subject, address) is not None
 
 
 def is_personal(message, address, host, domain):
@@ -258,12 +293,11 @@ def is_personal(message, address, host, domain):
     `notify.proton.me` is the provider's own mail. So is a no-reply address, and `rechnung@` at a
     provider that is mostly something else (a phone company), though not at a freemail domain.
     """
-    if is_posted_by_a_person(message, domain):
+    if is_posted_by_a_person(message, domain) and not is_shop_mail(message, address):
         return True
     if host != domain or not is_personal_domain(domain):
         return False
-    auto = str(message.get("Auto-Submitted", "")).split(";", 1)[0].strip().lower()
-    if auto != "auto-replied" and any(name.lower().startswith("list-") for name in message.keys()):
+    if is_bulk(message) and not is_absence_note(message):
         return False  # a newsletter; an absence note is personal, whatever else it is marked with
     if NO_REPLY.match(address):
         return False

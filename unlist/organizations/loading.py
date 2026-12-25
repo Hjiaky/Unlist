@@ -237,6 +237,26 @@ def _contact(values):
     return {name: values[merge.FIELDS[name][0]] for name in merge.CONTACT_FIELDS}
 
 
+def _unlisted_values(organization, merged):
+    """An Organization no list has any more, but the Operator has overrides for: keep what is known.
+
+    Only what the lists said stays; an override the Operator has removed since does not.
+    """
+    values = {}
+    for name, (attribute, _) in merge.FIELDS.items():
+        if merged.sources.get(name) == merge.LOCAL and name in merged.values and name != "quality":
+            values[attribute] = _model_value(name, merged.values[name])
+        elif organization.field_sources.get(name) == merge.LOCAL and name != "name":
+            values[attribute] = _model_value(name, None)
+    sources = {name: source for name, source in organization.field_sources.items() if source != merge.LOCAL}
+    sources.update({name: merge.LOCAL for name in merged.sources if name != "quality"})
+    values["quality"] = organization.quality
+    values["domains"] = sorted({*organization.domains, *merged.domains})
+    if merged.domains:
+        sources["domains"] = merge.LOCAL
+    return {**values, "field_sources": sources, "obsolete": False, "redirect_to": "", "listed": False}
+
+
 def list_inputs():
     inputs = []
     for organization_list in OrganizationList.objects.filter(enabled=True).order_by("position", "id"):
@@ -257,6 +277,31 @@ def override_map():
         if override.note == STUB_NOTE:
             stubs.setdefault(override.organization_slug, set()).add(override.field)
     return overrides, stubs
+
+
+def _hold_contact(old, new, merged):
+    """A Case is about to follow its Organization to another slug: a changed contact still waits for review."""
+    if not old.has_contact or not hooks.organization_has_case(old.slug) or hooks.organization_has_case(new.slug):
+        return
+    names = [name for name in merge.CONTACT_FIELDS if merged.sources.get(name) != merge.LOCAL]
+    contacts = [
+        {name: getattr(organization, merge.FIELDS[name][0]) for name in merge.CONTACT_FIELDS}
+        for organization in (old, new)
+    ]
+    before = {name: contacts[0 if name in names else 1][name] for name in merge.CONTACT_FIELDS}
+    if before == contacts[1]:
+        return
+    sources = {name: merged.sources.get(name, "") for name in merge.CONTACT_FIELDS}
+    PendingContactChange.objects.update_or_create(
+        organization=new, defaults={"old": before, "new": contacts[1], "new_sources": sources}
+    )
+    for name in names:
+        setattr(new, merge.FIELDS[name][0], before[name])
+        if name in old.field_sources:
+            new.field_sources[name] = old.field_sources[name]
+        else:
+            new.field_sources.pop(name, None)
+    new.save()
 
 
 def _follow_moves(result):
@@ -281,6 +326,8 @@ def _follow_moves(result):
     organizations = {o.slug: o for o in Organization.objects.filter(slug__in={*result.moved, *result.moved.values()})}
     for old, new in result.moved.items():
         if old in organizations and organizations[old].pk in used:
+            if old not in result.obsolete:  # the same Organization under another slug, not a redirect
+                _hold_contact(organizations[old], organizations[new], result.organizations[new])
             for hook in list(hooks.moved):
                 hook(organizations[old], organizations[new])
             PendingContactChange.objects.filter(organization=organizations[old]).delete()
@@ -307,8 +354,16 @@ def recompute():
     ]
     to_create, to_update = [], []
     for slug, merged in result.organizations.items():
-        values = _defaults_for(merged)
         organization = existing.get(slug)
+        if merged.local_only and organization is not None and not organization.is_stub and not organization.obsolete:
+            values = _unlisted_values(organization, merged)
+            changed = {key: value for key, value in values.items() if getattr(organization, key) != value}
+            for key, value in changed.items():
+                setattr(organization, key, value)
+            if changed:
+                to_update.append(organization)
+            continue
+        values = _defaults_for(merged)
         if organization is None:
             to_create.append(Organization(slug=slug, **values))
             continue

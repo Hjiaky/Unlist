@@ -272,7 +272,7 @@ class OrganizationFigures:
 
 
 def organization_figures() -> list[OrganizationFigures]:
-    """One row per Organization with at least one Case, sorted by name. All Subjects of this instance."""
+    """One row per Organization with at least one Case, the slowest to answer first. All Subjects of this instance."""
     rows: dict[int, OrganizationFigures] = {}
     for case in Case.objects.select_related("organization").prefetch_related("events"):
         row = rows.setdefault(case.organization_id, OrganizationFigures(case.organization))
@@ -284,4 +284,10 @@ def organization_figures() -> list[OrganizationFigures]:
             row.on_time += found.on_time
             if found.days_to_answer is not None:
                 row.days.append(found.days_to_answer)
-    return sorted(rows.values(), key=lambda row: (row.organization.name.lower(), row.organization.pk))
+
+    def worst_first(row):
+        share = row.on_time_percent
+        unknown = share is None  # nothing was due yet: last
+        return unknown, share or 0, -(row.median_days or 0), row.organization.name.lower(), row.organization.pk
+
+    return sorted(rows.values(), key=worst_first)

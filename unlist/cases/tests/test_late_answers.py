@@ -11,10 +11,11 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
-from unlist.cases import jobs, rechecks, services
+from unlist.cases import jobs, rechecks, replies, services
 from unlist.cases.lifecycle import Action, State
-from unlist.cases.models import Case
+from unlist.cases.models import Case, Reply
 from unlist.cases.tests.helpers import DAY0, make_organization, make_subject, send
 
 
@@ -68,7 +69,8 @@ class OverdueTests(LateCase):
     def test_a_late_extension_changes_nothing(self):
         case = self.after_tick(self.sent_case(), 40)
         services.record_outcome(case, "extension_announced", on=days(39), with_reasons=True)
-        self.assertEqual(self.after_tick(case, 41).state, State.AWAITING_APPROVAL)  # a new reminder
+        self.assertEqual(self.after_tick(case, 41).state, State.AWAITING_APPROVAL)
+        self.assertEqual(case.pending_draft.kind, "reminder")  # the one that was there, still right
 
     def test_a_bounce_found_late_stops_the_reminder(self):
         case = self.after_tick(self.sent_case(), 40)
@@ -250,3 +252,72 @@ class OutsideTheGdprTests(TestCase):
     def test_an_obsolete_organization_is_refused(self):
         with self.assertRaisesMessage(services.CaseError, "no longer exists"):
             services.open_case(make_subject(), make_organization(obsolete=True))
+
+
+class UnreadReplyTests(LateCase):
+    """Nobody is reminded or complained about while their reply lies unread."""
+
+    def reply(self, case, **fields):
+        fields = {"source": "mbox", "dedup_key": "k", "received_at": timezone.now(), **fields}
+        return Reply.objects.create(subject=case.subject, case=case, **fields)
+
+    def test_reminder_and_complaint_wait(self):
+        case = self.sent_case()
+        self.reply(case)
+        case = self.after_tick(case, 40)
+        self.assertEqual((case.state, case.pending_draft), (State.OVERDUE, None))
+        self.assertNotIn(Action.SEND_REMINDER, services.available_actions(case))
+        for step in (services.send_reminder, services.draft_complaint):
+            with self.assertRaisesMessage(services.CaseError, "waits to be confirmed"):
+                step(case, on=days(41))
+        replies.dismiss(Reply.objects.get())
+        self.assertIn(Action.SEND_REMINDER, services.available_actions(case))
+        services.send_reminder(case, on=days(41))
+
+
+class TakeBackTests(LateCase):
+    def test_a_wrong_answer(self):
+        case = self.sent_case()
+        due = case.due_date
+        services.record_outcome(case, "nothing_held", on=days(5))
+        self.assertEqual(case.state, State.CLOSED)
+        note = services.take_back(case)
+        self.assertEqual((case.state, case.request, case.result, case.due_date), (State.WAITING, "access", "", due))
+        self.assertIn("“Nothing held”", note.text)
+        self.assertFalse(case.events.filter(kind="nothing_held").exists())
+        services.record_outcome(case, "listing_found", on=days(5))
+
+    def test_the_reminder_it_discarded_comes_back(self):
+        case = self.after_tick(self.sent_case(), 40)
+        reminder = case.pending_draft
+        services.record_outcome(case, "nothing_held", on=days(41))
+        services.take_back(case)
+        self.assertEqual((case.state, case.pending_draft), (State.AWAITING_APPROVAL, reminder))
+
+    def test_marked_sent_by_mistake(self):
+        case = services.open_case(self.subject, make_organization(), on=DAY0)
+        draft = send(case, DAY0)
+        services.take_back(case)
+        draft.refresh_from_db()
+        self.assertEqual(
+            (case.state, draft.status, draft.sent_on, case.due_date), ("handed_over", "handed_over", None, None)
+        )
+        services.mark_sent(draft, on=DAY0)
+
+    def test_a_confirmed_reply_waits_again(self):
+        case = self.sent_case()
+        reply = Reply.objects.create(
+            subject=case.subject, case=case, source="mbox", dedup_key="k", received_at=timezone.now(), body="Hello"
+        )
+        replies.confirm(reply, "refused", on=days(5), exception="No")
+        services.take_back(case)
+        reply.refresh_from_db()
+        self.assertEqual((reply.status, reply.event), ("to_confirm", None))
+
+    def test_not_after_something_else_happened(self):
+        case = self.sent_case()
+        services.record_outcome(case, "listing_found", on=days(5))
+        services.request_removal(case, on=days(5))
+        with self.assertRaisesMessage(services.IllegalStep, "something happened after it"):
+            services.take_back(case)
+        self.assertIsNone(services.can_take_back(self.after_tick(self.sent_case(slug="b", name="B"), 40)))

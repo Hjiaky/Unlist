@@ -9,6 +9,7 @@ from unlist.core import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("approve/", views.approve_batch, name="approve"),
+    path("sent/", views.mark_sent_batch, name="mark_sent"),
     path("settings/", views.settings_page, name="settings"),
     path("setup/", views.setup, name="setup"),
     path("login/", views.ThrottledLoginView.as_view(), name="login"),

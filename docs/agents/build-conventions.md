@@ -38,7 +38,8 @@ One Django app per area, all registered in `unlist/settings.py` and mounted in `
 - No new dependency without a free, AGPL-compatible licence and a reason the standard library or Django cannot do it. Add it to `requirements.txt` with a comment.
 - Nothing may contact another host unless the Operator explicitly triggered it (a button) or switched it on. Tests must not touch the network.
 - Logged-in pages extend `unlist/base.html` (sidebar layout) and put their content in `{% block content %}`; pages without the sidebar (setup, login, About) extend `unlist/base_narrow.html`. Start a page with a breadcrumb or `page-head`; mark Brokers with `{% include "unlist/_broker.html" with organization=... %}`.
-- One stylesheet: `unlist/core/static/unlist/unlist.css`. Add an app stylesheet (via `{% block head %}`) only for something truly specific, as `complaints.css` (print) and `stats.css` (chart colours) do. No inline `<script>` or `style=""` (the Content-Security-Policy forbids them).
+- One stylesheet: `unlist/core/static/unlist/unlist.css`. Add an app stylesheet (via `{% block head %}`) only for something truly specific, as `complaints.css` (print) and `stats.css` (chart colours) do. No inline `<script>` or `style=""` (the Content-Security-Policy forbids them). The only script is `copy.js`: a page must work fully without JavaScript, and another script needs a row in the licence table on the About page.
+- On a phone, tables become cards: give the table `class="table stack"`, put the name in the first cell and a `data-label` on the others.
 - After UI changes, run the browser walkthrough: `node scripts/ui-smoke.mjs` (not in CI).
 
 ## Mail templates

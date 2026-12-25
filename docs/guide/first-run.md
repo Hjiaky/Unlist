@@ -90,12 +90,12 @@ After an import, open the Subject's discovered Organizations (`/mail/subjects/<n
 
 An Organization with account or order evidence almost certainly holds data. A newsletter sender may hold only an address.
 
-Each row is marked **new**, **already a Case**, or **ignored**. Brokers are labelled. An Organization that is on no Organization List appears as a "local stub": nothing is sent to it until you confirm its contact.
+Each row is marked **new**, **already a Case**, or **ignored**. Brokers are labelled. An Organization that is on no Organization List is marked "on no list" and "needs a contact": open it and enter its privacy address, which is usually on its website under "Privacy". Nothing is prepared for it before.
 
-For each new row you can:
+Tick the rows you mean, then choose at the bottom of the page:
 
-- **Pursue** it: this opens a Case and drafts an Access Request. There is also "Pursue all" for every row with account evidence. Nothing is sent before you approve it.
-- **Ignore** it. This is remembered across later imports. You can bring it back.
+- **Pursue the ticked ones**: this opens a Case each and drafts an Access Request. "Pursue all" at the top does it for every row with account evidence and a known contact. Nothing is sent before you approve it.
+- **Ignore them.** This is remembered across later imports. You can bring them back.
 
 ### Unassigned senders
 
@@ -118,12 +118,15 @@ The approve button shows exactly the recipient and whether Unlist sends the mail
 - In **live mode**, approving sends the email through the Subject's own mailbox, and the clock starts that day. (See [live connection](live-connection.md).)
 - In **import-only mode**, approving **hands the draft over**: Unlist does not send anything. On the Case you get:
   - a downloadable **`.eml` file** you can open in a mail program and send from the Subject's own address,
-  - a **`mailto:` link** that opens a new message in the Subject's mail program, or
+  - a **`mailto:` link** that opens a new message in the Subject's mail program,
+  - **copy buttons** for the address, subject and text, for people who write in a webmail page, or
   - the form link or printable letter for web-form and postal Organizations.
 
-  When the Subject has sent it, press **Mark sent** and enter the date it was sent. **The clock starts on that date**, not when you approved it. Unlist can only count days from a date you tell it, so enter the real one.
+  When the Subject has sent it, press **Mark sent** and enter the date it was sent. Several letters sent today can be ticked together under "Approved, still to send" on the "Needs you" page. **The clock starts on that date**, not when you approved it. Unlist can only count days from a date you tell it, so enter the real one.
 
-You can review several drafts at once on one screen listing every recipient.
+You can review several drafts at once, or all of one Subject, on one screen listing every recipient.
+
+If you pressed **Mark sent** or recorded an answer by mistake, **Take back** under the timeline undoes it, as long as nothing has happened since.
 
 ## Replies
 
@@ -135,9 +138,9 @@ Replies come back to the Subject's mailbox, not to Unlist. Bring them in:
 
 Unlist matches a reply to a Case, in this order: by the email's reply headers, by the reference code in the subject line (for example `[Ref U-7KQ3]`), or by the sender's authenticated domain if that Organization has exactly one open Case for the Subject. Anything left goes to the **review queue** (`/cases/replies/`), where you assign it to a Case or dismiss it. Everything else is left alone: mail that has nothing to do with a Case is not kept, and what you dismiss is deleted.
 
-Bounces (delivery failure notices) put the Case in "undeliverable" automatically. Fix the Organization's contact, then prepare the email again. If the request itself bounced, its clock never started; if only a reminder or an answer bounced, the request's deadline stays. Auto-replies are attached without changing anything.
+Bounces (delivery failure notices) put the Case in "undeliverable" automatically. The Case page then asks for the right address and prepares the email again. If the request itself bounced, its clock never started; if only a reminder or an answer bounced, the request's deadline stays. Auto-replies are attached without changing anything.
 
-For every other reply, Unlist **suggests** what happened, using keyword rules (or a language model if you set one up). **You confirm it.** The outcomes are: it holds nothing, it sent the data (a Listing exists), it confirms removal (with or without a Suppression Record for Brokers), it refused or did only part (you write down the exception it cited), it asked for ID or more details, it asks which data is meant, or it announced an extension.
+For every other reply, Unlist **suggests** what happened, using keyword rules (or a language model if you set one up). **You confirm it.** The outcomes are: it holds nothing, it sent the data (a Listing exists), it confirms removal (with or without a Suppression Record for Brokers), it refused or did only part (you write down the exception it cited), it asked for ID or more details, it asks which data is meant, or it announced an extension. Until then Unlist offers no reminder and no Complaint for that Case.
 
 If an Organization asks for an **ID document**, Unlist first drafts a polite pushback: the request came from the address the Organization already knows, and a copy of ID is generally disproportionate. If it insists, you and the Subject choose: send ID yourselves (Unlist drafts a reply, and the Subject attaches the document from their own device, ideally with unneeded details blacked out), or draft a Complaint. If it asks for **details** (a customer number, a previous address), Unlist answers from the stored details, with exactly what was asked.
 

@@ -70,7 +70,11 @@ class Case(models.Model):
 
     @property
     def next_actor(self):
-        return lifecycle.NEXT_ACTOR[State(self.state)]
+        """Who acts next, by name: the reader is the Operator, and often the Subject too."""
+        text = lifecycle.NEXT_ACTOR[State(self.state)]
+        if text.startswith("Operator"):
+            return text.replace("Operator", "You", 1)
+        return text.replace("Subject", self.subject.name, 1) if text.startswith("Subject") else text
 
     @property
     def is_open(self):
@@ -136,7 +140,7 @@ class Draft(models.Model):
     class Status(models.TextChoices):
         AWAITING_APPROVAL = "awaiting_approval", "Awaiting approval"
         APPROVED = "approved", "Approved"
-        HANDED_OVER = "handed_over", "Handed over"
+        HANDED_OVER = "handed_over", "Approved, not sent yet"
         SENT = "sent", "Sent"
         DISCARDED = "discarded", "Discarded"
 
@@ -223,10 +227,10 @@ class Reply(models.Model):
         UPLOAD = "upload", "Uploaded .eml"
 
     class MatchedBy(models.TextChoices):
-        IN_REPLY_TO = "in_reply_to", "In-Reply-To / References"
-        REFERENCE = "reference", "Reference code in the subject line"
-        SENDER_DOMAIN = "sender_domain", "Authenticated sender domain"
-        OPERATOR = "operator", "Chosen by the Operator"
+        IN_REPLY_TO = "in_reply_to", "It answers Unlist's email"
+        REFERENCE = "reference", "Its subject line has the reference code"
+        SENDER_DOMAIN = "sender_domain", "It comes from this Organization's domain"
+        OPERATOR = "operator", "You put it on this Case"
 
     class SuggestionSource(models.TextChoices):
         RULES = "rules", "Keyword rules"

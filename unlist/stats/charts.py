@@ -21,6 +21,11 @@ def month_label(month: date) -> str:
     return f"{MONTHS[month.month - 1]} {month.year}"
 
 
+def _short_label(month: date, *, first: bool) -> str:
+    """Just the month, with the year where it starts: twelve full labels would run into each other."""
+    return f"{MONTHS[month.month - 1]} ’{month:%y}" if first or month.month == 1 else MONTHS[month.month - 1]
+
+
 def _nice_top(largest: int) -> int:
     """The top of the y axis: the largest value rounded up to 4, 5, 10, 20, 50, ... (at least 4)."""
     if largest <= 4:
@@ -66,7 +71,8 @@ def line_chart(points, *, uid: str, title: str, description: str, names=("Holdin
     # Below the value labels, which sit up to 18 units under the axis.
     for index, (month, *_values) in enumerate(points):
         if index % every == 0 or index == len(points) - 1:
-            parts.append(_text(x_at(index), HEIGHT - BOTTOM + 34, month_label(month), "chart-text"))
+            label = month_label(month) if len(points) <= 6 else _short_label(month, first=index == 0)
+            parts.append(_text(x_at(index), HEIGHT - BOTTOM + 34, label, "chart-text"))
 
     for series, css in enumerate(("chart-holding", "chart-removed"), start=1):
         coordinates = [(x_at(index), y_at(point[series])) for index, point in enumerate(points)]

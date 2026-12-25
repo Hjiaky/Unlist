@@ -9,7 +9,7 @@ from unlist.backup import service as backup_service
 from unlist.cases import sending
 from unlist.mail import smtp
 from unlist.organizations import hooks as organization_hooks
-from unlist.subjects import consent
+from unlist.subjects import consent, deletion
 
 
 def connection_passwords():
@@ -66,11 +66,23 @@ def move_discoveries(old, new) -> None:
     UnassignedSender.objects.filter(organization=old).update(organization=new)
 
 
+def forget_stubs(subject):
+    """``subjects.deletion.before_delete``: Organizations known only from this Subject's mail go with it."""
+    from unlist.organizations.services import remove_unused_stubs
+
+    def after():
+        remove_unused_stubs()
+        return []
+
+    return after
+
+
 def register() -> None:
     for registry, hook in (
         (backup_hooks.stored_secrets, connection_passwords),
         (sending.live_senders, smtp.send_draft),
         (consent.on_withdrawn, stop_scheduled_rescans),
+        (deletion.before_delete, forget_stubs),
         (organization_hooks.in_use, organizations_in_use),
         (organization_hooks.moved, move_discoveries),
     ):

@@ -11,8 +11,25 @@
 <p class="muted">Slug <code>{{ organization.slug }}</code>{% if organization.aliases %}, also known as {% for alias in organization.aliases %}<code>{{ alias }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
 {% if organization.obsolete %}<p class="card warn">This record is obsolete and has no successor.</p>{% endif %}
 {% if not organization.listed %}<p class="card warn">No subscribed list has this Organization any more. It is kept because a Case or a discovery refers to it.</p>{% endif %}
-{% if organization.is_stub %}<p class="card">A local stub: no list knows this Organization. Add a contact below; nothing is sent until there is one.</p>
-{% elif not organization.contact_confirmed %}<p class="card warn">This record is {{ organization.quality }}. Confirm the contact (add it as a local override) before the first request.</p>{% endif %}
+{% if not organization.obsolete %}
+<section class="card{% if not organization.contact_confirmed %} card-accent{% endif %}">
+  <h2>Where Unlist writes to</h2>
+  {% if organization.contact_confirmed and organization.has_contact %}
+  <p>{% if organization.email %}<strong class="anywhere">{{ organization.email }}</strong>{% elif organization.webform %}Its web form: <a class="anywhere" href="{{ organization.webform }}" rel="noopener noreferrer">{{ organization.webform }}</a>{% else %}By post:{% endif %}</p>
+  {% if not organization.email and not organization.webform %}<pre class="address">{{ organization.address }}</pre>{% endif %}
+  {% elif organization.is_stub %}
+  <p>No list knows this Organization yet. Look for its privacy address on its website, usually under “Privacy”, and enter it here. Until then nothing can be prepared.</p>
+  {% else %}
+  <p>The list's contact was only collected from the web{% if organization.email %}: <strong class="anywhere">{{ organization.email }}</strong>{% endif %}. Check it on the Organization's website, then save it here.</p>
+  {% endif %}
+  <form method="post" action="{% url 'organizations:add_override' organization.slug %}" class="inline">{% csrf_token %}
+    <input type="hidden" name="field" value="email">
+    <label for="id_contact">{% if organization.contact_confirmed and organization.email %}Another address{% else %}Privacy address{% endif %}</label>
+    <input type="email" name="value" id="id_contact" required{% if not organization.contact_confirmed %} value="{{ organization.email }}"{% endif %}>
+    <button type="submit"{% if not organization.contact_confirmed %} class="primary"{% endif %}>Save</button>
+  </form>
+</section>
+{% endif %}
 {% if pending %}<p class="card warn">A list update changes this Organization's contact. <a href="{% url 'organizations:pending' %}">Review it</a>.</p>{% endif %}
 
 {% if domain_conflicts %}
@@ -27,6 +44,7 @@
 </section>
 {% endif %}
 
+<details{% if domain_conflicts %} open{% endif %}><summary>Everything the lists know, field by field</summary>
 <h2>Merged record</h2>
 <p class="muted">Each field comes from the highest Organization List that has it; a local override beats every list.</p>
 <div class="table-wrap">
@@ -69,7 +87,8 @@
   <form method="post" action="{% url 'organizations:add_override' organization.slug %}">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="primary">Save override</button>
+    <button type="submit">Save override</button>
   </form>
 </section>
+</details>
 {% endblock %}

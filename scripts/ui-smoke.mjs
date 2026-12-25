@@ -133,43 +133,52 @@ async function main() {
     await page.setInputFiles('#id_file', FIXTURE);
     await page.click('main button[type=submit]');
     check(/\/discoveries\/$/.test(page.url()), 'after the import: the discovery list');
-    const pursueButtons = page.locator('main form[action$="/pursue/"] button');
-    for (let i = 0; i < 25 && (await pursueButtons.count()) < 3; i++) {
+    const found = page.locator('main input[name=discovery]');
+    for (let i = 0; i < 25 && (await found.count()) < 3; i++) {
       await new Promise((r) => setTimeout(r, 200)); // the import may run in the background
       await page.reload();
     }
-    check((await pursueButtons.count()) >= 3, 'the import found Organizations to pursue');
+    check((await found.count()) >= 3, 'the import found Organizations to pursue');
 
     console.log('Pursue and approve a batch');
-    for (let i = 0; i < 3; i++) {
-      await page.locator('main form[action$="/pursue/"] button').first().click();
-      await page.waitForLoadState();
-    }
+    for (let i = 0; i < 3; i++) await found.nth(i).check();
+    await page.click('button[name=decision][value=pursue]');
     check((await page.locator('.messages .success').count()) >= 1, 'pursuing opens a Case');
 
     await page.goto(base + '/?view=table');
-    const rows = page.locator('section[aria-labelledby=h-drafts] tbody tr');
+    const rows = page.locator('section[aria-labelledby=h-drafts] tbody tr:not(.group)');
     check((await rows.count()) === 3, 'Needs you lists the three drafts');
     const recipients = [];
     for (let i = 0; i < 2; i++) {
       recipients.push((await rows.nth(i).locator('td.recipient').innerText()).trim());
       await rows.nth(i).locator('input[type=checkbox]').check();
     }
-    await page.click('section[aria-labelledby=h-drafts] button[form=batch]');
+    await page.click('section[aria-labelledby=h-drafts] .sticky-actions button');
     const summary = await page.locator('main').innerText();
     check(page.url().endsWith('/approve/'), 'the batch goes through one summary screen');
     for (const recipient of recipients) check(summary.includes(recipient), `the summary lists ${recipient}`);
     await page.click('button[name=confirm]');
     const approved = await page.locator('.messages .success').allInnerTexts();
-    check(approved.length === 2, 'confirming approves both drafts');
-    check((await page.locator('section[aria-labelledby=h-drafts] tbody tr').count()) === 1, 'one draft is left to approve');
+    check(approved.length === 1 && approved[0].includes('2 letters are approved, but not sent yet'), 'one message says that both still have to be sent');
+    check((await page.locator('section[aria-labelledby=h-drafts] tbody tr:not(.group)').count()) === 1, 'one draft is left to approve');
+
+    check(await page.isVisible('h2:has-text("Approved, still to send")'), 'Needs you lists the letters that still have to be sent');
 
     // One handed-over request is marked sent, so the board has a "Waiting" card too.
     await page.goto(subjectUrl + '?view=table');
-    await page.locator('main table tr:has-text("Handed over") a[href*="/cases/"]').first().click();
+    await page.locator('main table tr:has-text("Approved, not sent yet") a[href*="/cases/"]').first().click();
     const caseUrl = page.url();
+    check(await page.isVisible('button:has-text("Copy the text")'), 'a letter can be copied into a webmail page');
+    await page.click('button:has-text("Copy the text")');
+    check(await page.isVisible('button:has-text("Copied")'), 'and the button copies it');
     await page.click('button:has-text("Mark sent")');
     check(await page.isVisible('main h2:has-text("Waiting")'), 'marking a handed-over request sent starts the wait');
+
+    console.log('Answer form');
+    await page.goto(caseUrl + 'outcome/');
+    check(!(await page.isVisible('#id_exception')), 'the question about a refusal is hidden at first');
+    await page.selectOption('#id_outcome', 'refused');
+    check(await page.isVisible('#id_exception'), 'and appears once "refused" is chosen, without JavaScript');
 
     console.log('Table / Board');
     await page.goto(base + '/?view=board');

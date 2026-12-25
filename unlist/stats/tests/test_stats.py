@@ -163,15 +163,15 @@ class OrganizationFigureTests(TestCase):
         self.assertEqual(ask.id_demands, 1)
         self.assertEqual(ask.median_days, 3)  # asking for ID is an answer
 
-    def test_median_of_an_even_count_and_sorting_by_name(self):
+    def test_median_of_an_even_count_and_the_slowest_first(self):
         zed = make_organization("zed", "Zed Ltd")
         abe = make_organization("abe", "abe Ltd")
         for index, answer_day in enumerate((4, 7)):
             answered(make_subject(f"P{index}", f"q{index}@example.org"), zed, "nothing_held", days(answer_day))
         answered(make_subject("P9", "q9@example.org"), abe, "nothing_held", days(2))
         rows = figures.organization_figures()
-        self.assertEqual([row.organization.slug for row in rows], ["abe", "zed"])
-        self.assertEqual(rows[1].median_days, 5.5)
+        self.assertEqual([row.organization.slug for row in rows], ["zed", "abe"])
+        self.assertEqual(rows[0].median_days, 5.5)
 
     def test_unanswered_and_bounced_requests_have_no_figures(self):
         subject = make_subject()

@@ -301,6 +301,24 @@ class SkipTests(SimpleTestCase):
         announcement = message(sender="Project <news@project.example>", headers=post)
         self.assertIsNone(scanner.scan(announcement).skip)
 
+    def test_company_mail_is_not_taken_for_a_persons(self):
+        def post(domain):
+            return ("List-Post", f"<mailto:list@{domain}>")
+
+        shop = "Shop <info@shop.example>"
+        for name, sender, subject, headers, evidence in [
+            ("list host", shop, "Sale", [post("mailer.example"), ("List-Unsubscribe-Post", "x")], scanner.BULK),
+            ("other country", "Shop <info@shop.com>", "Sale", [post("shop.co.uk")], scanner.BULK),
+            ("family group", shop, "Your order 123", [post("googlegroups.com")], scanner.TRANSACTION),
+            ("provider", "Sky <info@sky.com>", "News", [("Precedence", "bulk")], scanner.BULK),
+            ("provider", "Vodafone <info@vodafone.de>", "Neu", [("Auto-Submitted", "auto-generated")], scanner.BULK),
+        ]:
+            with self.subTest(name, sender=sender):
+                found = scanner.scan(message(sender=sender, subject=subject, headers=headers))
+                self.assertEqual((found.skip, found.evidence), (None, evidence))
+        absent = message(sender="Mary <mary@web.de>", subject="Abwesenheitsnotiz", headers=[("Precedence", "bulk")])
+        self.assertEqual(scanner.scan(absent).skip, scanner.SKIP_PERSONAL)
+
     def test_the_subjects_own_address_is_personal(self):
         result = scanner.scan(message(sender="Alex <alex@own.example>"), own_addresses={"alex@own.example"})
         self.assertEqual(result.skip, scanner.SKIP_PERSONAL)
@@ -388,3 +406,12 @@ class ResultTests(SimpleTestCase):
             message(sender="S <a@news_x.shop.example>", auth="mx; dmarc=pass header.from=shop.example")
         )
         self.assertEqual((result.sender_host, result.sender_domain), ("shop.example", "shop.example"))
+
+
+class RawHeaderTests(SimpleTestCase):
+    def test_headers_with_undeclared_bytes_stay_readable(self):
+        """Many shops put UTF-8 or Latin-1 straight into the subject line."""
+        for encoding in ("utf-8", "latin-1"):
+            raw = "From: Shop <hello@shop.example>\nSubject: Rechnung für Köln\n\nHi".encode(encoding)
+            found = scanner._header_text(email.message_from_bytes(raw)["Subject"])
+            self.assertEqual(found, "Rechnung für Köln")

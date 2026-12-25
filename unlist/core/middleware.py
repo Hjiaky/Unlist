@@ -3,11 +3,11 @@
 from django.contrib.auth import get_user_model
 from django.shortcuts import redirect
 
-# The browser may load nothing from anywhere but this instance (Tao rule 4). Unlist has no scripts.
+# The browser may load nothing from anywhere but this instance (Tao rule 4). Its only script is copy.js.
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'none'",
+        "script-src 'self'",
         "style-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",

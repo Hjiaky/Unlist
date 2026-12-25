@@ -129,6 +129,28 @@ def _applied_migrations(db_copy: Path) -> dict[str, list[str]]:
     return applied
 
 
+def _snapshot(base: Path, target: Path) -> None:
+    """Hold on to every attachment as it is now (by a hard link, or a copy on another disk).
+
+    Called before and after the database is copied, because Unlist keeps running meanwhile: so
+    every file the copied database mentions is there, and none disappears while it is packed.
+    """
+    for path, name in _attachment_files(base):
+        held = target / name
+        if held.exists():
+            continue
+        held.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        try:
+            try:
+                os.link(path, held)
+            except FileNotFoundError:
+                raise
+            except OSError:
+                shutil.copy2(path, held)
+        except FileNotFoundError:
+            continue  # deleted just now
+
+
 def _attachment_files(base: Path):
     """Regular files below `base`, never following symlinks, as (path, archive name)."""
     for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
@@ -169,9 +191,11 @@ def create_backup(output: Path | None = None, now: datetime | None = None) -> Pa
 
     with tempfile.TemporaryDirectory(dir=output, prefix=".backup-") as tmp:
         db_copy = Path(tmp) / DB_NAME
+        _snapshot(root / ATTACHMENTS, Path(tmp))
         _copy_database(db, db_copy)
+        _snapshot(root / ATTACHMENTS, Path(tmp))
         sources: list[tuple[Path, str]] = [(db_copy, DB_NAME)]
-        sources.extend(_attachment_files(root / ATTACHMENTS))
+        sources.extend(_attachment_files(Path(tmp) / ATTACHMENTS))
         sources.extend(_template_files(root))
 
         manifest = {
@@ -202,7 +226,10 @@ def create_backup(output: Path | None = None, now: datetime | None = None) -> Pa
             partial.unlink(missing_ok=True)
             raise
     os.chmod(final, 0o600)
-    (root / LAST_BACKUP).write_text(now.isoformat(timespec="seconds") + "\n", encoding="utf-8")
+    try:
+        (root / LAST_BACKUP).write_text(now.isoformat(timespec="seconds") + "\n", encoding="utf-8")
+    except OSError:  # the archive counts, not the note about it
+        log.warning("Could not write %s", root / LAST_BACKUP, exc_info=True)
     return final
 
 
@@ -213,9 +240,12 @@ def temporary_backup():
         yield create_backup(Path(folder))
 
 
-def clean_up_stale(now: datetime | None = None) -> None:
-    """Remove unfinished archives that a crash or restart left behind: each is a full copy of the data."""
-    cutoff = ((now or datetime.now(UTC)) - STALE_AFTER).timestamp()
+def clean_up_stale(now: datetime | None = None, *, everything: bool = False) -> None:
+    """Remove unfinished archives that a crash or restart left behind: each is a full copy of the data.
+
+    ``everything`` also takes recent ones: at container start no backup can be running.
+    """
+    cutoff = float("inf") if everything else ((now or datetime.now(UTC)) - STALE_AFTER).timestamp()
     leftovers = [*data_dir().glob(f"{DOWNLOAD_PREFIX}*"), *backups_dir().glob(".backup-*")]
     leftovers += backups_dir().glob("*.tar.gz.partial")
     for path in leftovers:
@@ -235,6 +265,12 @@ def _archive_date(path: Path) -> datetime:
         except ValueError:
             pass
     return datetime.fromtimestamp(path.stat().st_mtime, UTC)
+
+
+def backups_readable() -> bool:
+    """False when Unlist may not look into the backups folder (someone made it as root)."""
+    folder = backups_dir()
+    return not folder.exists() or os.access(folder, os.R_OK | os.X_OK)
 
 
 def archives_since(moment: datetime) -> list[Path]:

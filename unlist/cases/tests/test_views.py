@@ -3,6 +3,7 @@
 """Case pages (#47)."""
 
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -62,7 +63,7 @@ class CaseViewTests(TestCase):
         case = self.open()
         draft = case.pending_draft
         response = self.client.get(f"/cases/{case.pk}/")
-        self.assertContains(response, "Approve and hand over to the Subject, to send to privacy@acme.example")
+        self.assertContains(response, "Approve, then send it by hand to privacy@acme.example")
         self.assertContains(response, "Stop pursuing this Organization")
         self.assertNotContains(response, "Prepare a reminder")
         self.assertNotContains(response, "Record the Organization")
@@ -86,6 +87,7 @@ class CaseViewTests(TestCase):
         self.assertEqual(eml["Content-Type"], "message/rfc822")
         self.assertIn(case.reference.encode(), eml.content)
         self.assertIn(b"To: privacy@acme.example", eml.content)
+        self.assertIn(b"X-Unsent: 1", eml.content)  # Outlook then opens it for sending
 
         response = self.client.post(f"/cases/drafts/{draft.pk}/sent/", {"sent_on": DAY0.isoformat()}, follow=True)
         self.assertContains(response, "before the day the draft was approved")
@@ -138,6 +140,63 @@ class CaseViewTests(TestCase):
         self.assertEqual(case.state, State.CLOSED)
         self.assertContains(self.client.get(f"/cases/{case.pk}/"), "Reopen the Case")
 
+    def bounced(self):
+        case = self.open()
+        services.approve(case.pending_draft, on=DAY0)
+        services.mark_sent(case.pending_draft, on=DAY0)
+        services.record_outcome(case, "bounce", on=DAY0)
+        return case
+
+    def test_a_bounce_asks_for_the_new_address_on_the_case_page(self):
+        case = self.bounced()
+        page = self.client.get(f"/cases/{case.pk}/")
+        self.assertContains(page, "privacy@acme.example</strong> came back")
+        for wrong in ("", "PRIVACY@acme.example", "not an address"):
+            self.client.post(f"/cases/{case.pk}/contact/", {"email": wrong})
+            case.refresh_from_db()
+            self.assertEqual(case.state, State.UNDELIVERABLE)
+        self.client.post(f"/cases/{case.pk}/contact/", {"email": "dpo@acme.example"})
+        case.refresh_from_db()
+        self.assertEqual((case.state, case.pending_draft.recipient), (State.AWAITING_APPROVAL, "dpo@acme.example"))
+
+    def test_a_bounce_can_be_tried_again_when_asked(self):
+        case = self.bounced()
+        self.client.post(f"/cases/{case.pk}/contact/", {"again": "yes"})
+        case.refresh_from_db()
+        self.assertEqual(case.pending_draft.recipient, "privacy@acme.example")
+
+    def test_the_next_step_is_the_first_button(self):
+        case = self.open()
+        page = self.client.get(f"/cases/{case.pk}/")
+        self.assertContains(page, "Read and approve the draft")
+        services.approve(case.pending_draft, on=DAY0)
+        page = self.client.get(f"/cases/{case.pk}/").content.decode()
+        self.assertLess(page.index("Open in the mail app"), page.index("Dear Sir or Madam"))
+        self.assertGreater(page.index("Stop this Case"), page.index("Timeline"))
+        services.mark_sent(case.pending_draft, on=DAY0)
+        services.record_outcome(case, "listing_found", on=DAY0)
+        page = self.client.get(f"/cases/{case.pk}/")
+        self.assertContains(page, '<button type="submit" class="primary">Ask for removal</button>', html=True)
+        self.assertContains(page, "Another answer arrived")
+
+    def test_an_answer_is_never_preselected(self):
+        case = self.open()
+        services.approve(case.pending_draft, on=DAY0)
+        services.mark_sent(case.pending_draft, on=DAY0)
+        response = self.client.post(f"/cases/{case.pk}/outcome/", {"occurred_on": "2025-03-10"})
+        self.assertContains(response, "This field is required")
+        self.assertContains(response, "Choose what happened")
+
+    def test_case_list_search_and_next_date_first(self):
+        early, late = self.open(), services.open_case(self.subject, make_organization("late", "Late Ltd"), on=DAY0)
+        for case, day in ((late, 9), (early, 0)):
+            services.approve(case.pending_draft, on=DAY0 + timedelta(days=day))
+            services.mark_sent(case.pending_draft, on=DAY0 + timedelta(days=day))
+        page = self.client.get("/cases/", {"order": "due"}).content.decode()
+        self.assertLess(page.index("ACME Ltd</a>"), page.index("Late Ltd</a>"))
+        self.assertNotContains(self.client.get("/cases/", {"q": "late"}), "ACME Ltd</a>")
+        self.assertContains(self.client.get("/cases/", {"q": early.reference.lower()}), "ACME Ltd</a>")
+
     def test_letter_page(self):
         letter_org = make_organization(
             slug="post", name="Post Ltd", email="", address="Post Ltd\n1 Street", preferred_channel="letter"
@@ -145,7 +204,7 @@ class CaseViewTests(TestCase):
         case = services.open_case(self.subject, letter_org, on=DAY0)
         draft = case.pending_draft
         response = self.client.get(f"/cases/{case.pk}/")
-        self.assertContains(response, "Approve and hand over to the Subject, to post to Post Ltd, 1 Street")
+        self.assertContains(response, "Approve, then post it to Post Ltd, 1 Street")
         services.approve(draft, on=DAY0)
         response = self.client.get(f"/cases/drafts/{draft.pk}/letter/")
         self.assertContains(response, "1 Street")

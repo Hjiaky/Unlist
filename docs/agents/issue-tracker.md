@@ -2,7 +2,7 @@
 
 Issues and specs for this repo (`hjiaky/unlist`) live as GitHub issues. Use the `gh` CLI for all operations.
 
-**Claude Code cloud sessions** have no `gh` CLI: use the GitHub MCP tools instead (`issue_write` to create/edit/close/label/assign, `issue_read` to read, `add_issue_comment` to comment, `sub_issue_write` to link a sub-issue, `list_issues` to list). Where native blocking can't be set from the available tools, use the `Blocked by: #<n>, #<n>` body-line fallback described under **Blocking**.
+**Claude Code cloud sessions** can use only the REST part of `gh`: `gh api repos/hjiaky/unlist/issues/<n>` (add `/comments`, `/sub_issues`, `/labels`) instead of `gh issue` and `gh pr`, which need GraphQL. Where native blocking can't be set that way, use the `Blocked by: #<n>, #<n>` body-line fallback described under **Blocking**.
 
 ## Conventions
 

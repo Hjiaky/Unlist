@@ -18,19 +18,23 @@
     <p><strong>{{ reply.subject_line|default:"(no subject)" }}</strong>
       <span class="muted">· from {{ reply.from_name|default:"" }} &lt;{{ reply.from_address }}&gt; · {{ reply.received_at|date:"j M Y H:i" }} · {{ reply.get_kind_display }} · matched by {{ reply.get_matched_by_display|lower }}{% if not reply.authenticated %} · sender not authenticated{% endif %}</span></p>
     <p class="suggestion">{% if reply.suggested_outcome %}Suggested: {{ reply.suggested_label }} <span class="muted">({{ reply.get_suggestion_source_display }}{% if reply.suggestion_note %}: {{ reply.suggestion_note }}{% endif %})</span>{% else %}No suggestion: read it and choose.{% endif %}</p>
-    <details><summary>Reply text</summary><pre class="text">{{ reply.body|default:"(no text)" }}</pre></details>
+    <div class="reply-grid">
+    <div>
+    <pre class="text" tabindex="0" aria-label="Text of the reply">{{ reply.body|default:"(no text)" }}</pre>
     <p>{% if reply.raw_attachment %}<a href="{% url 'cases:attachment' reply.raw_attachment.pk %}">Download the .eml</a>{% endif %}
       {% for file in item.files %} · <a href="{% url 'cases:attachment' file.pk %}">{{ file.original_name }}</a> <span class="muted">{{ file.size|filesizeformat }}</span>{% endfor %}</p>
-    <form method="post" action="{% url 'cases:reply_confirm' reply.pk %}" class="reply-form">{% csrf_token %}
+    </div>
+    <form method="post" action="{% url 'cases:reply_confirm' reply.pk %}" class="reply-form outcome-form">{% csrf_token %}
       {% for field in form %}
-      <div class="field">
+      <div class="field f-{{ field.name }}">
         {% if field.field.widget.input_type == "checkbox" %}<label class="check">{{ field }} {{ field.label }}</label>
         {% else %}{{ field.label_tag }} {{ field }}{% endif %}
       </div>
       {% endfor %}
-      <div class="actions"><button type="submit" class="primary">Confirm</button></div>
+      <div class="actions"><button type="submit" class="primary">Confirm</button>
+        <button type="submit" formaction="{% url 'cases:reply_dismiss' reply.pk %}" formnovalidate>Dismiss (deletes the stored copy)</button></div>
     </form>
-    <form method="post" action="{% url 'cases:reply_dismiss' reply.pk %}" class="inline">{% csrf_token %}<button type="submit">Dismiss (deletes the stored copy)</button></form>
+    </div>
   </article>
   {% endwith %}{% empty %}
   <p class="muted">Nothing to confirm.</p>
@@ -46,7 +50,7 @@
       <span class="muted">· for {{ reply.subject.name }} · from {{ reply.from_name|default:"" }} &lt;{{ reply.from_address }}&gt; · {{ reply.received_at|date:"j M Y H:i" }} · {{ reply.get_kind_display }}{% if not reply.authenticated %} · sender not authenticated{% endif %}</span>
     </header>
     {% if reply.suggested_outcome %}<p class="suggestion">Suggested: {{ reply.suggested_label }} <span class="muted">({{ reply.get_suggestion_source_display }})</span></p>{% endif %}
-    <details><summary>Reply text</summary><pre class="text">{{ reply.body|default:"(no text)" }}</pre></details>
+    <pre class="text" tabindex="0" aria-label="Text of the reply">{{ reply.body|default:"(no text)" }}</pre>
     <form method="post" action="{% url 'cases:reply_assign' reply.pk %}" class="inline">{% csrf_token %}
       {{ form.case.label_tag }} {{ form.case }}
       <button type="submit" class="primary">Assign</button>

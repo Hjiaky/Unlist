@@ -205,7 +205,13 @@ def merge(lists, overrides=None, stubs=()):
         canonical = canonical or slug
         key = slug_index.get(canonical, canonical)
         if key not in clusters and DOMAINS in stubs.get(slug, ()):
-            owners = {k for d in values.get(DOMAINS) or () for k in domain_index.get(d, ())}
+            # Not an Organization whose domains the Operator set without this one.
+            owners = {
+                k
+                for d in values.get(DOMAINS) or ()
+                for k in domain_index.get(d, ())
+                if d in overrides.get(k, {}).get(DOMAINS, [d])
+            }
             if len(owners) == 1:  # a list knows this Organization now
                 key = next(iter(owners))
                 values = {name: value for name, value in values.items() if name not in stubs[slug]}
@@ -268,6 +274,7 @@ def merge(lists, overrides=None, stubs=()):
         if slug in clusters:
             continue
         target, _ = _resolve(slug, redirects)
+        target = slug_index.get(target, target)  # another list may know it by another slug
         obsolete[slug] = {"name": name, "redirect_to": target if target in clusters else None}
         if target in clusters:
             moved[slug] = target

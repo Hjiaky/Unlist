@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Case, IntegerField, Q, Value, When
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_POST
 
@@ -60,6 +64,7 @@ def _upload(request, pk):
 
 
 YES_NO = {"yes": True, "no": False}
+MARKERS = ("new", "case", "ignored")
 
 
 @login_required
@@ -87,16 +92,21 @@ def discoveries(request, pk):
         else:
             marker = "new"
         rows.append({"discovery": discovery, "marker": marker})
+    rows.sort(key=lambda row: MARKERS.index(row["marker"]))  # what needs a decision comes first
+    likely = services.pursuable_with_account_evidence(subject)
+    ready = services.ready(likely)
     context = {
         "subject": subject,
         "rows": rows,
         "run": subject.import_runs.first(),
-        "pursuable": len(services.pursuable_with_account_evidence(subject)),
+        "pursuable": len(ready),
+        "without_contact": len(likely) - len(ready),
         "unassigned": subject.unassigned_senders.filter(status=UnassignedSender.Status.OPEN).count(),
         "evidence_choices": [(kind, Evidence(kind).label) for kind in scanner.EVIDENCE_ORDER],
         "selected_evidence": evidence,
         "selected_broker": broker,
         "filtered": bool(evidence or broker),
+        "any_ignored": any(row["marker"] == "ignored" for row in rows),
     }
     return render(request, "mail/discoveries.html", context)
 
@@ -134,15 +144,44 @@ def pursue_all(request, pk):
 
 @login_required
 @require_POST
-def ignore(request, pk, discovery_pk):
-    services.ignore(_discovery(pk, discovery_pk))
-    return redirect("mail:discoveries", pk=pk)
+def decide(request, pk):
+    """Pursue, ignore or un-ignore the ticked Organizations, then back to the list as it was filtered."""
+    subject = get_object_or_404(Subject, pk=pk)
+    ids = [int(value) for value in request.POST.getlist("discovery") if value.isdecimal() and len(value) < 19]
+    ticked = list(subject.discoveries.filter(pk__in=ids).select_related("subject", "organization"))
+    decision = request.POST.get("decision")
+    simple = {"ignore": services.ignore, "unignore": services.unignore}
+    if decision != "pursue" and decision not in simple:
+        raise Http404("Unknown decision")
+    done = 0
+    for discovery in ticked:
+        if decision in simple:
+            simple[decision](discovery)
+            done += 1
+            continue
+        try:
+            services.pursue(discovery)
+            done += 1
+        except services.PursueError as error:
+            messages.error(request, str(error))
+    if not ticked:
+        messages.error(request, "Tick the Organizations first.")
+    elif done and decision == "pursue":
+        opened = "1 Case opened. Its draft waits" if done == 1 else f"{done} Cases opened. Their drafts wait"
+        messages.success(request, f"{opened} for your approval under “Needs you”.")
+    elif done:
+        did = "ignored" if decision == "ignore" else "back on the list"
+        messages.success(request, f"{done} Organization{'s' if done != 1 else ''} {did}.")
+    kept = {name: request.POST[name] for name in ("evidence", "broker") if request.POST.get(name)}
+    return redirect(reverse("mail:discoveries", args=[pk]) + (f"?{urlencode(kept)}" if kept else ""))
 
 
 @login_required
 @require_POST
-def unignore(request, pk, discovery_pk):
-    services.unignore(_discovery(pk, discovery_pk))
+def ignore(request, pk, discovery_pk):
+    discovery = _discovery(pk, discovery_pk)
+    services.ignore(discovery)
+    messages.success(request, f"{discovery.organization.name} ignored. It stays in this list, further down.")
     return redirect("mail:discoveries", pk=pk)
 
 

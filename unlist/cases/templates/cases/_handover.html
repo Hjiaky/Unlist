@@ -1,0 +1,24 @@
+{% load copy %}{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# How an approved letter leaves by hand. Shown at the top of the Case page. #}
+<div class="handover">
+  {% if draft.status == "approved" %}
+  <p class="warn">Unlist started sending this and has no confirmation from the mail server. If this stays for more than a few minutes, it may or may not have been sent: look in the mailbox for a copy, a reply or a bounce. If it was sent, mark it sent. If not, send it from the mail app, or discard it.</p>
+  {% endif %}
+  {% if draft.kind == "id_copy_reply" %}<p class="warn">{{ case.subject.name }} attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it.</p>{% endif %}
+  <ol class="steps">
+    {% if draft.channel == "email" %}
+    <li><div><p>Send it from <strong class="anywhere">{{ draft.sender }}</strong> to <strong class="anywhere" id="copy-to">{{ draft.recipient }}</strong>.</p>
+      <div class="actions"><a class="button primary" href="{{ mailto }}">Open in the mail app</a> <a class="button" href="{% url 'cases:draft_eml' draft.pk %}">Download the .eml</a></div>
+      <div class="actions copies" hidden><span class="muted">In a webmail page:</span>{% copy_button "copy-to" "address" %}{% copy_button "copy-subject" "subject" %}{% copy_button "copy-body" "text" %}</div></div></li>
+    {% elif draft.channel == "webform" %}
+    <li><div><p>Copy the text below into the Organization's web form.</p>
+      <div class="actions"><a class="button primary" href="{{ draft.recipient }}" rel="noopener noreferrer">Open the web form</a><span class="copies" hidden>{% copy_button "copy-body" "text" %}</span></div></div></li>
+    {% else %}
+    <li><div><p>Print the letter, sign it and post it to:</p><pre class="address">{{ draft.recipient }}</pre>
+      <div class="actions"><a class="button primary" href="{% url 'cases:draft_letter' draft.pk %}">Print the letter</a></div></div></li>
+    {% endif %}
+    <li><form method="post" action="{% url 'cases:draft_sent' draft.pk %}" class="inline">{% csrf_token %}
+      <span>Then tell Unlist, so the deadline runs.</span><br> {{ form.sent_on.label_tag }} {{ form.sent_on }}
+      <button type="submit" class="primary">Mark sent</button></form></li>
+  </ol>
+</div>

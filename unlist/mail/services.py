@@ -68,10 +68,17 @@ def pursuable_with_account_evidence(subject):
     ]
 
 
+def ready(discoveries) -> list:
+    """Those a Case can be opened for: Unlist knows a contact, and the Operator need not confirm it first."""
+    return [d for d in discoveries if d.organization.contact_confirmed and d.organization.has_contact]
+
+
 def pursue_all_with_account_evidence(subject):
-    """Pursue every new discovery with account evidence or better. Returns (pursued, [error messages])."""
+    """Pursue every new discovery with account evidence or better and a known contact.
+
+    Returns (pursued, [error messages])."""
     pursued, errors = [], []
-    for discovery in pursuable_with_account_evidence(subject):
+    for discovery in ready(pursuable_with_account_evidence(subject)):
         try:
             pursue(discovery)
         except PursueError as error:
@@ -82,11 +89,16 @@ def pursue_all_with_account_evidence(subject):
 
 
 def ignore(discovery):
+    """Never offered again, also after later scans. One with a Case stays what it is."""
+    if discovery.status == Discovery.Status.PURSUED:
+        return
     discovery.status = Discovery.Status.IGNORED
     discovery.save(update_fields=["status", "updated_at"])
 
 
 def unignore(discovery):
+    if discovery.status != Discovery.Status.IGNORED:
+        return
     discovery.status = Discovery.Status.NEW
     discovery.save(update_fields=["status", "updated_at"])
 

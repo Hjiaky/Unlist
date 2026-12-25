@@ -29,30 +29,71 @@
 <p class="calm">Nothing needs you right now. Unlist keeps the deadlines; anything new shows up here.</p>
 {% endif %}
 
+{% if not empty %}
+<ul class="jump" aria-label="On this page">
+  {% if drafts %}<li><a href="#h-drafts"><b>{{ drafts|length }}</b> to approve</a></li>{% endif %}
+  {% if to_send %}<li><a href="#h-send"><b>{{ to_send|length }}</b> to send</a></li>{% endif %}
+  {% if reply_total %}<li><a href="#h-replies"><b>{{ reply_total }}</b> repl{{ reply_total|pluralize:"y,ies" }} to confirm</a></li>{% endif %}
+  {% if attention %}<li><a href="#h-attention"><b>{{ attention|length }}</b> overdue, bounced or stuck</a></li>{% endif %}
+  {% if decisions %}<li><a href="#h-decisions"><b>{{ decisions|length }}</b> to decide</a></li>{% endif %}
+  {% if contact_changes %}<li><a href="#h-contacts"><b>{{ contact_changes|length }}</b> contact change{{ contact_changes|length|pluralize }}</a></li>{% endif %}
+</ul>
+{% endif %}
+
 {% if drafts %}
 <section aria-labelledby="h-drafts">
-  <div class="section-head">
-    <h2 id="h-drafts">Drafts to approve <span class="count">{{ drafts|length }}</span></h2>
-    <button form="batch" type="submit" class="primary">Review the ticked drafts</button>
-  </div>
-  <p class="muted">Nothing leaves in a Subject's name before you approve it. Tick several to approve them together after one summary.</p>
+  <div class="section-head"><h2 id="h-drafts">Drafts to approve <span class="count">{{ drafts|length }}</span></h2></div>
+  <p class="muted">Nothing leaves in a Subject's name before you approve it. The next page shows every letter and its recipient once more.</p>
   <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th class="select-cell"><span class="visually-hidden">Tick</span></th><th>Subject</th><th>Organization</th><th>Draft</th><th>To</th><th>How it leaves</th></tr></thead>
+    <table class="table stack">
+      <thead><tr><th class="select-cell"><span class="visually-hidden">Tick</span></th><th>Organization</th><th>Draft</th><th>To</th><th>How it leaves</th></tr></thead>
+      {% for group in draft_groups %}
       <tbody>
-      {% for item in drafts %}{% with draft=item.draft %}
+        <tr class="group"><th colspan="5" scope="rowgroup"><span class="bar"><span>{{ group.subject.name }} <span class="count">{{ group.drafts|length }}</span></span>
+          <button form="batch" type="submit" name="subject" value="{{ group.subject.pk }}" class="small">Review all {{ group.drafts|length }}<span class="visually-hidden"> drafts for {{ group.subject.name }}</span></button></span></th></tr>
+        {% for item in group.drafts %}{% with draft=item.draft %}
         <tr>
           <td class="select-cell"><input type="checkbox" form="batch" name="draft" value="{{ draft.pk }}" id="draft-{{ draft.pk }}" aria-label="Tick the {{ draft.get_kind_display }} to {{ draft.case.organization.name }} for {{ draft.case.subject.name }}"></td>
-          <td>{{ draft.case.subject.name }}</td>
           <td><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</td>
-          <td>{{ draft.get_kind_display }}</td>
-          <td class="recipient">{{ draft.recipient }}</td>
-          <td><span class="pill{% if item.mode == 'hand' %} pill-quiet{% endif %}">{{ item.label }}</span> <span class="muted">{{ item.text }}</span></td>
+          <td class="nowrap" data-label="Draft">{{ draft.get_kind_display }}</td>
+          <td class="recipient" data-label="To">{{ draft.recipient }}</td>
+          <td class="nowrap" data-label="How it leaves"><span title="{{ item.text }}">{{ item.short }}</span></td>
+        </tr>
+        {% endwith %}{% endfor %}
+      </tbody>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="sticky-actions"><button form="batch" type="submit" class="primary">Review the ticked drafts</button></div>
+</section>
+{% endif %}
+
+{% if to_send %}
+<section aria-labelledby="h-send">
+  <div class="section-head"><h2 id="h-send">Approved, still to send <span class="count">{{ to_send|length }}</span></h2></div>
+  <p class="muted">Each letter leaves from the Subject's own mail app, so the Organization recognises them. Send it, then tick it here: only then does the deadline run. Sent on another day? Enter that on the Case page.</p>
+  <form method="post" action="{% url 'mark_sent' %}">{% csrf_token %}
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th class="select-cell"><span class="visually-hidden">Sent</span></th><th>Organization</th><th>Letter</th><th>Subject</th><th>Send it</th></tr></thead>
+      <tbody>
+      {% for item in to_send %}{% with draft=item.draft %}
+        <tr>
+          <td class="select-cell"><input type="checkbox" name="draft" value="{{ draft.pk }}" aria-label="The {{ draft.get_kind_display }} to {{ draft.case.organization.name }} was sent"></td>
+          <td><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</td>
+          <td class="nowrap" data-label="Letter">{{ draft.get_kind_display }}</td>
+          <td data-label="Subject">{{ draft.case.subject.name }}</td>
+          <td>{% if item.interrupted %}<span class="warn">Unlist was interrupted while sending. <a href="{% url 'cases:detail' draft.case.pk %}">Check first</a> whether it went out.</span>
+            {% elif draft.channel == "email" %}<a href="{{ item.mailto }}">Open in the mail app</a> · <a href="{% url 'cases:draft_eml' draft.pk %}">.eml file</a>
+            {% elif draft.channel == "webform" %}<a href="{{ draft.recipient }}" rel="noopener noreferrer">Open their web form</a> · <a href="{% url 'cases:detail' draft.case.pk %}">text to paste</a>
+            {% else %}<a href="{% url 'cases:draft_letter' draft.pk %}">Print the letter</a>{% endif %}</td>
         </tr>
       {% endwith %}{% endfor %}
       </tbody>
     </table>
   </div>
+  <div class="sticky-actions"><button type="submit" class="primary">Mark the ticked ones as sent today</button></div>
+  </form>
 </section>
 {% endif %}
 
@@ -64,21 +105,21 @@
   </div>
   <p class="muted">Unlist suggests what each reply means. Nothing changes until you confirm.</p>
   <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th>Subject</th><th>From</th><th>Reply</th><th>Suggested</th></tr></thead>
+    <table class="table stack">
+      <thead><tr><th>From</th><th>Subject</th><th>Reply</th><th>Suggested</th></tr></thead>
       <tbody>
       {% for reply in replies %}
         <tr>
-          <td>{{ reply.subject.name }}</td>
           <td><a href="{% url 'cases:detail' reply.case.pk %}">{{ reply.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=reply.case.organization %}</td>
+          <td data-label="Subject">{{ reply.subject.name }}</td>
           <td class="anywhere"><a href="{% url 'cases:replies' %}#reply-{{ reply.pk }}">{{ reply.subject_line|default:"(no subject)" }}</a> <span class="muted">{{ reply.received_at|date:"j M" }}</span></td>
-          <td>{{ reply.suggested_label|default:"—" }}</td>
+          <td data-label="Suggested">{{ reply.suggested_label|default:"—" }}</td>
         </tr>
       {% endfor %}
       {% for reply in unmatched %}
         <tr>
-          <td>{{ reply.subject.name }}</td>
           <td class="recipient">{{ reply.from_address }}</td>
+          <td data-label="Subject">{{ reply.subject.name }}</td>
           <td class="anywhere"><a href="{% url 'cases:replies' %}#reply-{{ reply.pk }}">{{ reply.subject_line|default:"(no subject)" }}</a> <span class="muted">{{ reply.received_at|date:"j M" }}</span></td>
           <td><span class="pill pill-quiet">Not matched</span> <span class="muted">assign it to a Case</span></td>
         </tr>
@@ -94,15 +135,36 @@
   <div class="section-head"><h2 id="h-attention">Overdue, bounced or stuck <span class="count">{{ attention|length }}</span></h2></div>
   <p class="muted">Gentle first: a reminder before any Complaint draft.</p>
   <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th>Subject</th><th>Organization</th><th>State</th><th>Next step</th></tr></thead>
+    <table class="table stack">
+      <thead><tr><th>Organization</th><th>Subject</th><th>State</th><th>Next step</th></tr></thead>
       <tbody>
       {% for case in attention %}
         <tr>
-          <td>{{ case.subject.name }}</td>
           <td><a href="{% url 'cases:detail' case.pk %}">{{ case.organization.name }}</a>{% include "unlist/_broker.html" with organization=case.organization %}</td>
+          <td data-label="Subject">{{ case.subject.name }}</td>
           <td><span class="pill pill-warn">{{ case.state_label }}</span>{% if case.overdue_from %} <span class="muted">since {{ case.overdue_from|date:"j M Y" }}</span>{% endif %}</td>
           <td class="muted">{% if case.state == "resting" %}The re-check was due on {{ case.recheck_on|date:"j M Y" }} but could not be drafted. Open the Case and prepare it by hand to see why.{% else %}{{ case.next_actor }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if decisions %}
+<section aria-labelledby="h-decisions">
+  <div class="section-head"><h2 id="h-decisions">For the Subject to decide <span class="count">{{ decisions|length }}</span></h2></div>
+  <p class="muted">The Organization answered or asked something. Talk it through with the Subject, then choose on the Case page.</p>
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th>Organization</th><th>Subject</th><th>What happened</th></tr></thead>
+      <tbody>
+      {% for case in decisions %}
+        <tr>
+          <td><a href="{% url 'cases:detail' case.pk %}">{{ case.organization.name }}</a>{% include "unlist/_broker.html" with organization=case.organization %}</td>
+          <td data-label="Subject">{{ case.subject.name }}</td>
+          <td>{{ case.state_text }}</td>
         </tr>
       {% endfor %}
       </tbody>

@@ -207,6 +207,12 @@ class AutomaticTests(ReplyTestCase):
         self.assertEqual(self.case.state, State.WAITING)
         self.assertEqual(self.ingest(delivery_report(again.message_id)).status, "auto_recorded")
 
+    def test_a_bounce_of_a_letter_not_marked_sent_yet_is_kept(self):
+        case = services.open_case(self.subject, make_organization("late", "Late Ltd"), on=DAY0)
+        services.approve(case.pending_draft, on=DAY0)
+        reply = self.ingest(delivery_report(case.pending_draft.message_id))
+        self.assertEqual((reply.case, reply.status, reply.suggested_outcome), (case, "to_confirm", "bounce"))
+
     def test_an_unmatched_bounce_assigned_by_the_operator_waits_for_confirmation(self):
         reply = self.ingest(delivery_report("<unknown@example.org>", "Access request [Ref U-ZZZZ]"))
         self.assertTrue(reply.is_unmatched)
@@ -496,6 +502,18 @@ class RulesTests(SimpleTestCase):
     def test_quoted_original_request_is_ignored(self):
         body = "Thanks.\n\nOn Mon, 3 Mar 2025, Alex wrote:\n> Please send me a copy of my data and verify..."
         self.assertIsNone(rules_suggestion("Re: request", body))
+
+    def test_our_own_words_sent_back_are_not_an_answer(self):
+        ours = "AW: Auskunftsersuchen nach Art. 15 DSGVO [Ref U-7KQ3]"
+        self.assertIsNone(rules_suggestion(ours, "Wir melden uns."))
+        for body, outcome in (
+            ("Auf welche Daten bezieht sich Ihre Anfrage?", "clarification_asked"),
+            ("Welchen Zeitraum meinen Sie?", "clarification_asked"),
+            ("Hiermit erteilen wir Ihnen die gewünschte Auskunft.", "listing_found"),
+            ("Ihre Auskunft finden Sie im Anhang.", "listing_found"),
+        ):
+            with self.subTest(body):
+                self.assertEqual(rules_suggestion(ours, body).outcome, outcome)
 
     def test_attached_files_suggest_a_listing(self):
         self.assertEqual(rules_suggestion("Re: request", "Hello", has_files=True).outcome, "listing_found")

@@ -175,7 +175,8 @@ RULES: list[tuple[str, list[re.Pattern]]] = [
             r"\bwhich (personal )?(data|information) (you are|you're) (requesting|looking for|interested in)",
             r"\bnarrow (down )?(your|the) request",
             r"bitte (präzisieren|konkretisieren|spezifizieren)",
-            r"welche (daten|informationen)\b.{0,40}\b(meinen|wünschen|interessieren)",
+            r"welche[nrs]? (daten|informationen|konto|zeitraum|dienst|vertrag)\b.{0,60}\b(sie|ihre|es geht|geht es)\b",
+            r"auf welche\b.{0,40}\bbezieh",
         ),
     ),
     (
@@ -234,7 +235,9 @@ RULES: list[tuple[str, list[re.Pattern]]] = [
             r"\b(attached|enclosed|attachment)\b.{0,60}\b(data|information)\b",
             r"\bthe following (personal )?(data|information)\b",
             r"\byour (personal )?data\b",
-            r"\bauskunft",
+            r"\b(datenauskunft|(ihre|die|unsere) auskunft)\b",
+            r"\bauskunft\b.{0,60}\b(anbei|anhang|beigefügt|erteilen wir)",
+            r"\b(erteilen wir|anbei|anhang|beigefügt)\b.{0,80}\bauskunft\b",
             r"(kopie|übersicht|auszug|export) (ihrer|der) (personenbezogenen )?daten",
             r"(anbei|anhang|beigefügt)\b.{0,60}\bdaten",
             r"folgende (daten|informationen)",
@@ -307,6 +310,7 @@ def cited_exception(text: str, max_length: int = 300) -> str:
 
 def rules_suggestion(subject_line: str, body: str, *, has_files: bool = False) -> Suggestion | None:
     """The keyword rules (English and German). Pure: no database."""
+    subject_line = "" if REFERENCE_RE.search(subject_line or "") else subject_line  # ours, sent back to us
     text = f"{subject_line or ''}\n{strip_quoted(body or '')}"[:RULES_TEXT_MAX]
     rules = RULES
     if SUPPRESSION_RE.search(text) and any(pattern.search(text) for pattern in dict(RULES)["removed"]):
@@ -321,7 +325,7 @@ def rules_suggestion(subject_line: str, body: str, *, has_files: bool = False) -
             continue
         if outcome == "listing_found" and _ACKNOWLEDGEMENT.search(text) and not has_files:
             return None  # "we received your request" is not an answer yet
-        note = f'Keyword rule: "{" ".join(match.group(0).split())[:60]}"'
+        note = f'it says "{" ".join(match.group(0).split())[:60]}"'
         if outcome == "refused":
             return Suggestion(outcome, "rules", note, exception=cited_exception(text))
         if outcome == "removed":
@@ -695,6 +699,10 @@ class Matcher:
         self.drafts = {
             normalise_message_id(mid): case_id for case_id, mid in drafts.values_list("case_id", "message_id")
         }
+        self.sent = {
+            normalise_message_id(mid)
+            for mid in drafts.filter(status=Draft.Status.SENT).values_list("message_id", flat=True)
+        }
         self.references = {case.reference.upper(): case.pk for case in cases}
         first_sent = (
             CaseEvent.objects.filter(case__subject=subject, kind=CaseEvent.Kind.SENT)
@@ -709,8 +717,11 @@ class Matcher:
                 self.domains[domain].add(case.pk)
 
     def superseded(self, parsed: Parsed) -> bool:
-        """A bounce of a request that was sent again since: only the newer send counts."""
-        ids = [mid for mid in (parsed.report.original_ids if parsed.report else []) if mid in self.drafts]
+        """A bounce of a request that was sent again since: only the newer send counts.
+
+        One of a letter nobody marked sent yet is kept: it says that the letter did leave.
+        """
+        ids = [mid for mid in (parsed.report.original_ids if parsed.report else []) if mid in self.sent]
         cases = {self.drafts[mid] for mid in ids}
         return bool(ids) and not any(returns_latest_draft(self.cases[pk], parsed.report) for pk in cases)
 

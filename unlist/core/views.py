@@ -10,14 +10,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import LoginView
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from django.views.static import serve
 
 from unlist.cases import services as case_services
-from unlist.cases.lifecycle import State
 from unlist.cases.models import Case, Draft
 from unlist.core import household
 from unlist.core.middleware import operator_exists
@@ -100,8 +99,10 @@ def home(request):
     context = {"view": view, "first_run": household.first_run(), **household.needs_you()}
     context["reply_total"] = len(context["replies"]) + len(context["unmatched"])
     context["empty"] = not any(
-        context[key] for key in ("drafts", "replies", "unmatched", "attention", "contact_changes", "finds")
+        context[key]
+        for key in ("drafts", "replies", "unmatched", "attention", "to_send", "decisions", "contact_changes", "finds")
     )
+    context["draft_groups"] = household.by_subject(context["drafts"])
     if view == "board":
         replies_for = household.reply_case_ids()
         cases = Case.objects.select_related("subject", "organization").order_by("subject__name", "organization__name")
@@ -110,22 +111,28 @@ def home(request):
             household.case_rows(cases, replies_for, context["drafts"]),
             found,
             found_total=len(found),
-            more_urls={
-                "resting": reverse("cases:list") + f"?state={State.RESTING.value}",
-                "closed": reverse("cases:list") + f"?state={State.CLOSED.value}",
-            },
+            cases_url=reverse("cases:list"),
         )
     response = render(request, "unlist/home.html", context)
     return household.remember_view(response, view) if remember else response
 
 
-def _selected_drafts(request):
+def _ticked(request) -> list[int]:
     ids = []
     for value in request.POST.getlist("draft"):
         try:
             ids.append(int(value))
         except ValueError:
             continue
+    return ids
+
+
+def _selected_drafts(request):
+    """The ticked drafts, or all of one Subject's that wait for approval ("Review all")."""
+    subject = request.POST.get("subject", "")
+    if subject.isdecimal():
+        return [item["draft"] for item in household.drafts_awaiting(get_object_or_404(Subject, pk=int(subject)))]
+    ids = _ticked(request)
     drafts = Draft.objects.filter(pk__in=ids).select_related("case", "case__subject", "case__organization")
     return list(drafts.order_by("case__subject__name", "case__organization__name", "id"))
 
@@ -149,17 +156,41 @@ def approve_batch(request):
             for draft in drafts
         ]
         return render(request, "unlist/approve_summary.html", {"items": items})
+    by_hand = sent = 0
     for draft in drafts:
         try:
             case_services.approve(draft, seen=request.POST.get(f"seen-{draft.pk}", ""))
         except (case_services.CaseError, ConsentRequired) as error:
-            messages.error(request, f"{draft.case.reference} ({draft.case.organization.name}): not approved. {error}")
+            messages.error(request, f"{draft.case.organization.name} ({draft.case.reference}): not approved. {error}")
+            continue
+        by_hand += draft.status == Draft.Status.HANDED_OVER
+        sent += draft.status == Draft.Status.SENT
+        if draft.status == Draft.Status.APPROVED:
+            messages.error(request, f"{draft.case.organization.name}: sending was interrupted. See “still to send”.")
+    if sent:
+        messages.success(request, f"{sent} email{'s' if sent != 1 else ''} sent.")
+    if by_hand:
+        letters = "1 letter is" if by_hand == 1 else f"{by_hand} letters are"
+        text = f"{letters} approved, but not sent yet. Send from the Subject's own mail app, as listed below."
+        messages.success(request, text)
+        return redirect(reverse("home") + "?view=table#h-send")
+    return redirect("home")
+
+
+@login_required
+@require_POST
+def mark_sent_batch(request):
+    """The ticked letters were sent by hand today. Another day is entered on the Case page."""
+    drafts = Draft.objects.filter(pk__in=_ticked(request)).select_related("case", "case__organization")
+    if not drafts:
+        messages.error(request, "Tick the letters you sent first.")
+    for draft in drafts:
+        try:
+            case_services.mark_sent(draft)
+        except case_services.CaseError as error:
+            messages.error(request, f"{draft.case.reference} ({draft.case.organization.name}): not marked. {error}")
         else:
-            how = {
-                Draft.Status.SENT: "sent by Unlist",
-                Draft.Status.APPROVED: "sending was interrupted, see the Case",
-            }.get(draft.status, "handed over to the Subject")
-            messages.success(request, f"{draft.case.reference}: approved, {how} (to {draft.recipient}).")
+            messages.success(request, f"{draft.case.organization.name}: marked as sent today. The deadline runs now.")
     return redirect("home")
 
 

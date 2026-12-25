@@ -11,7 +11,7 @@ from unlist.subjects.models import Mailbox, Subject
 
 
 class Evidence(models.TextChoices):
-    ORDER_MARKUP = scanner.ORDER_MARKUP, "Order or booking markup"
+    ORDER_MARKUP = scanner.ORDER_MARKUP, "Order or booking confirmation"
     TRANSACTION = scanner.TRANSACTION, "Order, receipt, invoice or shipping"
     ACCOUNT = scanner.ACCOUNT, "Account notice"
     BULK = scanner.BULK, "Newsletter or other bulk mail"
@@ -177,4 +177,4 @@ class MailboxConnection(models.Model):
 
     def record_error(self, message):
         self.last_error = message[:2000]
-        self.save(update_fields=["last_error"])
+        type(self).objects.filter(pk=self.pk).update(last_error=self.last_error)  # it may be gone by now

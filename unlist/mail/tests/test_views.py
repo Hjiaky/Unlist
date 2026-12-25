@@ -62,7 +62,8 @@ class ViewTests(DataDirMixin, TestCase):
         order = [page.index(name) for name in ["Big Shop GmbH", "PayCo Ltd", "Streamly Inc.", "Brand SE"]]
         self.assertEqual(order, sorted(order))
         self.assertIn("Imported 10 messages", page)
-        self.assertIn("Pursue all 4 with account evidence", page)
+        self.assertIn("Pursue all 3 with account evidence", page)
+        self.assertIn("1 more needs a privacy address first", page)
         self.assertIn("2 senders to assign", page)
 
     def test_mail_is_not_imported_without_consent(self):
@@ -107,7 +108,8 @@ class ViewTests(DataDirMixin, TestCase):
             response = self.client.post(self.url("import/"), {"file": fixture_upload()}, follow=True)
         thread.return_value.start.assert_called_once()
         self.assertContains(response, "The import has started")
-        self.assertContains(response, "still running")
+        self.assertContains(response, "This page updates itself")
+        self.assertContains(response, 'http-equiv="refresh"')
         path = thread.call_args.kwargs["args"][1]
         self.assertTrue(path.is_file())  # kept for the thread, inside the data directory
         self.assertTrue(path.is_relative_to(self.data_dir))
@@ -138,8 +140,8 @@ class ViewTests(DataDirMixin, TestCase):
         open_case = mock.Mock()
         with fake_cases_module(open_case):
             response = self.client.post(self.url("discoveries/pursue-all/"), follow=True)
-        self.assertEqual(open_case.call_count, 4)
-        self.assertContains(response, "4 Cases opened")
+        self.assertEqual(open_case.call_count, 3)
+        self.assertContains(response, "3 Cases opened")
 
     def test_ignore_and_unignore(self):
         self.upload()
@@ -148,9 +150,31 @@ class ViewTests(DataDirMixin, TestCase):
         discovery.refresh_from_db()
         self.assertEqual(discovery.status, "ignored")
         self.assertContains(self.client.get(self.url("discoveries/")), "Un-ignore")
-        self.client.post(self.url(f"discoveries/{discovery.pk}/unignore/"))
+        self.client.post(self.url("discoveries/decide/"), {"discovery": discovery.pk, "decision": "unignore"})
         discovery.refresh_from_db()
         self.assertEqual(discovery.status, "new")
+
+    def test_decide_about_several_at_once(self):
+        self.upload()
+        brand, payco = (Discovery.objects.get(organization__slug=slug) for slug in ("brand", "payco"))
+        url = self.url("discoveries/decide/")
+        both = {"discovery": [brand.pk, payco.pk], "evidence": "bulk"}
+        response = self.client.post(url, {**both, "decision": "ignore"})
+        self.assertRedirects(response, self.url("discoveries/") + "?evidence=bulk")  # the filter stays
+        self.assertEqual(self.subject.discoveries.filter(status="ignored").count(), 2)
+        open_case = mock.Mock(side_effect=[mock.Mock(), ValueError("no confirmed contact")])
+        with fake_cases_module(open_case):
+            response = self.client.post(url, {**both, "decision": "pursue"}, follow=True)
+        self.assertContains(response, "1 Case opened. Its draft waits")
+        self.assertContains(response, "no confirmed contact")
+        # One that has a Case is not ignored or put back by a stale page.
+        pursued = Discovery.objects.get(status="pursued")
+        for decision in ("ignore", "unignore"):
+            self.client.post(url, {"discovery": pursued.pk, "decision": decision})
+            pursued.refresh_from_db()
+            self.assertEqual(pursued.status, "pursued")
+        self.assertContains(self.client.post(url, {"decision": "ignore"}, follow=True), "Tick the Organizations first")
+        self.assertEqual(self.client.post(url, {**both, "decision": "x"}).status_code, 404)
 
     def test_other_subjects_discoveries_are_out_of_reach(self):
         self.upload()

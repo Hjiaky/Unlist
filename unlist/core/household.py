@@ -7,7 +7,9 @@ Read-only: nothing here changes a Case. Changes go through ``unlist.cases.servic
 "Needs you" counts what waits for the Operator (spec section 13): drafts awaiting approval,
 replies to confirm (also those Unlist could not match to a Case), and Cases that are overdue or
 whose request bounced (decided by agent: a bounce needs the Operator just as much as an overdue
-answer).
+answer). The page also lists what waits for a Subject, letters to send by hand and decisions to
+make. They count too: in a household the Operator often is the Subject, and what is approved but
+never sent would otherwise look done.
 """
 
 from collections import Counter
@@ -24,6 +26,8 @@ from unlist.subjects.models import Mailbox, Subject
 ATTENTION_STATES = (State.OVERDUE, State.UNDELIVERABLE)
 YOU_STATES = (State.AWAITING_APPROVAL, *ATTENTION_STATES)
 SUBJECT_STATES = (State.HANDED_OVER, State.PAUSED, State.LISTING_FOUND, State.REFUSED, State.COMPLAINT_DRAFT)
+# Of these, the ones where somebody has to decide (a handed-over draft only has to be sent).
+DECISION_STATES = tuple(state for state in SUBJECT_STATES if state is not State.HANDED_OVER)
 WAITING_STATES = (State.WAITING, State.COMPLAINT_LODGED)
 
 # Board columns, in order: (key, heading, what it means).
@@ -32,10 +36,9 @@ COLUMNS = [
     ("you", "Needs you", "Approve, confirm, remind."),
     ("subject", "With the Subject", "To send by hand, or to decide."),
     ("waiting", "Waiting", "On the Organization."),
-    ("resting", "Resting", "Until the re-check."),
-    ("closed", "Closed", ""),
+    ("done", "Done", "Closed, or resting until a re-check."),
 ]
-BOARD_LIMIT = 30  # cards per column; the rest are one link away
+BOARD_LIMIT = 12  # cards per column; the rest are one link away
 
 VIEW_COOKIE = "unlist_view"
 VIEWS = ("table", "board")
@@ -44,6 +47,11 @@ VIEWS = ("table", "board")
 def _needs_attention() -> Q:
     """Cases only the Operator can move on, and re-checks that are due but could not be drafted."""
     return Q(state__in=ATTENTION_STATES) | Q(state=State.RESTING, recheck_on__lt=timezone.localdate())
+
+
+def _unread():
+    """Ids of the Cases with a reply to confirm: reading it comes before anything else there."""
+    return Reply.objects.filter(status=Reply.Status.TO_CONFIRM, case__isnull=False).values("case_id")
 
 
 # --- Sidebar -------------------------------------------------------------------------------
@@ -63,14 +71,15 @@ class Sidebar:
 
 
 def needs_you_counts() -> Counter:
-    """Subject id -> what waits for the Operator. Four small aggregate queries."""
+    """Subject id -> what waits for the Operator or that Subject. A Case with an unread reply counts once."""
     counts = Counter()
     drafts = Draft.objects.filter(status=Draft.Status.AWAITING_APPROVAL).values("case__subject_id")
     for row in drafts.annotate(n=Count("id")):
         counts[row["case__subject_id"]] += row["n"]
     for row in Reply.objects.filter(status=Reply.Status.TO_CONFIRM).values("subject_id").annotate(n=Count("id")):
         counts[row["subject_id"]] += row["n"]
-    for row in Case.objects.filter(_needs_attention()).values("subject_id").annotate(n=Count("id")):
+    waiting = Case.objects.filter(_needs_attention() | Q(state__in=SUBJECT_STATES)).exclude(pk__in=_unread())
+    for row in waiting.values("subject_id").annotate(n=Count("id")):
         counts[row["subject_id"]] += row["n"]
     return counts
 
@@ -87,14 +96,14 @@ def sidebar() -> Sidebar:
 def delivery(draft) -> dict:
     """How an approved draft leaves: Unlist sends it, or the Subject sends it (and where to)."""
     subject = draft.case.subject.name
-    hand = {"mode": "hand", "label": "Handed over"}
+    hand = {"mode": "hand", "label": "Sent by hand"}
     if sending.will_send(draft):
-        return {"mode": "send", "label": "Unlist sends it", "text": f"from {draft.sender}"}
+        return {"mode": "send", "label": "Unlist sends it", "short": "Unlist sends it", "text": f"from {draft.sender}"}
     if draft.channel == Draft.Channel.WEBFORM:
-        return {**hand, "text": f"{subject} submits it at the web form"}
+        return {**hand, "short": "web form", "text": "paste it into the web form"}
     if draft.channel == Draft.Channel.LETTER:
-        return {**hand, "text": f"{subject} posts it as a letter"}
-    return {**hand, "text": f"{subject} sends it from {draft.sender} with their own mail app"}
+        return {**hand, "short": "by post", "text": f"signed by {subject}, by post"}
+    return {**hand, "short": "email, by hand", "text": f"from {draft.sender}, {subject}'s own mail app"}
 
 
 def drafts_awaiting(subject=None):
@@ -103,7 +112,37 @@ def drafts_awaiting(subject=None):
     )
     if subject is not None:
         drafts = drafts.filter(case__subject=subject)
-    return [{"draft": draft, **delivery(draft)} for draft in drafts.order_by("case__subject__name", "created_at", "id")]
+    drafts = drafts.order_by("case__subject__name", "case__subject_id", "created_at", "id")
+    return [{"draft": draft, **delivery(draft)} for draft in drafts]
+
+
+def by_subject(items) -> list[dict]:
+    """Draft items (sorted by Subject) as one group per Subject, for "Review all of Jana's"."""
+    groups: list[dict] = []
+    for item in items:
+        subject = item["draft"].case.subject
+        if not groups or groups[-1]["subject"].pk != subject.pk:
+            groups.append({"subject": subject, "drafts": []})
+        groups[-1]["drafts"].append(item)
+    return groups
+
+
+def to_send(subject=None) -> list[dict]:
+    """Approved drafts that still have to leave: the Subject sends them, or Unlist was interrupted sending."""
+    drafts = Draft.objects.filter(status__in=(Draft.Status.HANDED_OVER, Draft.Status.APPROVED)).select_related(
+        "case", "case__subject", "case__organization"
+    )
+    if subject is not None:
+        drafts = drafts.filter(case__subject=subject)
+    return [
+        {
+            "draft": draft,
+            "interrupted": draft.status == Draft.Status.APPROVED,
+            "mailto": sending.mailto_link(draft) if draft.channel == Draft.Channel.EMAIL else "",
+            **delivery(draft),
+        }
+        for draft in drafts.order_by("case__subject__name", "case__subject_id", "approved_at", "id")
+    ]
 
 
 # --- Needs you -----------------------------------------------------------------------------
@@ -117,11 +156,14 @@ def needs_you(subject=None) -> dict:
     replies = Reply.objects.filter(status=Reply.Status.TO_CONFIRM).select_related(
         "subject", "case", "case__organization"
     )
-    attention = Case.objects.filter(_needs_attention()).select_related("subject", "organization")
+    cases = Case.objects.exclude(pk__in=_unread()).select_related("subject", "organization")
+    attention = cases.filter(_needs_attention())
+    decisions = cases.filter(state__in=DECISION_STATES)
     subjects = Subject.objects.all()
     if subject is not None:
         replies = replies.filter(subject=subject)
         attention = attention.filter(subject=subject)
+        decisions = decisions.filter(subject=subject)
         subjects = subjects.filter(pk=subject.pk)
 
     finds = []
@@ -141,6 +183,8 @@ def needs_you(subject=None) -> dict:
         "replies": [reply for reply in replies if reply.case_id],
         "unmatched": [reply for reply in replies if not reply.case_id],
         "attention": list(attention.order_by("overdue_from", "id")),
+        "to_send": to_send(subject),
+        "decisions": list(decisions.order_by("subject__name", "organization__name", "id")),
         "contact_changes": list(PendingContactChange.objects.select_related("organization")),
         "finds": finds,
     }
@@ -174,7 +218,7 @@ def column_for(case, reply_case_ids) -> str:
         return "subject"
     if state in WAITING_STATES:
         return "waiting"
-    return state.value  # resting, closed
+    return "done"
 
 
 def reply_case_ids(subject=None) -> set[int]:
@@ -214,9 +258,8 @@ def case_rows(cases, replies_for, draft_items=()) -> list[dict]:
     return rows
 
 
-def board(rows, found=(), *, found_total=0, found_url="", more_urls=None) -> list[dict]:
-    """The six columns. ``found`` are new Discoveries, shown in "Found" next to Cases in that state."""
-    more_urls = more_urls or {}
+def board(rows, found=(), *, found_total=0, found_url="", cases_url="") -> list[dict]:
+    """The five columns. ``found`` are new Discoveries, shown in "Found" next to Cases in that state."""
     columns = []
     for key, heading, text in COLUMNS:
         items = [row for row in rows if row["column"] == key]
@@ -227,7 +270,7 @@ def board(rows, found=(), *, found_total=0, found_url="", more_urls=None) -> lis
             shown = len(column["rows"]) + len(column["found"])
             column["more_url"] = found_url if total > shown else ""
         else:
-            column["more_url"] = more_urls.get(key, "") if len(items) > BOARD_LIMIT else ""
+            column["more_url"] = cases_url
         column["more"] = total - len(column["rows"]) - len(column.get("found", []))
         columns.append(column)
     return columns

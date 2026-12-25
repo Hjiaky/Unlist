@@ -114,14 +114,15 @@ def url_names(resolver=None, namespace=""):
 
 # Views that only take a POST: a GET is refused (405) or sent back to the page it belongs to.
 POST_ONLY = {
-    "approve", "logout", "subjects:consent_withdraw", "subjects:detail_remove", "organizations:add_override",
+    "approve", "mark_sent", "logout", "cases:contact", "cases:take_back", "subjects:consent_withdraw",
+    "subjects:detail_remove", "organizations:add_override",
     "organizations:delete_override", "organizations:add_list", "organizations:update_lists",
     "organizations:remove_list", "organizations:move_list", "organizations:toggle_list",
     "organizations:decide_change", "cases:action", "cases:recheck", "cases:reply_upload", "cases:portal",
     "cases:reply_confirm", "cases:reply_dismiss", "cases:reply_assign", "cases:draft_approve",
     "cases:draft_discard", "cases:draft_sent", "cases:early_recheck", "cases:complaint_authority",
-    "cases:complaint_uk", "cases:complaint_lodged", "mail:pursue_all", "mail:pursue", "mail:ignore",
-    "mail:unignore", "mail:ignore_sender", "mail:unignore_sender", "mail:test_connection", "mail:scan_now",
+    "cases:complaint_uk", "cases:complaint_lodged", "mail:decide", "mail:pursue_all", "mail:pursue",
+    "mail:ignore", "mail:ignore_sender", "mail:unignore_sender", "mail:test_connection", "mail:scan_now",
     "mail:scheduled_rescans", "mail:disconnect", "breaches:update", "breaches:assign_remove",
     "llm:accept_notice", "llm:sort", "llm:apply_evidence", "llm:adapt_draft", "llm:accept_draft",
     "llm:confirm_contact", "backup:download",
@@ -252,19 +253,20 @@ class SidebarTests(HouseholdMixin, TestCase):
 
     def test_counts(self):
         counts = household.needs_you_counts()
-        # Alex: the awaiting draft, the matched reply. Sam: the overdue Case, the unmatched reply.
-        self.assertEqual(counts[self.subject.pk], 2)
-        self.assertEqual(counts[self.other.pk], 2)
+        # Alex: the awaiting draft, the matched reply (its paused Case counts once), the Complaint draft.
+        # Sam: the overdue Case, the unmatched reply, the approved letter that still has to be sent.
+        self.assertEqual(counts[self.subject.pk], 3)
+        self.assertEqual(counts[self.other.pk], 3)
         sidebar = household.sidebar()
-        self.assertEqual(sidebar.needs_you, 4)
+        self.assertEqual(sidebar.needs_you, 6)
         self.assertEqual([s.name for s in sidebar.subjects], ["Alex Example", "Sam Example"])
 
     def test_sidebar_in_the_page(self):
         html = self.client.get(reverse("settings")).content.decode()
         nav = html.split('<aside class="sidebar">', 1)[1].split("</aside>", 1)[0]
-        self.assertRegex(nav, r"Needs you\s*<span class=\"count\">4<")
-        self.assertRegex(nav, r"Alex Example\s*<span class=\"count\">2<")
-        self.assertRegex(nav, r"Sam Example\s*<span class=\"count\">2<")
+        self.assertRegex(nav, r"Needs you\s*<span class=\"count\">6<")
+        self.assertRegex(nav, r"Alex Example\s*<span class=\"count\">3<")
+        self.assertRegex(nav, r"Sam Example\s*<span class=\"count\">3<")
         self.assertIn('href="/settings/" aria-current="page"', nav)
 
     def test_counts_cost_a_few_queries(self):
@@ -288,7 +290,7 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         draft = self.awaiting.pending_draft
         self.assertContains(response, "Drafts to approve")
         self.assertContains(response, draft.recipient)
-        self.assertContains(response, "Alex Example sends it from alex@example.org")  # import-only: handed over
+        self.assertContains(response, "email, by hand")  # import-only
         self.assertContains(response, "Replies to confirm")
         self.assertContains(response, "Who is this?")  # the unmatched reply
         self.assertContains(response, "Overdue, bounced or stuck")
@@ -325,7 +327,8 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         for draft in drafts:
             draft.refresh_from_db()
             self.assertEqual(draft.status, Draft.Status.HANDED_OVER)
-        self.assertContains(response, "approved, handed over to the Subject")
+        self.assertContains(response, "2 letters are approved, but not sent yet")
+        self.assertRedirects(response, "/?view=table#h-send")
 
     def test_batch_reports_each_draft_that_cannot_be_approved(self):
         good = self.awaiting.pending_draft
@@ -333,7 +336,37 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         response = self.client.post("/approve/", self.confirmed([good, bad]), follow=True)
         good.refresh_from_db()
         self.assertEqual(good.status, Draft.Status.HANDED_OVER)
-        self.assertContains(response, f"{bad.case.reference} ({bad.case.organization.name}): not approved.")
+        self.assertContains(response, f"{bad.case.organization.name} ({bad.case.reference}): not approved.")
+
+    def test_review_all_drafts_of_one_subject(self):
+        services.open_case(self.other, self.broker, on=DAY0)
+        page = self.client.get("/?view=table")
+        self.assertContains(page, f'name="subject" value="{self.other.pk}"')
+        summary = self.client.post("/approve/", {"subject": self.other.pk})
+        self.assertContains(summary, self.other.name)
+        self.assertNotContains(summary, f'value="{self.awaiting.pending_draft.pk}"')
+        self.assertIsNone(Case.objects.get(subject=self.other, organization=self.broker).pending_draft.approved_at)
+        self.assertEqual(self.client.post("/approve/", {"subject": "99999"}).status_code, 404)
+
+    def test_what_waits_for_a_subject_is_listed_too(self):
+        """A letter to send by hand or a decision to make must not be forgotten."""
+        page = self.client.get("/?view=table")
+        self.assertContains(page, "Approved, still to send")
+        self.assertContains(page, "mailto:")
+        self.assertContains(page, "For the Subject to decide")
+        self.assertContains(page, "Refuser SA")
+
+    def test_mark_several_letters_as_sent_today(self):
+        response = self.client.post("/sent/", {"draft": [self.handed_draft.pk]}, follow=True)
+        self.assertContains(response, "marked as sent today")
+        self.handed_draft.refresh_from_db()
+        self.assertEqual((self.handed_draft.status, self.handed_draft.sent_on), ("sent", timezone.localdate()))
+        waiting = self.awaiting.pending_draft  # never approved, so it cannot have been sent
+        response = self.client.post("/sent/", {"draft": [waiting.pk]}, follow=True)
+        self.assertContains(response, "not marked")
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.status, Draft.Status.AWAITING_APPROVAL)
+        self.assertContains(self.client.post("/sent/", {}, follow=True), "Tick the letters you sent first")
 
     def test_batch_without_drafts(self):
         response = self.client.post("/approve/", {}, follow=True)
@@ -368,7 +401,7 @@ class BoardTests(HouseholdMixin, TestCase):
 
     def test_columns_by_state(self):
         html = self.client.get("/?view=board").content.decode()
-        for heading in ("Found", "Needs you", "With the Subject", "Waiting", "Resting", "Closed"):
+        for heading in ("Found", "Needs you", "With the Subject", "Waiting", "Done"):
             self.assertIn(f">{heading} <span", html)
 
         def column(key):

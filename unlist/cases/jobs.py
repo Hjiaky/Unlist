@@ -30,7 +30,11 @@ def mark_overdue_cases(now):
         if not services.mark_overdue_if_due(case, today=today):
             continue
         marked += 1
-        if services.reminders_sent(case) == 0 and case.subject.has_active_consent():
+        if (
+            services.reminders_sent(case) == 0
+            and case.subject.has_active_consent()
+            and not services.has_unread_reply(case)
+        ):
             try:
                 services.send_reminder(case, on=today)
                 suggested += 1

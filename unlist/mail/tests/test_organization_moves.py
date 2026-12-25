@@ -18,6 +18,7 @@ from unlist.organizations import services as organization_services
 from unlist.organizations.models import LocalOverride, Organization, PendingContactChange
 from unlist.organizations.tests.helpers import document, subscribed_list
 from unlist.subjects.consent import withdraw_consent
+from unlist.subjects.deletion import delete_subject
 from unlist.subjects.models import Mailbox
 
 OLDCO = {"slug": "oldco", "name": "OldCo", "email": "privacy@oldco.example", "domains": ["oldco.example"]}
@@ -56,6 +57,36 @@ class OrganizationMoveTests(TestCase):
     def found(self):
         rows = Discovery.objects.filter(subject=self.subject)
         return {d.organization.slug: (d.email_count, d.status) for d in rows.select_related("organization")}
+
+    def test_a_new_slug_does_not_change_a_contact_unseen(self):
+        """Two lists have the same company; swapping them must not send its letters elsewhere."""
+        case = case_services.open_case(self.subject, Organization.objects.get(slug="oldco"), on=DAY0)
+        other = subscribed_list("https://lists.example/other.json", position=0)
+        record = {**OLDCO, "slug": "oldco-gmbh", "email": "else@evil.example"}
+        self.load([record], organization_list=other)
+        case.refresh_from_db()
+        self.assertEqual((case.organization.slug, case.organization.email), ("oldco-gmbh", OLDCO["email"]))
+        change = PendingContactChange.objects.get()
+        self.assertEqual((change.old["email"], change.new["email"]), (OLDCO["email"], "else@evil.example"))
+        loading.recompute()  # still held
+        case.organization.refresh_from_db()
+        self.assertEqual(case.organization.email, OLDCO["email"])
+        organization_services.accept_contact_change(PendingContactChange.objects.get())
+        case.organization.refresh_from_db()
+        self.assertEqual(case.organization.email, "else@evil.example")
+
+    def test_deleting_a_subject_forgets_the_organizations_only_their_mail_named(self):
+        for domain in ("clinic.example", "shop.example", "both.example"):
+            stub = organization_services.create_stub(domain)
+            self.discovery(stub.slug)
+            if domain == "shop.example":
+                organization_services.set_override(stub.slug, "email", "privacy@shop.example")
+            if domain == "both.example":
+                self.discovery(stub.slug, subject=make_subject("Sam", "sam@example.org"))
+        self.assertEqual(delete_subject(self.subject), [])
+        left = Organization.objects.filter(quality="local").values_list("name", flat=True)
+        self.assertEqual(sorted(left), ["both.example", "shop.example"])
+        self.assertFalse(LocalOverride.objects.filter(organization_slug__contains="clinic").exists())
 
     # Redirects
 

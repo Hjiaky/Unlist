@@ -10,20 +10,20 @@ platform domain (an email service or a newsletter platform) that cannot tell whi
 Assign a sender to an Organization, or ignore it.</p>
 
 <div class="table-wrap">
-<table class="table">
-  <thead><tr><th>Sender</th><th>Evidence</th><th>Emails</th><th>Last seen</th><th>Actions</th></tr></thead>
+<table class="table stack">
+  <thead><tr><th>Sender</th><th>Evidence</th><th class="num">Emails</th><th>Last seen</th><th>Actions</th></tr></thead>
   <tbody>
   {% for sender in open %}
     <tr>
       <td>{% if sender.display_name %}{{ sender.display_name }} {% endif %}<code>{{ sender.domain }}</code>
         {% if sender.ambiguous %}<span class="tag tag-quiet">shared domain</span>{% endif %}
         {% if sender.strongest_subject %}<div class="muted anywhere">“{{ sender.strongest_subject }}”</div>{% endif %}</td>
-      <td>{{ sender.get_evidence_display }}</td>
-      <td>{{ sender.email_count }}</td>
-      <td>{{ sender.last_seen|date:"j M Y" }}</td>
+      <td data-label="Evidence">{{ sender.get_evidence_display }}</td>
+      <td class="num" data-label="Emails">{{ sender.email_count }}</td>
+      <td class="nowrap" data-label="Last seen">{{ sender.last_seen|date:"j M Y" }}</td>
       <td><div class="actions tight">
-        <a href="{% url 'mail:assign' subject.pk sender.pk %}">Assign to Organization</a>
-        <form method="post" action="{% url 'mail:ignore_sender' subject.pk sender.pk %}">{% csrf_token %}<button type="submit">Ignore</button></form>
+        <a href="{% url 'mail:assign' subject.pk sender.pk %}">Assign<span class="visually-hidden"> {{ sender.domain }}</span> to an Organization</a>
+        <form method="post" action="{% url 'mail:ignore_sender' subject.pk sender.pk %}">{% csrf_token %}<button type="submit" class="small">Ignore<span class="visually-hidden"> {{ sender.domain }}</span></button></form>
         {% llm_sort_button "sender" sender %}
       </div></td>
     </tr>
@@ -34,6 +34,7 @@ Assign a sender to an Organization, or ignore it.</p>
 </table>
 </div>
 
+<form id="llm-sort" method="post">{% csrf_token %}</form>
 {% if ignored %}
 <h2>Ignored</h2>
 <div class="table-wrap">

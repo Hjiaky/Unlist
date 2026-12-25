@@ -319,10 +319,9 @@ class PursueTests(DataDirMixin, TestCase):
             pursued, errors = services.pursue_all_with_account_evidence(self.subject)
         self.assertEqual(errors, [])
         slugs = sorted(call.args[1].slug for call in open_case.call_args_list)
-        stub = Organization.objects.get(quality="local").slug
-        self.assertEqual(slugs, sorted(["bigshop", "payco", "streamly", stub]))  # not the newsletter
+        self.assertEqual(slugs, ["bigshop", "payco", "streamly"])  # not the newsletter, nor the stub without a contact
         self.assertTrue(all(call.args[0] == self.subject for call in open_case.call_args_list))
-        self.assertEqual(Discovery.objects.filter(status="pursued").count(), 4)
+        self.assertEqual(Discovery.objects.filter(status="pursued").count(), 3)
         self.assertEqual(Discovery.objects.get(organization__slug="brand").status, "new")
 
     def test_refusals_are_reported_and_change_nothing(self):

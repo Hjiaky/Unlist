@@ -20,7 +20,7 @@ TABS = {
     "all": ("All", None),
     "needs": ("Needs you", {"you"}),
     "open": ("Open", {"found", "you", "subject", "waiting"}),
-    "done": ("Done", {"resting", "closed"}),
+    "done": ("Done", {"done"}),
 }
 
 
@@ -78,7 +78,7 @@ def subject_detail(request, pk):
         ("Brokers", sum(o.broker for o in organizations), discoveries_url + _query(broker="yes")),
         ("Need you", sum(row["column"] == "you" for row in rows), here + _query(tab="needs")),
         ("Waiting", sum(row["column"] == "waiting" for row in rows), cases_url + _query(subject=pk, state="waiting")),
-        ("Done", sum(row["column"] in ("resting", "closed") for row in rows), here + _query(tab="done")),
+        ("Done", sum(row["column"] == "done" for row in rows), here + _query(tab="done")),
     ]
     context = {
         "subject": subject,
@@ -103,10 +103,7 @@ def subject_detail(request, pk):
             found,
             found_total=len(found),
             found_url=discoveries_url,
-            more_urls={
-                "resting": cases_url + _query(subject=pk, state="resting"),
-                "closed": cases_url + _query(subject=pk, state="closed"),
-            },
+            cases_url=cases_url + _query(subject=pk),
         )
     response = render(request, "subjects/detail.html", context)
     return household.remember_view(response, view) if remember else response
@@ -166,6 +163,7 @@ def mailbox_add(request, pk):
 def subject_delete(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
     archives = backup_service.archives_since(subject.created_at)  # these hold a copy of the Subject
+    unreadable = not backup_service.backups_readable()
     if request.method == "POST":
         problems = delete_subject(subject)
         backup_service.clean_up_stale()
@@ -181,4 +179,8 @@ def subject_delete(request, pk):
         for problem in problems:
             messages.error(request, problem)
         return redirect("subjects:list")
-    return render(request, "subjects/delete.html", {"subject": subject, "archives": archives})
+    return render(
+        request,
+        "subjects/delete.html",
+        {"subject": subject, "archives": archives, "unreadable": unreadable},
+    )

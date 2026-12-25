@@ -108,7 +108,7 @@ class State(StrEnum):
 STATE_LABELS = {
     State.FOUND: "Found",
     State.AWAITING_APPROVAL: "Draft awaiting approval",
-    State.HANDED_OVER: "Handed over",
+    State.HANDED_OVER: "Approved, not sent yet",
     State.WAITING: "Waiting",
     State.PAUSED: "Paused",
     State.OVERDUE: "Overdue",
@@ -122,11 +122,11 @@ STATE_LABELS = {
 }
 
 STATE_TEXT = {
-    State.FOUND: "Found. Nothing sent yet.",
+    State.FOUND: "No request is running.",
     State.AWAITING_APPROVAL: "A draft is ready and waits for approval.",
-    State.HANDED_OVER: "Approved and handed over. Waiting for the Subject to send it and mark it sent.",
+    State.HANDED_OVER: "Nothing has left yet. Send it by hand, then mark it sent.",
     State.WAITING: "Sent. Waiting for the Organization's answer.",
-    State.PAUSED: "The Organization asked for ID or more details. The clock is paused.",
+    State.PAUSED: "The Organization asked something back. The clock is paused until it is answered.",
     State.OVERDUE: "No answer by the deadline.",
     State.UNDELIVERABLE: "The email bounced. The contact needs fixing.",
     State.LISTING_FOUND: "A Listing was found. The Subject decides: remove or keep.",
@@ -554,7 +554,7 @@ def transition(
                 return no(not_open)
             drop_pending_follow_up()
             changes["state"] = State.REFUSED
-            say("The Organization refused, or did only part, and named a reason. Unlist records the exception cited.")
+            say("The Organization refused, or did only part.")
 
         case Action.ID_OR_DETAILS_ASKED:
             if effective not in ASK_OK:

@@ -67,6 +67,7 @@ MIDDLEWARE = [
     "unlist.core.middleware.FirstRunMiddleware",
 ]
 
+TEST_RUNNER = "unlist.core.testing.Runner"
 ROOT_URLCONF = "unlist.urls"
 WSGI_APPLICATION = "unlist.wsgi.application"
 

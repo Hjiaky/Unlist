@@ -1,4 +1,5 @@
 {% extends "unlist/base_narrow.html" %}
+{% load static %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# Copyright (C) 2026 The Unlist contributors #}
 {% block title %}About Unlist{% endblock %}
@@ -19,6 +20,17 @@
   <li><a href="{{ source_url }}">Corresponding Source</a> of this running version</li>
   <li><a href="{% url 'legal:notices' %}">Third-party notices</a></li>
 </ul>
+
+<h2>JavaScript</h2>
+<p>Unlist has one small script. It only makes the “Copy” buttons work; everything else works without it.</p>
+<table class="table" id="jslicense-labels1">
+  <thead><tr><th>Script</th><th>Licence</th><th>Source</th></tr></thead>
+  <tbody><tr>
+    <td><a href="{% static 'unlist/copy.js' %}">copy.js</a></td>
+    <td><a href="http://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a></td>
+    <td><a href="{% static 'unlist/copy.js' %}">copy.js</a></td>
+  </tr></tbody>
+</table>
 
 <p class="muted">Whoever runs a modified Unlist must offer the source of their version to everyone who uses it over the network (AGPL section 13). The Operator sets the environment variable <code>UNLIST_SOURCE_URL</code> to the address of that source; the link above and the one in the footer then point there. Without it they point to the release tag of this version.</p>
 {% endblock %}

@@ -5,11 +5,11 @@
 {% include "cases/_crumbs.html" %}
 <h1>Record the answer of {{ case.organization.name }}</h1>
 <p class="muted">Case <a href="{% url 'cases:detail' case.pk %}"><code>{{ case.reference }}</code></a>, {{ case.subject.name }}. {{ case.state_text }}</p>
-<form method="post" enctype="multipart/form-data" class="card">
+<form method="post" enctype="multipart/form-data" class="card outcome-form">
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for field in form %}
-  <div class="field">
+  <div class="field f-{{ field.name }}">
     {% if field.field.widget.input_type == "checkbox" %}
     <label class="check">{{ field }} {{ field.label }}</label>
     {% else %}
