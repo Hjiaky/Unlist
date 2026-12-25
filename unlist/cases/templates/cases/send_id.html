@@ -1,24 +1,26 @@
 {% extends "unlist/base.html" %}
+{% load i18n %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}The Subject sends ID · {{ case.reference }} · Unlist{% endblock %}
+{% block title %}{% blocktranslate trimmed with reference=case.reference %}The Subject sends ID · {{ reference }} · Unlist{% endblocktranslate %}{% endblock %}
 {% block content %}
 {% include "cases/_crumbs.html" %}
-<h1>{{ case.subject.name }} sends a copy of their ID to {{ case.organization.name }}</h1>
-<p class="muted">Case <a href="{% url 'cases:detail' case.pk %}"><code>{{ case.reference }}</code></a>.</p>
+<h1>{% blocktranslate trimmed with name=case.subject.name organization=case.organization.name %}{{ name }} sends a copy of their ID to {{ organization }}{% endblocktranslate %}</h1>
+{% url 'cases:detail' case.pk as case_url %}
+<p class="muted">{% blocktranslate trimmed with reference=case.reference %}Case <a href="{{ case_url }}"><code>{{ reference }}</code></a>.{% endblocktranslate %}</p>
 <section class="card">
-  <h2>How this works</h2>
+  <h2>{% translate "How this works" %}</h2>
   <ol>
-    <li>Unlist drafts a reply that says the ID copy is attached. You approve it like any other email.</li>
-    <li>The Subject sends that reply from their own mail app and attaches the copy from their own device. Unlist always hands this one over, even with a live mailbox, and never receives, uploads or stores the document.</li>
-    <li>The Subject marks it sent. Unlist records only "ID sent" and the date, and the clock runs again.</li>
+    <li>{% blocktranslate trimmed %}Unlist drafts a reply that says the ID copy is attached. You approve it like any other email.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}The Subject sends that reply from their own mail app and attaches the copy from their own device. Unlist always hands this one over, even with a live mailbox, and never receives, uploads or stores the document.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}The Subject marks it sent. Unlist records only "ID sent" and the date, and the clock runs again.{% endblocktranslate %}</li>
   </ol>
-  <h2>Before attaching: black out what is not needed</h2>
-  <p>The European Data Protection Board says the person may black out details on an ID copy that are not needed to confirm identity (Guidelines 01/2022, paragraphs 76 and 77), for example the photo, the document's access and serial numbers, nationality and the machine-readable zone. Some national rules require a full copy; the Organization should say so.</p>
-  <p>The draft says these details were blacked out. If the Subject does not do that, edit the draft before approving it.</p>
+  <h2>{% translate "Before attaching: black out what is not needed" %}</h2>
+  <p>{% blocktranslate trimmed %}The European Data Protection Board says the person may black out details on an ID copy that are not needed to confirm identity (Guidelines 01/2022, paragraphs 76 and 77), for example the photo, the document's access and serial numbers, nationality and the machine-readable zone. Some national rules require a full copy; the Organization should say so.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}The draft says these details were blacked out. If the Subject does not do that, edit the draft before approving it.{% endblocktranslate %}</p>
 </section>
 <form method="post" class="card">{% csrf_token %}
   <label class="check">{{ form.decided }} {{ form.decided.label }}</label>
   {{ form.decided.errors }}
-  <button type="submit" class="primary">Draft the reply</button>
+  <button type="submit" class="primary">{% translate "Draft the reply" %}</button>
 </form>
 {% endblock %}

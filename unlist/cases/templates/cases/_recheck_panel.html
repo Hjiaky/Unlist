@@ -1,20 +1,20 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% if returned_listing %}
+{% load i18n dates %}{% if returned_listing %}
 <section class="card">
-  <h2>The Listing has returned</h2>
-  <p>{{ case.organization.name }} confirmed a Suppression Record on {{ returned_listing.occurred_on|date:"j F Y" }} and holds a Listing again. The Subject may ask for removal again, keep it, or go straight to a Complaint draft (“Draft a Complaint” above).</p>
+  <h2>{% translate "The Listing has returned" %}</h2>
+  <p>{% blocktranslate trimmed with organization=case.organization.name day=returned_listing.occurred_on|day %}{{ organization }} confirmed a Suppression Record on {{ day }} and holds a Listing again. The Subject may ask for removal again, keep it, or go straight to a Complaint draft (“Draft a Complaint” above).{% endblocktranslate %}</p>
 </section>
 {% endif %}
 {% if early_form %}
 <section class="card">
-  <h2>Early re-check</h2>
+  <h2>{% translate "Early re-check" %}</h2>
   {% if suggestion %}
-  <p><strong>{{ suggestion.text }}</strong> <span class="muted">Its answer came on {{ suggestion.answered_on|date:"j F Y" }}; mail from it was seen on {{ suggestion.last_seen|date:"j F Y" }}.</span></p>
+  <p><strong>{{ suggestion.text }}</strong> <span class="muted">{% blocktranslate trimmed with answered_on=suggestion.answered_on|day last_seen=suggestion.last_seen|day %}Its answer came on {{ answered_on }}; mail from it was seen on {{ last_seen }}.{% endblocktranslate %}</span></p>
   {% endif %}
-  <p class="muted">{% if answered %}The Organization answered on {{ answered.occurred_on|date:"j F Y" }}. {% elif case.recheck_on %}The re-check is due on {{ case.recheck_on|date:"j F Y" }}. {% endif %}Asking again so soon needs a reason, which is recorded on the Case.</p>
+  <p class="muted">{% if answered %}{% blocktranslate trimmed with day=answered.occurred_on|day %}The Organization answered on {{ day }}.{% endblocktranslate %} {% elif case.recheck_on %}{% blocktranslate trimmed with day=case.recheck_on|day %}The re-check is due on {{ day }}.{% endblocktranslate %} {% endif %}{% blocktranslate trimmed %}Asking again so soon needs a reason, which is recorded on the Case.{% endblocktranslate %}</p>
   <form method="post" action="{% url 'cases:early_recheck' case.pk %}">{% csrf_token %}
     {{ early_form.reason.label_tag }} {{ early_form.reason }}
-    <button type="submit">Prepare an early re-check</button>
+    <button type="submit">{% translate "Prepare an early re-check" %}</button>
   </form>
 </section>
 {% endif %}

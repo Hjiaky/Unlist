@@ -2,6 +2,8 @@
 # Copyright (C) 2026 The Unlist contributors
 from django import forms
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 
 from unlist.cases import lifecycle, replies, services
 from unlist.cases.models import Case, validate_recheck_override
@@ -9,7 +11,7 @@ from unlist.cases.storage import MAX_UPLOAD_BYTES
 from unlist.organizations.models import Organization
 from unlist.subjects.models import Subject
 
-ID_WARNING = (
+ID_WARNING = _(
     "Never upload an ID document (passport, identity card, driving licence) or a message with one attached: "
     "Unlist cannot recognise one and would keep it. If the Subject sends ID, they attach it from their own device."
 )
@@ -21,13 +23,15 @@ class DateInput(forms.DateInput):
 
 def _not_in_future(day):
     if day > timezone.localdate():
-        raise forms.ValidationError("The date cannot be in the future.")
+        raise forms.ValidationError(_("The date cannot be in the future."))
     return day
 
 
 def _check_size(upload):
     if upload and upload.size > MAX_UPLOAD_BYTES:
-        raise forms.ValidationError(f"The file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+        raise forms.ValidationError(
+            _("The file is larger than {size} MB.").format(size=MAX_UPLOAD_BYTES // (1024 * 1024))
+        )
     return upload
 
 
@@ -36,37 +40,37 @@ class OpenCaseForm(forms.Form):
     organization = forms.ModelChoiceField(queryset=Organization.objects.filter(obsolete=False), to_field_name="slug")
     direct_removal = forms.BooleanField(
         required=False,
-        label="Request removal directly",
-        help_text="Skip the Access Request and ask for removal straight away. By default Unlist asks first.",
+        label=_("Request removal directly"),
+        help_text=_("Skip the Access Request and ask for removal straight away. By default Unlist asks first."),
     )
 
 
 class OutcomeForm(forms.Form):
-    outcome = forms.ChoiceField(label="What happened")
-    occurred_on = forms.DateField(label="On", widget=DateInput, help_text="The day the answer arrived.")
+    outcome = forms.ChoiceField(label=_("What happened"))
+    occurred_on = forms.DateField(label=_("On"), widget=DateInput, help_text=_("The day the answer arrived."))
     suppression_confirmed = forms.BooleanField(
-        required=False, label="The Broker confirmed it keeps a Suppression Record", help_text="For a removal."
+        required=False, label=_("The Broker confirmed it keeps a Suppression Record"), help_text=_("For a removal.")
     )
     exception = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 3}),
-        label="Exception cited",
-        help_text="For a refusal: the reason or legal duty the Organization names, in its own words.",
+        label=_("Exception cited"),
+        help_text=_("For a refusal: the reason or legal duty the Organization names, in its own words."),
     )
     with_reasons = forms.BooleanField(
-        required=False, label="The extension notice gives reasons", help_text="For an extension."
+        required=False, label=_("The extension notice gives reasons"), help_text=_("For an extension.")
     )
-    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}), label="Note")
+    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}), label=_("Note"))
     file = forms.FileField(
         required=False,
-        label="The reply (.eml) or another file",
-        help_text=f"Kept as evidence. {ID_WARNING}",
+        label=_("The reply (.eml) or another file"),
+        help_text=format_lazy("{} {}", _("Kept as evidence."), ID_WARNING),
     )
 
     def __init__(self, *args, outcomes=(), **kwargs):
         super().__init__(*args, **kwargs)
         labels = [(o.value, lifecycle.OUTCOME_LABELS[o]) for o in outcomes]
-        self.fields["outcome"].choices = [("", "Choose what happened…"), *labels]
+        self.fields["outcome"].choices = [("", _("Choose what happened…")), *labels]
         self.fields["occurred_on"].initial = timezone.localdate()
 
     def clean_occurred_on(self):
@@ -77,7 +81,7 @@ class OutcomeForm(forms.Form):
 
 
 class MarkSentForm(forms.Form):
-    sent_on = forms.DateField(label="Sent on", widget=DateInput)
+    sent_on = forms.DateField(label=_("Sent on"), widget=DateInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -85,8 +89,8 @@ class MarkSentForm(forms.Form):
 
 
 class DraftEditForm(forms.Form):
-    subject_line = forms.CharField(max_length=500, label="Subject line")
-    body = forms.CharField(widget=forms.Textarea(attrs={"rows": 24}))
+    subject_line = forms.CharField(max_length=500, label=_("Subject line"))
+    body = forms.CharField(label=_("Body"), widget=forms.Textarea(attrs={"rows": 24}))
 
 
 class RecheckForm(forms.Form):
@@ -94,8 +98,8 @@ class RecheckForm(forms.Form):
         required=False,
         max_length=10,
         validators=[validate_recheck_override],
-        label="Re-check for this Case",
-        help_text='Days between re-checks, "close" to close instead, or empty for the default.',
+        label=_("Re-check for this Case"),
+        help_text=_('Days between re-checks, "close" to close instead, or empty for the default.'),
     )
 
 
@@ -103,7 +107,8 @@ class ReplyUploadForm(forms.Form):
     """An ``.eml`` of the Organization's reply, uploaded on the Case page (import-only mode)."""
 
     eml = forms.FileField(
-        label="Upload a reply (.eml)", help_text=f"The Organization's email, saved as .eml. {ID_WARNING}"
+        label=_("Upload a reply (.eml)"),
+        help_text=format_lazy("{} {}", _("The Organization's email, saved as .eml."), ID_WARNING),
     )
 
     def clean_eml(self):
@@ -111,7 +116,7 @@ class ReplyUploadForm(forms.Form):
         data = b"".join(upload.chunks())
         message = replies.parse_bytes(data)
         if not (message.get("From") or message.get("Subject")):
-            raise forms.ValidationError("This does not look like an email (.eml) file.")
+            raise forms.ValidationError(_("This does not look like an email (.eml) file."))
         self.raw = data
         return message
 
@@ -119,27 +124,27 @@ class ReplyUploadForm(forms.Form):
 class ReplyConfirmForm(forms.Form):
     """The Operator's decision on one reply: the suggested outcome is pre-selected, never applied."""
 
-    outcome = forms.ChoiceField(label="What the reply says")
-    occurred_on = forms.DateField(label="Arrived on", widget=DateInput)
+    outcome = forms.ChoiceField(label=_("What the reply says"))
+    occurred_on = forms.DateField(label=_("Arrived on"), widget=DateInput)
     suppression_confirmed = forms.BooleanField(
-        required=False, label="The Broker confirmed it keeps a Suppression Record", help_text="For a removal."
+        required=False, label=_("The Broker confirmed it keeps a Suppression Record"), help_text=_("For a removal.")
     )
     exception = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 2}),
-        label="Exception cited",
-        help_text="For a refusal: the reason or legal duty the Organization names.",
+        label=_("Exception cited"),
+        help_text=_("For a refusal: the reason or legal duty the Organization names."),
     )
-    with_reasons = forms.BooleanField(required=False, label="The extension notice gives reasons")
-    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}), label="Note")
+    with_reasons = forms.BooleanField(required=False, label=_("The extension notice gives reasons"))
+    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}), label=_("Note"))
 
     def __init__(self, *args, reply, **kwargs):
         super().__init__(*args, **kwargs)
         outcomes = services.available_outcomes(reply.case) if reply.case else []
         choices = [(o.value, lifecycle.OUTCOME_LABELS[o]) for o in outcomes]
-        choices.append((replies.ATTACH_ONLY, "Keep it on the Case, no outcome (for example an acknowledgement)"))
+        choices.append((replies.ATTACH_ONLY, _("Keep it on the Case, no outcome (for example an acknowledgement)")))
         self.fields["outcome"].choices = choices
-        values = {value for value, _label in choices}
+        values = {value for value, label in choices}
         self.fields["outcome"].initial = (
             reply.suggested_outcome if reply.suggested_outcome in values else replies.ATTACH_ONLY
         )
@@ -165,7 +170,7 @@ class ReplyConfirmForm(forms.Form):
 
 
 class AssignReplyForm(forms.Form):
-    case = forms.ModelChoiceField(queryset=Case.objects.none(), label="Case")
+    case = forms.ModelChoiceField(queryset=Case.objects.none(), label=_("Case"))
 
     def __init__(self, *args, reply, **kwargs):
         super().__init__(*args, **kwargs)
@@ -179,8 +184,8 @@ class DetailsChoiceForm(forms.Form):
     details = forms.ModelMultipleChoiceField(
         queryset=None,
         widget=forms.CheckboxSelectMultiple,
-        label="Details to send",
-        error_messages={"required": "Choose at least one detail to send."},
+        label=_("Details to send"),
+        error_messages={"required": _("Choose at least one detail to send.")},
     )
 
     def __init__(self, *args, case, **kwargs):
@@ -198,18 +203,18 @@ class SendIdForm(forms.Form):
     """The Subject's decision to send ID themselves. No file field: the document never reaches Unlist."""
 
     decided = forms.BooleanField(
-        label="The Subject decided to send a copy of their ID and will attach it from their own device",
-        error_messages={"required": "Tick the box to confirm the Subject's decision."},
+        label=_("The Subject decided to send a copy of their ID and will attach it from their own device"),
+        error_messages={"required": _("Tick the box to confirm the Subject's decision.")},
     )
 
 
 class PortalForm(forms.Form):
     url = forms.CharField(
-        max_length=1000, label="Portal or web form link", help_text="Where the Organization wants the request."
+        max_length=1000, label=_("Portal or web form link"), help_text=_("Where the Organization wants the request.")
     )
 
 
 class AuthorityLetterForm(forms.Form):
     operator_name = forms.CharField(
-        max_length=200, label="Operator's name", help_text="The person the letter authorises (you)."
+        max_length=200, label=_("Operator's name"), help_text=_("The person the letter authorises (you).")
     )

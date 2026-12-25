@@ -12,6 +12,8 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from unlist.cases import complaints, services
@@ -24,7 +26,7 @@ ERRORS = (services.CaseError, ConsentRequired)
 
 
 class DayForm(forms.Form):
-    on = forms.DateField(label="On", widget=DateInput)
+    on = forms.DateField(label=gettext_lazy("On"), widget=DateInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -32,12 +34,18 @@ class DayForm(forms.Form):
 
 
 class AnswerForm(DayForm):
-    file = forms.FileField(required=False, label="The answer (.eml) or another file", help_text="Kept as evidence.")
+    file = forms.FileField(
+        required=False,
+        label=gettext_lazy("The answer (.eml) or another file"),
+        help_text=gettext_lazy("Kept as evidence."),
+    )
 
     def clean_file(self):
         upload = self.cleaned_data.get("file")
         if upload and upload.size > MAX_UPLOAD_BYTES:
-            raise forms.ValidationError(f"The file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+            raise forms.ValidationError(
+                _("The file is larger than {size} MB.").format(size=MAX_UPLOAD_BYTES // (1024 * 1024))
+            )
         return upload
 
 
@@ -54,7 +62,7 @@ def complaint(request, pk):
         except services.IllegalStep as error:
             messages.error(request, str(error))
         else:
-            messages.error(request, "Draft the Complaint first (“Draft a Complaint” on the Case page).")
+            messages.error(request, _("Draft the Complaint first (“Draft a Complaint” on the Case page)."))
         return redirect("cases:detail", pk=pk)
     context = {"case": case, "day_form": DayForm(), "answer_form": AnswerForm()}
     lodged = complaints.lodged_complaint(case)
@@ -107,7 +115,7 @@ def complaint_uk(request, pk, step):
             else:
                 complaints.uk_letter_answered(case, on=form.cleaned_data["on"], upload=form.cleaned_data["file"])
         else:
-            messages.error(request, "Unknown step.")
+            messages.error(request, _("Unknown step."))
     except ERRORS as error:
         messages.error(request, str(error))
     return redirect("cases:complaint", pk=pk)
@@ -145,12 +153,12 @@ def complaint_lodged(request, pk):
     case = _case(pk)
     form = DayForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Enter the day the Complaint was lodged.")
+        messages.error(request, _("Enter the day the Complaint was lodged."))
         return redirect("cases:complaint", pk=pk)
     try:
         complaints.mark_lodged(case, on=form.cleaned_data["on"])
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Marked as lodged. The Supervisory Authority takes it from here.")
+        messages.success(request, _("Marked as lodged. The Supervisory Authority takes it from here."))
     return redirect("cases:complaint", pk=pk)

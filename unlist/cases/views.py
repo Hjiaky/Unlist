@@ -8,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from unlist.cases import drafting, lifecycle, replies, sending, services, storage
@@ -63,11 +65,11 @@ def _int_or_none(value):
 
 # The ``result`` filter of the Case list: where the last answer stands, as the statistics count it.
 RESULT_CHOICES = [
-    ("removed", "Removed"),
-    ("removed_suppression", "Removed, with a Suppression Record confirmed"),
-    ("nothing_held", "Nothing held"),
-    ("refused", "Refused or partly done"),
-    ("kept", "Kept by choice"),
+    ("removed", gettext_lazy("Removed")),
+    ("removed_suppression", gettext_lazy("Removed, with a Suppression Record confirmed")),
+    ("nothing_held", gettext_lazy("Nothing held")),
+    ("refused", gettext_lazy("Refused or partly done")),
+    ("kept", gettext_lazy("Kept by choice")),
 ]
 YES_NO = {"yes": True, "no": False}
 CASE_ORDERS = {
@@ -159,10 +161,13 @@ def case_new(request):
             except ERRORS as error:
                 messages.error(request, str(error))
             else:
-                messages.success(request, f"Case {case.reference} opened. Its first draft waits for approval.")
+                messages.success(
+                    request,
+                    _("Case {reference} opened. Its first draft waits for approval.").format(reference=case.reference),
+                )
                 return redirect("cases:detail", pk=case.pk)
         else:
-            messages.error(request, "Choose a Subject and an Organization.")
+            messages.error(request, _("Choose a Subject and an Organization."))
     subject_id = _int_or_none(request.GET.get("subject") or request.POST.get("subject"))
     query = (request.GET.get("q") or "").strip()
     organizations = []
@@ -187,14 +192,16 @@ def _draft_view(draft):
     view = {"draft": draft, "seen": sending.fingerprint(draft)}
     if draft.status == Draft.Status.AWAITING_APPROVAL:
         if sending.will_send(draft):
-            view["approve_label"] = f"Approve and send to {draft.recipient} (Unlist sends it)"
+            view["approve_label"] = _("Approve and send to {recipient} (Unlist sends it)").format(
+                recipient=draft.recipient
+            )
         elif draft.channel == Draft.Channel.EMAIL:
-            view["approve_label"] = f"Approve, then send it by hand to {draft.recipient}"
+            view["approve_label"] = _("Approve, then send it by hand to {recipient}").format(recipient=draft.recipient)
         elif draft.channel == Draft.Channel.WEBFORM:
-            view["approve_label"] = f"Approve, then submit it at {draft.recipient}"
+            view["approve_label"] = _("Approve, then submit it at {recipient}").format(recipient=draft.recipient)
         else:
             address = ", ".join(draft.recipient.split("\n"))
-            view["approve_label"] = f"Approve, then post it to {address}"
+            view["approve_label"] = _("Approve, then post it to {address}").format(address=address)
     return view
 
 
@@ -206,7 +213,7 @@ def case_detail(request, pk):
     asked, pushed_back = services.demands(case)
     labels = dict(lifecycle.ACTION_LABELS)
     if asked == lifecycle.ASKED_CLARIFICATION:
-        labels[Action.SEND_DETAILS] = "Answer the question"
+        labels[Action.SEND_DETAILS] = _("Answer the question")
     available = services.available_actions(case)
     # Stopping is at the bottom of the page, and a bounce has its own form for the new address.
     actions = [
@@ -262,7 +269,7 @@ def case_action(request, pk, action):
         messages.error(request, str(error))
     else:
         case.refresh_from_db()
-        messages.success(request, f"Done. This Case is now: {case.state_label}.")
+        messages.success(request, _("Done. This Case is now: {state}.").format(state=case.state_label))
     return redirect("cases:detail", pk=pk)
 
 
@@ -275,18 +282,20 @@ def case_contact(request, pk):
     try:
         if case.organization.obsolete:
             raise services.CaseError(
-                f"{case.organization} no longer exists, so nothing can be sent to it. Stop this Case."
+                _("{organization} no longer exists, so nothing can be sent to it. Stop this Case.").format(
+                    organization=case.organization
+                )
             )
         if request.POST.get("again") != "yes":
             if not new or new.lower() == old.lower():
-                raise services.CaseError("Enter another address than the one that bounced.")
+                raise services.CaseError(_("Enter another address than the one that bounced."))
             value = organization_services.parse_override("email", new)
             organization_services.set_override(case.organization.slug, "email", value, note=f"after {old} bounced")
         services.fix_contact(case)
     except (*ERRORS, organization_services.OverrideError) as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "The email is prepared again. It waits for your approval.")
+        messages.success(request, _("The email is prepared again. It waits for your approval."))
     return redirect("cases:detail", pk=pk)
 
 
@@ -299,7 +308,7 @@ def case_take_back(request, pk):
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Taken back. The Case is as it was before.")
+        messages.success(request, _("Taken back. The Case is as it was before."))
     return redirect("cases:detail", pk=pk)
 
 
@@ -308,7 +317,7 @@ def case_outcome(request, pk):
     case = get_object_or_404(Case.objects.select_related("subject", "organization"), pk=pk)
     outcomes = services.available_outcomes(case)
     if not outcomes:
-        messages.error(request, "No answer from the Organization can be recorded in this state.")
+        messages.error(request, _("No answer from the Organization can be recorded in this state."))
         return redirect("cases:detail", pk=pk)
     form = OutcomeForm(request.POST or None, request.FILES or None, outcomes=outcomes)
     if request.method == "POST" and form.is_valid():
@@ -330,8 +339,10 @@ def case_outcome(request, pk):
         else:
             if data["file"]:
                 storage.store_upload(case, data["file"], event=event)
-            undo = " A mistake? Take it back below." if services.can_take_back(case) else ""
-            messages.success(request, f"Recorded. This Case is now: {case.state_label}.{undo}")
+            message = _("Recorded. This Case is now: {state}.").format(state=case.state_label)
+            if services.can_take_back(case):
+                message += " " + _("A mistake? Take it back below.")
+            messages.success(request, message)
             return redirect("cases:detail", pk=pk)
     return render(request, "cases/outcome.html", {"case": case, "form": form})
 
@@ -344,11 +355,11 @@ def case_recheck(request, pk):
     if form.is_valid():
         services.set_recheck_override(case, form.cleaned_data["recheck_override"])
         if case.state != State.CLOSED:
-            messages.success(request, "Saved.")
+            messages.success(request, _("Saved."))
         else:
-            messages.success(request, "Saved. The Case is closed: it counts once the Case is reopened and answered.")
+            messages.success(request, _("Saved. The Case is closed: it counts once the Case is reopened and answered."))
     else:
-        messages.error(request, " ".join(form.errors.get("recheck_override", ["Invalid value."])))
+        messages.error(request, " ".join(form.errors.get("recheck_override", [_("Invalid value.")])))
     return redirect("cases:detail", pk=pk)
 
 
@@ -366,9 +377,9 @@ def draft_approve(request, pk):
         messages.error(request, str(error))
     else:
         if draft.status == Draft.Status.SENT:
-            messages.success(request, f"Approved and sent to {draft.recipient}.")
+            messages.success(request, _("Approved and sent to {recipient}.").format(recipient=draft.recipient))
         elif draft.status == Draft.Status.HANDED_OVER:
-            messages.success(request, "Approved, but not sent yet. Send it as shown here.")
+            messages.success(request, _("Approved, but not sent yet. Send it as shown here."))
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -381,7 +392,7 @@ def draft_discard(request, pk):
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Draft discarded.")
+        messages.success(request, _("Draft discarded."))
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -391,14 +402,14 @@ def draft_sent(request, pk):
     draft = _draft(pk)
     form = MarkSentForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Enter the day it was sent.")
+        messages.error(request, _("Enter the day it was sent."))
         return redirect("cases:detail", pk=draft.case_id)
     try:
         services.mark_sent(draft, on=form.cleaned_data["sent_on"])
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Marked sent. Unlist keeps the deadline from here.")
+        messages.success(request, _("Marked sent. Unlist keeps the deadline from here."))
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -411,7 +422,7 @@ def draft_not_sent(request, pk):
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Noted. Send it by hand as shown here.")
+        messages.success(request, _("Noted. Send it by hand as shown here."))
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -419,7 +430,7 @@ def draft_not_sent(request, pk):
 def draft_edit(request, pk):
     draft = _draft(pk)
     if draft.status != Draft.Status.AWAITING_APPROVAL:
-        messages.error(request, "Only a draft awaiting approval can be changed.")
+        messages.error(request, _("Only a draft awaiting approval can be changed."))
         return redirect("cases:detail", pk=draft.case_id)
     form = DraftEditForm(request.POST or None, initial={"subject_line": draft.subject_line, "body": draft.body})
     if request.method == "POST" and form.is_valid():
@@ -510,7 +521,9 @@ def _not_recorded(request, reply, form):
     messages.error(
         request,
         format_html(
-            'The reply from {} is not recorded. <a href="#reply-{}">See why</a>.', reply.case.organization, reply.pk
+            _('The reply from {organization} is not recorded. <a href="#reply-{pk}">See why</a>.'),
+            organization=reply.case.organization,
+            pk=reply.pk,
         ),
     )
     response = reply_queue(request, bound={reply.pk: form})
@@ -527,7 +540,7 @@ def _reply(pk):
 def reply_confirm(request, pk):
     reply = _reply(pk)
     if reply.case is None:
-        messages.error(request, "Assign the reply to a Case first.")
+        messages.error(request, _("Assign the reply to a Case first."))
         return redirect("cases:replies")
     form = ReplyConfirmForm(request.POST, reply=reply, prefix=f"r{reply.pk}")
     if not form.is_valid():
@@ -540,7 +553,12 @@ def reply_confirm(request, pk):
         return _not_recorded(request, reply, form)
     case = reply.case
     case.refresh_from_db()
-    messages.success(request, f"{case.organization.name}: recorded. {case.state_label}. Next: {case.next_actor}.")
+    messages.success(
+        request,
+        _("{organization}: recorded. {state}. Next: {actor}.").format(
+            organization=case.organization.name, state=case.state_label, actor=case.next_actor
+        ),
+    )
     if request.POST.get("next") == "case":
         return redirect("cases:detail", pk=reply.case_id)
     return redirect("cases:replies")
@@ -555,7 +573,7 @@ def reply_dismiss(request, pk):
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Reply dismissed. Its text and files were deleted.")
+        messages.success(request, _("Reply dismissed. Its text and files were deleted."))
     if request.POST.get("next") == "case" and reply.case_id:
         return redirect("cases:detail", pk=reply.case_id)
     return redirect("cases:replies")
@@ -567,22 +585,28 @@ def reply_assign(request, pk):
     reply = _reply(pk)
     form = AssignReplyForm(request.POST, reply=reply, prefix=f"r{reply.pk}")
     if not form.is_valid():
-        messages.error(request, "Choose a Case of this Subject.")
+        messages.error(request, _("Choose a Case of this Subject."))
         return redirect("cases:replies")
     try:
         replies.assign(reply, form.cleaned_data["case"])
     except ERRORS as error:
         messages.error(request, str(error))
         return redirect("cases:replies")
-    messages.success(request, f"Reply assigned to Case {reply.case.reference}.")
+    messages.success(request, _("Reply assigned to Case {reference}.").format(reference=reply.case.reference))
     return redirect(f"{reverse('cases:replies')}#reply-{reply.pk}")
 
 
 UPLOAD_REASONS = {
-    "own": "Not taken in: it was sent from the Subject's own address. Only the Organization's replies are kept.",
-    "duplicate": "Not taken in: this message was taken in before.",
-    "no_consent": "Not taken in: the Subject has no active consent. Record it on the Subject's page first.",
-    "superseded": "Not taken in: this bounce is about an earlier email. The one sent after it is what counts.",
+    "own": gettext_lazy(
+        "Not taken in: it was sent from the Subject's own address. Only the Organization's replies are kept."
+    ),
+    "duplicate": gettext_lazy("Not taken in: this message was taken in before."),
+    "no_consent": gettext_lazy(
+        "Not taken in: the Subject has no active consent. Record it on the Subject's page first."
+    ),
+    "superseded": gettext_lazy(
+        "Not taken in: this bounce is about an earlier email. The one sent after it is what counts."
+    ),
 }
 
 
@@ -592,7 +616,7 @@ def case_reply_upload(request, pk):
     case = get_object_or_404(Case.objects.select_related("subject", "organization"), pk=pk)
     form = ReplyUploadForm(request.POST, request.FILES)
     if not form.is_valid():
-        messages.error(request, " ".join(form.errors.get("eml", ["Choose an .eml file."])))
+        messages.error(request, " ".join(form.errors.get("eml", [_("Choose an .eml file.")])))
         return redirect("cases:detail", pk=pk)
     try:
         result = replies.ingest(case.subject, form.cleaned_data["eml"], source="upload", raw=form.raw, case=case)
@@ -600,11 +624,15 @@ def case_reply_upload(request, pk):
         messages.error(request, str(error))
         return redirect("cases:detail", pk=pk)
     if result.reply is None:
-        messages.error(request, UPLOAD_REASONS.get(result.reason, f"Not taken in ({result.reason})."))
+        messages.error(
+            request, UPLOAD_REASONS.get(result.reason, _("Not taken in ({reason}).").format(reason=result.reason))
+        )
     elif result.reply.status == Reply.Status.AUTO_RECORDED:
-        messages.success(request, f"Reply taken in and recorded: {result.reply.get_kind_display()}.")
+        messages.success(
+            request, _("Reply taken in and recorded: {kind}.").format(kind=result.reply.get_kind_display())
+        )
     else:
-        messages.success(request, "Reply taken in. Confirm what it says under Replies.")
+        messages.success(request, _("Reply taken in. Confirm what it says under Replies."))
     return redirect("cases:detail", pk=pk)
 
 
@@ -619,7 +647,7 @@ def _unavailable(request, case, action):
     """A redirect with the reason when ``action`` is not possible for the Case now, else None."""
     if action in services.available_actions(case):
         return None
-    messages.error(request, lifecycle.transition(services.case_state(case), action).error or "Not possible now.")
+    messages.error(request, lifecycle.transition(services.case_state(case), action).error or _("Not possible now."))
     return redirect("cases:detail", pk=case.pk)
 
 
@@ -656,7 +684,7 @@ def case_send_id(request, pk):
         except ERRORS as error:
             messages.error(request, str(error))
         else:
-            messages.success(request, "Reply drafted. After approval the Subject attaches their ID and sends it.")
+            messages.success(request, _("Reply drafted. After approval the Subject attaches their ID and sends it."))
             return redirect("cases:detail", pk=pk)
     return render(request, "cases/send_id.html", {"case": case, "form": form})
 
@@ -667,14 +695,14 @@ def case_portal(request, pk):
     case = _case(pk)
     form = PortalForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Enter the link to the Organization's portal or web form.")
+        messages.error(request, _("Enter the link to the Organization's portal or web form."))
         return redirect("cases:detail", pk=pk)
     try:
         services.hand_over_to_portal(case, form.cleaned_data["url"])
     except ERRORS as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, "Handed over to the Subject: they use the Organization's portal.")
+        messages.success(request, _("Handed over to the Subject: they use the Organization's portal."))
     return redirect("cases:detail", pk=pk)
 
 

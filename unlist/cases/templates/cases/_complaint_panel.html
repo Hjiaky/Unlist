@@ -1,8 +1,8 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% if shown %}
+{% load i18n dates %}{% if shown %}
 <section class="card">
-  <h2>Complaint</h2>
-  <p>{% if case.state == "complaint_lodged" %}The Complaint was lodged. The page keeps the text that was lodged and the evidence bundle.{% elif progress.stage == "uk_organization" %}First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may skip.{% elif progress.stage == "uk_organization_sent" and not progress.authority_ready %}The complaint to the Organization was sent on {{ progress.sent_on|date:"j F Y" }}. The Complaint to the Information Commission is offered once it answers, or from {{ progress.wait_until|date:"j F Y" }}.{% else %}The Complaint to the Supervisory Authority is ready: the text to paste, the authority's channel and the evidence bundle.{% endif %}</p>
-  <p><a class="button" href="{% url 'cases:complaint' case.pk %}">Open the Complaint</a></p>
+  <h2>{% translate "Complaint" %}</h2>
+  <p>{% if case.state == "complaint_lodged" %}{% blocktranslate trimmed %}The Complaint was lodged. The page keeps the text that was lodged and the evidence bundle.{% endblocktranslate %}{% elif progress.stage == "uk_organization" %}{% blocktranslate trimmed %}First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may skip.{% endblocktranslate %}{% elif progress.stage == "uk_organization_sent" and not progress.authority_ready %}{% blocktranslate trimmed with sent=progress.sent_on|day from=progress.wait_until|day %}The complaint to the Organization was sent on {{ sent }}. The Complaint to the Information Commission is offered once it answers, or from {{ from }}.{% endblocktranslate %}{% else %}{% blocktranslate trimmed %}The Complaint to the Supervisory Authority is ready: the text to paste, the authority's channel and the evidence bundle.{% endblocktranslate %}{% endif %}</p>
+  <p><a class="button" href="{% url 'cases:complaint' case.pk %}">{% translate "Open the Complaint" %}</a></p>
 </section>
 {% endif %}

@@ -1,25 +1,26 @@
 {% extends "unlist/base.html" %}
+{% load i18n %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Open a Case · Unlist{% endblock %}
+{% block title %}{% translate "Open a Case · Unlist" %}{% endblock %}
 {% block content %}
-<h1>Open a Case</h1>
-<p class="muted">A Case is one Subject at one Organization. Opening it drafts an Access Request (or, if you choose, a Removal Request directly). Nothing leaves before you approve it.</p>
+<h1>{% translate "Open a Case" %}</h1>
+<p class="muted">{% blocktranslate trimmed %}A Case is one Subject at one Organization. Opening it drafts an Access Request (or, if you choose, a Removal Request directly). Nothing leaves before you approve it.{% endblocktranslate %}</p>
 
 <form method="get" class="filter">
   <div>
-    <label for="id_subject_search">Subject</label>
+    <label for="id_subject_search">{% translate "Subject" %}</label>
     <select name="subject" id="id_subject_search">
       {% for subject in subjects %}<option value="{{ subject.pk }}"{% if subject.pk == selected_subject %} selected{% endif %}>{{ subject.name }}</option>{% endfor %}
     </select>
   </div>
   <div class="grow">
-    <label for="id_q">Organization</label>
-    <input type="text" name="q" id="id_q" value="{{ query }}" placeholder="Name, slug or domain">
+    <label for="id_q">{% translate "Organization" %}</label>
+    <input type="text" name="q" id="id_q" value="{{ query }}" placeholder="{% translate "Name, slug or domain" %}">
   </div>
-  <button type="submit">Search</button>
+  <button type="submit">{% translate "Search" %}</button>
 </form>
 
-{% if not subjects %}<p class="card">Add a Subject first: <a href="{% url 'subjects:add' %}">add a Subject</a>.</p>{% endif %}
+{% if not subjects %}{% url 'subjects:add' as add_url %}<p class="card">{% blocktranslate trimmed %}Add a Subject first: <a href="{{ add_url }}">add a Subject</a>.{% endblocktranslate %}</p>{% endif %}
 
 {% if query %}
   {% if organizations %}
@@ -27,19 +28,19 @@
     {% csrf_token %}
     <input type="hidden" name="subject" value="{{ selected_subject|default_if_none:'' }}">
     <fieldset class="choices">
-      <legend>Organizations matching “{{ query }}”{% if organizations|length == limit %} (first {{ limit }}){% endif %}</legend>
+      <legend>{% if organizations|length == limit %}{% blocktranslate trimmed %}Organizations matching “{{ query }}” (first {{ limit }}){% endblocktranslate %}{% else %}{% blocktranslate trimmed %}Organizations matching “{{ query }}”{% endblocktranslate %}{% endif %}</legend>
       {% for organization in organizations %}
       <label class="choice"><input type="radio" name="organization" value="{{ organization.slug }}" required>
         {{ organization.name }}{% include "unlist/_broker.html" with organization=organization %}
-        <span class="muted">{% if organization.email %}{{ organization.email }}{% elif organization.webform %}web form{% elif organization.address %}letter{% else %}no contact known{% endif %}{% if not organization.contact_confirmed %}, contact not confirmed{% endif %}</span>
+        <span class="muted">{% if organization.email %}{{ organization.email }}{% elif organization.webform %}{% translate "web form" %}{% elif organization.address %}{% translate "letter" %}{% else %}{% translate "no contact known" %}{% endif %}{% if not organization.contact_confirmed %}, {% translate "contact not confirmed" %}{% endif %}</span>
       </label>
       {% endfor %}
     </fieldset>
-    <label class="check"><input type="checkbox" name="direct_removal"> Request removal directly (skip the Access Request)</label>
-    <button type="submit" class="primary">Open the Case</button>
+    <label class="check"><input type="checkbox" name="direct_removal"> {% translate "Request removal directly (skip the Access Request)" %}</label>
+    <button type="submit" class="primary">{% translate "Open the Case" %}</button>
   </form>
   {% else %}
-  <p class="card">No Organization matches “{{ query }}”.</p>
+  <p class="card">{% blocktranslate trimmed %}No Organization matches “{{ query }}”.{% endblocktranslate %}</p>
   {% endif %}
 {% endif %}
 {% endblock %}
