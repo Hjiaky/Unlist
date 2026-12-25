@@ -1,0 +1,38 @@
+{% load static legal i18n %}<!doctype html>
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+<html lang="{{ LANGUAGE_CODE|default:"en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Unlist{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'unlist/unlist.css' %}">
+  <script src="{% static 'unlist/copy.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% block body %}
+  <a class="skip-link" href="#main">{% translate "Skip to the content" %}</a>
+  <div class="app">
+    <header class="topbar">
+      <details>
+        <summary><span class="brand">Unlist</span> <span class="menu-label">{% translate "Menu" %}{% if sidebar.needs_you %} · {% blocktranslate count n=sidebar.needs_you %}{{ n }} waiting{% plural %}{{ n }} waiting{% endblocktranslate %}{% endif %}</span></summary>
+        {% include "unlist/_nav.html" %}
+      </details>
+    </header>
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'home' %}">Unlist</a>
+      {% include "unlist/_nav.html" %}
+    </aside>
+    <main id="main" class="app-main">
+      <div class="page">
+        {% include "unlist/_messages.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+    <footer class="site-footer">
+      {% source_url as source %}{% url 'legal:about' as about %}{% blocktranslate %}Unlist is free software (AGPL-3.0-or-later) · <a href="{{ source }}">Source</a> · <a href="{{ about }}">About</a>{% endblocktranslate %}
+    </footer>
+  </div>
+  {% endblock %}
+</body>
+</html>

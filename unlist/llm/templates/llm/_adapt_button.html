@@ -1,0 +1,3 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if shown %}<form method="post" action="{% url 'llm:adapt_draft' draft.pk %}">{% csrf_token %}<button type="submit" title="{% translate "No template exists for this language: ask the LLM for a translation to review" %}">{% blocktranslate %}Adapt to {{ language }}{% endblocktranslate %}</button></form>{% endif %}

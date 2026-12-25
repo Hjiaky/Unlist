@@ -1,0 +1,27 @@
+{% extends "unlist/base.html" %}
+{% load i18n %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{% blocktranslate trimmed with reference=case.reference %}Send details · {{ reference }} · Unlist{% endblocktranslate %}{% endblock %}
+{% block content %}
+{% include "cases/_crumbs.html" %}
+<h1>{% if form.covers_all_data %}{% blocktranslate trimmed with organization=case.organization.name %}Answer {{ organization }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with organization=case.organization.name %}Send the details {{ organization }} asked for{% endblocktranslate %}{% endif %}</h1>
+{% url 'cases:detail' case.pk as case_url %}
+<p class="muted">{% blocktranslate trimmed with reference=case.reference name=case.subject.name %}Case <a href="{{ case_url }}"><code>{{ reference }}</code></a>, {{ name }}.{% endblocktranslate %}</p>
+<form method="post" class="card">{% csrf_token %}
+  {% if form.covers_all_data %}
+  <p>{% blocktranslate trimmed %}The Organization asked which data the Access Request is about. The reply says that it covers all personal data, so nothing gets left out. To narrow it down instead, edit the draft before approving it.{% endblocktranslate %}</p>
+  <button type="submit" class="primary">{% translate "Draft the reply" %}</button>
+  {% elif form.fields.details.queryset %}
+  <p>{% blocktranslate trimmed %}Tick exactly the details the Organization asked for. Only the ticked lines go into the reply, as shown; you can still edit the draft before approving it.{% endblocktranslate %}</p>
+  <fieldset class="choices">
+    <legend>{{ form.details.label }}</legend>
+    {% for choice in form.details %}<label class="choice">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+  </fieldset>
+  {{ form.details.errors }}
+  <button type="submit" class="primary">{% translate "Draft the reply" %}</button>
+  {% else %}
+  {% url 'subjects:detail' case.subject.pk as subject_url %}
+  <p>{% blocktranslate trimmed with name=case.subject.name %}{{ name }} has no identifying details stored yet. <a href="{{ subject_url }}">Add them on the Subject's page</a>, then come back.{% endblocktranslate %}</p>
+  {% endif %}
+</form>
+{% endblock %}

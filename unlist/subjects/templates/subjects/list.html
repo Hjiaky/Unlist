@@ -1,0 +1,20 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n dates %}
+{% block title %}{% translate "Subjects · Unlist" %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% translate "Subjects" %}</h1><a class="button" href="{% url 'subjects:add' %}">{% translate "+ Add a Subject" %}</a></div>
+<div class="table-wrap fit">
+  <table class="table">
+    <thead><tr><th>{% translate "Subject" %}</th><th>{% translate "Country" %}</th><th>{% translate "Consent" %}</th></tr></thead>
+    <tbody>
+    {% for subject in subjects %}
+      <tr><td><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></td><td>{{ subject.country }}</td>
+        <td>{% if subject.has_active_consent %}{% translate "consent recorded" %}{% else %}<span class="warn">{% translate "no consent" %}</span>{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="3" class="muted">{% translate "No Subjects yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

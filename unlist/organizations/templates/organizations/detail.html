@@ -1,0 +1,96 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load llm i18n %}
+{% block title %}{{ organization.name }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'organizations:index' %}">{% translate "Organizations" %}</a></p>
+<div class="page-head">
+  <h1>{{ organization.name }}{% include "unlist/_broker.html" with organization=organization %}</h1>
+  {% if cases %}<a href="{% url 'cases:list' %}?organization={{ organization.slug }}">{% blocktranslate count n=cases %}{{ n }} Case here{% plural %}{{ n }} Cases here{% endblocktranslate %}</a>{% endif %}
+</div>
+<p class="muted">{% blocktranslate with slug=organization.slug %}Slug <code>{{ slug }}</code>{% endblocktranslate %}{% if organization.aliases %}, {% translate "also known as" %} {% for alias in organization.aliases %}<code>{{ alias }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
+{% if organization.obsolete %}<p class="card warn">{% translate "This record is obsolete and has no successor." %}</p>{% endif %}
+{% if not organization.listed %}<p class="card warn">{% translate "No subscribed list has this Organization any more. It is kept because a Case or a discovery refers to it." %}</p>{% endif %}
+{% if not organization.obsolete %}
+<section class="card{% if not organization.contact_confirmed %} card-accent{% endif %}">
+  <h2>{% translate "Where Unlist writes to" %}</h2>
+  {% if organization.contact_confirmed and organization.has_contact %}
+  {% with to=organization.writes_to %}
+  <p>{% if to.0 == "email" %}<strong class="anywhere">{{ to.1 }}</strong>{% elif to.0 == "webform" %}{% translate "Its web form:" %} <a class="anywhere" href="{{ to.1 }}" rel="noopener noreferrer">{{ to.1 }}</a>{% else %}{% translate "By post:" %}{% endif %}</p>
+  {% if to.0 == "letter" %}<pre class="address">{{ to.1 }}</pre>{% endif %}
+  {% endwith %}
+  {% elif organization.is_stub %}
+  <p>{% translate "No list knows this Organization yet. Look for its privacy address on its website, usually under “Privacy”, and enter it here. Until then nothing can be prepared." %}</p>
+  {% else %}
+  <p>{% if organization.email %}{% blocktranslate trimmed with email=organization.email %}The list's contact was only collected from the web: <strong class="anywhere">{{ email }}</strong>. Check it on the Organization's website, then save it here.{% endblocktranslate %}{% else %}{% translate "The list's contact was only collected from the web. Check it on the Organization's website, then save it here." %}{% endif %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'organizations:add_override' organization.slug %}" class="inline">{% csrf_token %}
+    <input type="hidden" name="field" value="email">
+    <label for="id_contact">{% if organization.contact_confirmed %}{% translate "Write to this email address instead" %}{% else %}{% translate "Privacy address" %}{% endif %}</label>
+    <input type="email" name="value" id="id_contact" required{% if not organization.contact_confirmed %} value="{{ organization.email }}"{% endif %}>
+    <button type="submit"{% if not organization.contact_confirmed %} class="primary"{% endif %}>{% translate "Save" %}</button>
+  </form>
+</section>
+{% endif %}
+{% if pending %}{% url 'organizations:pending' as pending_url %}<p class="card warn">{% blocktranslate %}A list update changes this Organization's contact. <a href="{{ pending_url }}">Review it</a>.{% endblocktranslate %}</p>{% endif %}
+
+{% if domain_conflicts %}
+<section class="card">
+  <h2>{% translate "Domain conflicts" %}</h2>
+  <p>{% blocktranslate %}These domains are also claimed by another Organization, so mail from them matches neither until you settle it with a local override of <code>domains</code>.{% endblocktranslate %}</p>
+  <ul>
+  {% for claim in domain_conflicts %}
+    <li><code>{{ claim.domain }}</code>: {% url 'organizations:detail' claim.organization.slug as claim_url %}{% blocktranslate with name=claim.organization.name %}also <a href="{{ claim_url }}">{{ name }}</a>{% endblocktranslate %}{% if claim.source %} ({{ claim.source.name }}){% else %} ({% translate "local override" %}){% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<details{% if domain_conflicts %} open{% endif %}><summary>{% translate "Everything the lists know, field by field" %}</summary>
+<h2>{% translate "Merged record" %}</h2>
+<p class="muted">{% translate "Each field comes from the highest Organization List that has it; a local override beats every list." %}</p>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>{% translate "Field" %}</th><th>{% translate "Value" %}</th><th>{% translate "From" context "source list" %}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <th scope="row" translate="no">{{ row.field }}</th>
+      <td class="anywhere" translate="no">{{ row.value|linebreaksbr }}
+        {% if row.conflicts %}
+        <div class="warn small">{% translate "Lists disagree:" %}
+          <ul>{% for list_name, value in row.conflicts %}<li>{{ list_name }}: {{ value }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+      </td>
+      <td>{{ row.source }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<section class="card">
+  <h2>{% translate "Local overrides" %}</h2>
+  {% if overrides %}
+  <ul class="plain-list">
+    {% for override in overrides %}
+    <li><code>{{ override.field }}</code> = {{ override.value|default_if_none:_("(empty)") }}{% if override.note %} <span class="muted">({{ override.shown_note }})</span>{% endif %}
+      <form method="post" action="{% url 'organizations:delete_override' organization.slug override.pk %}" class="inline">{% csrf_token %}<button type="submit">{% translate "Remove" %}</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a class="button" href="{% url 'organizations:export' organization.slug %}">{% translate "Export overrides as a suggestion (JSON)" %}</a> <span class="muted">{% translate "to propose them to the list's maintainers." %}</span></p>
+  {% else %}
+  <p class="muted">{% translate "None. A local override beats every list." %}</p>
+  {% endif %}
+  {% llm_contact_link organization %}
+  <h3>{% translate "Add or change an override" %}</h3>
+  <form method="post" action="{% url 'organizations:add_override' organization.slug %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% translate "Save override" %}</button>
+  </form>
+</section>
+</details>
+{% endblock %}

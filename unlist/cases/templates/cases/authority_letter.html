@@ -1,0 +1,12 @@
+{% extends "unlist/base.html" %}
+{% load i18n dates %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{% blocktranslate trimmed with reference=case.reference %}Letter of authority · {{ reference }}{% endblocktranslate %}{% endblock %}
+{% block body %}
+<main class="letter">
+  {% url 'cases:detail' case.pk as case_url %}
+  <p class="noprint">{% blocktranslate trimmed with reference=case.reference name=case.subject.name organization=case.organization.name day=event.occurred_on|day %}<a href="{{ case_url }}">Back to Case {{ reference }}</a>. Print this page (your browser's print command); {{ name }} signs it. It is for {{ organization }} only, written on {{ day }}.{% endblocktranslate %}</p>
+  <h1 class="visually-hidden">{% blocktranslate trimmed with organization=case.organization.name %}Letter of authority for {{ organization }}{% endblocktranslate %}</h1>
+  <pre class="text" lang="{{ event.details.lang }}">{{ event.details.letter }}</pre>
+</main>
+{% endblock %}

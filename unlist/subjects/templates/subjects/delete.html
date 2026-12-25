@@ -1,0 +1,20 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n dates %}
+{% block title %}{% blocktranslate with name=subject.name %}Delete {{ name }} · Unlist{% endblocktranslate %}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
+<h1>{% blocktranslate with name=subject.name %}Delete {{ name }}?{% endblocktranslate %}</h1>
+<p>{% translate "This erases everything about this Subject: Cases, replies, attachments, discovery results, details, consent record and credentials. It cannot be undone." %}</p>
+<form method="post" class="card card-warn">{% csrf_token %}
+  {% if archives %}
+  <p>{% blocktranslate with name=subject.name %}These backups in the <code>backups</code> folder were made while {{ name }} was in Unlist, so they still contain their data:{% endblocktranslate %}</p>
+  <ul>{% for archive in archives %}<li><code>{{ archive.name }}</code></li>{% endfor %}</ul>
+  <p><label class="check"><input type="checkbox" name="delete_backups" value="yes"> {% translate "Delete these backups too. They hold the whole household, so make a new one afterwards." %}</label></p>
+  {% endif %}
+  {% if unreadable %}<p class="warn">{% blocktranslate with name=subject.name %}Unlist may not read its <code>backups</code> folder, so it cannot say which backups still contain {{ name }}. Look there yourself. Restarting the container usually repairs this.{% endblocktranslate %}</p>{% endif %}
+  <button type="submit" class="primary">{% translate "Delete permanently" %}</button>
+</form>
+<p class="muted">{% blocktranslate with name=subject.name %}Unlist cannot erase what is outside it: backups you downloaded or copied elsewhere, the mail in {{ name }}'s own mailbox, and requests already sent. Organizations you entered details for stay in the Organization list; the ones that only came from their mail go.{% endblocktranslate %}</p>
+<p><a href="{% url 'subjects:detail' subject.pk %}">{% translate "Cancel" %}</a></p>
+{% endblock %}

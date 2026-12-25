@@ -1,0 +1,69 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n dates %}
+{% block title %}{% translate "LLM" %} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'settings' %}">{% translate "Settings" %}</a></p>
+<h1>{% translate "Optional LLM" %}</h1>
+
+<section class="card">
+  <p>{% blocktranslate trimmed %}<strong>Unlist is complete without an LLM.</strong> It is off unless you switch it on here. When it is on, a
+    language model helps with four jobs; everything it says is a suggestion, marked with where it came from. It changes
+    nothing and sends nothing until you press the button that applies it, and every email still waits for your approval.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}<strong>Recommended: a local, free model</strong> that runs on this machine or your own network, such as
+    <a href="https://ollama.com/" rel="noopener noreferrer">Ollama</a> or the server of
+    <a href="https://github.com/ggml-org/llama.cpp" rel="noopener noreferrer">llama.cpp</a>. Then nothing leaves your
+    network. For example, with Ollama:{% endblocktranslate %}</p>
+  <pre class="text"><span translate="no">ollama pull llama3.1</span>
+{% blocktranslate %}Endpoint address: http://localhost:11434/v1
+Model name:       llama3.1{% endblocktranslate %}</pre>
+  <p class="muted">{% blocktranslate trimmed %}When Unlist runs in a container, the host machine is usually <code>http://host.docker.internal:11434/v1</code>,
+    or the name of an Ollama container on the same network, such as <code>http://ollama:11434/v1</code>.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}Any OpenAI-compatible endpoint works, including a cloud provider's. <strong>A remote endpoint is someone else's
+    service: it receives the data listed below, and its software is nonfree.</strong> Unlist will not use one until you
+    have accepted that once.{% endblocktranslate %}</p>
+</section>
+
+<section class="card">
+  <h2>{% translate "What each job sends" %}</h2>
+  <dl class="fields">
+    {% for job, sent in sends %}<dt>{{ job }}</dt><dd>{{ sent }}</dd>{% endfor %}
+  </dl>
+  <p class="muted">{{ common }} {% blocktranslate trimmed %}Without the LLM: the rules sort discovery mail, drafts use the English template, keyword
+    rules suggest reply outcomes, and you type the privacy contact in.{% endblocktranslate %}</p>
+</section>
+
+{% if settings.pk and settings.base_url %}
+<section class="card {% if settings.remote %}card-warn{% endif %}">
+  <h2>{% translate "Status" %}</h2>
+  {% translate "(none)" as no_model %}
+  <p>{% if settings.usable %}{% translate "In use" %}{% elif settings.enabled %}{% translate "Switched on, but not in use yet" %}{% else %}{% translate "Switched off" %}{% endif %}:
+    <code>{{ settings.base_url }}</code>, {% blocktranslate with model=settings.model|default:no_model %}model <code>{{ model }}</code>{% endblocktranslate %},
+    {% if settings.remote %}{% blocktranslate with host=settings.host %}<strong>remote, nonfree service</strong> at {{ host }}{% endblocktranslate %}{% else %}{% translate "local" %}{% endif %}
+    {% if settings.is_remote is None %}<span class="muted">{% translate "(detected from the address)" %}</span>{% else %}<span class="muted">{% translate "(as you set it)" %}</span>{% endif %}.
+    {% blocktranslate with label=settings.source_label %}Suggestions are marked “{{ label }}”.{% endblocktranslate %}</p>
+  {% if settings.needs_notice %}
+  <div class="card card-warn">
+    <p>{% blocktranslate trimmed with host=settings.host %}<strong>{{ host }} is a remote service.</strong> Unlist will send it, from then on and without asking again:{% endblocktranslate %}</p>
+    <ul>{% for job, sent in sends %}<li><strong>{{ job }}:</strong> {{ sent }}</li>{% endfor %}</ul>
+    <p>{% blocktranslate trimmed %}Its operator can read and keep what it receives, under its own terms. If you run this model yourself, choose
+      “Local” below instead.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'llm:accept_notice' %}">{% csrf_token %}
+      <button type="submit" class="primary">{% blocktranslate with host=settings.host %}I accept: send this to {{ host }}{% endblocktranslate %}</button>
+    </form>
+  </div>
+  {% elif settings.remote %}
+  <p class="muted">{% blocktranslate with when=settings.remote_notice_accepted_at|time %}Notice accepted {{ when }}. Changing the host asks again.{% endblocktranslate %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{% translate "Settings" %}</h2>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    {% if settings.has_api_key %}<p class="muted">{% translate "An API key is stored." %}</p>{% endif %}
+    <button type="submit" class="primary">{% translate "Save" %}</button>
+  </form>
+</section>
+{% endblock %}

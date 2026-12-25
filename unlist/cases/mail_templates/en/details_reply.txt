@@ -1,0 +1,21 @@
+Subject: {% if covers_all_data %}Your question about my request{% else %}The details you asked for{% endif %} [Ref {{ reference }}]
+
+Dear Sir or Madam,
+
+Thank you for your reply about my request with the reference {{ reference }}{% if by_email %}, which I sent from {{ subject_email }}{% endif %}.
+{% if covers_all_data %}
+
+You asked which data I mean. My request covers all personal data concerning me that you process, and the information listed in Article 15(1) {{ gdpr }}. I do not want to narrow it down.
+{% else %}
+
+You asked for further details. Here they are:
+
+{% for item in details %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+
+Please now continue with my request and answer it without undue delay, within the one-month period ({% if uk %}Articles 12(3) and 12A UK GDPR{% else %}Article 12(3) GDPR{% endif %}).
+
+Kind regards,
+{{ subject_name }}

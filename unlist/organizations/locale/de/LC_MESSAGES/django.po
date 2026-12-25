@@ -1,0 +1,527 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/organizations/forms.py
+#: unlist/organizations/templates/organizations/detail.html
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Field"
+msgstr "Feld"
+
+#: unlist/organizations/forms.py
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Value"
+msgstr "Wert"
+
+#: unlist/organizations/forms.py
+msgid "Lists and domains: one per line. Yes/no fields: yes or no. Empty clears the value."
+msgstr "Listen und Domains: eine je Zeile. Ja/Nein-Felder: ja oder nein. Leer löscht den Wert."
+
+#: unlist/organizations/forms.py
+msgid "Note"
+msgstr "Notiz"
+
+#: unlist/organizations/forms.py
+msgid "List URL"
+msgstr "Adresse der Liste"
+
+#: unlist/organizations/forms.py
+msgid "Enter an http or https address."
+msgstr "Geben Sie eine http- oder https-Adresse ein."
+
+#: unlist/organizations/loading.py
+msgid "local stub"
+msgstr "selbst angelegte Organisation"
+
+#: unlist/organizations/merge.py
+#: unlist/organizations/templates/organizations/detail.html
+msgid "local override"
+msgstr "eigene Angabe"
+
+#: unlist/organizations/models.py
+msgid "tested"
+msgstr "getestet"
+
+#: unlist/organizations/models.py
+msgid "verified"
+msgstr "geprüft"
+
+#: unlist/organizations/models.py
+msgid "imported"
+msgstr "importiert"
+
+#: unlist/organizations/models.py
+msgid "scraped"
+msgstr "automatisch gesammelt"
+
+#: unlist/organizations/models.py
+msgctxt "quality"
+msgid "local"
+msgstr "selbst angelegt"
+
+#: unlist/organizations/models.py
+#: unlist/organizations/templates/organizations/list.html
+msgid "email"
+msgstr "E-Mail"
+
+#: unlist/organizations/models.py
+#: unlist/organizations/templates/organizations/list.html
+msgid "letter"
+msgstr "Brief"
+
+#: unlist/organizations/models.py
+#: unlist/organizations/templates/organizations/list.html
+msgid "web form"
+msgstr "Webformular"
+
+#: unlist/organizations/models.py
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: unlist/organizations/models.py
+msgid "Postal address"
+msgstr "Postanschrift"
+
+#: unlist/organizations/models.py
+msgid "Web form"
+msgstr "Webformular"
+
+#: unlist/organizations/services.py
+msgid "{domain} is claimed by more than one Organization; resolve that first"
+msgstr "{domain} wird von mehr als einer Organisation beansprucht. Klären Sie das zuerst."
+
+#: unlist/organizations/services.py
+msgid "assigned from mail discovery"
+msgstr "aus den Funden in der E-Mail zugeordnet"
+
+#: unlist/organizations/services.py
+msgid "not a domain"
+msgstr "keine Domain"
+
+#: unlist/organizations/services.py
+msgid "{domain} is a shared mail or platform domain and cannot belong to one Organization"
+msgstr "{domain} ist eine gemeinsam genutzte Mail- oder Plattform-Domain und kann nicht zu einer einzelnen Organisation gehören"
+
+#: unlist/organizations/services.py
+msgid "{field} cannot be overridden"
+msgstr "{field} lässt sich nicht durch eine eigene Angabe ersetzen"
+
+#: unlist/organizations/services.py
+msgid "{domain} is a shared mail or platform domain"
+msgstr "{domain} ist eine gemeinsam genutzte Mail- oder Plattform-Domain"
+
+#: unlist/organizations/services.py
+msgid "enter yes or no"
+msgstr "geben Sie ja oder nein ein"
+
+#: unlist/organizations/services.py
+msgid "{line} is not a domain"
+msgstr "{line} ist keine Domain"
+
+#: unlist/organizations/services.py
+msgid "enter a number of days, or leave it empty"
+msgstr "geben Sie eine Zahl von Tagen ein oder lassen Sie das Feld leer"
+
+#: unlist/organizations/services.py
+msgid "enter a date as YYYY-MM-DD"
+msgstr "geben Sie ein Datum in der Form JJJJ-MM-TT ein"
+
+#: unlist/organizations/services.py
+msgid "enter valid JSON"
+msgstr "geben Sie gültiges JSON ein"
+
+#: unlist/organizations/templates/organizations/detail.html
+#: unlist/organizations/templates/organizations/list.html
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Organizations"
+msgstr "Organisationen"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "%(n)s Case here"
+msgid_plural "%(n)s Cases here"
+msgstr[0] "%(n)s Fall hierzu"
+msgstr[1] "%(n)s Fälle hierzu"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Slug <code>%(slug)s</code>"
+msgstr "Kennung <code>%(slug)s</code>"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "also known as"
+msgstr "auch bekannt als"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "This record is obsolete and has no successor."
+msgstr "Dieser Eintrag ist veraltet und hat keinen Nachfolger."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "No subscribed list has this Organization any more. It is kept because a Case or a discovery refers to it."
+msgstr "Keine abonnierte Liste führt diese Organisation noch. Sie bleibt erhalten, weil ein Fall oder ein Fund auf sie verweist."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Where Unlist writes to"
+msgstr "Wohin Unlist schreibt"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Its web form:"
+msgstr "Ihr Webformular:"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "By post:"
+msgstr "Per Post:"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "No list knows this Organization yet. Look for its privacy address on its website, usually under “Privacy”, and enter it here. Until then nothing can be prepared."
+msgstr "Noch keine Liste kennt diese Organisation. Suchen Sie auf ihrer Website nach der Adresse für den Datenschutz, meist unter „Datenschutz“, und tragen Sie sie hier ein. Bis dahin kann nichts vorbereitet werden."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "The list's contact was only collected from the web: <strong class=\"anywhere\">%(email)s</strong>. Check it on the Organization's website, then save it here."
+msgstr "Der Kontakt der Liste wurde nur aus dem Netz gesammelt: <strong class=\"anywhere\">%(email)s</strong>. Prüfen Sie ihn auf der Website der Organisation und speichern Sie ihn dann hier."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "The list's contact was only collected from the web. Check it on the Organization's website, then save it here."
+msgstr "Der Kontakt der Liste wurde nur aus dem Netz gesammelt. Prüfen Sie ihn auf der Website der Organisation und speichern Sie ihn dann hier."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Write to this email address instead"
+msgstr "Stattdessen an diese E-Mail-Adresse schreiben"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Privacy address"
+msgstr "Adresse für den Datenschutz"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Save"
+msgstr "Speichern"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "A list update changes this Organization's contact. <a href=\"%(pending_url)s\">Review it</a>."
+msgstr "Eine Aktualisierung der Listen ändert den Kontakt dieser Organisation. <a href=\"%(pending_url)s\">Änderung prüfen</a>."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Domain conflicts"
+msgstr "Konflikte bei Domains"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "These domains are also claimed by another Organization, so mail from them matches neither until you settle it with a local override of <code>domains</code>."
+msgstr "Diese Domains beansprucht auch eine andere Organisation. E-Mails von ihnen werden deshalb keiner von beiden zugeordnet, bis Sie das mit einer eigenen Angabe zu <code>domains</code> klären."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "also <a href=\"%(claim_url)s\">%(name)s</a>"
+msgstr "auch <a href=\"%(claim_url)s\">%(name)s</a>"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Everything the lists know, field by field"
+msgstr "Alles, was die Listen wissen, Feld für Feld"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Merged record"
+msgstr "Zusammengeführter Eintrag"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Each field comes from the highest Organization List that has it; a local override beats every list."
+msgstr "Jedes Feld stammt aus der obersten Organisationsliste, die es hat. Eine eigene Angabe gilt vor allen Listen."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgctxt "source list"
+msgid "From"
+msgstr "Aus"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Lists disagree:"
+msgstr "Die Listen sind sich nicht einig:"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Local overrides"
+msgstr "Eigene Angaben"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "(empty)"
+msgstr "(leer)"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Remove"
+msgstr "Entfernen"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Export overrides as a suggestion (JSON)"
+msgstr "Eigene Angaben als Vorschlag exportieren (JSON)"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "to propose them to the list's maintainers."
+msgstr "um sie denen vorzuschlagen, die die Liste pflegen."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "None. A local override beats every list."
+msgstr "Keine. Eine eigene Angabe gilt vor allen Listen."
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Add or change an override"
+msgstr "Eigene Angabe hinzufügen oder ändern"
+
+#: unlist/organizations/templates/organizations/detail.html
+msgid "Save override"
+msgstr "Eigene Angabe speichern"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "%(n)s contact change waiting for review"
+msgid_plural "%(n)s contact changes waiting for review"
+msgstr[0] "%(n)s Kontaktänderung wartet auf Ihre Prüfung"
+msgstr[1] "%(n)s Kontaktänderungen warten auf Ihre Prüfung"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Search by name, slug or domain"
+msgstr "Nach Name, Kennung oder Domain suchen"
+
+#: unlist/organizations/templates/organizations/list.html
+msgctxt "button"
+msgid "Search"
+msgstr "Suchen"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "%(n)s Organization."
+msgid_plural "%(n)s Organizations."
+msgstr[0] "%(n)s Organisation."
+msgstr[1] "%(n)s Organisationen."
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Name"
+msgstr "Name"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Domains"
+msgstr "Domains"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Contact"
+msgstr "Kontakt"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Quality"
+msgstr "Qualität"
+
+#: unlist/organizations/templates/organizations/list.html
+msgctxt "contact"
+msgid "none"
+msgstr "keiner"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "No Organizations found."
+msgstr "Keine Organisationen gefunden."
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Previous"
+msgstr "Vorherige Seite"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Page %(number)s of %(total)s"
+msgstr "Seite %(number)s von %(total)s"
+
+#: unlist/organizations/templates/organizations/list.html
+msgid "Next"
+msgstr "Nächste Seite"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Organization Lists"
+msgstr "Organisationslisten"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Higher lists win field by field; your local overrides beat every list. Lists are fetched only when you press the button below. Bundled lists change with Unlist releases."
+msgstr "Bei jedem Feld gewinnt die weiter oben stehende Liste; Ihre eigenen Angaben gelten vor allen Listen. Listen werden nur abgerufen, wenn Sie den Knopf darunter drücken. Mitgelieferte Listen ändern sich mit neuen Versionen von Unlist."
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Update lists"
+msgstr "Listen aktualisieren"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgctxt "position"
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "List"
+msgstr "Liste"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Version"
+msgstr "Version"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Last updated"
+msgstr "Zuletzt aktualisiert"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Actions"
+msgstr "Aktionen"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Move %(name)s up"
+msgstr "%(name)s nach oben"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Move %(name)s down"
+msgstr "%(name)s nach unten"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "(bundled)"
+msgstr "(mitgeliefert)"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "(disabled)"
+msgstr "(deaktiviert)"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Last update failed:"
+msgstr "Letzte Aktualisierung fehlgeschlagen:"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "%(n)s skipped record or note"
+msgid_plural "%(n)s skipped records or notes"
+msgstr[0] "%(n)s übersprungener Eintrag oder Hinweis"
+msgstr[1] "%(n)s übersprungene Einträge oder Hinweise"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "never"
+msgstr "nie"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Disable<span class=\"visually-hidden\"> %(name)s</span>"
+msgstr "Deaktivieren<span class=\"visually-hidden\">: %(name)s</span>"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Enable<span class=\"visually-hidden\"> %(name)s</span>"
+msgstr "Aktivieren<span class=\"visually-hidden\">: %(name)s</span>"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Remove<span class=\"visually-hidden\"> %(name)s</span>"
+msgstr "Entfernen<span class=\"visually-hidden\">: %(name)s</span>"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Add a list"
+msgstr "Liste hinzufügen"
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Adding a list fetches it once from its address."
+msgstr "Beim Hinzufügen wird die Liste einmal von ihrer Adresse abgerufen."
+
+#: unlist/organizations/templates/organizations/lists.html
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Contact changes"
+msgstr "Kontaktänderungen"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Contact changes to review"
+msgstr "Kontaktänderungen zu prüfen"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "A list update changed the contact of an Organization you have a Case with. The old contact stays in use until you accept the new one."
+msgstr "Eine Aktualisierung der Listen hat den Kontakt einer Organisation geändert, bei der Sie einen Fall haben. Der alte Kontakt gilt weiter, bis Sie den neuen übernehmen."
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "In use now"
+msgstr "Derzeit verwendet"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "From the update"
+msgstr "Aus der Aktualisierung"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Accept the new contact"
+msgstr "Neuen Kontakt übernehmen"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Keep the old contact"
+msgstr "Alten Kontakt behalten"
+
+#: unlist/organizations/templates/organizations/pending.html
+msgid "Nothing to review."
+msgstr "Nichts zu prüfen."
+
+#: unlist/organizations/views.py
+msgid " (optional)"
+msgstr " (freiwillig)"
+
+#: unlist/organizations/views.py
+msgid "{name} ({slug}) is obsolete; showing the record it moved to."
+msgstr "{name} ({slug}) ist veraltet. Angezeigt wird der Eintrag, der an seine Stelle getreten ist."
+
+#: unlist/organizations/views.py
+msgid "{name} no longer exists, so there is nothing to change."
+msgstr "{name} gibt es nicht mehr, deshalb gibt es nichts zu ändern."
+
+#: unlist/organizations/views.py
+msgid "Added, but it could not be loaded: {error}"
+msgstr "Hinzugefügt, aber die Liste ließ sich nicht laden. Meldung auf Englisch: {error}"
+
+#: unlist/organizations/views.py
+msgid "No subscribed lists to update. Bundled lists change only with a new Unlist release."
+msgstr "Keine abonnierten Listen zu aktualisieren. Mitgelieferte Listen ändern sich nur mit einer neuen Version von Unlist."
+
+#: unlist/organizations/views.py
+msgid "yes"
+msgstr "ja"
+
+#: unlist/organizations/views.py
+msgid "no"
+msgstr "nein"
+
+#: unlist/organizations/views.py
+msgid "Saved. Unlist writes to {name} at {address}."
+msgstr "Gespeichert. Unlist schreibt an {name} unter {address}."
+
+#: unlist/organizations/views.py
+msgid "Local override for {field} saved."
+msgstr "Eigene Angabe für {field} gespeichert."
+
+#: unlist/organizations/views.py
+msgid "That list is already subscribed."
+msgstr "Diese Liste ist bereits abonniert."
+
+#: unlist/organizations/views.py
+msgid "{failed} of {total} lists could not be updated; their previous version is kept."
+msgstr "Nicht aktualisiert: {failed} von {total} Listen. Deren vorherige Version bleibt erhalten."
+
+#: unlist/organizations/views.py
+msgid "moved from {slug}"
+msgstr "übernommen von {slug}"
+
+#: unlist/organizations/views.py
+msgid "Local override for {field} removed."
+msgstr "Eigene Angabe für {field} entfernt."
+
+#: unlist/organizations/views.py
+msgid "Removed {name}."
+msgstr "Entfernt: {name}."
+
+#: unlist/organizations/views.py
+msgid "kept after a list update on {date}"
+msgstr "nach einer Listenaktualisierung am {date} beibehalten"
+
+#: unlist/organizations/views.py
+msgid "Added {name}."
+msgstr "Hinzugefügt: {name}."
+
+#: unlist/organizations/views.py
+msgid "New contact for {name} accepted."
+msgstr "Neuer Kontakt für {name} übernommen."
+
+#: unlist/organizations/views.py
+msgid "Kept the old contact for {name} as a local override."
+msgstr "Der alte Kontakt für {name} bleibt als eigene Angabe erhalten."
+
+#: unlist/organizations/views.py
+msgid "Updated {n} lists."
+msgstr "Aktualisierte Listen: {n}."

@@ -1,0 +1,27 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% block title %}{% blocktranslate count n=items|length %}Approve {{ n }} draft · Unlist{% plural %}Approve {{ n }} drafts · Unlist{% endblocktranslate %}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'home' %}">{% translate "Needs you" %}</a></p>
+<h1>{% blocktranslate count n=items|length %}Approve {{ n }} draft?{% plural %}Approve {{ n }} drafts?{% endblocktranslate %}</h1>
+<p>{% translate "Check every recipient; open a subject line to read the text. “Sent by hand” means that approving sends nothing: you or the Subject send it afterwards." %}</p>
+
+<form method="post" action="{% url 'approve' %}">{% csrf_token %}
+  <ul class="plain-list">
+  {% for item in items %}{% with draft=item.draft %}
+    <li class="card">
+      <input type="hidden" name="draft" value="{{ draft.pk }}"><input type="hidden" name="seen-{{ draft.pk }}" value="{{ item.seen }}">
+      <h2><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</h2>
+      <p>{% blocktranslate with recipient=draft.recipient %}To <strong class="recipient">{{ recipient }}</strong>{% endblocktranslate %} <span class="pill{% if item.mode == 'hand' %} pill-quiet{% endif %}">{{ item.label }}</span> <span class="muted">{{ item.text }}</span></p>
+      {% if draft.status != "awaiting_approval" %}<p class="warn">{% blocktranslate with status=draft.get_status_display %}{{ status }}: it will be skipped.{% endblocktranslate %}</p>{% endif %}
+      <details><summary>{% blocktranslate with kind=draft.get_kind_display subject=draft.case.subject.name lang=draft.lang line=draft.subject_line %}{{ kind }} for {{ subject }}: <span lang="{{ lang }}">{{ line }}</span>{% endblocktranslate %}</summary><pre class="text" tabindex="0" aria-label="{% translate 'Text of the letter' %}" lang="{{ draft.lang }}">{{ draft.body }}</pre></details>
+    </li>
+  {% endwith %}{% endfor %}
+  </ul>
+  <div class="actions">
+    <button type="submit" name="confirm" value="yes" class="primary">{% blocktranslate count n=items|length %}Approve it{% plural %}Approve all {{ n }}{% endblocktranslate %}</button>
+    <a href="{% url 'home' %}">{% translate "Back, approve nothing" %}</a>
+  </div>
+</form>
+{% endblock %}

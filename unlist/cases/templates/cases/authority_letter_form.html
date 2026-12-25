@@ -1,0 +1,21 @@
+{% extends "unlist/base.html" %}
+{% load i18n %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{% blocktranslate trimmed with reference=case.reference %}Letter of authority · {{ reference }} · Unlist{% endblocktranslate %}{% endblock %}
+{% block content %}
+{% include "cases/_crumbs.html" %}
+<h1>{% blocktranslate trimmed with organization=case.organization.name %}Letter of authority for {{ organization }}{% endblocktranslate %}</h1>
+{% url 'cases:detail' case.pk as case_url %}
+<p class="muted">{% blocktranslate trimmed with reference=case.reference name=case.subject.name %}Case <a href="{{ case_url }}"><code>{{ reference }}</code></a>, {{ name }}.{% endblocktranslate %}</p>
+<form method="post" class="card">{% csrf_token %}
+  <p>{% blocktranslate trimmed with organization=case.organization.name reference=case.reference %}Unlist writes a new letter dated today, for {{ organization }} and the reference {{ reference }} only.{% endblocktranslate %}
+  {% if case.subject.is_child %}{% blocktranslate trimmed with name=case.subject.name %}{{ name }} (or the person with parental responsibility) signs it.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with name=case.subject.name %}{{ name }} signs it.{% endblocktranslate %}{% endif %}
+  {% blocktranslate trimmed %}Never reuse it for another Organization: generate a new one there.{% endblocktranslate %}</p>
+  <div class="field">
+    {{ form.operator_name.label_tag }} {{ form.operator_name }}
+    <p class="helptext">{{ form.operator_name.help_text }}</p>
+    {{ form.operator_name.errors }}
+  </div>
+  <button type="submit" class="primary">{% translate "Generate the letter" %}</button>
+</form>
+{% endblock %}

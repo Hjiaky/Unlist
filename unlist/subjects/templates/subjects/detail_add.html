@@ -1,0 +1,12 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n dates %}
+{% block title %}{% blocktranslate with name=subject.name %}Add a detail for {{ name }} · Unlist{% endblocktranslate %}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
+<h1>{% blocktranslate with name=subject.name %}Add an identifying detail for {{ name }}{% endblocktranslate %}</h1>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="primary">{% translate "Add" %}</button>
+</form>
+{% endblock %}

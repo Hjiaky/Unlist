@@ -1,0 +1,261 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/breaches/catalogue.py
+msgid "The catalogue holds no breaches."
+msgstr "Der Katalog enthält keine Datenlecks."
+
+#: unlist/breaches/catalogue.py
+msgid "The answer from Have I Been Pwned was too large; nothing was changed."
+msgstr "Die Antwort von Have I Been Pwned war zu groß. Es wurde nichts geändert."
+
+#: unlist/breaches/catalogue.py
+msgid "Have I Been Pwned did not return a catalogue; nothing was changed."
+msgstr "Have I Been Pwned hat keinen Katalog geliefert. Es wurde nichts geändert."
+
+#: unlist/breaches/catalogue.py
+msgid "Could not reach Have I Been Pwned: {error}"
+msgstr "Have I Been Pwned war nicht erreichbar: {error}"
+
+#: unlist/breaches/matching.py
+msgid "This does not mean the Subject's own address was in the breach. Unlist never checks an address; it only shows breaches at Organizations that hold or held the Subject's data."
+msgstr "Das bedeutet nicht, dass die eigene Adresse der betroffenen Person in dem Datenleck war. Unlist prüft nie eine Adresse. Es zeigt nur Datenlecks bei Organisationen, die Daten der Person haben oder hatten."
+
+#: unlist/breaches/matching.py
+msgid "While the Subject was known to them"
+msgstr "Während die Person dort bekannt war"
+
+#: unlist/breaches/matching.py
+msgid "Before the Subject was known to them"
+msgstr "Bevor die Person dort bekannt war"
+
+#: unlist/breaches/matching.py
+msgid "After the Subject was last seen there"
+msgstr "Nachdem die Person dort zuletzt vorkam"
+
+#: unlist/breaches/matching.py
+msgid "Cannot compare: no breach date or no mail dates"
+msgstr "Kein Vergleich möglich: kein Datum des Datenlecks oder kein Datum aus E-Mails"
+
+#: unlist/breaches/templates/breaches/_attribution.html
+msgid "Breach data from <a href=\"https://haveibeenpwned.com\">Have I Been Pwned (haveibeenpwned.com)</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>. Descriptions are shown as plain text with any HTML tags removed."
+msgstr "Daten zu Datenlecks von <a href=\"https://haveibeenpwned.com\">Have I Been Pwned (haveibeenpwned.com)</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>. Beschreibungen werden als reiner Text angezeigt, ohne HTML-Tags."
+
+#: unlist/breaches/templates/breaches/assign.html
+#: unlist/breaches/templates/breaches/assign_list.html
+#: unlist/breaches/templates/breaches/index.html
+msgid "Breach list"
+msgstr "Liste der Datenlecks"
+
+#: unlist/breaches/templates/breaches/assign.html
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Breaches without a domain"
+msgstr "Datenlecks ohne Domain"
+
+#: unlist/breaches/templates/breaches/assign.html
+#: unlist/breaches/templates/breaches/assign_list.html
+#: unlist/breaches/templates/breaches/subject.html
+msgid "unknown"
+msgstr "unbekannt"
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Breach date %(date)s."
+msgstr "Datum des Datenlecks: %(date)s."
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Data in the breach: <span translate=\"no\" lang=\"en\">%(classes)s</span>."
+msgstr "Daten im Datenleck: <span translate=\"no\" lang=\"en\">%(classes)s</span>."
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Data in the breach: not listed."
+msgstr "Daten im Datenleck: nicht angegeben."
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "This is a spam list, malware or fabricated entry, so it is never matched to an Organization."
+msgstr "Dieser Eintrag ist eine Spamliste, stammt von Schadsoftware oder ist erfunden. Er wird deshalb nie einer Organisation zugeordnet."
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Assigned to <a href=\"%(organization_url)s\">%(name)s</a>"
+msgstr "Zugeordnet zu: <a href=\"%(organization_url)s\">%(name)s</a>"
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Remove assignment"
+msgstr "Zuordnung entfernen"
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Assign to an Organization"
+msgstr "Einer Organisation zuordnen"
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Search Organizations by name or domain"
+msgstr "Organisationen nach Name oder Domain suchen"
+
+#: unlist/breaches/templates/breaches/assign.html
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Search"
+msgstr "Suchen"
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Assign"
+msgstr "Zuordnen"
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "No Organization matches."
+msgstr "Keine passende Organisation."
+
+#: unlist/breaches/templates/breaches/assign.html
+msgid "Only the first %(limit)s are shown; narrow the search."
+msgstr "Nur die ersten %(limit)s werden angezeigt. Grenzen Sie die Suche ein."
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "These breaches name no website, so they match no Organization by domain. Assign one by hand if you know whose it is."
+msgstr "Diese Datenlecks nennen keine Website und passen deshalb über die Domain zu keiner Organisation. Ordnen Sie eines von Hand zu, wenn Sie wissen, wen es betrifft."
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Search by title"
+msgstr "Nach Titel suchen"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Breach"
+msgstr "Datenleck"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Date"
+msgstr "Datum"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Assigned to"
+msgstr "Zugeordnet zu"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "nobody"
+msgstr "keiner Organisation"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "No breaches."
+msgstr "Keine Datenlecks."
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Previous"
+msgstr "Vorherige Seite"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Page %(number)s of %(pages)s"
+msgstr "Seite %(number)s von %(pages)s"
+
+#: unlist/breaches/templates/breaches/assign_list.html
+msgid "Next"
+msgstr "Nächste Seite"
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "Shows publicly known breaches at the Organizations a Subject deals with. It never looks up an email address and sends nothing about a Subject anywhere."
+msgstr "Zeigt öffentlich bekannte Datenlecks bei den Organisationen, mit denen eine betroffene Person zu tun hat. Dabei wird nie eine E-Mail-Adresse nachgeschlagen und nichts über eine Person irgendwohin gesendet."
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "%(n)s breach, bundled with this release, dated %(date)s."
+msgid_plural "%(n)s breaches, bundled with this release, dated %(date)s."
+msgstr[0] "%(n)s Datenleck, mit dieser Version mitgeliefert, Stand %(date)s."
+msgstr[1] "%(n)s Datenlecks, mit dieser Version mitgeliefert, Stand %(date)s."
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "%(n)s breach, fetched from Have I Been Pwned, dated %(date)s."
+msgid_plural "%(n)s breaches, fetched from Have I Been Pwned, dated %(date)s."
+msgstr[0] "%(n)s Datenleck, von Have I Been Pwned abgerufen, Stand %(date)s."
+msgstr[1] "%(n)s Datenlecks, von Have I Been Pwned abgerufen, Stand %(date)s."
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "%(n)s hand assignment."
+msgid_plural "%(n)s hand assignments."
+msgstr[0] "%(n)s Zuordnung von Hand."
+msgstr[1] "%(n)s Zuordnungen von Hand."
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "No breach list is loaded. Run <code>python manage.py load_breaches</code>, or update it below."
+msgstr "Es ist keine Liste der Datenlecks geladen. Führen Sie <code>python manage.py load_breaches</code> aus oder aktualisieren Sie die Liste unten."
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "Update breach list"
+msgstr "Liste der Datenlecks aktualisieren"
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "Pressing the button sends one request to an outside service, Have I Been Pwned (haveibeenpwned.com), a proprietary online service (nonfree). Unlist is complete without it: the bundled list works offline. Nothing is fetched unless you press it."
+msgstr "Ein Klick auf den Knopf sendet eine Anfrage an einen externen Dienst, Have I Been Pwned (haveibeenpwned.com), einen proprietären Onlinedienst (unfreier Dienst). Unlist ist auch ohne ihn vollständig: Die mitgelieferte Liste funktioniert ohne Internet. Ohne Ihren Klick wird nichts abgerufen."
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "Breaches at the Organizations of each Subject"
+msgstr "Datenlecks bei den Organisationen jeder Person"
+
+#: unlist/breaches/templates/breaches/index.html
+msgid "No Subjects yet."
+msgstr "Noch keine Personen."
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Breaches for %(name)s"
+msgstr "Datenlecks für %(name)s"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Breaches at Organizations that know %(name)s"
+msgstr "Datenlecks bei Organisationen, die %(name)s kennen"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "No breach list is loaded. See <a href=\"%(list_url)s\">Breach list</a>."
+msgstr "Es ist keine Liste der Datenlecks geladen. Siehe <a href=\"%(list_url)s\">Liste der Datenlecks</a>."
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Organization"
+msgstr "Organisation"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Data in the breach"
+msgstr "Daten im Datenleck"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Compared with mail seen"
+msgstr "Vergleich mit den gesehenen E-Mails"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "About this breach"
+msgstr "Über dieses Datenleck"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Open Case %(reference)s"
+msgstr "Zum Fall %(reference)s"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "Open a Case"
+msgstr "Fall eröffnen"
+
+#: unlist/breaches/templates/breaches/subject.html
+msgid "No known breaches at the Organizations %(name)s deals with. This is not proof that none happened: breaches without a domain (unless you assigned them), breaches HIBP does not list, and breaches at Organizations Unlist does not know are not shown."
+msgstr "Keine bekannten Datenlecks bei den Organisationen, mit denen %(name)s zu tun hat. Das beweist nicht, dass es keine gab: Nicht angezeigt werden Datenlecks ohne Domain (außer Sie haben sie zugeordnet), Datenlecks, die HIBP nicht aufführt, und Datenlecks bei Organisationen, die Unlist nicht kennt."
+
+#: unlist/breaches/views.py
+msgid "Breach list updated from Have I Been Pwned: {count} breaches."
+msgid_plural "Breach list updated from Have I Been Pwned: {count} breaches."
+msgstr[0] "Liste der Datenlecks von Have I Been Pwned aktualisiert: {count} Datenleck."
+msgstr[1] "Liste der Datenlecks von Have I Been Pwned aktualisiert: {count} Datenlecks."
+
+#: unlist/breaches/views.py
+msgid "Assignment removed."
+msgstr "Zuordnung entfernt."
+
+#: unlist/breaches/views.py
+msgid "Spam lists, malware and fabricated breaches are never matched."
+msgstr "Spamlisten, Schadsoftware und erfundene Datenlecks werden nie zugeordnet."
+
+#: unlist/breaches/views.py
+msgid "Choose an Organization."
+msgstr "Wählen Sie eine Organisation."
+
+#: unlist/breaches/views.py
+msgid "{title} is now assigned to {organization}."
+msgstr "{title} ist jetzt {organization} zugeordnet."

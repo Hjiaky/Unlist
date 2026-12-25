@@ -1,0 +1,102 @@
+{% extends "unlist/base.html" %}
+{% load llm i18n dates %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{% blocktranslate with name=subject.name %}Discovered Organizations for {{ name }}{% endblocktranslate %} · Unlist{% endblock %}
+{% block head %}{% if run.running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
+<div class="page-head">
+  <h1>{% blocktranslate with name=subject.name %}Organizations that mailed {{ name }}{% endblocktranslate %}</h1>
+  <a class="button" href="{% url 'mail:upload' subject.pk %}">{% translate "Import mail" %}</a>
+</div>
+
+{% if run %}
+<section class="card">
+  {% if run.failure %}
+  <p class="warn"{% if failure.english %} translate="no" lang="en"{% endif %}>{{ failure.text }}</p>
+  {% elif run.running %}
+  <p>{% blocktranslate trimmed with started=run.started_at|time total=run.total %}An import started {{ started }} is running: {{ total }} messages read so far. This page updates itself.{% endblocktranslate %}</p>
+  {% elif run.total == 0 %}
+  <p class="warn">{% if run.filename %}{% blocktranslate with filename=run.filename %}The last import of <code>{{ filename }}</code> found no messages.{% endblocktranslate %}{% else %}{% translate "The last import found no messages." %}{% endif %}
+  {% blocktranslate trimmed %}Is it an unpacked <code>.mbox</code> file? A Google Takeout download is a <code>.zip</code> or <code>.tgz</code> archive
+  with the <code>.mbox</code> file inside.{% endblocktranslate %}</p>
+  {% else %}
+  <p>{% if run.filename %}{% blocktranslate with filename=run.filename finished=run.finished_at|time %}Last import of <code>{{ filename }}</code> finished {{ finished }}:{% endblocktranslate %}{% else %}{% blocktranslate with finished=run.finished_at|time %}Last import finished {{ finished }}:{% endblocktranslate %}{% endif %}
+  {% blocktranslate trimmed count total=run.total with verified=run.authenticated duplicates=run.duplicates %}{{ total }} message, {{ verified }} from a verified sender
+  ({{ duplicates }} already counted before).{% plural %}{{ total }} messages, {{ verified }} from a verified sender
+  ({{ duplicates }} already counted before).{% endblocktranslate %}
+  {% blocktranslate trimmed with personal=run.personal_skipped unverified=run.unauthenticated_skipped spam=run.spam_skipped errors=run.errors %}Skipped: {{ personal }} personal, {{ unverified }} with an unverified sender,
+  {{ spam }} spam or trash, {{ errors }} unreadable.{% endblocktranslate %}</p>
+  {% endif %}
+</section>
+{% else %}
+<p class="card">{% translate "No mail imported yet." %} <a href="{% url 'mail:upload' subject.pk %}">{% translate "Import mail" %}</a>.</p>
+{% endif %}
+
+{% if unassigned %}{% url 'mail:unassigned' subject.pk as unassigned_url %}<p>{% blocktranslate trimmed count n=unassigned %}<a href="{{ unassigned_url }}">{{ n }} sender to assign</a> (shared or unknown domains).{% plural %}<a href="{{ unassigned_url }}">{{ n }} senders to assign</a> (shared or unknown domains).{% endblocktranslate %}</p>{% endif %}
+
+{% if pursuable %}
+<form method="post" action="{% url 'mail:pursue_all' subject.pk %}" class="actions">{% csrf_token %}
+  <button type="submit" class="primary">{% blocktranslate %}Pursue all {{ pursuable }} with account evidence{% endblocktranslate %}</button>
+  <span class="muted">{% translate "Opens a Case for each and drafts an Access Request. Nothing is sent before you approve it." %}</span>
+</form>
+{% endif %}
+{% if without_contact %}<p class="muted">{% blocktranslate trimmed count n=without_contact %}{{ n }} more needs a privacy address first: open the Organization marked “needs a contact” and add it.{% plural %}{{ n }} more need a privacy address first: open the Organization marked “needs a contact” and add it.{% endblocktranslate %}</p>{% endif %}
+
+<form method="get" class="filter">
+  <div>
+    <label for="id_evidence">{% translate "Evidence" %}</label>
+    <select name="evidence" id="id_evidence">
+      <option value="">{% translate "Any evidence" %}</option>
+      {% for value, label in evidence_choices %}<option value="{{ value }}"{% if value == selected_evidence %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="id_broker">{% translate "Brokers" %}</label>
+    <select name="broker" id="id_broker">
+      <option value="">{% translate "Brokers and others" %}</option>
+      <option value="yes"{% if selected_broker == "yes" %} selected{% endif %}>{% translate "Brokers only" %}</option>
+      <option value="no"{% if selected_broker == "no" %} selected{% endif %}>{% translate "No Brokers" %}</option>
+    </select>
+  </div>
+  <button type="submit">{% translate "Filter" context "button" %}</button>
+  {% if filtered %}<a href="{% url 'mail:discoveries' subject.pk %}">{% translate "Show all" %}</a>{% endif %}
+</form>
+
+{% if rows or not run.running %}
+<form id="llm-sort" method="post">{% csrf_token %}</form>
+<form method="post" action="{% url 'mail:decide' subject.pk %}">{% csrf_token %}
+<input type="hidden" name="evidence" value="{{ selected_evidence }}"><input type="hidden" name="broker" value="{{ selected_broker }}">
+<div class="table-wrap">
+<table class="table stack">
+  <thead><tr><th class="select-cell"><span class="visually-hidden">{% translate "Tick" %}</span></th><th>{% translate "Organization" %}</th><th>{% translate "Evidence" %}</th><th class="num">{% translate "Emails" %}</th><th>{% translate "Seen" %}</th><th>{% translate "Status" %}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% with discovery=row.discovery %}
+    <tr{% if row.marker == "ignored" %} class="row-quiet"{% endif %}>
+      <td class="select-cell">{% if row.marker != "case" %}<input type="checkbox" name="discovery" value="{{ discovery.pk }}" aria-label="{% blocktranslate with name=discovery.organization.name %}Tick {{ name }}{% endblocktranslate %}">{% endif %}</td>
+      <td><a href="{% url 'organizations:detail' discovery.organization.slug %}">{{ discovery.organization.name }}</a>{% include "unlist/_broker.html" with organization=discovery.organization %}
+        {% if discovery.organization.is_stub %}<span class="tag tag-quiet">{% translate "on no list" %}</span>{% endif %}
+        {% if row.marker == "new" and not discovery.organization.contact_confirmed %}<span class="tag tag-quiet">{% translate "needs a contact" %}</span>{% endif %}
+        {% if discovery.strongest_subject %}<div class="muted anywhere">“{{ discovery.strongest_subject }}”</div>{% endif %}</td>
+      <td data-label="{% translate "Evidence" %}">{{ discovery.get_evidence_display }}</td>
+      <td class="num" data-label="{% translate "Emails" %}">{{ discovery.email_count }}</td>
+      <td class="nowrap" data-label="{% translate "Seen" %}">{% if discovery.first_seen %}{% if discovery.last_seen|month != discovery.first_seen|month %}{% blocktranslate with first=discovery.first_seen|month last=discovery.last_seen|month %}{{ first }} to {{ last }}{% endblocktranslate %}{% else %}{{ discovery.first_seen|month }}{% endif %}{% endif %}</td>
+      <td>{% if row.marker == "case" %}<span class="pill pill-quiet">{% translate "already a Case" %}</span>{% elif row.marker == "ignored" %}<span class="muted">{% translate "ignored" %}</span>{% else %}<span class="pill">{% translate "new" %}</span> {% llm_sort_button "discovery" discovery %}{% endif %}</td>
+    </tr>
+  {% endwith %}{% empty %}
+    <tr><td colspan="6">{% if filtered %}{% translate "No Organization matches." %}{% else %}{% translate "No Organizations found yet." %}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if rows %}
+<div class="sticky-actions">
+  <button type="submit" name="decision" value="pursue" class="primary">{% translate "Pursue the ticked ones" %}</button>
+  <button type="submit" name="decision" value="ignore">{% translate "Ignore them" %}</button>
+  {% if any_ignored %}<button type="submit" name="decision" value="unignore">{% translate "Un-ignore them" %}</button>{% endif %}
+  <span class="muted wide-only">{% translate "Pursuing opens a Case and drafts an Access Request. Nothing is sent before you approve it." %}</span>
+</div>
+{% endif %}
+</form>
+{% endif %}
+{% endblock %}

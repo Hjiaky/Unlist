@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/backup/service.py
+msgid "Restore only works into an empty instance, and this one is not empty: {problems}. Start a fresh instance (new data directory) and restore there."
+msgstr "Wiederherstellen geht nur in eine leere Instanz, und diese ist nicht leer: {problems}. Starten Sie eine neue Instanz (neuer Datenordner) und stellen Sie dort wieder her."
+
+#: unlist/backup/service.py
+msgid "Cannot read {archive} as an Unlist backup ({error})."
+msgstr "{archive} lässt sich nicht als Unlist-Sicherung lesen ({error})."
+
+#: unlist/backup/service.py
+msgid "the attachments folder already holds files"
+msgstr "der Ordner attachments enthält schon Dateien"
+
+#: unlist/backup/service.py
+msgid "the mail_templates folder already holds letter templates"
+msgstr "der Ordner mail_templates enthält schon Briefvorlagen"
+
+#: unlist/backup/service.py
+msgid "The backup {name} could not be deleted ({error}). Delete it by hand."
+msgstr "Die Sicherung {name} konnte nicht gelöscht werden ({error}). Löschen Sie sie von Hand."
+
+#: unlist/backup/service.py
+msgid "No database at {db}: nothing to back up."
+msgstr "Keine Datenbank unter {db}: Es gibt nichts zu sichern."
+
+#: unlist/backup/service.py
+msgid "The archive is unsafe: it contains the path {path}."
+msgstr "Das Archiv ist unsicher: Es enthält den Pfad {path}."
+
+#: unlist/backup/service.py
+msgid "The archive is unsafe: it contains the unexpected path {path}."
+msgstr "Das Archiv ist unsicher: Es enthält den unerwarteten Pfad {path}."
+
+#: unlist/backup/service.py
+msgid "The archive is unsafe: {path} is a link or special file."
+msgstr "Das Archiv ist unsicher: {path} ist ein Link oder eine Spezialdatei."
+
+#: unlist/backup/service.py
+msgid "This is not an Unlist backup: manifest.json is missing."
+msgstr "Das ist keine Unlist-Sicherung: manifest.json fehlt."
+
+#: unlist/backup/service.py
+msgid "The backup holds no database."
+msgstr "Die Sicherung enthält keine Datenbank."
+
+#: unlist/backup/service.py
+msgid "The archive's files do not match its manifest."
+msgstr "Die Dateien des Archivs passen nicht zu seinem Manifest."
+
+#: unlist/backup/service.py
+msgid "Checksum mismatch for {name}: the archive is damaged or was changed."
+msgstr "Prüfsumme von {name} stimmt nicht: Das Archiv ist beschädigt oder wurde verändert."
+
+#: unlist/backup/service.py
+msgid "The backup's manifest.json is unreadable."
+msgstr "Die Datei manifest.json der Sicherung ist nicht lesbar."
+
+#: unlist/backup/service.py
+msgid "{path} is missing after restore."
+msgstr "{path} fehlt nach der Wiederherstellung."
+
+#: unlist/backup/service.py
+msgid "the database cannot be read ({error})"
+msgstr "die Datenbank lässt sich nicht lesen ({error})"
+
+#: unlist/backup/service.py
+msgid "{path} differs from the backup."
+msgstr "{path} weicht von der Sicherung ab."
+
+#: unlist/backup/service.py
+msgid "The archive lists {path} twice."
+msgstr "Das Archiv führt {path} zweimal auf."
+
+#: unlist/backup/service.py
+msgid "table {table} already holds data"
+msgstr "die Tabelle {table} enthält schon Daten"
+
+#: unlist/backup/service.py
+msgid "Checksum mismatch for {name} while writing."
+msgstr "Prüfsumme von {name} stimmt beim Schreiben nicht."
+
+#: unlist/backup/templates/backup/overview.html
+msgid "Backup - Unlist"
+msgstr "Sicherung · Unlist"
+
+#: unlist/backup/templates/backup/overview.html
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: unlist/backup/templates/backup/overview.html
+msgid "Backup"
+msgstr "Sicherung"
+
+#: unlist/backup/templates/backup/overview.html
+msgid "Last backup: <time datetime=\"%(iso)s\">%(day)s, %(clock)s UTC</time>"
+msgstr "Letzte Sicherung: <time datetime=\"%(iso)s\">%(day)s, %(clock)s UTC</time>"
+
+#: unlist/backup/templates/backup/overview.html
+msgid "No backup has been made on this instance yet."
+msgstr "Auf dieser Instanz wurde noch keine Sicherung erstellt."
+
+#: unlist/backup/templates/backup/overview.html
+msgid "Download backup"
+msgstr "Sicherung herunterladen"
+
+#: unlist/backup/templates/backup/overview.html
+msgid "The download is the only copy: Unlist does not keep one. The command <code>python manage.py backup</code> writes archives to the <code>backups</code> folder of the data directory instead."
+msgstr "Der Download ist die einzige Kopie: Unlist behält keine. Der Befehl <code>python manage.py backup</code> schreibt Archive stattdessen in den Ordner <code>backups</code> im Datenordner."
+
+#: unlist/backup/templates/backup/overview.html
+msgid "The backup contains the household's data and replies. Store it encrypted and private."
+msgstr "Die Sicherung enthält die Daten des Haushalts und die Antworten. Bewahren Sie sie verschlüsselt und privat auf."
+
+#: unlist/backup/templates/backup/overview.html
+msgid "The encryption key is not inside it. Keep the key file separately: without it, mailbox and LLM credentials must be entered again after a restore."
+msgstr "Der Schlüssel zur Verschlüsselung ist nicht darin. Bewahren Sie die Schlüsseldatei getrennt auf: Ohne sie müssen die Zugangsdaten für Postfach und Sprachmodell nach einer Wiederherstellung neu eingegeben werden."
+
+#: unlist/backup/templates/backup/overview.html
+msgid "To restore, start a fresh instance and run <code>python manage.py restore &lt;archive&gt;</code>."
+msgstr "Zum Wiederherstellen starten Sie eine neue Instanz und führen <code>python manage.py restore &lt;archive&gt;</code> aus."

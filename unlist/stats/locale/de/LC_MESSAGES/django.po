@@ -1,0 +1,210 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/stats/charts.py
+msgid "Holding data"
+msgstr "Mit Daten"
+
+#: unlist/stats/charts.py
+#: unlist/stats/figures.py
+msgid "Removed"
+msgstr "Gelöscht"
+
+#: unlist/stats/figures.py
+msgid "Nothing held"
+msgstr "Nichts gespeichert"
+
+#: unlist/stats/figures.py
+msgid "Refused or partly done"
+msgstr "Abgelehnt oder nur teilweise erfüllt"
+
+#: unlist/stats/figures.py
+msgid "Kept by choice"
+msgstr "Bewusst behalten"
+
+#: unlist/stats/models.py
+msgid "The first day of the month."
+msgstr "Der erste Tag des Monats."
+
+#: unlist/stats/models.py
+msgid "Empty for the household total."
+msgstr "Leer für die Summe des Haushalts."
+
+#: unlist/stats/models.py
+msgid "Organizations holding the Subject's data."
+msgstr "Organisationen, die Daten der Person haben."
+
+#: unlist/stats/models.py
+msgid "Organizations that removed it."
+msgstr "Organisationen, die sie gelöscht haben."
+
+#: unlist/stats/models.py
+msgid "The other figures, as the page shows them."
+msgstr "Die übrigen Zahlen, wie die Seite sie zeigt."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Statistics · Unlist"
+msgstr "Statistik · Unlist"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Statistics"
+msgstr "Statistik"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Subject"
+msgstr "Person"
+
+#: unlist/stats/templates/stats/index.html
+msgid "The household (all Subjects)"
+msgstr "Der Haushalt (alle Personen)"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Show"
+msgstr "Anzeigen"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Holding data and removed, by month"
+msgstr "Mit Daten und gelöscht, je Monat"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Holding data now: <a class=\"stat\" href=\"%(holding_url)s\">%(holding)s</a>."
+msgstr "Derzeit mit Daten: <a class=\"stat\" href=\"%(holding_url)s\">%(holding)s</a>."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Removed now: <a class=\"stat\" href=\"%(removed_url)s\">%(removed)s</a>."
+msgstr "Derzeit gelöscht: <a class=\"stat\" href=\"%(removed_url)s\">%(removed)s</a>."
+
+#: unlist/stats/templates/stats/index.html
+msgid "<strong>Holding data:</strong> a Listing was found at the Organization and has not been removed, or, with no Listing known, the mail showed an account or better and no Case closed as \"nothing held\" or \"removed\"."
+msgstr "<strong>Mit Daten:</strong> Bei der Organisation wurde ein Datensatz gefunden und noch nicht gelöscht, oder es ist kein Datensatz bekannt, die E-Mails deuten aber mindestens auf ein Konto hin und kein Fall wurde mit „nichts gespeichert“ oder „gelöscht“ abgeschlossen."
+
+#: unlist/stats/templates/stats/index.html
+msgid "<strong>Removed:</strong> the Organization confirmed the removal, and no Listing has been found since."
+msgstr "<strong>Gelöscht:</strong> Die Organisation hat die Löschung bestätigt, und seitdem wurde kein Datensatz gefunden."
+
+#: unlist/stats/templates/stats/index.html
+msgid "The current month is live. Earlier months are the counts recorded then, once a day; a month with no record is left out."
+msgstr "Der laufende Monat ist aktuell. Frühere Monate zeigen die damals einmal täglich festgehaltenen Zahlen; ein Monat ohne Aufzeichnung fehlt."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Cases by state"
+msgstr "Fälle nach Stand"
+
+#: unlist/stats/templates/stats/index.html
+msgid "All Cases"
+msgstr "Alle Fälle"
+
+#: unlist/stats/templates/stats/index.html
+msgid "No Cases yet."
+msgstr "Noch keine Fälle."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Outcomes"
+msgstr "Ergebnisse"
+
+#: unlist/stats/templates/stats/index.html
+msgid "of which with a Suppression Record confirmed"
+msgstr "davon mit bestätigtem Sperrvermerk"
+
+#: unlist/stats/templates/stats/index.html
+msgid "%(removed_confirmed)s, removed with a Suppression Record confirmed"
+msgstr "%(removed_confirmed)s, gelöscht mit bestätigtem Sperrvermerk"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Where the last answer stands. A Case that is asked again after a re-check is counted by its newest answer."
+msgstr "Stand nach der letzten Antwort. Ein Fall, bei dem nach einer erneuten Prüfung wieder angefragt wird, zählt mit seiner neuesten Antwort."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Organizations found"
+msgstr "Gefundene Organisationen"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Evidence in the mail"
+msgstr "Hinweis in der E-Mail"
+
+#: unlist/stats/templates/stats/index.html
+msgid "No Subjects yet."
+msgstr "Noch keine Personen."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Per Organization"
+msgstr "Je Organisation"
+
+#: unlist/stats/templates/stats/index.html
+msgid "The worst at answering on time come first. From the Cases on this instance only. Days to answer run from the day a request was sent to the first answer; on time means before the Case counted as overdue. A request still unanswered after that counts as not on time."
+msgstr "Wer am seltensten fristgerecht antwortet, steht oben. Nur aus den Fällen dieser Instanz. Die Tage bis zur Antwort zählen vom Senden eines Antrags bis zur ersten Antwort; fristgerecht heißt, bevor der Fall als überfällig galt. Ein Antrag, der dann noch unbeantwortet ist, zählt als nicht fristgerecht."
+
+#: unlist/stats/templates/stats/index.html
+msgid "Organization"
+msgstr "Organisation"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Cases"
+msgstr "Fälle"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Median days to answer"
+msgstr "Tage bis zur Antwort (Median)"
+
+#: unlist/stats/templates/stats/index.html
+msgid "Answered on time"
+msgstr "Fristgerecht beantwortet"
+
+#: unlist/stats/templates/stats/index.html
+msgid "ID demands"
+msgstr "Ausweisforderungen"
+
+#: unlist/stats/templates/stats/index.html
+msgid "%(cases)s, Cases, %(name)s"
+msgstr "%(cases)s, Fälle, %(name)s"
+
+#: unlist/stats/templates/stats/index.html
+msgid "%(median)s, median days to answer, %(name)s"
+msgstr "%(median)s, Tage bis zur Antwort im Median, %(name)s"
+
+#: unlist/stats/templates/stats/index.html
+msgid "no answer yet"
+msgstr "noch keine Antwort"
+
+#: unlist/stats/templates/stats/index.html
+msgid "%(on_time)s, answered on time, %(name)s"
+msgstr "%(on_time)s, fristgerecht beantwortet, %(name)s"
+
+#: unlist/stats/templates/stats/index.html
+msgid "%(demands)s, ID demands, %(name)s"
+msgstr "%(demands)s, Ausweisforderungen, %(name)s"
+
+#: unlist/stats/views.py
+msgid "Two lines by month: Organizations holding the data, and Organizations that removed it."
+msgstr "Zwei Linien je Monat: Organisationen, die die Daten haben, und Organisationen, die sie gelöscht haben."
+
+#: unlist/stats/views.py
+msgid "Organizations holding data and removed, by month, for the household"
+msgstr "Organisationen mit Daten und gelöscht, je Monat, für den Haushalt"
+
+#: unlist/stats/views.py
+msgid "All Organizations found"
+msgstr "Alle gefundenen Organisationen"
+
+#: unlist/stats/views.py
+msgid "Of them Brokers"
+msgstr "Davon Datenhändler"
+
+#: unlist/stats/views.py
+msgid "Organizations holding data and removed, by month, for {name}"
+msgstr "Organisationen mit Daten und gelöscht, je Monat, für {name}"
+
+#: unlist/stats/views.py
+msgid "{month}: {holding} holding, {removed} removed"
+msgstr "{month}: {holding} mit Daten, {removed} gelöscht"
+
+#: unlist/stats/views.py
+msgid "{on_time} of {due} ({percent}%)"
+msgstr "{on_time} von {due} ({percent} %)"

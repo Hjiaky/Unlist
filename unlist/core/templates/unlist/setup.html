@@ -1,0 +1,14 @@
+{% extends "unlist/base_narrow.html" %}
+{% load i18n %}
+{% block title %}{% translate "Set up Unlist" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Welcome to Unlist" %}</h1>
+<p>{% blocktranslate trimmed %}Create the Operator account: the one login for this instance. You will act for the people in your
+  household, with their consent, and approve every email before it leaves in their name.{% endblocktranslate %}</p>
+<form method="post" class="card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="primary">{% translate "Create the Operator account" %}</button>
+</form>
+<p class="muted">{% blocktranslate %}Forgot the password later? Run <code>docker compose exec --user unlist unlist python manage.py changepassword</code> with your user name at the end, in the folder of <code>compose.yaml</code>.{% endblocktranslate %}</p>
+{% endblock %}

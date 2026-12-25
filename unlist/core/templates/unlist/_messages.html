@@ -1,0 +1,7 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% if messages %}
+{# Focused on load: a screen reader does not announce what is on the page from the start. #}
+<ul class="messages" role="status" tabindex="-1" autofocus>
+  {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}

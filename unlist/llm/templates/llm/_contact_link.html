@@ -1,0 +1,3 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if shown %}<p><a href="{% url 'llm:find_contact' organization.slug %}">{% translate "Find privacy contact" %}</a> <span class="muted">{% translate "with the LLM, from the Organization's privacy-policy page." %}</span></p>{% endif %}

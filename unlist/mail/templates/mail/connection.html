@@ -1,0 +1,62 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n dates %}
+{% block title %}{% blocktranslate with email=mailbox.email %}Live connection of {{ email }}{% endblocktranslate %} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
+<h1>{% blocktranslate with email=mailbox.email %}Live connection of {{ email }}{% endblocktranslate %}</h1>
+
+<section class="card">
+  <dl class="fields">
+    <dt>{% translate "Mode" %}</dt><dd>{{ mailbox.get_mode_display }}</dd>
+    <dt>IMAP</dt><dd>{% blocktranslate with host=connection.imap_host port=connection.imap_port|stringformat:"s" %}{{ host }}:{{ port }} (TLS), read-only{% endblocktranslate %}</dd>
+    <dt>SMTP</dt><dd>{{ connection.smtp_host }}:{{ connection.smtp_port }} ({{ connection.get_smtp_security_display }})</dd>
+    <dt>{% translate "User name" %}</dt><dd>{{ connection.username }}</dd>
+    <dt>{% translate "Folder" %}</dt><dd>{% if connection.folder %}<code>{{ connection.folder }}</code>{% else %}<span class="muted">{% translate "chosen on the first scan" %}</span>{% endif %}</dd>
+    <dt>{% translate "Last scan" %}</dt><dd>{% if connection.last_scan_at %}{{ connection.last_scan_at|time }}{% else %}<span class="muted">{% translate "never" %}</span>{% endif %}</dd>
+  </dl>
+  {% if connection.last_error %}
+  <p class="warn">{% translate "Last problem:" %} <span{% if problem.english %} translate="no" lang="en"{% endif %}>{{ problem.text }}</span></p>
+  {% endif %}
+  {% if running %}<p>{% blocktranslate with total=run.total %}A scan is running ({{ total }} messages so far). Reload to see it finish.{% endblocktranslate %}</p>
+  {% elif run and run.finished_at %}<p class="muted">{% blocktranslate trimmed count total=run.total with authenticated=run.authenticated duplicates=run.duplicates %}The last scan read {{ total }} new message:
+  {{ authenticated }} authenticated, {{ duplicates }} already counted before.{% plural %}The last scan read {{ total }} new messages:
+  {{ authenticated }} authenticated, {{ duplicates }} already counted before.{% endblocktranslate %}
+  <a href="{% url 'mail:discoveries' subject.pk %}">{% translate "Discovered Organizations" %}</a>.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>{% translate "Scan" context "heading" %}</h2>
+  <p>{% blocktranslate trimmed with name=subject.name %}Reads the headers of new messages since the last scan (all of them the first time) and records which
+  Organizations mailed {{ name }}. Replies to Cases are read in full and added to their Case.{% endblocktranslate %}</p>
+  <div class="actions tight">
+    <form method="post" action="{% url 'mail:scan_now' subject.pk mailbox.pk %}">{% csrf_token %}
+      <button type="submit" class="primary"{% if running %} disabled{% endif %}>{% translate "Scan now" %}</button></form>
+    <form method="post" action="{% url 'mail:test_connection' subject.pk mailbox.pk %}">{% csrf_token %}
+      <button type="submit">{% translate "Test connection" %}</button></form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>{% translate "Scheduled re-scans" %}</h2>
+  {% if connection.scheduled_rescans %}
+  <p>{% blocktranslate %}On: Unlist scans this mailbox on its own, at most every {{ rescan_hours }} hours.{% endblocktranslate %}</p>
+  <form method="post" action="{% url 'mail:scheduled_rescans' subject.pk mailbox.pk %}">{% csrf_token %}
+    <input type="hidden" name="enabled" value="0"><button type="submit">{% translate "Turn off" %}</button></form>
+  {% else %}
+  <p>{% blocktranslate %}Off: the mailbox is scanned only when you press "Scan now".{% endblocktranslate %}</p>
+  <form method="post" action="{% url 'mail:scheduled_rescans' subject.pk mailbox.pk %}">{% csrf_token %}
+    <input type="hidden" name="enabled" value="1"><button type="submit">{% blocktranslate %}Turn on (at most every {{ rescan_hours }} hours){% endblocktranslate %}</button></form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{% translate "Settings" %}</h2>
+  <p><a href="{% url 'mail:connect' subject.pk mailbox.pk %}">{% translate "Change servers or app password" %}</a></p>
+  <form method="post" action="{% url 'mail:disconnect' subject.pk mailbox.pk %}">{% csrf_token %}
+    <button type="submit">{% translate "Disconnect" %}</button>
+    <span class="muted">{% blocktranslate trimmed with email=mailbox.email name=subject.name %}Deletes the stored app password and makes {{ email }} import-only again:
+    approved requests are then handed over for {{ name }} to send. Discoveries and Cases stay.{% endblocktranslate %}</span>
+  </form>
+</section>
+{% endblock %}
