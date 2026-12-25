@@ -84,21 +84,23 @@ def _sent_kind(event) -> str | None:
     return event.details.get("draft_kind") if event.kind == CaseEvent.Kind.SENT else None
 
 
+def _recorded(events) -> list[CaseEvent]:
+    """In the order things were recorded. ``_events`` has them by the day they happened, which for an
+    imported answer, a bounce or a missed deadline can lie before what was already known."""
+    return sorted(events, key=lambda event: event.pk)
+
+
 def _without_bounced(events: list[CaseEvent]) -> list[CaseEvent]:
-    """The events without the bounces, and without the sends that bounced."""
-    kept: list[CaseEvent] = []
-    for event in events:
-        if event.kind != CaseEvent.Kind.BOUNCE:
-            kept.append(event)
-            continue
-        for index in range(len(kept) - 1, -1, -1):
-            if kept[index].kind == CaseEvent.Kind.SENT:
-                del kept[index]
-                break
-    return kept
+    """The events without the bounces, and without the sends that bounced: for each the latest known then."""
+    dropped = set()
+    for bounce in _recorded(event for event in events if event.kind == CaseEvent.Kind.BOUNCE):
+        sent = [e.pk for e in events if e.kind == CaseEvent.Kind.SENT and e.pk < bounce.pk and e.pk not in dropped]
+        dropped |= {bounce.pk, *sorted(sent)[-1:]}
+    return [event for event in events if event.pk not in dropped]
 
 
 REQUESTS = (DraftKind.ACCESS_REQUEST, DraftKind.REMOVAL_REQUEST)
+SENDING_TAKES = timedelta(minutes=10)  # far longer than a mail server may take to answer
 
 
 def reminders_sent(case) -> int:
@@ -125,8 +127,12 @@ def _current_round(events: list[CaseEvent]) -> list[CaseEvent]:
             start = index
     if start is None:
         return []
-    arrived = _without_bounced(events[start:])
-    return arrived if arrived and arrived[0] is events[start] else []
+    first, arrived = events[start], _without_bounced(events)
+    if first not in arrived:
+        return []
+    # What was recorded after it belongs to it too, even when it happened a little earlier.
+    earlier = [event for event in arrived[: arrived.index(first)] if event.pk > first.pk]
+    return [first, *earlier, *arrived[arrived.index(first) + 1 :]]
 
 
 # Case events that pause the clock, and what the paused Case then waits for.
@@ -139,7 +145,7 @@ ASK_EVENTS = {
 def demands(case) -> tuple[str | None, bool]:
     """(what the open question asks for, whether an ID pushback was sent) in the current round."""
     asked, pushed_back = None, False
-    for event in _current_round(_events(case)):
+    for event in _recorded(_current_round(_events(case))):
         if event.kind in ASK_EVENTS:
             asked = ASK_EVENTS[event.kind]
         elif _sent_kind(event) in lifecycle.ANSWERS:
@@ -159,7 +165,7 @@ def case_state(case) -> lifecycle.CaseState:
     after_nothing, after_removed = recheck_intervals(case)
     asked, pushed_back = demands(case)
     events = _events(case)
-    last_sent = next((_sent_kind(event) for event in reversed(events) if _sent_kind(event)), None)
+    last_sent = next((_sent_kind(event) for event in reversed(_recorded(events)) if _sent_kind(event)), None)
     stopped_in, stopped_request = _closed_from(case, events)
     return lifecycle.CaseState(
         state=State(case.state),
@@ -287,6 +293,17 @@ def _deadline_input(case):
     return kind, result
 
 
+def case_law(case) -> str:
+    """The law the current request invoked; before one was sent, the law a new request would invoke.
+
+    Lists change and Cases move between records, but a request that was made under one law stays
+    under it, with its reminders, its deadline and its Complaint.
+    """
+    request = case.drafts.filter(kind__in=REQUESTS, status=Draft.Status.SENT).order_by("-id").first()
+    known = request.jurisdiction if request is not None else ""
+    return deadlines.Jurisdiction(known or drafting.jurisdiction_for(case.organization, case.subject))
+
+
 def case_deadline(case) -> deadlines.Deadline | None:
     """The deadline of the Case's current request, worked out from its events; None if nothing was sent."""
     found = _deadline_input(case)
@@ -294,9 +311,7 @@ def case_deadline(case) -> deadlines.Deadline | None:
         return None
     kind, events = found
     organization = case.organization
-    return deadlines.compute_deadline(
-        drafting.jurisdiction_for(organization, case.subject), drafting.country_for(organization), events, kind=kind
-    )
+    return deadlines.compute_deadline(case_law(case), drafting.country_for(organization), events, kind=kind)
 
 
 def effective_overdue_from(deadline: deadlines.Deadline | None, last_answer: date | None = None) -> date | None:
@@ -373,9 +388,10 @@ def _check_law(subject, organization) -> None:
         )
 
 
-def letter_rules(subject, organization, kind) -> tuple[str, str]:
-    """(jurisdiction, language) of a letter of this kind from the Subject to the Organization."""
-    jurisdiction = drafting.jurisdiction_for(organization, subject)
+def letter_rules(case, kind) -> tuple[str, str]:
+    """(jurisdiction, language) of a letter of this kind. A new request is made under today's rules."""
+    subject, organization = case.subject, case.organization
+    jurisdiction = drafting.jurisdiction_for(organization, subject) if kind in REQUESTS else case_law(case)
     return jurisdiction, templating.template_language(
         kind, drafting.request_language(organization, subject), jurisdiction
     )
@@ -426,7 +442,8 @@ def _context(case, kind: DraftKind, lang: str, jurisdiction: str, sender: str, e
         answer = case.events.filter(kind__in=answers).order_by("-occurred_on", "-id").first()
         if answer:
             context.update(
-                refusal_date=drafting.format_date(answer.occurred_on, lang), cited_exception=answer.exception_text
+                refusal_date=drafting.format_date(answer.occurred_on, lang),
+                cited_exception=answer.exception_text.strip().rstrip("."),  # the letters end the sentence
             )
     if kind is DraftKind.DETAILS_REPLY and extra.get("covers_all_data"):
         context["covers_all_data"] = True
@@ -439,17 +456,23 @@ def _context(case, kind: DraftKind, lang: str, jurisdiction: str, sender: str, e
     return context
 
 
-def _create_draft(case, kind: DraftKind, return_state: State, extra: dict | None = None) -> Draft:
+def _create_draft(case, kind: DraftKind, return_state: State, extra: dict | None = None, again=None) -> Draft:
+    """``again`` is a follow-up that bounced: its text goes out once more as it was approved."""
     require_consent(case.subject)
     sender = _sender(case.subject)
     _check_law(case.subject, case.organization)
     channel, recipient = _check_contact(case.organization)
-    jurisdiction, lang = letter_rules(case.subject, case.organization, kind)
-    subject_line, body = templating.render(kind, lang, _context(case, kind, lang, jurisdiction, sender, extra or {}))
+    if again is not None:
+        jurisdiction, lang, subject_line, body = again.jurisdiction, again.lang, again.subject_line, again.body
+    else:
+        jurisdiction, lang = letter_rules(case, kind)
+        context = _context(case, kind, lang, jurisdiction, sender, extra or {})
+        subject_line, body = templating.render(kind, lang, context)
     return Draft.objects.create(
         case=case,
         kind=kind,
         lang=lang,
+        jurisdiction=str(jurisdiction),
         channel=channel,
         recipient=recipient,
         sender=sender,
@@ -512,7 +535,8 @@ def _step(
     case.save()
     draft = None
     if result.new_draft:
-        draft = _create_draft(case, result.new_draft, before.state, draft_extra)
+        again = _bounced_follow_up(case) if action is Action.FIX_CONTACT else None
+        draft = _create_draft(case, result.new_draft, before.state, draft_extra, again)
         details = {**(details or {}), "draft": draft.pk, "draft_kind": str(draft.kind)}
     if after.stopped_in is not None and after.state is State.CLOSED:
         details = {**(details or {}), "was": str(after.stopped_in), "was_request": str(after.stopped_request or "")}
@@ -527,6 +551,17 @@ def _step(
     )
     refresh_deadline(case)
     return result, event, draft
+
+
+def _last_sent(case) -> CaseEvent | None:
+    """The send recorded last: after a bounce, what did not arrive."""
+    return case.events.filter(kind=CaseEvent.Kind.SENT).order_by("-id").first()
+
+
+def _bounced_follow_up(case) -> Draft | None:
+    sent = _last_sent(case)
+    draft = case.drafts.filter(pk=sent.details.get("draft")).first() if sent is not None else None
+    return draft if draft is not None and draft.kind not in REQUESTS else None
 
 
 def _snapshot(case) -> dict:
@@ -596,6 +631,7 @@ def _sent_details(draft) -> dict:
         "channel": draft.channel,
         "recipient": draft.recipient,
         "message_id": draft.message_id,
+        "jurisdiction": draft.jurisdiction,
     }
     if draft.kind in lifecycle.DRAFT_REQUEST:
         details["request"] = str(lifecycle.DRAFT_REQUEST[DraftKind(draft.kind)])
@@ -723,14 +759,46 @@ def approve(draft, *, on: date | None = None, seen: str | None = None) -> Draft:
     except Exception:  # unforeseen, so not known either; never offer it for approval again
         log.exception("Case %s: sending failed", case.reference)
         return draft
-    if sent:
+    try:
+        if not sent:
+            return not_sent(draft)
         try:
             _settle(draft, on, by_unlist=True)
-        except IllegalStep:  # the Operator settled it meanwhile, on the Case page
+        except IllegalStep:  # the Case was changed meanwhile
             draft.refresh_from_db()
-    else:
-        not_sent(draft)
+            if draft.status == Draft.Status.DISCARDED:
+                _sent_after_all(draft, on)
+    except Draft.DoesNotExist:
+        left = "The email had already left." if sent else "The email was not sent."
+        raise CaseError(f"The Case was deleted while its email was being sent. {left}") from None
     return draft
+
+
+def _sent_after_all(draft, on: date) -> None:
+    """An answer or a withdrawn consent dropped the draft while the mail server was taking it.
+
+    The email did leave, so the history has to say so. A Case that was closed meanwhile stays
+    closed; reopened, it waits for the answer to this email.
+    """
+    with transaction.atomic():
+        case = draft.case
+        case.refresh_from_db()
+        draft.status, draft.sent_on = Draft.Status.SENT, on
+        draft.save()
+        text = f"The {draft.get_kind_display()} had already left when the Case was changed."
+        _record(case, CaseEvent.Kind.SENT, on, text, details=_sent_details(draft))
+        closing = case.events.filter(kind=CaseEvent.Kind.STOPPED).order_by("-id").first()
+        if case.state == State.CLOSED and closing is not None:
+            request = lifecycle.DRAFT_REQUEST.get(DraftKind(draft.kind)) or closing.details.get("was_request", "")
+            closing.details |= {"was": str(State.WAITING), "was_request": str(request)}
+            closing.save(update_fields=["details"])
+        refresh_deadline(case)
+
+
+def being_sent(draft) -> bool:
+    """Whether Unlist may be handing this email to the mail server at this moment."""
+    recent = draft.approved_at is not None and draft.approved_at > timezone.now() - SENDING_TAKES
+    return draft.status == Draft.Status.APPROVED and recent
 
 
 def not_sent(draft) -> Draft:
@@ -745,6 +813,8 @@ def discard(draft, *, on: date | None = None) -> Draft:
     with transaction.atomic():
         if not draft.is_pending:
             raise IllegalStep("This draft is not pending.")
+        if being_sent(draft):
+            raise CaseError("Unlist is sending this email right now. Look again in a few minutes.")
         _check_pending(draft)
         case = draft.case
         _step(case, Action.DISCARD, _today(on), event_kind=CaseEvent.Kind.DISCARDED, details={"draft": draft.pk})
@@ -771,6 +841,16 @@ def _plan_recheck(case, on: date) -> None:
     planned = event.occurred_on + timedelta(days=days)
     case.recheck_on = planned if planned > on else on + timedelta(days=days)
     case.save(update_fields=["recheck_on", "updated_at"])
+
+
+def was_not_sent(draft) -> Draft:
+    """The Operator looked: an email whose sending was interrupted did not leave. The Subject sends it."""
+    if draft.status != Draft.Status.APPROVED or being_sent(draft):
+        raise CaseError("This email is not waiting for that answer.")
+    not_sent(draft)
+    text = "Sending was interrupted, and the Operator found that the email had not left."
+    _record(draft.case, CaseEvent.Kind.NOTE, _today(None), text, details={"draft": draft.pk})
+    return draft
 
 
 def mark_sent(draft, *, on: date | None = None) -> Draft:
@@ -836,7 +916,7 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
         details["with_reasons"] = bool(details.get("with_reasons", False))
     with transaction.atomic():
         case.refresh_from_db()
-        _check_answer_day(case, on)
+        _check_answer_day(case, action, on)
         if action is Action.EXTENSION_ANNOUNCED and _is_overdue(case) and not _extension_counts(case, on, details):
             text = "The Organization announced an extension. It does not count, so the Case stays overdue."
             return _record(case, action.value, on, text, details=details)
@@ -864,14 +944,20 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
     return event
 
 
-def _check_answer_day(case, on: date) -> None:
-    """An answer comes after the request, and not in the future: the deadline is worked out from these days."""
+def _check_answer_day(case, action: Action, on: date) -> None:
+    """An answer comes after the request, and not in the future: the deadline is worked out from these days.
+
+    A bounce may be older than the day the email was marked sent: it proves that it left earlier.
+    """
     if on > timezone.localdate():
         raise CaseError("The day an answer arrived cannot be in the future.")
     sent = [event.occurred_on for event in _events(case) if _sent_kind(event) in REQUESTS]
-    if sent and on < sent[-1]:
+    if sent and on < sent[-1] and action is not Action.BOUNCE:
         day = deadlines.format_date(sent[-1])
-        raise CaseError(f"The answer cannot have arrived before the request was sent ({day}).")
+        raise CaseError(
+            f"The request was sent on {day}, so this answer cannot have arrived before. If it was sent earlier, take "
+            "back “Sent” on the Case page and enter the right day."
+        )
 
 
 def _is_overdue(case) -> bool:
@@ -887,7 +973,7 @@ def _extension_counts(case, on: date, details: dict) -> bool:
         return False
     kind, events = found
     announced = deadlines.Event(deadlines.EventKind.EXTENSION_ANNOUNCED, on, with_reasons=details["with_reasons"])
-    law, country = drafting.jurisdiction_for(case.organization, case.subject), drafting.country_for(case.organization)
+    law, country = case_law(case), drafting.country_for(case.organization)
     return deadlines.compute_deadline(law, country, [*events, announced], kind=kind).extensions[-1].accepted
 
 
@@ -947,7 +1033,7 @@ def send_id(case, *, on: date | None = None) -> Draft:
 
 def details_language(case) -> str:
     """The language a details reply for this Case is written in."""
-    return letter_rules(case.subject, case.organization, DraftKind.DETAILS_REPLY)[1]
+    return letter_rules(case, DraftKind.DETAILS_REPLY)[1]
 
 
 def detail_line(detail, lang: str) -> str:
@@ -1011,7 +1097,7 @@ def authority_letter(case, operator_name: str, *, on: date | None = None) -> Cas
     on = _today(on)
     require_consent(case.subject)
     organization, subject = case.organization, case.subject
-    jurisdiction, lang = letter_rules(subject, organization, "authority_letter")
+    jurisdiction, lang = letter_rules(case, "authority_letter")
     context = {
         "jurisdiction": jurisdiction,
         "reference": case.reference,
@@ -1043,8 +1129,8 @@ def bounced_address(case) -> str:
     """Where the email went that came back, for a Case whose email bounced."""
     if case.state != State.UNDELIVERABLE:
         return ""
-    sent = [event for event in _events(case) if event.kind == CaseEvent.Kind.SENT]
-    return sent[-1].details.get("recipient", "") if sent else ""
+    sent = _last_sent(case)
+    return sent.details.get("recipient", "") if sent is not None else ""
 
 
 def fix_contact(case, *, on: date | None = None) -> Draft:
@@ -1111,6 +1197,7 @@ def stop(case, *, on: date | None = None, reason: str = "") -> CaseEvent:
 def reopen(case, *, on: date | None = None) -> CaseEvent:
     """Reopen a closed Case: where a decision closed it, or, after an answer, with nothing in flight."""
     with transaction.atomic():
+        require_consent(case.subject)
         return _step(case, Action.REOPEN, _today(on), event_kind=CaseEvent.Kind.REOPENED)[1]
 
 

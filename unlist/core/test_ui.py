@@ -114,8 +114,8 @@ def url_names(resolver=None, namespace=""):
 
 # Views that only take a POST: a GET is refused (405) or sent back to the page it belongs to.
 POST_ONLY = {
-    "approve", "mark_sent", "logout", "cases:contact", "cases:take_back", "subjects:consent_withdraw",
-    "subjects:detail_remove", "organizations:add_override",
+    "approve", "mark_sent", "logout", "cases:contact", "cases:take_back", "cases:draft_not_sent",
+    "subjects:consent_withdraw", "subjects:detail_remove", "organizations:add_override",
     "organizations:delete_override", "organizations:add_list", "organizations:update_lists",
     "organizations:remove_list", "organizations:move_list", "organizations:toggle_list",
     "organizations:decide_change", "cases:action", "cases:recheck", "cases:reply_upload", "cases:portal",

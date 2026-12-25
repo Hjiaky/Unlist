@@ -10,7 +10,7 @@ matches the events; when the Subject marks it lodged (``mark_lodged``), the text
 
 Rules (decided by agent, ticket #52; each can be overturned)
 --------------------------------------------------------------
-- **Which law**: the one the request invoked (``drafting.jurisdiction_for``). An authority only
+- **Which law**: the one the request invoked (``services.case_law``). An authority only
   enforces its own, so a request under UK law goes to the Information Commission wherever the
   Subject lives, and one under the EU GDPR never goes to the UK or the Swiss authority.
 - **Which Supervisory Authority** (``select_authority``): the Subject's own, by their country of
@@ -158,12 +158,15 @@ def _remembered_authority(subject, slugs) -> str | None:
     return None
 
 
-def select_authority(subject, organization, chosen: str = "") -> AuthorityChoice:
-    """The Supervisory Authority a Complaint goes to (see the module docstring for the rule)."""
+def select_authority(subject, organization, chosen: str = "", *, law: str = "") -> AuthorityChoice:
+    """The Supervisory Authority a Complaint goes to (see the module docstring for the rule).
+
+    ``law`` is the one the Case's request invoked (``services.case_law``).
+    """
     from unlist.organizations.models import SupervisoryAuthority
 
     everything = list(SupervisoryAuthority.objects.order_by("name"))
-    if drafting.jurisdiction_for(organization, subject) == Jurisdiction.UK:
+    if (law or drafting.jurisdiction_for(organization, subject)) == Jurisdiction.UK:
         uk = next((a for a in everything if a.slug == UK_AUTHORITY), None)
         return AuthorityChoice(
             uk,
@@ -227,7 +230,7 @@ def _drafted_index(events) -> int | None:
 def _history(case, events) -> list[CaseEvent]:
     """The events the Complaint is about: those before the latest "Complaint drafted", if drafted."""
     index = _drafted_index(events) if case.state in COMPLAINT_STATES else None
-    return events if index is None else events[:index]
+    return list(events) if index is None else events[:index]
 
 
 def _since_drafted(events) -> list[CaseEvent]:
@@ -245,6 +248,9 @@ def _sent_kind(event) -> str | None:
 def complaint_ground(case, events=None) -> Ground | None:
     """What the Complaint is about, from the latest decisive event before it."""
     history = _history(case, events if events is not None else _events(case))
+    # As recorded: an answer imported late lies before the missed deadline by its date, but it was
+    # the last thing that became known, and the Complaint may not deny it.
+    history.sort(key=lambda event: event.pk)
     suppression_before = [i for i, e in enumerate(history) if e.suppression_confirmed]
     for index in range(len(history) - 1, -1, -1):
         kind = history[index].kind
@@ -274,8 +280,7 @@ def check_allowed(case) -> None:
 
 
 def _latest(events, kind) -> CaseEvent | None:
-    found = [event for event in events if event.kind == kind]
-    return found[-1] if found else None
+    return max((event for event in events if event.kind == kind), key=lambda event: event.pk, default=None)
 
 
 @dataclass
@@ -301,9 +306,19 @@ class _Facts:
     deadline: object = None
     uk_sent: CaseEvent | None = None
     uk_answered: CaseEvent | None = None
+    current: list = field(default_factory=list)
+    """The events since the current request was sent."""
     replies: int = 0
     """Answers in this request's round, whatever they said."""
     reply_files: int = 0
+
+    def sent(self, kind) -> list:
+        return [event for event in self.current if _sent_kind(event) == kind]
+
+    def replied_since(self, event) -> bool:
+        """Whether the Organization said anything after ``event``, by the day or by the order recorded."""
+        later = (e for e in self.current if e.kind in REPLY_KINDS and e.pk != event.pk)
+        return any(e.pk > event.pk or e.occurred_on > event.occurred_on for e in later)
 
     def d(self, day) -> str:
         return drafting.format_date(day, self.lang)
@@ -322,7 +337,9 @@ REPLY_KINDS = (
 
 def _law_name(case, lang) -> str:
     """How the texts cite the law the request invoked."""
-    if drafting.jurisdiction_for(case.organization, case.subject) == Jurisdiction.UK:
+    from unlist.cases import services
+
+    if services.case_law(case) == Jurisdiction.UK:
         return "UK GDPR"
     return "DSGVO" if lang == "de" else "GDPR"
 
@@ -339,7 +356,7 @@ def _facts(case, lang, events) -> _Facts:
     if facts.request_event is not None:
         facts.request_kind = _sent_kind(facts.request_event)
         facts.request_draft = case.drafts.filter(pk=facts.request_event.details.get("draft")).first()
-    current = history[start:]
+    current = facts.current = history[start:]
     facts.reminders = [e for e in current if _sent_kind(e) == DraftKind.REMINDER]
     facts.pushbacks = [e for e in current if _sent_kind(e) == DraftKind.ID_PUSHBACK]
     facts.reconsiders = [e for e in current if _sent_kind(e) == DraftKind.RECONSIDER]
@@ -569,47 +586,80 @@ def timeline(case, facts, events) -> list[str]:
     return [f"{facts.d(day)}: {text}" for day, _order, text in entries]
 
 
+def _answers(facts, who: str) -> str:
+    """What the Organization answered and what came of asking again, in the order it became known.
+
+    ``who`` is ``"it"`` for the Supervisory Authority, ``"you"`` for the letter to the Organization.
+    """
+    de, d = facts.lang == "de" and who == "it", facts.d
+    org = facts.case.organization.name
+    kinds = (CaseEvent.Kind.REFUSED, CaseEvent.Kind.LISTING_FOUND)
+    story = [e for e in facts.current if e.kind in kinds or _sent_kind(e) == DraftKind.RECONSIDER]
+    story.sort(key=lambda event: event.pk)
+    text, refused = "", False
+    for event in story:
+        day = d(event.occurred_on)
+        if event.kind == CaseEvent.Kind.REFUSED:
+            exception = " ".join((event.exception_text or "").split()).rstrip(".")
+            if de:
+                text += f" Am {day} hat {org} es {'erneut ' if refused else ''}abgelehnt oder nur teilweise erfüllt"
+                text += (
+                    f" und sich dabei auf Folgendes berufen: „{exception}“."
+                    if exception
+                    else ", ohne einen Rechtsgrund zu nennen."
+                )
+            else:
+                what = "refused my request" if who == "you" else "refused"
+                text += f" On {day} {who} {'again ' if refused else ''}{what}, or complied only in part,"
+                text += f" relying on: “{exception}”." if exception else " without naming a legal reason."
+            refused = True
+        elif event.kind == CaseEvent.Kind.LISTING_FOUND:
+            text += (
+                f" Am {day} hat {org} geantwortet, aus meiner Sicht aber unvollständig."
+                if de
+                else f" On {day} {who} answered, but in my view not completely."
+            )
+        elif de:
+            text += f" Am {day} habe ich darum gebeten, die Antwort noch einmal zu prüfen."
+        else:
+            text += f" On {day} I asked {who} to look at {'its' if who == 'it' else 'your'} answer again."
+    last = story[-1] if story else None
+    silent = last is not None and _sent_kind(last) and not facts.replied_since(last) and facts.last_overdue is not None
+    if silent and facts.last_overdue.occurred_on > last.occurred_on:
+        text += " Darauf kam keine weitere Antwort in der Sache." if de else ""
+        text += "" if de else f" {'It has' if who == 'it' else 'You have'} not answered that."
+    return text
+
+
 def _refusal_text(facts) -> str:
     """A refusal, or an answer that stayed incomplete, and what came of asking again."""
-    de, d, org = facts.lang == "de", facts.d, facts.case.organization.name
+    de, org = facts.lang == "de", facts.case.organization.name
     req = _request_words(facts)
-    sent = d(facts.request_event.occurred_on) if facts.request_event else ""
-    refusal = facts.refusal
-    exception = " ".join((refusal.exception_text or "").split()) if refusal else ""
+    sent = facts.d(facts.request_event.occurred_on) if facts.request_event else ""
     text = f"Am {sent} habe ich bei {org} ein {req} gestellt." if de else f"I made an {req} to {org} on {sent}."
-    if refusal is None and facts.listing is not None:  # it sent data, and the Subject asked for the rest
-        when = d(facts.listing.occurred_on)
-        text += (
-            f" Am {when} hat {org} geantwortet, aus meiner Sicht aber unvollständig."
-            if de
-            else f" It answered on {when}, but in my view not completely."
-        )
-    elif refusal is not None:
-        when = d(refusal.occurred_on)
-        if de:
-            text += f" Am {when} hat {org} es abgelehnt oder nur teilweise erfüllt"
-            text += (
-                f" und sich dabei auf Folgendes berufen: „{exception}“."
-                if exception
-                else ", ohne einen Rechtsgrund zu nennen."
-            )
-        else:
-            text += f" On {when} it refused, or complied only in part,"
-            text += f" relying on: “{exception}”." if exception else " without naming a legal reason."
-    if facts.reconsiders:
-        asked = facts.reconsiders[-1].occurred_on
-        silent = facts.last_overdue is not None and facts.last_overdue.occurred_on > asked
-        if de:
-            text += f" Am {d(asked)} habe ich darum gebeten, die Antwort noch einmal zu prüfen."
-            text += " Darauf kam keine weitere Antwort in der Sache." if silent else ""
-        else:
-            text += f" On {d(asked)} I asked it to look at its answer again."
-            text += " It has not answered that." if silent else ""
+    text += _answers(facts, "it")
+    answers = sorted(filter(None, (facts.refusal, facts.listing)), key=lambda event: event.pk)
+    refused = bool(answers) and answers[-1].kind == CaseEvent.Kind.REFUSED
     if de:
-        what = "die Ablehnung rechtmäßig" if refusal is not None else "die Antwort vollständig"
+        what = "die Ablehnung rechtmäßig" if refused else "die Antwort vollständig"
         return text + f" Ich bitte Sie zu prüfen, ob {what} ist."
-    what = "the refusal is lawful" if refusal is not None else "the answer is complete"
+    what = "the refusal is lawful" if refused else "the answer is complete"
     return text + f" I ask you to examine whether {what}."
+
+
+def _given_words(facts) -> str:
+    """What the Subject did give the Organization before it asked again."""
+    de, d = facts.lang == "de", facts.d
+    words = {
+        DraftKind.DETAILS_REPLY: ("die verlangten Angaben geschickt", "I sent the details asked for"),
+        DraftKind.ID_COPY_REPLY: ("einen Identitätsnachweis geschickt", "I sent proof of my identity"),
+    }
+    given = [e for kind in words for e in facts.sent(kind) if facts.asks and e.pk < facts.asks[-1].pk]
+    text = ""
+    for event in sorted(given, key=lambda e: e.pk):
+        what = words[_sent_kind(event)]
+        text += f" Am {d(event.occurred_on)} habe ich {what[0]}." if de else f" On {d(event.occurred_on)} {what[1]}."
+    return text
 
 
 def _infringement(facts) -> str:
@@ -626,11 +676,12 @@ def _infringement(facts) -> str:
         first = d(facts.asks[0].occurred_on) if facts.asks else ""
         again = d(facts.asks[-1].occurred_on) if facts.asks else ""
         pushback = d(facts.pushbacks[-1].occurred_on) if facts.pushbacks else ""
+        given = _given_words(facts)
         if de:
             return (
                 f"Am {sent} habe ich bei {org} ein {req} gestellt. Am {first} verlangte {org} einen Identitätsnachweis "
                 f"oder weitere Angaben. Am {pushback} habe ich erklärt, warum ich keine Ausweiskopie schicken "
-                f"möchte, und andere Wege angeboten, meine Identität zu bestätigen. Am {again} hat "
+                f"möchte, und andere Wege angeboten, meine Identität zu bestätigen.{given} Am {again} hat "
                 f"{org} die Forderung wiederholt. Nach Art. 12 Abs. 6 {law} darf der Verantwortliche zusätzliche "
                 "Informationen nur bei begründeten Zweifeln an der Identität verlangen, und nur soweit sie zur "
                 "Bestätigung nötig sind. Die Forderung geht darüber hinaus und verhindert die Beantwortung meiner "
@@ -639,8 +690,8 @@ def _infringement(facts) -> str:
         return (
             f"I made an {req} to {org} on {sent}. On {first} it asked for proof of identity or further details. On "
             f"{pushback} I explained why I would rather not send a copy of an identity document, and offered other "
-            f"ways to confirm my identity. On {again} it repeated the demand. Under Article 12(6) {law} it may ask "
-            "for additional information only where it has reasonable doubts about my identity, and only as far as "
+            f"ways to confirm my identity.{given} On {again} it repeated the demand. Under Article 12(6) {law} it may "
+            "ask for additional information only where it has reasonable doubts about my identity, and only as far as "
             "needed to confirm it. I believe the demand goes beyond that and keeps my request from being answered."
         )
     if facts.ground is Ground.RELISTED:
@@ -675,7 +726,10 @@ def _infringement(facts) -> str:
         text += f"Die Antwort war innerhalb eines Monats fällig ({rule})"
         text += _due_words(facts, due, extended)
         text += " Eine Antwort in der Sache habe ich nicht erhalten."
-        if reminder:
+        if reminder and facts.replied_since(facts.reminders[-1]):
+            until = d(reminder + timedelta(days=14))
+            text += f" Auch meine Erinnerung vom {d(reminder)}, mit Frist bis {until}, hat daran nichts geändert."
+        elif reminder:
             text += (
                 f" Auf meine Erinnerung vom {d(reminder)}, mit Frist bis {d(reminder + timedelta(days=14))}, kam "
                 "ebenfalls keine Antwort."
@@ -683,8 +737,15 @@ def _infringement(facts) -> str:
         return text + f" Das verletzt {right_de} {law}) und {rule}."
     text = f"I made an {req} to {org} on {sent}. It had to answer within one month ({rule})"
     text += _due_words(facts, due, extended)
-    text += " It has not answered my request."
-    if reminder:
+    if facts.replies:
+        text += " It wrote to me, but it has not answered my request."
+    else:
+        text += " It has not answered my request."
+    if reminder and facts.replied_since(facts.reminders[-1]):
+        text += (
+            f" My reminder of {d(reminder)}, giving it until {d(reminder + timedelta(days=14))}, did not change that."
+        )
+    elif reminder:
         text += (
             f" I sent a reminder on {d(reminder)}, giving it until {d(reminder + timedelta(days=14))}, and it has not "
             "answered that either."
@@ -696,7 +757,10 @@ def _due_words(facts, due: str, extended: bool) -> str:
     """The end of the sentence "it had to answer within one month": the date, and why it is later."""
     if not due:
         return "."
-    moved = bool(facts.asks or facts.clarifications)
+    asked = {event.occurred_on for event in (*facts.asks, *facts.clarifications)}
+    asked |= {e.occurred_on for kind in lifecycle.ANSWERS for e in facts.sent(kind)}
+    # Only questions that did move the date: under EU rules one asked after the deadline does not.
+    moved = any(step.moves_deadline and step.on in asked for step in facts.deadline.steps[1:])
     if facts.lang == "de":
         why = {
             (True, True): "Mit der angekündigten Verlängerung und nach den Rückfragen",
@@ -750,13 +814,15 @@ def _prior_contact(facts) -> str:
             "meine Antwort auf die Forderung nach einem Identitätsnachweis",
             "my reply to its demand for proof of identity",
         ),
+        DraftKind.DETAILS_REPLY: ("meine Antwort auf die Rückfragen", "my reply to its questions"),
+        DraftKind.ID_COPY_REPLY: ("mein Identitätsnachweis", "my proof of identity"),
         DraftKind.RECONSIDER: ("meine Bitte um erneute Prüfung", "my request to look at its answer again"),
     }
     request = facts.request_event
     parts = [f"mein {_request_words(facts)} vom {d(request.occurred_on)}"]
     if not de:
         parts = [f"my {_request_words(facts)} of {d(request.occurred_on)}"]
-    for event in sorted([*facts.reminders, *facts.pushbacks, *facts.reconsiders], key=lambda e: (e.occurred_on, e.pk)):
+    for event in sorted((e for kind in words for e in facts.sent(kind)), key=lambda e: (e.occurred_on, e.pk)):
         what = words[_sent_kind(event)]
         parts.append(f"{what[0]} vom {d(event.occurred_on)}" if de else f"{what[1]} of {d(event.occurred_on)}")
     if facts.uk_sent:
@@ -942,11 +1008,13 @@ def current_authority_slug(case, events=None) -> str:
 
 def build_complaint(case, *, lang: str | None = None) -> Complaint:
     """The Complaint text and its evidence, from the Case's history. Refuses unless allowed (gentle first)."""
+    from unlist.cases import services
+
     check_allowed(case)
     events = _events(case)
     subject, organization = case.subject, case.organization
-    choice = select_authority(subject, organization, current_authority_slug(case, events))
-    jurisdiction = drafting.jurisdiction_for(organization, subject)
+    jurisdiction = services.case_law(case)
+    choice = select_authority(subject, organization, current_authority_slug(case, events), law=jurisdiction)
     lang = templating.template_language("complaint", lang or complaint_language(subject), jurisdiction)
     facts = _facts(case, lang, events)
     items = evidence(case, facts, events)
@@ -991,7 +1059,9 @@ def evidence_filename(case) -> str:
 
 def uk_first_step(case) -> bool:
     """The request was made under UK law: offer the s.164A complaint first."""
-    return drafting.jurisdiction_for(case.organization, case.subject) == Jurisdiction.UK
+    from unlist.cases import services
+
+    return services.case_law(case) == Jurisdiction.UK
 
 
 @dataclass(frozen=True)
@@ -1028,23 +1098,15 @@ def _uk_context(case, events):
     org_request = "access request" if original == DraftKind.ACCESS_REQUEST else "erasure request"
     sent = d(facts.request_event.occurred_on) if facts.request_event else ""
     if facts.ground is Ground.REFUSAL:
-        if facts.refusal:
-            exception = " ".join((facts.refusal.exception_text or "").split())
-            infringement = f"On {d(facts.refusal.occurred_on)} you refused my request, or complied only in part"
-            infringement += f", relying on: “{exception}”." if exception else ", without naming a legal reason."
-        else:
-            answered = d(facts.listing.occurred_on) if facts.listing else ""
-            infringement = f"You answered my request on {answered}, but in my view not completely."
-        if facts.reconsiders:
-            infringement += f" On {d(facts.reconsiders[-1].occurred_on)} I asked you to look at your answer again."
-        infringement += " I ask you to review it."
+        infringement = _answers(facts, "you").strip() + " I ask you to review it."
     elif facts.ground is Ground.ID_DEMAND and facts.asks:
         pushback = d(facts.pushbacks[-1].occurred_on) if facts.pushbacks else ""
         infringement = (
             f"You asked for proof of identity or further details on {d(facts.asks[0].occurred_on)}. On {pushback} I "
             "explained why I would rather not send a copy of an identity document, and offered other ways to confirm "
-            f"my identity, but on {d(facts.asks[-1].occurred_on)} you repeated the demand. Under Article 12(6) UK GDPR "
-            "you may ask for additional information only where you have reasonable doubts about my identity."
+            f"my identity.{_given_words(facts)} But on {d(facts.asks[-1].occurred_on)} you repeated the demand. Under "
+            "Article 12(6) UK GDPR you may ask for additional information only where you have reasonable doubts about "
+            "my identity."
         )
     elif facts.ground is Ground.RELISTED:
         removed = d(facts.suppression.occurred_on) if facts.suppression else ""
@@ -1058,7 +1120,9 @@ def _uk_context(case, events):
         due = d(facts.deadline.due_date) if facts.deadline is not None and facts.deadline.due_date else ""
         infringement = f"You did not answer my {org_request} within the period in Articles 12(3) and 12A UK GDPR"
         infringement += f", which ended on {due}" if due else ""
-        if facts.reminders:
+        if facts.reminders and facts.replied_since(facts.reminders[-1]):
+            infringement += f", and my reminder of {d(facts.reminders[-1].occurred_on)} did not change that"
+        elif facts.reminders:
             infringement += f", and you did not answer my reminder of {d(facts.reminders[-1].occurred_on)} either"
         infringement += "."
     if facts.ground is Ground.RELISTED:
@@ -1168,7 +1232,9 @@ def on_complaint_drafted(case) -> None:
 def choose_authority(case, slug: str, *, on: date | None = None) -> CaseEvent:
     """The Operator picks the Supervisory Authority (from the candidates) for this Complaint."""
     _require_draft_state(case)
-    choice = select_authority(case.subject, case.organization)
+    from unlist.cases import services
+
+    choice = select_authority(case.subject, case.organization, law=services.case_law(case))
     by_slug = {authority.slug: authority for authority in choice.candidates}
     if slug not in by_slug:
         raise _error("Choose one of the Supervisory Authorities listed.")

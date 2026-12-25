@@ -23,7 +23,8 @@ from unlist.cases.lifecycle import State
 from unlist.cases.models import Case, Draft, Reply
 from unlist.subjects.models import Mailbox, Subject
 
-ATTENTION_STATES = (State.OVERDUE, State.UNDELIVERABLE)
+# "Found" is a Case without a request: its draft was discarded, or could not be prepared.
+ATTENTION_STATES = (State.OVERDUE, State.UNDELIVERABLE, State.FOUND)
 YOU_STATES = (State.AWAITING_APPROVAL, *ATTENTION_STATES)
 SUBJECT_STATES = (State.HANDED_OVER, State.PAUSED, State.LISTING_FOUND, State.REFUSED, State.COMPLAINT_DRAFT)
 # Of these, the ones where somebody has to decide (a handed-over draft only has to be sent).
@@ -212,8 +213,6 @@ def column_for(case, reply_case_ids) -> str:
     state = State(case.state)
     if case.pk in reply_case_ids or state in YOU_STATES:
         return "you"
-    if state == State.FOUND:
-        return "found"
     if state in SUBJECT_STATES:
         return "subject"
     if state in WAITING_STATES:

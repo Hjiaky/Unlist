@@ -40,7 +40,8 @@ class BoundaryTests(SimpleTestCase):
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "services"
         }
         drafting = {"open_case", "prepare_request", "request_removal", "send_reminder", "ask_reconsider", "push_back"}
-        self.assertLessEqual(used, drafting | {"add_note", "available_actions", "case_deadline", "CaseError"})
+        reading = {"available_actions", "answered_recently", "case_deadline", "CaseError"}
+        self.assertLessEqual(used, drafting | reading | {"add_note"})
 
     def test_the_tools_write_nothing_themselves(self):
         source = Path(mcp_tools.__file__).read_text(encoding="utf-8")

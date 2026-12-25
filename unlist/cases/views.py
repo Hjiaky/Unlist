@@ -237,6 +237,7 @@ def case_detail(request, pk):
         "unread": case.replies.filter(status=Reply.Status.TO_CONFIRM).order_by("received_at", "id").first(),
         "to_approve": pending if pending and not to_send else None,
         "to_send": to_send,
+        "being_sent": to_send is not None and services.being_sent(to_send),
         "mailto": sending.mailto_link(to_send) if to_send and to_send.channel == Draft.Channel.EMAIL else "",
         "bounced_address": bounced,
         "can_stop": Action.STOP in available,
@@ -397,6 +398,19 @@ def draft_sent(request, pk):
 
 
 @login_required
+@require_POST
+def draft_not_sent(request, pk):
+    draft = _draft(pk)
+    try:
+        services.was_not_sent(draft)
+    except ERRORS as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Noted. Send it by hand as shown here.")
+    return redirect("cases:detail", pk=draft.case_id)
+
+
+@login_required
 def draft_edit(request, pk):
     draft = _draft(pk)
     if draft.status != Draft.Status.AWAITING_APPROVAL:
@@ -414,7 +428,7 @@ def draft_edit(request, pk):
 
 
 def _handed_over(draft):
-    if draft.status not in (Draft.Status.HANDED_OVER, Draft.Status.SENT):
+    if draft.status not in (Draft.Status.HANDED_OVER, Draft.Status.APPROVED, Draft.Status.SENT):
         raise Http404("Only an approved draft can be downloaded.")
 
 
@@ -422,7 +436,7 @@ def _handed_over(draft):
 def draft_eml(request, pk):
     draft = _draft(pk)
     _handed_over(draft)
-    unsent = draft.status == Draft.Status.HANDED_OVER
+    unsent = draft.status != Draft.Status.SENT
     response = HttpResponse(sending.eml_bytes(draft, to_send=unsent), content_type="message/rfc822")
     response["Content-Disposition"] = f'attachment; filename="{sending.eml_filename(draft)}"'
     return response

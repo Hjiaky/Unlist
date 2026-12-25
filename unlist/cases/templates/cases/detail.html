@@ -15,8 +15,8 @@
   <p>{{ case.organization.name }} wrote on {{ unread.received_at|date:"j F Y" }}.{% if unread.suggested_outcome %} Unlist thinks it says: <strong>{{ unread.suggested_label }}</strong>.{% endif %} Reminders and Complaints wait until you have read it.</p>
   <p><a class="button primary" href="{% url 'cases:replies' %}#reply-{{ unread.pk }}">Read and confirm the reply</a></p>
   {% else %}
-  <h2 id="h-state">{{ case.state_label }}</h2>
-  {% if not bounced_address %}<p>{{ case.state_text }}</p>{% endif %}
+  <h2 id="h-state">{% if being_sent %}Being sent{% elif to_send.status == "approved" %}Sending was interrupted{% else %}{{ case.state_label }}{% endif %}</h2>
+  {% if not bounced_address and to_send.status != "approved" %}<p>{{ case.state_text }}</p>{% endif %}
   {% endif %}
   {% if to_send %}{% include "cases/_handover.html" with draft=to_send form=mark_sent_form %}{% endif %}
   {% if bounced_address %}

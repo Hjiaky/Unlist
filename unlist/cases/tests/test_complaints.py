@@ -405,7 +405,7 @@ class TruthfulComplaintTests(Fixtures, TestCase):
         send(case, days(6))
         self.silent_after_reminder(case, days(60), days(90))
         body = complaints.build_complaint(case).body
-        self.assertIn("It answered on 8 March 2025, but in my view not completely.", body)
+        self.assertIn("On 8 March 2025 it answered, but in my view not completely.", body)
         self.assertIn("whether the answer is complete", body)
 
     def test_an_extension_is_not_hidden(self):

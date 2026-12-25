@@ -52,6 +52,7 @@ One Django app per area, all registered in `unlist/settings.py` and mounted in `
 
 - `./scripts/check.sh` must print "All checks passed." (ruff, format, missing migrations, tests, licence check).
 - Each ticket's "Done when" criteria become tests.
+- `unlist/cases/tests/test_simulated_year.py` presses random buttons on the real pages while answers and time come in, and checks the promises of the spec after every step. After changing Case logic, let it run longer: `UNLIST_SIMULATE=4x200x0` (runs, days, first seed).
 
 ## Commits
 

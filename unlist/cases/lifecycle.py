@@ -126,7 +126,7 @@ STATE_TEXT = {
     State.AWAITING_APPROVAL: "A draft is ready and waits for approval.",
     State.HANDED_OVER: "Nothing has left yet. Send it by hand, then mark it sent.",
     State.WAITING: "Sent. Waiting for the Organization's answer.",
-    State.PAUSED: "The Organization asked something back. The clock is paused until it is answered.",
+    State.PAUSED: "The Organization asked something back and waits for the answer.",
     State.OVERDUE: "No answer by the deadline.",
     State.UNDELIVERABLE: "The email bounced. The contact needs fixing.",
     State.LISTING_FOUND: "A Listing was found. The Subject decides: remove or keep.",

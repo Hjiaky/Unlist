@@ -414,9 +414,9 @@ class HookTests(TestCase):
             self.assertEqual((case.state, case.result), (State.CLOSED, "consent withdrawn"))
         pending_draft.refresh_from_db()
         self.assertEqual(pending_draft.status, Draft.Status.DISCARDED)
-        services.reopen(pending)
-        with self.assertRaises(ConsentRequired):
-            services.prepare_request(pending)
+        for case in (pending, waiting):  # neither may go on without consent
+            with self.assertRaises(ConsentRequired):
+                services.reopen(case)
 
     def test_deleting_a_subject_removes_attachment_files(self):
         with tempfile.TemporaryDirectory() as data_dir, mock.patch.object(paths, "DATA_DIR", Path(data_dir)):

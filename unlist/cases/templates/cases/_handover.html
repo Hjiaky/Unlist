@@ -1,9 +1,15 @@
 {% load copy %}{# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# How an approved letter leaves by hand. Shown at the top of the Case page. #}
 <div class="handover">
-  {% if draft.status == "approved" %}
-  <p class="warn">Unlist started sending this and has no confirmation from the mail server. If this stays for more than a few minutes, it may or may not have been sent: look in the mailbox for a copy, a reply or a bounce. If it was sent, mark it sent. If not, send it from the mail app, or discard it.</p>
-  {% endif %}
+  {% if being_sent %}
+  <p>Unlist is handing this email to the mail server. That takes a moment: reload this page to see the result.</p>
+  {% elif draft.status == "approved" %}
+  <p class="warn">Unlist started sending this, but the mail server never confirmed it. It may or may not have left. Look in the mailbox for a copy, a reply or a bounce, then say which it was:</p>
+  <div class="actions">
+    <form method="post" action="{% url 'cases:draft_sent' draft.pk %}">{% csrf_token %}{{ form.sent_on.label_tag }} {{ form.sent_on }} <button type="submit" class="primary">It was sent</button></form>
+    <form method="post" action="{% url 'cases:draft_not_sent' draft.pk %}">{% csrf_token %}<button type="submit">It was not sent</button></form>
+  </div>
+  {% else %}
   {% if draft.kind == "id_copy_reply" %}<p class="warn">{{ case.subject.name }} attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it.</p>{% endif %}
   <ol class="steps">
     {% if draft.channel == "email" %}
@@ -21,4 +27,5 @@
       <span>Then tell Unlist, so the deadline runs.</span><br> {{ form.sent_on.label_tag }} {{ form.sent_on }}
       <button type="submit" class="primary">Mark sent</button></form></li>
   </ol>
+  {% endif %}
 </div>

@@ -27,6 +27,7 @@ urlpatterns = [
     path("drafts/<int:pk>/approve/", views.draft_approve, name="draft_approve"),
     path("drafts/<int:pk>/discard/", views.draft_discard, name="draft_discard"),
     path("drafts/<int:pk>/sent/", views.draft_sent, name="draft_sent"),
+    path("drafts/<int:pk>/not-sent/", views.draft_not_sent, name="draft_not_sent"),
     path("drafts/<int:pk>/edit/", views.draft_edit, name="draft_edit"),
     path("drafts/<int:pk>/eml/", views.draft_eml, name="draft_eml"),
     path("drafts/<int:pk>/letter/", views.draft_letter, name="draft_letter"),

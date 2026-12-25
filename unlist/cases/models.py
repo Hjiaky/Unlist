@@ -155,6 +155,7 @@ class Draft(models.Model):
     case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="drafts")
     kind = models.CharField(max_length=30, choices=KIND_CHOICES, help_text="The mail template kind.")
     lang = models.CharField(max_length=10)
+    jurisdiction = models.CharField(max_length=2, blank=True, help_text="The law it invokes: EU or UK GDPR.")
     channel = models.CharField(max_length=10, choices=Channel.choices, default=Channel.EMAIL)
     recipient = models.TextField(help_text="Email address, web-form URL or postal address.")
     sender = models.CharField(max_length=254, help_text="The Subject's address the draft is sent from.")

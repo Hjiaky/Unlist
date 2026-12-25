@@ -75,8 +75,8 @@ def case_standing(events) -> Standing:
             outcome = REFUSED
         elif kind == CaseEvent.Kind.LISTING_KEPT:
             outcome = KEPT
-        elif kind == CaseEvent.Kind.REOPENED and outcome in (KEPT, REFUSED):
-            outcome = None  # the question is open again
+        elif kind == CaseEvent.Kind.REOPENED and event.details.get("state") != State.REFUSED:
+            outcome = None if outcome in (KEPT, REFUSED) else outcome  # the question is open again
     return Standing(outcome, listing, confirmed)
 
 
@@ -233,7 +233,7 @@ def _rounds(case, events) -> list[Round]:
         request = lifecycle.DRAFT_REQUEST.get(first_kind, lifecycle.Request.REMOVAL)
         before = group[: group.index(answer)]
         deadline = deadlines.compute_deadline(
-            drafting.jurisdiction_for(organization, case.subject),
+            group[0].details.get("jurisdiction") or drafting.jurisdiction_for(organization, case.subject),
             drafting.country_for(organization),
             _round_deadline_events(before),
             kind=request,

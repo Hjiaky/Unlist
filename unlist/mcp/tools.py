@@ -17,6 +17,7 @@ reads. So the tools leave out:
 
 import json
 import logging
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from django.utils import timezone
@@ -42,6 +43,10 @@ NOTE = "Prepared through an assistant (MCP)."
 WAITS = "The draft waits for the Operator's approval in Unlist. Nothing was sent."
 
 # What prepare_draft can prepare: the step's name for the assistant, and the service behind it.
+INTERRUPTED = (
+    "Sending was interrupted: the email may or may not have left. The Operator looks in the mailbox and says on the "
+    "Case page whether it was sent."
+)
 STEPS = {
     "first_request": (Action.PREPARE_REQUEST, services.prepare_request),
     "removal_request": (Action.REQUEST_REMOVAL, services.request_removal),
@@ -202,10 +207,13 @@ class Tools:
     def show_case(self, case) -> dict:
         case = _find_case(case)
         deadline = services.case_deadline(case) if case.state in lifecycle.CLOCK_STATES else None
-        possible = services.available_actions(case)
+        interrupted = case.drafts.filter(status=Draft.Status.APPROVED).exists()
+        possible = set(services.available_actions(case))
+        if services.answered_recently(case) is not None:  # asking again so soon is the Operator's decision
+            possible.discard(Action.PREPARE_REQUEST)
         return {
             **_case_row(case),
-            "meaning": case.state_text,
+            "meaning": INTERRUPTED if interrupted else case.state_text,
             "request_in_flight": case.get_request_display() or None,
             "deadline": None
             if deadline is None
@@ -284,7 +292,8 @@ class Tools:
             )
 
         _room_for_a_draft()
-        case = services.open_case(subject, found)
+        with _short_names(found):
+            case = services.open_case(subject, found)
         services.add_note(case, NOTE)
         return {**_case_row(case), "note": WAITS}
 
@@ -292,7 +301,8 @@ class Tools:
         case = _find_case(case)
         _room_for_a_draft()
         _action, service = STEPS[draft]
-        service(case)
+        with _short_names(case.organization):
+            service(case)
         services.add_note(case, NOTE)
         return {**_case_row(case), "note": WAITS}
 
@@ -350,6 +360,15 @@ def _room_for_a_draft() -> None:
 
 
 # --- Answers -----------------------------------------------------------------------------
+
+
+@contextmanager
+def _short_names(organization):
+    """Error messages name the Organization. Its name comes from strangers, so it is cut here as elsewhere."""
+    try:
+        yield
+    except (services.CaseError, ConsentRequired) as error:
+        raise ToolError(str(error).replace(organization.name, _line(organization.name))) from error
 
 
 def _day(day) -> str | None:
