@@ -3,6 +3,8 @@
 """Connecting and disconnecting a live mailbox, and testing its login."""
 
 from django.db import transaction
+from django.utils import translation
+from django.utils.translation import gettext as _
 
 from unlist.mail import imap, smtp
 from unlist.mail.models import MailboxConnection
@@ -51,15 +53,16 @@ def test_connection(connection, password=None):
 
     Returns a list of (what, ok, message). A saved connection's ``last_error`` is updated.
     """
-    results = []
+    results, problems = [], []
     for what, check in (("IMAP", imap.test_login), ("SMTP", smtp.test_login)):
         try:
             check(connection, password)
         except imap.ConnectionProblem as error:
             results.append((what, False, str(error)))
+            problems.append(error)
         else:
-            results.append((what, True, f"{what}: logged in and out."))
+            results.append((what, True, _("{what}: logged in and out.").format(what=what)))
     if connection.pk is not None:
-        problems = [message for _, ok, message in results if not ok]
-        connection.record_error(" ".join(problems))
+        with translation.override("en"):  # stored; the connection page shows it later
+            connection.record_error(" ".join(str(problem) for problem in problems))
     return results

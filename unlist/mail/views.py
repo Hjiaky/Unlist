@@ -8,6 +8,8 @@ from django.db.models import Case, IntegerField, Q, Value, When
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_POST
 
@@ -37,7 +39,15 @@ def upload(request, pk):
 
 
 def _no_consent(subject):
-    return f"{subject.name} has no active consent, so Unlist does not read their mail. Record the consent first."
+    return _("{name} has no active consent, so Unlist does not read their mail. Record the consent first.").format(
+        name=subject.name
+    )
+
+
+def _stored(text):
+    """A message kept in English, for this reader. ``english``: there is no German for it."""
+    shown = gettext(text) if text else ""
+    return {"text": shown, "english": shown == text}
 
 
 @csrf_protect
@@ -54,11 +64,11 @@ def _upload(request, pk):
             messages.error(request, str(error))
             return redirect("mail:discoveries", pk=subject.pk)
         if run.failure:
-            messages.error(request, run.failure)
+            messages.error(request, gettext(run.failure))
         elif run.finished_at is None:
-            messages.info(request, "The import has started. Large files take a while: reload to see it finish.")
+            messages.info(request, _("The import has started. Large files take a while: reload to see it finish."))
         else:
-            messages.success(request, f"Imported {run.total} messages.")
+            messages.success(request, _("Imported {n} messages.").format(n=run.total))
         return redirect("mail:discoveries", pk=subject.pk)
     return render(request, "mail/upload.html", {"subject": subject, "form": form})
 
@@ -95,10 +105,12 @@ def discoveries(request, pk):
     rows.sort(key=lambda row: MARKERS.index(row["marker"]))  # what needs a decision comes first
     likely = services.pursuable_with_account_evidence(subject)
     ready = services.ready(likely)
+    run = subject.import_runs.first()
     context = {
         "subject": subject,
         "rows": rows,
-        "run": subject.import_runs.first(),
+        "run": run,
+        "failure": _stored(run.failure) if run else None,
         "pursuable": len(ready),
         "without_contact": len(likely) - len(ready),
         "unassigned": subject.unassigned_senders.filter(status=UnassignedSender.Status.OPEN).count(),
@@ -131,7 +143,7 @@ def pursue(request, pk, discovery_pk):
     except services.PursueError as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"Case opened for {discovery.organization.name}.")
+        messages.success(request, _("Case opened for {name}.").format(name=discovery.organization.name))
     return _back_to(request, pk)
 
 
@@ -141,11 +153,12 @@ def pursue_all(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
     pursued, errors = services.pursue_all_with_account_evidence(subject)
     if pursued:
-        messages.success(request, f"{len(pursued)} Case{'s' if len(pursued) != 1 else ''} opened.")
+        opened = ngettext("{n} Case opened.", "{n} Cases opened.", len(pursued))
+        messages.success(request, opened.format(n=len(pursued)))
     for error in errors:
         messages.error(request, error)
     if not pursued and not errors:
-        messages.info(request, "Nothing to pursue: no new Organization with account evidence.")
+        messages.info(request, _("Nothing to pursue: no new Organization with account evidence."))
     return redirect("mail:discoveries", pk=pk)
 
 
@@ -172,13 +185,19 @@ def decide(request, pk):
         except services.PursueError as error:
             messages.error(request, str(error))
     if not ticked:
-        messages.error(request, "Tick the Organizations first.")
-    elif done and decision == "pursue":
-        opened = "1 Case opened. Its draft waits" if done == 1 else f"{done} Cases opened. Their drafts wait"
-        messages.success(request, f"{opened} for your approval under “Needs you”.")
+        messages.error(request, _("Tick the Organizations first."))
     elif done:
-        did = "ignored" if decision == "ignore" else "back on the list"
-        messages.success(request, f"{done} Organization{'s' if done != 1 else ''} {did}.")
+        if decision == "pursue":
+            said = ngettext(
+                "{n} Case opened. Its draft waits for your approval under “Needs you”.",
+                "{n} Cases opened. Their drafts wait for your approval under “Needs you”.",
+                done,
+            )
+        elif decision == "ignore":
+            said = ngettext("{n} Organization ignored.", "{n} Organizations ignored.", done)
+        else:
+            said = ngettext("{n} Organization back on the list.", "{n} Organizations back on the list.", done)
+        messages.success(request, said.format(n=done))
     kept = {name: request.POST[name] for name in ("evidence", "broker") if request.POST.get(name)}
     return redirect(reverse("mail:discoveries", args=[pk]) + (f"?{urlencode(kept)}" if kept else ""))
 
@@ -188,7 +207,9 @@ def decide(request, pk):
 def ignore(request, pk, discovery_pk):
     discovery = _discovery(pk, discovery_pk)
     services.ignore(discovery)
-    messages.success(request, f"{discovery.organization.name} ignored. The discovery list keeps it.")
+    messages.success(
+        request, _("{name} ignored. The discovery list keeps it.").format(name=discovery.organization.name)
+    )
     return _back_to(request, pk)
 
 
@@ -222,7 +243,7 @@ def assign(request, pk, sender_pk):
             messages.error(request, str(error))
         else:
             if organization is None:
-                messages.error(request, "That Organization does not exist.")
+                messages.error(request, _("That Organization does not exist."))
         if organization is None:
             return redirect("mail:assign", pk=pk, sender_pk=sender_pk)
         try:
@@ -230,7 +251,7 @@ def assign(request, pk, sender_pk):
         except services.AssignError as error:
             messages.error(request, str(error))
             return redirect("mail:assign", pk=pk, sender_pk=sender_pk)
-        messages.success(request, f"{sender} assigned to {organization.name}.")
+        messages.success(request, _("{sender} assigned to {name}.").format(sender=sender, name=organization.name))
         return redirect("mail:unassigned", pk=pk)
     query = request.GET.get("q", "").strip()
     results = []
@@ -304,7 +325,8 @@ def connect(request, pk, mailbox_pk):
                 except crypto.MissingKey as error:
                     messages.error(request, str(error))
                 else:
-                    messages.success(request, f"{mailbox.email} is connected. Test the connection, then scan it.")
+                    connected = _("{email} is connected. Test the connection, then scan it.")
+                    messages.success(request, connected.format(email=mailbox.email))
                     return redirect("mail:connection", pk=pk, mailbox_pk=mailbox.pk)
     else:
         initial = ConnectionForm.initial_for(None if request.GET.get("provider") else existing, preset, mailbox.email)
@@ -333,6 +355,7 @@ def connection(request, pk, mailbox_pk):
         "subject": mailbox.subject,
         "mailbox": mailbox,
         "connection": item,
+        "problem": _stored(item.last_error),
         "run": mailbox.import_runs.filter(source=ImportRun.Source.IMAP).first(),
         "running": imap.is_running(item),
         "rescan_hours": jobs.RESCAN_HOURS,
@@ -344,7 +367,7 @@ def connection(request, pk, mailbox_pk):
 @require_POST
 def test_connection(request, pk, mailbox_pk):
     item = _connection(pk, mailbox_pk)
-    for _, ok, message in live.test_connection(item):
+    for _what, ok, message in live.test_connection(item):
         (messages.success if ok else messages.error)(request, message)
     return redirect("mail:connection", pk=pk, mailbox_pk=mailbox_pk)
 
@@ -363,11 +386,13 @@ def scan_now(request, pk, mailbox_pk):
         messages.info(request, str(error))
         return redirect("mail:connection", pk=pk, mailbox_pk=mailbox_pk)
     if run.failure:
-        messages.error(request, run.failure)
+        messages.error(request, gettext(run.failure))
     elif run.finished_at is None:
-        messages.info(request, "The scan has started. A first scan of a large mailbox takes a while: reload to see it.")
+        started = _("The scan has started. A first scan of a large mailbox takes a while: reload to see it.")
+        messages.info(request, started)
     else:
-        messages.success(request, f"Scanned {run.total} new message{'s' if run.total != 1 else ''}.")
+        scanned = ngettext("Scanned {n} new message.", "Scanned {n} new messages.", run.total)
+        messages.success(request, scanned.format(n=run.total))
     return redirect("mail:connection", pk=pk, mailbox_pk=mailbox_pk)
 
 
@@ -378,9 +403,10 @@ def scheduled_rescans(request, pk, mailbox_pk):
     item.scheduled_rescans = request.POST.get("enabled") == "1"
     item.save(update_fields=["scheduled_rescans"])
     if item.scheduled_rescans:
-        messages.success(request, f"Scheduled re-scans are on: at most every {jobs.RESCAN_HOURS} hours.")
+        on = _("Scheduled re-scans are on: at most every {hours} hours.")
+        messages.success(request, on.format(hours=jobs.RESCAN_HOURS))
     else:
-        messages.success(request, "Scheduled re-scans are off. Scan with the button when you want.")
+        messages.success(request, _("Scheduled re-scans are off. Scan with the button when you want."))
     return redirect("mail:connection", pk=pk, mailbox_pk=mailbox_pk)
 
 
@@ -390,5 +416,6 @@ def disconnect(request, pk, mailbox_pk):
     item = _connection(pk, mailbox_pk)
     email_address = item.mailbox.email
     live.disconnect(item)
-    messages.success(request, f"{email_address} is disconnected and import-only again. Its app password is deleted.")
+    gone = _("{email} is disconnected and import-only again. Its app password is deleted.")
+    messages.success(request, gone.format(email=email_address))
     return redirect("mail:connections", pk=pk)

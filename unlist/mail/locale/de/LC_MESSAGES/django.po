@@ -1,0 +1,845 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/mail/forms.py
+msgid "mbox file"
+msgstr "mbox-Datei"
+
+#: unlist/mail/forms.py
+msgid "Email address it came from"
+msgstr "E-Mail-Adresse, von der er stammt"
+
+#: unlist/mail/forms.py
+msgid "(not recorded)"
+msgstr "(nicht festgehalten)"
+
+#: unlist/mail/forms.py
+msgid "Optional. Which of the Subject's addresses this export is from."
+msgstr "Freiwillig. Aus welchem Postfach der betroffenen Person dieser Export stammt."
+
+#: unlist/mail/forms.py
+msgid "IMAP server"
+msgstr "IMAP-Server"
+
+#: unlist/mail/forms.py
+msgid "IMAP port (always TLS)"
+msgstr "IMAP-Port (immer TLS)"
+
+#: unlist/mail/forms.py
+msgid "SMTP server"
+msgstr "SMTP-Server"
+
+#: unlist/mail/forms.py
+msgid "SMTP port and security"
+msgstr "SMTP-Port und Verschlüsselung"
+
+#: unlist/mail/forms.py
+#: unlist/mail/templates/mail/connection.html
+msgid "User name"
+msgstr "Benutzername"
+
+#: unlist/mail/forms.py
+msgid "Usually the full email address."
+msgstr "Meist die vollständige E-Mail-Adresse."
+
+#: unlist/mail/forms.py
+msgid "App password"
+msgstr "App-Passwort"
+
+#: unlist/mail/forms.py
+msgid "Leave empty to keep the stored app password."
+msgstr "Leer lassen, um das gespeicherte App-Passwort zu behalten."
+
+#: unlist/mail/forms.py
+msgid "Enter the app password."
+msgstr "Geben Sie das App-Passwort ein."
+
+#: unlist/mail/imap.py
+msgid "The provider refused the user name and app password. Check that IMAP is turned on for the account and that you entered an app password (created in the account's security settings), not the normal account password. If the provider does not offer app passwords, disconnect and use file import instead: export the mailbox as an .mbox file and upload it. Outlook.com and Microsoft 365 generally require OAuth for IMAP, which Unlist does not use, so import their mail from a file."
+msgstr "Der Anbieter hat Benutzername und App-Passwort abgelehnt. Prüfen Sie, ob IMAP für das Konto eingeschaltet ist und ob Sie ein App-Passwort eingegeben haben (das Sie in den Sicherheitseinstellungen des Kontos erstellen), nicht das normale Passwort des Kontos. Bietet der Anbieter keine App-Passwörter, trennen Sie die Verbindung und importieren Sie stattdessen eine Datei: Exportieren Sie das Postfach als .mbox-Datei und laden Sie sie hoch. Outlook.com und Microsoft 365 verlangen für IMAP in der Regel OAuth, das Unlist nicht verwendet. Importieren Sie deren E-Mails deshalb aus einer Datei."
+
+#: unlist/mail/imap.py
+msgid "The {what} server {host}:{port} refused a command: {error}."
+msgstr "Der {what}-Server {host}:{port} hat einen Befehl abgelehnt: {error}."
+
+#: unlist/mail/imap.py
+msgid "The {what} server {host}:{port} sent a certificate that could not be verified ({error}). Check the host name."
+msgstr "Der {what}-Server {host}:{port} hat ein Zertifikat geschickt, das sich nicht prüfen ließ ({error}). Prüfen Sie den Servernamen."
+
+#: unlist/mail/imap.py
+msgid "TLS with the {what} server {host}:{port} failed: {error}. Check the port and security setting."
+msgstr "TLS mit dem {what}-Server {host}:{port} ist fehlgeschlagen: {error}. Prüfen Sie den Port und die Verschlüsselung."
+
+#: unlist/mail/imap.py
+msgid "The {what} server {host}:{port} did not answer in time."
+msgstr "Der {what}-Server {host}:{port} hat nicht rechtzeitig geantwortet."
+
+#: unlist/mail/imap.py
+msgid "Could not reach the {what} server {host}:{port}: {error}."
+msgstr "Der {what}-Server {host}:{port} war nicht erreichbar: {error}."
+
+#: unlist/mail/imap.py
+msgid "The IMAP server would not open {folder} read-only: {detail}"
+msgstr "Der IMAP-Server wollte {folder} nicht schreibgeschützt öffnen: {detail}"
+
+#: unlist/mail/imap.py
+msgid "The connection failed while fetching replies; the next scan continues from there."
+msgstr "Die Verbindung brach beim Abholen von Antworten ab. Der nächste Scan macht dort weiter."
+
+#: unlist/mail/imap.py
+msgid "The stored app password cannot be read ({error}) Enter it again."
+msgstr "Das gespeicherte App-Passwort lässt sich nicht lesen. Geben Sie es neu ein. (Meldung auf Englisch: {error})"
+
+#: unlist/mail/imap.py
+msgid "IMAP allows only ASCII characters in the user name and password here."
+msgstr "IMAP erlaubt hier im Benutzernamen und Passwort nur ASCII-Zeichen."
+
+#: unlist/mail/imap.py
+msgid "The IMAP server refused to list new messages."
+msgstr "Der IMAP-Server wollte die neuen Nachrichten nicht auflisten."
+
+#: unlist/mail/imap.py
+msgid "The IMAP server refused to send messages."
+msgstr "Der IMAP-Server wollte die Nachrichten nicht senden."
+
+#: unlist/mail/imap.py
+msgid "The mailbox was disconnected."
+msgstr "Die Verbindung zum Postfach wurde getrennt."
+
+#: unlist/mail/importer.py
+msgid "The import was interrupted (Unlist restarted). Import the file again."
+msgstr "Der Import wurde unterbrochen (Unlist wurde neu gestartet). Importieren Sie die Datei noch einmal."
+
+#: unlist/mail/importer.py
+msgid "An import or scan of {name}'s mail is still running. Wait until it has finished."
+msgstr "Ein Import oder Scan der E-Mails von {name} läuft noch. Warten Sie, bis er beendet ist."
+
+#: unlist/mail/live.py
+msgid "{what}: logged in and out."
+msgstr "{what}: An- und Abmeldung erfolgreich."
+
+#: unlist/mail/models.py
+msgid "Order or booking confirmation"
+msgstr "Bestell- oder Buchungsbestätigung"
+
+#: unlist/mail/models.py
+msgid "Order, receipt, invoice or shipping"
+msgstr "Bestellung, Quittung, Rechnung oder Versand"
+
+#: unlist/mail/models.py
+msgid "Account notice"
+msgstr "Mitteilung zum Konto"
+
+#: unlist/mail/models.py
+msgid "Newsletter or other bulk mail"
+msgstr "Newsletter oder andere Massen-E-Mail"
+
+#: unlist/mail/models.py
+msgid "Unsorted"
+msgstr "Nicht eingeordnet"
+
+#: unlist/mail/models.py
+msgid "New"
+msgstr "Neu"
+
+#: unlist/mail/models.py
+msgid "Pursued"
+msgstr "Fall eröffnet"
+
+#: unlist/mail/models.py
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Ignored"
+msgstr "Ignoriert"
+
+#: unlist/mail/models.py
+msgid "Open"
+msgstr "Offen"
+
+#: unlist/mail/models.py
+msgid "Assigned"
+msgstr "Zugeordnet"
+
+#: unlist/mail/models.py
+msgid "mbox upload"
+msgstr "mbox-Upload"
+
+#: unlist/mail/models.py
+msgid "SSL/TLS"
+msgstr "SSL/TLS"
+
+#: unlist/mail/models.py
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: unlist/mail/models.py
+msgid "{organization} for {subject}"
+msgstr "{organization} für {subject}"
+
+#: unlist/mail/providers.py
+msgid "Turn on 2-Step Verification for the Google Account, then create an app password at myaccount.google.com/apppasswords. The option is missing for work and school accounts, for accounts protected only by security keys and with Advanced Protection: use file import (Google Takeout) then."
+msgstr "Aktivieren Sie für das Google-Konto die Bestätigung in zwei Schritten und erstellen Sie dann unter myaccount.google.com/apppasswords ein App-Passwort. Bei Arbeits- und Schulkonten, bei Konten, die nur mit Sicherheitsschlüsseln geschützt sind, und beim erweiterten Sicherheitsprogramm gibt es diese Möglichkeit nicht: Importieren Sie dann eine Datei (Google Takeout)."
+
+#: unlist/mail/providers.py
+msgid "In the GMX web mail settings, turn on access by POP3 and IMAP. With two-factor authentication on, create an application-specific password in the security settings."
+msgstr "Aktivieren Sie in den Einstellungen des GMX-Postfachs im Browser den Zugriff über POP3 und IMAP. Ist die Zwei-Faktor-Authentifizierung eingeschaltet, erstellen Sie in den Sicherheitseinstellungen ein anwendungsspezifisches Passwort."
+
+#: unlist/mail/providers.py
+msgid "In the WEB.DE web mail settings, turn on access by POP3 and IMAP. With two-factor authentication on, create an application-specific password in the security settings."
+msgstr "Aktivieren Sie in den Einstellungen des WEB.DE-Postfachs im Browser den Zugriff über POP3 und IMAP. Ist die Zwei-Faktor-Authentifizierung eingeschaltet, erstellen Sie in den Sicherheitseinstellungen ein anwendungsspezifisches Passwort."
+
+#: unlist/mail/providers.py
+msgid "Posteo uses the account password for IMAP and SMTP; it has no separate app passwords."
+msgstr "Posteo verwendet für IMAP und SMTP das Passwort des Kontos und hat keine eigenen App-Passwörter."
+
+#: unlist/mail/providers.py
+msgid "Use the account password, or, with two-factor authentication on, an application password created in the mailbox.org settings."
+msgstr "Verwenden Sie das Passwort des Kontos oder, bei eingeschalteter Zwei-Faktor-Authentifizierung, ein Anwendungspasswort, das Sie in den Einstellungen von mailbox.org erstellen."
+
+#: unlist/mail/providers.py
+msgid "Create an app password in Fastmail's settings under Privacy & Security, with access to IMAP and SMTP."
+msgstr "Erstellen Sie in den Einstellungen von Fastmail unter „Privacy & Security“ ein App-Passwort mit Zugriff auf IMAP und SMTP."
+
+#: unlist/mail/providers.py
+msgid "Turn on two-factor authentication for the Apple Account, then create an app-specific password at account.apple.com under Sign-In and Security."
+msgstr "Aktivieren Sie die Zwei-Faktor-Authentifizierung für den Apple Account und erstellen Sie dann auf account.apple.com unter „Anmeldung und Sicherheit“ ein app-spezifisches Passwort."
+
+#: unlist/mail/services.py
+msgid "{name} no longer exists, according to the Organization Lists."
+msgstr "{name} gibt es laut den Organisationslisten nicht mehr."
+
+#: unlist/mail/services.py
+msgid "{name} is obsolete; choose the Organization it moved to."
+msgstr "{name} ist veraltet. Wählen Sie die Organisation, die an ihre Stelle getreten ist."
+
+#: unlist/mail/services.py
+msgid "{sender} is already assigned to {name}."
+msgstr "{sender} ist bereits zugeordnet: {name}."
+
+#: unlist/mail/services.py
+msgid "Cases cannot be opened yet in this version."
+msgstr "In dieser Version lassen sich noch keine Fälle eröffnen."
+
+#: unlist/mail/smtp.py
+msgid "The provider refused the user name and app password for sending. Check the app password, or disconnect so that drafts are handed over for the Subject to send. Outlook.com and Microsoft 365 generally require OAuth, which Unlist does not use."
+msgstr "Der Anbieter hat Benutzername und App-Passwort zum Senden abgelehnt. Prüfen Sie das App-Passwort, oder trennen Sie die Verbindung, damit Entwürfe der betroffenen Person zum Senden übergeben werden. Outlook.com und Microsoft 365 verlangen in der Regel OAuth, das Unlist nicht verwendet."
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Assign %(domain)s"
+msgstr "%(domain)s zuordnen"
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Assign %(sender_name)s <code>%(domain)s</code>"
+msgstr "Zuordnen: %(sender_name)s <code>%(domain)s</code>"
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Assign <code>%(domain)s</code>"
+msgstr "Zuordnen: <code>%(domain)s</code>"
+
+#: unlist/mail/templates/mail/assign.html
+msgid "<code>%(domain)s</code> is a shared mail or platform domain, so it cannot belong to one Organization. Assigning connects only this sender name, for %(name)s, to the Organization you choose."
+msgstr "<code>%(domain)s</code> ist eine gemeinsam genutzte Mail- oder Plattform-Domain und kann deshalb nicht zu einer einzelnen Organisation gehören. Die Zuordnung verbindet nur diesen Absendernamen, und nur für %(name)s, mit der gewählten Organisation."
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Assigning adds <code>%(domain)s</code> to the Organization's domains as a local override, so later imports, for every Subject, map it on their own."
+msgstr "Die Zuordnung ergänzt <code>%(domain)s</code> als eigene Angabe bei den Domains der Organisation. Spätere Importe ordnen sie dann selbst zu, für jede Person."
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Search Organizations by name, slug or domain"
+msgstr "Organisationen nach Name, Kennung oder Domain suchen"
+
+#: unlist/mail/templates/mail/assign.html
+msgctxt "button"
+msgid "Search"
+msgstr "Suchen"
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Assign to this Organization"
+msgstr "Dieser Organisation zuordnen"
+
+#: unlist/mail/templates/mail/assign.html
+msgid "No Organization found."
+msgstr "Keine Organisation gefunden."
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Not on any list? Create a local Organization for <code>%(domain)s</code>. It has no contact until you add one on its page, and nothing is sent to it before that."
+msgstr "Auf keiner Liste? Legen Sie selbst eine Organisation für <code>%(domain)s</code> an. Sie hat keinen Kontakt, bis Sie auf ihrer Seite einen eintragen, und vorher wird nichts an sie gesendet."
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Create a local Organization"
+msgstr "Organisation selbst anlegen"
+
+#: unlist/mail/templates/mail/assign.html
+msgid "Back"
+msgstr "Zurück"
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Connect %(email)s"
+msgstr "%(email)s verbinden"
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Unlist logs in with an <strong>app password</strong>: a separate password the provider creates for one program, which you can revoke at any time. It is stored encrypted with this instance's key. Unlist contacts the mail servers only when you press a button here or switch scheduled re-scans on."
+msgstr "Unlist meldet sich mit einem <strong>App-Passwort</strong> an: einem eigenen Passwort, das der Anbieter für ein einzelnes Programm erstellt und das Sie jederzeit widerrufen können. Es wird mit dem Schlüssel dieser Installation verschlüsselt gespeichert. Unlist kontaktiert die Mailserver nur, wenn Sie hier einen Knopf drücken oder automatische erneute Scans einschalten."
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Outlook.com and Microsoft 365 generally require OAuth for IMAP, which Unlist does not use, so a live connection is unlikely to work. <a href=\"%(upload_url)s\">Import the mail from a file</a> instead; requests are then handed over for %(name)s to send."
+msgstr "Outlook.com und Microsoft 365 verlangen für IMAP in der Regel OAuth, das Unlist nicht verwendet. Eine Postfach-Verbindung wird deshalb wahrscheinlich nicht funktionieren. <a href=\"%(upload_url)s\">Importieren Sie die E-Mails stattdessen aus einer Datei</a>. Anträge werden dann an %(name)s zum Senden übergeben."
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Provider"
+msgstr "Anbieter"
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Choosing a provider fills in its servers. For another provider, enter the values from its help pages."
+msgstr "Mit der Wahl eines Anbieters werden seine Server eingetragen. Bei anderen Anbietern übernehmen Sie die Werte aus deren Hilfeseiten."
+
+#: unlist/mail/templates/mail/connect.html
+msgid "App password for %(name)s"
+msgstr "App-Passwort für %(name)s"
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Enter the app password again to save."
+msgstr "Geben Sie zum Speichern das App-Passwort noch einmal ein."
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Save and use live"
+msgstr "Speichern und verbinden"
+
+#: unlist/mail/templates/mail/connect.html
+#: unlist/mail/templates/mail/connection.html
+msgid "Test connection"
+msgstr "Verbindung testen"
+
+#: unlist/mail/templates/mail/connect.html
+msgid "\"Test connection\" only logs in to IMAP and SMTP and out again; nothing is read, sent or saved. \"Save and use live\" switches %(email)s to live mode: approved requests from it are sent by Unlist."
+msgstr "„Verbindung testen“ meldet sich nur bei IMAP und SMTP an und wieder ab. Nichts wird gelesen, gesendet oder gespeichert. „Speichern und verbinden“ stellt %(email)s auf den Live-Betrieb um: Freigegebene Anträge von dieser Adresse sendet dann Unlist."
+
+#: unlist/mail/templates/mail/connect.html
+msgid "If the provider refuses the app password, or has none, use <a href=\"%(upload_url)s\">file import</a>: it finds the same Organizations, and requests are handed over for %(name)s to send."
+msgstr "Lehnt der Anbieter das App-Passwort ab oder hat er keines, <a href=\"%(upload_url)s\">importieren Sie eine Datei</a>: Unlist findet dabei dieselben Organisationen, und Anträge werden an %(name)s zum Senden übergeben."
+
+#: unlist/mail/templates/mail/connect.html
+msgid "Back to the connection"
+msgstr "Zurück zur Verbindung"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Live connection of %(email)s"
+msgstr "Postfach-Verbindung von %(email)s"
+
+#: unlist/mail/templates/mail/connection.html
+#: unlist/mail/templates/mail/connections.html
+msgid "Mode"
+msgstr "Betriebsart"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "%(host)s:%(port)s (TLS), read-only"
+msgstr "%(host)s:%(port)s (TLS), nur lesend"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Folder"
+msgstr "Ordner"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "chosen on the first scan"
+msgstr "wird beim ersten Scan gewählt"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Last scan"
+msgstr "Letzter Scan"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "never"
+msgstr "nie"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Last problem:"
+msgstr "Letztes Problem:"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "A scan is running (%(total)s messages so far). Reload to see it finish."
+msgstr "Ein Scan läuft (bisher %(total)s Nachrichten). Laden Sie die Seite neu, um zu sehen, wann er beendet ist."
+
+#: unlist/mail/templates/mail/connection.html
+msgid "The last scan read %(total)s new message: %(authenticated)s authenticated, %(duplicates)s already counted before."
+msgid_plural "The last scan read %(total)s new messages: %(authenticated)s authenticated, %(duplicates)s already counted before."
+msgstr[0] "Der letzte Scan hat %(total)s neue Nachricht gelesen: %(authenticated)s mit geprüftem Absender, %(duplicates)s schon früher gezählt."
+msgstr[1] "Der letzte Scan hat %(total)s neue Nachrichten gelesen: %(authenticated)s mit geprüftem Absender, %(duplicates)s schon früher gezählt."
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Discovered Organizations"
+msgstr "Gefundene Organisationen"
+
+#: unlist/mail/templates/mail/connection.html
+msgctxt "heading"
+msgid "Scan"
+msgstr "Scan"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Reads the headers of new messages since the last scan (all of them the first time) and records which Organizations mailed %(name)s. Replies to Cases are read in full and added to their Case."
+msgstr "Liest die Kopfzeilen der Nachrichten, die seit dem letzten Scan neu sind (beim ersten Mal aller Nachrichten), und hält fest, welche Organisationen E-Mails an %(name)s geschickt haben. Antworten zu Fällen werden vollständig gelesen und ihrem Fall hinzugefügt."
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Scan now"
+msgstr "Jetzt scannen"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Scheduled re-scans"
+msgstr "Automatische erneute Scans"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "On: Unlist scans this mailbox on its own, at most every %(rescan_hours)s hours."
+msgstr "Ein: Unlist scannt dieses Postfach selbsttätig, höchstens alle %(rescan_hours)s Stunden."
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Turn off"
+msgstr "Ausschalten"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Off: the mailbox is scanned only when you press \"Scan now\"."
+msgstr "Aus: Das Postfach wird nur gescannt, wenn Sie „Jetzt scannen“ drücken."
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Turn on (at most every %(rescan_hours)s hours)"
+msgstr "Einschalten (höchstens alle %(rescan_hours)s Stunden)"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Change servers or app password"
+msgstr "Server oder App-Passwort ändern"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Disconnect"
+msgstr "Verbindung trennen"
+
+#: unlist/mail/templates/mail/connection.html
+msgid "Deletes the stored app password and makes %(email)s import-only again: approved requests are then handed over for %(name)s to send. Discoveries and Cases stay."
+msgstr "Löscht das gespeicherte App-Passwort und stellt %(email)s wieder auf „nur Import“: Freigegebene Anträge werden dann an %(name)s zum Senden übergeben. Funde und Fälle bleiben erhalten."
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Live connection for %(name)s"
+msgstr "Postfach-Verbindung für %(name)s"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Optional. File import works for every mailbox and needs no password. A live connection lets Unlist scan a mailbox over IMAP (read-only, headers only, nothing marked read) and send approved requests over SMTP from the Subject's own address, with an app password. Nothing is sent before you approve it."
+msgstr "Freiwillig. Der Import aus einer Datei geht mit jedem Postfach und braucht kein Passwort. Mit einer Postfach-Verbindung kann Unlist ein Postfach über IMAP scannen (nur lesend, nur Kopfzeilen, nichts wird als gelesen markiert) und freigegebene Anträge über SMTP von der eigenen Adresse der betroffenen Person senden, mit einem App-Passwort. Nichts wird gesendet, bevor Sie es freigeben."
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Outlook.com and Microsoft 365 generally require OAuth for IMAP, which Unlist does not use: import their mail from a file instead."
+msgstr "Outlook.com und Microsoft 365 verlangen für IMAP in der Regel OAuth, das Unlist nicht verwendet: Importieren Sie deren E-Mails stattdessen aus einer Datei."
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: unlist/mail/templates/mail/connections.html
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Status"
+msgstr "Status"
+
+#: unlist/mail/templates/mail/connections.html
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Actions"
+msgstr "Aktionen"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Not connected"
+msgstr "Nicht verbunden"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Problem: see the connection page"
+msgstr "Problem: siehe die Seite der Verbindung"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Last scan %(scanned)s"
+msgstr "Letzter Scan %(scanned)s"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Connected, not scanned yet"
+msgstr "Verbunden, noch nicht gescannt"
+
+#: unlist/mail/templates/mail/connections.html
+msgctxt "link"
+msgid "Open"
+msgstr "Öffnen"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "Connect"
+msgstr "Verbinden"
+
+#: unlist/mail/templates/mail/connections.html
+msgid "%(name)s has no email address yet. <a href=\"%(add_url)s\">Add one</a>."
+msgstr "%(name)s hat noch keine E-Mail-Adresse. <a href=\"%(add_url)s\">Adresse hinzufügen</a>."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Discovered Organizations for %(name)s"
+msgstr "Gefundene Organisationen für %(name)s"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Organizations that mailed %(name)s"
+msgstr "Organisationen, die E-Mails an %(name)s geschickt haben"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Import mail"
+msgstr "E-Mails importieren"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "An import started %(started)s is running: %(total)s messages read so far. This page updates itself."
+msgstr "Ein Import vom %(started)s läuft: bisher %(total)s Nachrichten gelesen. Diese Seite aktualisiert sich selbst."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "The last import of <code>%(filename)s</code> found no messages."
+msgstr "Der letzte Import von <code>%(filename)s</code> hat keine Nachrichten gefunden."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "The last import found no messages."
+msgstr "Der letzte Import hat keine Nachrichten gefunden."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Is it an unpacked <code>.mbox</code> file? A Google Takeout download is a <code>.zip</code> or <code>.tgz</code> archive with the <code>.mbox</code> file inside."
+msgstr "Ist es eine entpackte <code>.mbox</code>-Datei? Ein Download von Google Takeout ist ein <code>.zip</code>- oder <code>.tgz</code>-Archiv, in dem die <code>.mbox</code>-Datei liegt."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Last import of <code>%(filename)s</code> finished %(finished)s:"
+msgstr "Letzter Import von <code>%(filename)s</code>, beendet am %(finished)s:"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Last import finished %(finished)s:"
+msgstr "Letzter Import, beendet am %(finished)s:"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "%(total)s message, %(verified)s from a verified sender (%(duplicates)s already counted before)."
+msgid_plural "%(total)s messages, %(verified)s from a verified sender (%(duplicates)s already counted before)."
+msgstr[0] "%(total)s Nachricht, %(verified)s von einem geprüften Absender (%(duplicates)s schon früher gezählt)."
+msgstr[1] "%(total)s Nachrichten, %(verified)s von einem geprüften Absender (%(duplicates)s schon früher gezählt)."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Skipped: %(personal)s personal, %(unverified)s with an unverified sender, %(spam)s spam or trash, %(errors)s unreadable."
+msgstr "Übersprungen: %(personal)s persönliche, %(unverified)s mit ungeprüftem Absender, %(spam)s Spam oder Papierkorb, %(errors)s unlesbar."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "No mail imported yet."
+msgstr "Noch keine E-Mails importiert."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "<a href=\"%(unassigned_url)s\">%(n)s sender to assign</a> (shared or unknown domains)."
+msgid_plural "<a href=\"%(unassigned_url)s\">%(n)s senders to assign</a> (shared or unknown domains)."
+msgstr[0] "<a href=\"%(unassigned_url)s\">%(n)s Absender zuzuordnen</a> (gemeinsam genutzte oder unbekannte Domains)."
+msgstr[1] "<a href=\"%(unassigned_url)s\">%(n)s Absender zuzuordnen</a> (gemeinsam genutzte oder unbekannte Domains)."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Pursue all %(pursuable)s with account evidence"
+msgstr "Für alle %(pursuable)s mit Hinweis auf ein Konto Fälle eröffnen"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Opens a Case for each and drafts an Access Request. Nothing is sent before you approve it."
+msgstr "Eröffnet für jede einen Fall und entwirft einen Auskunftsantrag. Nichts wird gesendet, bevor Sie es freigeben."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "%(n)s more needs a privacy address first: open the Organization marked “needs a contact” and add it."
+msgid_plural "%(n)s more need a privacy address first: open the Organization marked “needs a contact” and add it."
+msgstr[0] "%(n)s weitere braucht zuerst eine Datenschutz-Adresse: Öffnen Sie die mit „Kontakt fehlt“ markierte Organisation und tragen Sie sie ein."
+msgstr[1] "%(n)s weitere brauchen zuerst eine Datenschutz-Adresse: Öffnen Sie die mit „Kontakt fehlt“ markierten Organisationen und tragen Sie sie ein."
+
+#: unlist/mail/templates/mail/discoveries.html
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Evidence"
+msgstr "Hinweis"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Any evidence"
+msgstr "Alle Hinweise"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Brokers"
+msgstr "Datenhändler"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Brokers and others"
+msgstr "Datenhändler und andere"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Brokers only"
+msgstr "Nur Datenhändler"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "No Brokers"
+msgstr "Ohne Datenhändler"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgctxt "button"
+msgid "Filter"
+msgstr "Filtern"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Tick"
+msgstr "Auswahl"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Organization"
+msgstr "Organisation"
+
+#: unlist/mail/templates/mail/discoveries.html
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Emails"
+msgstr "E-Mails"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Seen"
+msgstr "Zeitraum"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Tick %(name)s"
+msgstr "%(name)s auswählen"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "on no list"
+msgstr "auf keiner Liste"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "needs a contact"
+msgstr "Kontakt fehlt"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "%(first)s to %(last)s"
+msgstr "%(first)s bis %(last)s"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "already a Case"
+msgstr "Fall vorhanden"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "ignored"
+msgstr "ignoriert"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "new"
+msgstr "neu"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "No Organization matches."
+msgstr "Keine Organisation passt."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "No Organizations found yet."
+msgstr "Noch keine Organisationen gefunden."
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Pursue the ticked ones"
+msgstr "Für die ausgewählten Fälle eröffnen"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Ignore them"
+msgstr "Ausgewählte ignorieren"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Un-ignore them"
+msgstr "Nicht mehr ignorieren"
+
+#: unlist/mail/templates/mail/discoveries.html
+msgid "Pursuing opens a Case and drafts an Access Request. Nothing is sent before you approve it."
+msgstr "„Fall eröffnen“ legt einen Fall an und entwirft einen Auskunftsantrag. Nichts wird gesendet, bevor Sie es freigeben."
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Unassigned senders for %(name)s"
+msgstr "Nicht zugeordnete Absender für %(name)s"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Unassigned senders"
+msgstr "Nicht zugeordnete Absender"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Authenticated mail to %(name)s from a domain no Organization List knows, or from a shared mail or platform domain (an email service or a newsletter platform) that cannot tell which Organization is behind it. Assign a sender to an Organization, or ignore it."
+msgstr "E-Mails mit geprüftem Absender an %(name)s, deren Domain keine Organisationsliste kennt, oder von einer gemeinsam genutzten Mail- oder Plattform-Domain (ein E-Mail-Dienst oder eine Newsletter-Plattform), bei der offen bleibt, welche Organisation dahintersteht. Ordnen Sie einen Absender einer Organisation zu oder ignorieren Sie ihn."
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Sender"
+msgstr "Absender"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Last seen"
+msgstr "Zuletzt gesehen"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "shared domain"
+msgstr "gemeinsam genutzte Domain"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Assign<span class=\"visually-hidden\"> %(domain)s</span> to an Organization"
+msgstr "Organisation zuordnen<span class=\"visually-hidden\">: %(domain)s</span>"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Ignore<span class=\"visually-hidden\"> %(domain)s</span>"
+msgstr "Ignorieren<span class=\"visually-hidden\">: %(domain)s</span>"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Nothing to assign."
+msgstr "Nichts zuzuordnen."
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "%(n)s email"
+msgid_plural "%(n)s emails"
+msgstr[0] "%(n)s E-Mail"
+msgstr[1] "%(n)s E-Mails"
+
+#: unlist/mail/templates/mail/unassigned.html
+msgid "Un-ignore<span class=\"visually-hidden\"> %(domain)s</span>"
+msgstr "Nicht mehr ignorieren<span class=\"visually-hidden\">: %(domain)s</span>"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Import mail for %(name)s"
+msgstr "E-Mails für %(name)s importieren"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Upload an export of %(name)s's mailbox as an <code>.mbox</code> file. Unlist reads who sent each message and, for order and booking markup, its HTML. It keeps, per Organization, the dates, the number of messages, the kind of evidence and the subject line of the strongest one. It never stores a message body, and it deletes the uploaded file when the scan is done."
+msgstr "Laden Sie einen Export des Postfachs von %(name)s als <code>.mbox</code>-Datei hoch. Unlist liest, wer jede Nachricht geschickt hat, und bei Bestell- und Buchungsauszeichnungen auch deren HTML. Es behält je Organisation die Daten, die Zahl der Nachrichten, die Art des Hinweises und die Betreffzeile der aussagekräftigsten Nachricht. Den Inhalt einer Nachricht speichert es nie, und die hochgeladene Datei löscht es, wenn der Scan fertig ist."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Import"
+msgstr "Importieren"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Gmail (Google Takeout)"
+msgstr "Gmail (Google Takeout)"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Open <code>takeout.google.com</code> while signed in to the Gmail account."
+msgstr "Öffnen Sie <code>takeout.google.com</code>, während Sie im Gmail-Konto angemeldet sind."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Click \"Deselect all\", then select only \"Mail\". You can limit it to some labels; \"All Mail data included\" gives the most results."
+msgstr "Heben Sie die Auswahl für alle Dienste auf und wählen Sie nur „Mail“ aus. Sie können den Export auf einzelne Labels beschränken; mit allen E-Mail-Daten finden Sie am meisten."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Create the export. Google emails a download link when it is ready, which can take hours or days."
+msgstr "Erstellen Sie den Export. Google schickt per E-Mail einen Download-Link, wenn er fertig ist. Das kann Stunden oder Tage dauern."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Download and unpack the archive. The mail is in <code>Takeout/Mail/</code> as a file ending in <code>.mbox</code>. Upload that file here."
+msgstr "Laden Sie das Archiv herunter und entpacken Sie es. Die E-Mails liegen in <code>Takeout/Mail/</code> als Datei mit der Endung <code>.mbox</code>. Laden Sie diese Datei hier hoch."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Spam and Trash in the export are skipped."
+msgstr "Spam und Papierkorb im Export werden übersprungen."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Other providers"
+msgstr "Andere Anbieter"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Most mail programs can save a folder as mbox. In Thunderbird, add the account, then use the ImportExportTools NG add-on: right-click the folder, \"Export folder\" (or \"Save all messages\") as mbox. Providers with their own export (for example Fastmail, Posteo, mailbox.org) usually offer mbox or a format Thunderbird can open."
+msgstr "Die meisten Mailprogramme können einen Ordner als mbox speichern. Richten Sie in Thunderbird das Konto ein und verwenden Sie das Add-on ImportExportTools NG: Klicken Sie mit der rechten Maustaste auf den Ordner und exportieren Sie ihn (oder speichern Sie alle Nachrichten) als mbox. Anbieter mit eigenem Export (zum Beispiel Fastmail, Posteo, mailbox.org) bieten meist mbox oder ein Format an, das Thunderbird öffnen kann."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Outlook.com and Microsoft 365"
+msgstr "Outlook.com und Microsoft 365"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "These mailboxes are import-only in Unlist: Microsoft has turned off password sign-in for IMAP, so Unlist cannot connect to them live. Add the account to Thunderbird (it signs in through Microsoft's own page) and export the folders as mbox as above. Requests for these Subjects are handed over for them to send."
+msgstr "Diese Postfächer lassen sich in Unlist nur importieren: Microsoft hat die Passwortanmeldung für IMAP abgeschaltet, deshalb kann Unlist sich nicht direkt mit ihnen verbinden. Richten Sie das Konto in Thunderbird ein (die Anmeldung läuft über die eigene Seite von Microsoft) und exportieren Sie die Ordner wie oben als mbox. Anträge werden in diesem Fall der betroffenen Person zum Senden übergeben."
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Live connection (optional)"
+msgstr "Postfach-Verbindung (freiwillig)"
+
+#: unlist/mail/templates/mail/upload.html
+msgid "Where the provider offers app passwords (Gmail with 2-Step Verification, Fastmail, iCloud, GMX, WEB.DE, Posteo, mailbox.org and many others), you can instead <a href=\"%(connections_url)s\">connect the mailbox</a>: Unlist then scans it over IMAP, read-only, and sends approved requests from it."
+msgstr "Bietet der Anbieter App-Passwörter an (Gmail mit Bestätigung in zwei Schritten, Fastmail, iCloud, GMX, WEB.DE, Posteo, mailbox.org und viele andere), können Sie stattdessen <a href=\"%(connections_url)s\">das Postfach verbinden</a>: Unlist scannt es dann über IMAP, nur lesend, und sendet freigegebene Anträge von dort."
+
+#: unlist/mail/views.py
+msgid "{email} is disconnected and import-only again. Its app password is deleted."
+msgstr "{email} ist getrennt und steht wieder auf „nur Import“. Das App-Passwort ist gelöscht."
+
+#: unlist/mail/views.py
+msgid "{n} Case opened."
+msgid_plural "{n} Cases opened."
+msgstr[0] "{n} Fall eröffnet."
+msgstr[1] "{n} Fälle eröffnet."
+
+#: unlist/mail/views.py
+msgid "Scheduled re-scans are on: at most every {hours} hours."
+msgstr "Automatische erneute Scans sind eingeschaltet: höchstens alle {hours} Stunden."
+
+#: unlist/mail/views.py
+msgid "{name} has no active consent, so Unlist does not read their mail. Record the consent first."
+msgstr "Für {name} gibt es keine gültige Einwilligung, deshalb liest Unlist die E-Mails nicht. Halten Sie zuerst die Einwilligung fest."
+
+#: unlist/mail/views.py
+msgid "Nothing to pursue: no new Organization with account evidence."
+msgstr "Nichts zu eröffnen: keine neue Organisation mit Hinweis auf ein Konto."
+
+#: unlist/mail/views.py
+msgid "Tick the Organizations first."
+msgstr "Wählen Sie zuerst Organisationen aus."
+
+#: unlist/mail/views.py
+msgid "The scan has started. A first scan of a large mailbox takes a while: reload to see it."
+msgstr "Der Scan hat begonnen. Der erste Scan eines großen Postfachs dauert eine Weile: Laden Sie die Seite neu, um das Ergebnis zu sehen."
+
+#: unlist/mail/views.py
+msgid "Scanned {n} new message."
+msgid_plural "Scanned {n} new messages."
+msgstr[0] "{n} neue Nachricht gescannt."
+msgstr[1] "{n} neue Nachrichten gescannt."
+
+#: unlist/mail/views.py
+msgid "Scheduled re-scans are off. Scan with the button when you want."
+msgstr "Automatische erneute Scans sind ausgeschaltet. Scannen Sie mit dem Knopf, wann Sie möchten."
+
+#: unlist/mail/views.py
+msgid "{n} Case opened. Its draft waits for your approval under “Needs you”."
+msgid_plural "{n} Cases opened. Their drafts wait for your approval under “Needs you”."
+msgstr[0] "{n} Fall eröffnet. Sein Entwurf wartet unter „Zu erledigen“ auf Ihre Freigabe."
+msgstr[1] "{n} Fälle eröffnet. Ihre Entwürfe warten unter „Zu erledigen“ auf Ihre Freigabe."
+
+#: unlist/mail/views.py
+msgid "{name} ignored. The discovery list keeps it."
+msgstr "{name} wird ignoriert. Die Liste der Funde behält den Eintrag."
+
+#: unlist/mail/views.py
+msgid "The import has started. Large files take a while: reload to see it finish."
+msgstr "Der Import hat begonnen. Große Dateien dauern eine Weile: Laden Sie die Seite neu, um zu sehen, wann er fertig ist."
+
+#: unlist/mail/views.py
+msgid "Case opened for {name}."
+msgstr "Fall für {name} eröffnet."
+
+#: unlist/mail/views.py
+msgid "{n} Organization ignored."
+msgid_plural "{n} Organizations ignored."
+msgstr[0] "{n} Organisation ignoriert."
+msgstr[1] "{n} Organisationen ignoriert."
+
+#: unlist/mail/views.py
+msgid "{n} Organization back on the list."
+msgid_plural "{n} Organizations back on the list."
+msgstr[0] "{n} Organisation wieder auf der Liste."
+msgstr[1] "{n} Organisationen wieder auf der Liste."
+
+#: unlist/mail/views.py
+msgid "That Organization does not exist."
+msgstr "Diese Organisation gibt es nicht."
+
+#: unlist/mail/views.py
+msgid "{sender} assigned to {name}."
+msgstr "Zugeordnet: {sender} zu {name}."
+
+#: unlist/mail/views.py
+msgid "{email} is connected. Test the connection, then scan it."
+msgstr "{email} ist verbunden. Testen Sie die Verbindung und scannen Sie dann."
+
+#: unlist/mail/views.py
+msgid "Imported {n} messages."
+msgstr "{n} Nachrichten importiert."

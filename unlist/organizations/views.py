@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
+import datetime
 import json
+import re
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -8,25 +10,46 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from unlist.core import texts
 from unlist.organizations import loading, services
 from unlist.organizations.forms import AddListForm, OverrideForm
-from unlist.organizations.merge import DOMAINS, FIELDS
+from unlist.organizations.merge import DOMAINS, FIELDS, LOCAL
 from unlist.organizations.models import Domain, LocalOverride, Organization, OrganizationList, PendingContactChange
 
 PAGE_SIZE = 50
+KEPT = re.compile(r"kept after a list update on (\d{4}-\d{2}-\d{2})")
+MOVED = re.compile(r"moved from (\S+)")
+
+
+def _note(note):
+    """An override's note for this reader: Unlist's own are stored in English, the Operator's stay."""
+    if match := KEPT.fullmatch(note):
+        day = texts.show(datetime.date.fromisoformat(match[1]), "day")
+        return gettext(gettext_noop("kept after a list update on {date}")).format(date=day)
+    if match := MOVED.fullmatch(note):
+        return _("moved from {slug}").format(slug=match[1])
+    return gettext(note) if note else ""
+
+
+def _source(source):
+    """Where a field comes from: list names stay, "local override" is said in the reader's language."""
+    return source.replace(LOCAL, gettext(LOCAL))
 
 
 def _display(value):
     if value is None or value == "" or value == []:
         return ""
     if isinstance(value, bool):
-        return "yes" if value else "no"
+        return _("yes") if value else _("no")
     if isinstance(value, list) and all(isinstance(v, str) for v in value):
         return ", ".join(value)
     if isinstance(value, list) and all(isinstance(v, dict) and "desc" in v for v in value):  # required-elements
-        return ", ".join(f"{v['desc']}{' (optional)' if v.get('optional') else ''}" for v in value)
+        optional = _(" (optional)")
+        return ", ".join(f"{v['desc']}{optional if v.get('optional') else ''}" for v in value)
     if isinstance(value, (list, dict)):
         return json.dumps(value, ensure_ascii=False)
     return str(value)
@@ -51,16 +74,17 @@ def organization_list(request):
 def organization_detail(request, slug):
     organization = get_object_or_404(Organization, slug=slug)
     if organization.obsolete and organization.redirect_to:
-        messages.info(request, f"{organization.name} ({slug}) is obsolete; showing the record it moved to.")
+        moved = _("{name} ({slug}) is obsolete; showing the record it moved to.")
+        messages.info(request, moved.format(name=organization.name, slug=slug))
         return redirect("organizations:detail", slug=organization.redirect_to)
     rows = []
-    for name, (attribute, _) in FIELDS.items():
+    for name, (attribute, _kind) in FIELDS.items():
         conflicts = organization.conflicts.get(name, [])
         rows.append(
             {
                 "field": name,
                 "value": _display(getattr(organization, attribute)),
-                "source": organization.field_sources.get(name, ""),
+                "source": _source(organization.field_sources.get(name, "")),
                 "conflicts": [(list_name, _display(value)) for list_name, value in conflicts],
             }
         )
@@ -69,7 +93,7 @@ def organization_detail(request, slug):
         {
             "field": DOMAINS,
             "value": _display(organization.domains),
-            "source": organization.field_sources.get(DOMAINS, ""),
+            "source": _source(organization.field_sources.get(DOMAINS, "")),
             "conflicts": [],
         },
     )
@@ -80,6 +104,8 @@ def organization_detail(request, slug):
         .order_by("domain")
     )
     overrides = LocalOverride.objects.filter(organization_slug=organization.slug)
+    for override in overrides:
+        override.shown_note = _note(override.note)
     form = OverrideForm()
     return render(
         request,
@@ -102,7 +128,8 @@ def add_override(request, slug):
     organization = get_object_or_404(Organization, slug=slug)
     form = OverrideForm(request.POST)
     if organization.obsolete:
-        messages.error(request, f"{organization.name} no longer exists, so there is nothing to change.")
+        gone = _("{name} no longer exists, so there is nothing to change.")
+        messages.error(request, gone.format(name=organization.name))
         return redirect("organizations:detail", slug=organization.slug)
     if form.is_valid():
         services.set_override(
@@ -112,9 +139,11 @@ def add_override(request, slug):
         if form.cleaned_data["field"] == "email" and form.cleaned_data["parsed"]:
             if organization.writes_to[0] != "email":  # entering an address means: write there
                 services.set_override(slug, "suggested-transport-medium", "email")
-            messages.success(request, f"Saved. Unlist writes to {organization.name} at {form.cleaned_data['parsed']}.")
+            saved = _("Saved. Unlist writes to {name} at {address}.")
+            messages.success(request, saved.format(name=organization.name, address=form.cleaned_data["parsed"]))
         else:
-            messages.success(request, f"Local override for {form.cleaned_data['field']} saved.")
+            saved = _("Local override for {field} saved.")
+            messages.success(request, saved.format(field=form.cleaned_data["field"]))
     else:
         for errors in form.errors.values():
             for error in errors:
@@ -127,7 +156,7 @@ def add_override(request, slug):
 def delete_override(request, slug, pk):
     override = get_object_or_404(LocalOverride, pk=pk, organization_slug=slug)
     services.delete_override(override)
-    messages.success(request, f"Local override for {override.field} removed.")
+    messages.success(request, _("Local override for {field} removed.").format(field=override.field))
     return redirect("organizations:detail", slug=slug)
 
 
@@ -161,13 +190,14 @@ def add_list(request):
                 messages.error(request, error)
         return redirect("organizations:lists")
     if OrganizationList.objects.filter(url=form.cleaned_data["url"]).exists():
-        messages.error(request, "That list is already subscribed.")
+        messages.error(request, _("That list is already subscribed."))
         return redirect("organizations:lists")
     organization_list = services.add_list(form.cleaned_data["url"])
     if organization_list.last_error:
-        messages.error(request, f"Added, but it could not be loaded: {organization_list.last_error}")
+        failed = _("Added, but it could not be loaded: {error}")
+        messages.error(request, failed.format(error=organization_list.last_error))
     else:
-        messages.success(request, f"Added {organization_list.name}.")
+        messages.success(request, _("Added {name}.").format(name=organization_list.name))
     return redirect("organizations:lists")
 
 
@@ -176,7 +206,7 @@ def add_list(request):
 def remove_list(request, pk):
     organization_list = get_object_or_404(OrganizationList, pk=pk, bundled=False)
     services.remove_list(organization_list)
-    messages.success(request, f"Removed {organization_list.name}.")
+    messages.success(request, _("Removed {name}.").format(name=organization_list.name))
     return redirect("organizations:lists")
 
 
@@ -202,13 +232,13 @@ def update_lists(request):
     results = loading.update_lists()
     failed = [pk for pk, ok in results.items() if not ok]
     if not results:
-        messages.info(request, "No subscribed lists to update. Bundled lists change only with a new Unlist release.")
+        nothing = _("No subscribed lists to update. Bundled lists change only with a new Unlist release.")
+        messages.info(request, nothing)
     elif failed:
-        messages.error(
-            request, f"{len(failed)} of {len(results)} lists could not be updated; their previous version is kept."
-        )
+        kept = _("{failed} of {total} lists could not be updated; their previous version is kept.")
+        messages.error(request, kept.format(failed=len(failed), total=len(results)))
     else:
-        messages.success(request, f"Updated {len(results)} lists.")
+        messages.success(request, _("Updated {n} lists.").format(n=len(results)))
     return redirect("organizations:lists")
 
 
@@ -225,8 +255,8 @@ def decide_change(request, pk):
     name = change.organization.name
     if request.POST.get("decision") == "accept":
         services.accept_contact_change(change)
-        messages.success(request, f"New contact for {name} accepted.")
+        messages.success(request, _("New contact for {name} accepted.").format(name=name))
     else:
         services.reject_contact_change(change)
-        messages.success(request, f"Kept the old contact for {name} as a local override.")
+        messages.success(request, _("Kept the old contact for {name} as a local override.").format(name=name))
     return redirect("organizations:pending")

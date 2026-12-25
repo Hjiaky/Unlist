@@ -35,9 +35,11 @@ import ssl
 import threading
 
 from django.db import connections
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext_noop
 
 from unlist import crypto
+from unlist.core.texts import T
 from unlist.mail import psl, scanner
 from unlist.mail.importer import clean_up_stale, scan_messages, start_run
 from unlist.mail.models import ImportRun
@@ -58,7 +60,7 @@ HEADER_FIELDS = (
 HEADER_FETCH = f"(INTERNALDATE BODY.PEEK[HEADER.FIELDS ({HEADER_FIELDS})])"
 FULL_FETCH = "(BODY.PEEK[])"
 
-AUTH_FAILED = (
+AUTH_FAILED = gettext_noop(
     "The provider refused the user name and app password. Check that IMAP is turned on for the "
     "account and that you entered an app password (created in the account's security settings), "
     "not the normal account password. If the provider does not offer app passwords, disconnect "
@@ -76,7 +78,11 @@ _REFERENCE = re.compile(r"\bU-[0-9A-Z]{4,}\b")
 
 
 class ConnectionProblem(Exception):
-    """A problem with the mailbox connection, as one plain sentence for the Operator."""
+    """A problem with the mailbox connection, as one plain sentence for the Operator.
+
+    It holds a ``T``, so ``str()`` gives the sentence in the language active at that moment:
+    the reader's on a page, English where it is stored.
+    """
 
 
 class AuthenticationFailed(ConnectionProblem):
@@ -85,25 +91,33 @@ class AuthenticationFailed(ConnectionProblem):
 
 def network_problem(error, what, host, port):
     """A plain sentence for a network, TLS or protocol error."""
+    server = {"what": what, "host": host, "port": port}
     if isinstance(error, ssl.SSLCertVerificationError):
-        return (
-            f"The {what} server {host}:{port} sent a certificate that could not be verified "
-            f"({error.verify_message or error}). Check the host name."
+        return T(
+            "The {what} server {host}:{port} sent a certificate that could not be verified "
+            "({error}). Check the host name.",
+            error=error.verify_message or error,
+            **server,
         )
     if isinstance(error, ssl.SSLError):
-        return f"TLS with the {what} server {host}:{port} failed: {error}. Check the port and security setting."
+        return T(
+            "TLS with the {what} server {host}:{port} failed: {error}. Check the port and security setting.",
+            error=error,
+            **server,
+        )
     if isinstance(error, TimeoutError):
-        return f"The {what} server {host}:{port} did not answer in time."
+        return T("The {what} server {host}:{port} did not answer in time.", **server)
     if isinstance(error, OSError):
-        return f"Could not reach the {what} server {host}:{port}: {error.strerror or error}."
-    return f"The {what} server {host}:{port} refused a command: {error}."
+        return T("Could not reach the {what} server {host}:{port}: {error}.", error=error.strerror or error, **server)
+    return T("The {what} server {host}:{port} refused a command: {error}.", error=error, **server)
 
 
 def stored_password(connection):
     try:
         return connection.password()
     except (crypto.MissingKey, crypto.WrongKey) as error:
-        raise ConnectionProblem(f"The stored app password cannot be read ({error}) Enter it again.") from error
+        unreadable = T("The stored app password cannot be read ({error}) Enter it again.", error=error)
+        raise ConnectionProblem(unreadable) from error
 
 
 # Connecting -----------------------------------------------------------------------------
@@ -121,13 +135,14 @@ def open_imap(connection, password=None):
         client.login(connection.username, password)
     except UnicodeEncodeError as error:
         logout(client)
-        raise ConnectionProblem("IMAP allows only ASCII characters in the user name and password here.") from error
+        ascii_only = T("IMAP allows only ASCII characters in the user name and password here.")
+        raise ConnectionProblem(ascii_only) from error
     except imaplib.IMAP4.abort as error:
         logout(client)
         raise ConnectionProblem(network_problem(error, "IMAP", host, port)) from error
     except imaplib.IMAP4.error as error:
         logout(client)
-        raise AuthenticationFailed(AUTH_FAILED) from error
+        raise AuthenticationFailed(T(AUTH_FAILED)) from error
     except OSError as error:
         logout(client)
         raise ConnectionProblem(network_problem(error, "IMAP", host, port)) from error
@@ -194,7 +209,8 @@ def examine(client, folder):
     typ, data = client.select(quote(folder), readonly=True)  # imaplib sends EXAMINE for readonly
     if typ != "OK":
         detail = (data[0] if data and data[0] else b"").decode("utf-8", errors="replace")
-        raise ConnectionProblem(f"The IMAP server would not open {folder} read-only: {detail}")
+        refused = T("The IMAP server would not open {folder} read-only: {detail}", folder=folder, detail=detail)
+        raise ConnectionProblem(refused)
     try:
         exists = int(data[0])
     except (TypeError, ValueError, IndexError):
@@ -211,7 +227,7 @@ def uids_after(client, last_uid):
     """UIDs above ``last_uid``, ascending. (``n:*`` also matches the highest UID when it is below n.)"""
     typ, data = client.uid("SEARCH", f"UID {last_uid + 1}:*")
     if typ != "OK":
-        raise ConnectionProblem("The IMAP server refused to list new messages.")
+        raise ConnectionProblem(T("The IMAP server refused to list new messages."))
     found = set()
     for item in data or []:
         if isinstance(item, bytes):
@@ -271,7 +287,7 @@ def fetch(client, uids, items, *, batch=None):
         wanted = set(chunk)
         typ, data = client.uid("FETCH", sequence_set(chunk), items)
         if typ != "OK":
-            raise ConnectionProblem("The IMAP server refused to send messages.")
+            raise ConnectionProblem(T("The IMAP server refused to send messages."))
         for uid, raw in parse_fetch(data):
             if uid in wanted:
                 yield uid, raw
@@ -400,7 +416,8 @@ def _scan(client, connection, run):
     run.errors += reply_errors
     run.save(update_fields=["errors", "filename"])
     if stopped_at is not None:
-        raise ConnectionProblem("The connection failed while fetching replies; the next scan continues from there.")
+        broke = T("The connection failed while fetching replies; the next scan continues from there.")
+        raise ConnectionProblem(broke)
     return len(to_ingest)
 
 
@@ -413,37 +430,38 @@ def scan_connection(connection, *, run=None, now=None):
     mailbox = connection.mailbox
     if run is None:
         run = start_run(mailbox.subject, mailbox=mailbox, source=ImportRun.Source.IMAP)
-    connection.last_attempt_at = now or timezone.now()
-    host, port = connection.imap_host, connection.imap_port
-    try:
-        still_there = type(connection).objects.filter(pk=connection.pk)
-        if not still_there.update(last_attempt_at=connection.last_attempt_at):
-            raise ConnectionProblem("The mailbox was disconnected.")
-        require_consent(mailbox.subject)
-        client = open_imap(connection)
+    with translation.override("en"):  # what goes wrong is stored, and shown later to whoever reads it
+        connection.last_attempt_at = now or timezone.now()
+        host, port = connection.imap_host, connection.imap_port
         try:
-            _scan(client, connection, run)
-        finally:
-            logout(client)
-    except (ConnectionProblem, ConsentRequired) as error:
-        problem = str(error)
-    except (OSError, imaplib.IMAP4.error) as error:
-        problem = network_problem(error, "IMAP", host, port)
-    except Exception as error:
-        if ImportRun.objects.filter(pk=run.pk).exists():
-            log.exception("IMAP scan of %s failed", mailbox)
-        problem = f"The scan stopped: {error.__class__.__name__}: {error}"
-    else:
-        connection.last_scan_at = timezone.now()
-        connection.last_error = ""
-        connection.save(update_fields=["last_scan_at", "last_error"])
+            still_there = type(connection).objects.filter(pk=connection.pk)
+            if not still_there.update(last_attempt_at=connection.last_attempt_at):
+                raise ConnectionProblem(T("The mailbox was disconnected."))
+            require_consent(mailbox.subject)
+            client = open_imap(connection)
+            try:
+                _scan(client, connection, run)
+            finally:
+                logout(client)
+        except (ConnectionProblem, ConsentRequired) as error:
+            problem = str(error)
+        except (OSError, imaplib.IMAP4.error) as error:
+            problem = str(network_problem(error, "IMAP", host, port))
+        except Exception as error:
+            if ImportRun.objects.filter(pk=run.pk).exists():
+                log.exception("IMAP scan of %s failed", mailbox)
+            problem = f"The scan stopped: {error.__class__.__name__}: {error}"
+        else:
+            connection.last_scan_at = timezone.now()
+            connection.last_error = ""
+            connection.save(update_fields=["last_scan_at", "last_error"])
+            return run
+        if not ImportRun.objects.filter(pk=run.pk).exists():
+            return run  # the Subject was deleted during the scan
+        run.failure = problem[:2000]
+        run.save(update_fields=["failure"])
+        connection.record_error(problem)
         return run
-    if not ImportRun.objects.filter(pk=run.pk).exists():
-        return run  # the Subject was deleted during the scan
-    run.failure = problem[:2000]
-    run.save(update_fields=["failure"])
-    connection.record_error(problem)
-    return run
 
 
 def is_running(connection):

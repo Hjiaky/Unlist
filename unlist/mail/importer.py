@@ -32,7 +32,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from django.db import connections, transaction
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from unlist import paths
 from unlist.mail import psl, scanner
@@ -47,6 +49,8 @@ log = logging.getLogger("unlist.mail")
 RUN_IN_BACKGROUND = True
 PROGRESS_EVERY = 500  # messages between progress saves
 STALE_AFTER = datetime.timedelta(days=1)
+# Stored in English; the pages translate it.
+INTERRUPTED = gettext_noop("The import was interrupted (Unlist restarted). Import the file again.")
 COUNT_FIELDS = [
     "total",
     "authenticated",
@@ -144,7 +148,8 @@ class ImportRunning(Exception):
     """Another import or scan of this Subject's mail has not finished yet."""
 
     def __init__(self, subject):
-        super().__init__(f"An import or scan of {subject.name}'s mail is still running. Wait until it has finished.")
+        running = _("An import or scan of {name}'s mail is still running. Wait until it has finished.")
+        super().__init__(running.format(name=subject.name))
 
 
 def is_running(subject):
@@ -187,7 +192,7 @@ def scan_messages(subject, messages, *, run=None, mailbox=None, source=ImportRun
         run.total += 1
         try:
             if message is None:
-                raise ValueError("unreadable message")
+                raise ValueError("unreadable message")  # not shown
             result = scanner.scan(message, own_addresses)
         except Exception:  # one broken message must not stop the import
             log.debug("Could not scan a message", exc_info=True)
@@ -346,6 +351,7 @@ def store_upload(upload):
     return target
 
 
+@translation.override("en")  # why it stopped is stored, and shown later to whoever reads it
 def scan_mbox_file(run, path):
     """Scan the mbox at `path` into `run`, then delete the file, whatever happens."""
     try:
@@ -390,7 +396,7 @@ def clean_up_stale(now=None, *, everything=False):
     if everything:
         now += STALE_AFTER + datetime.timedelta(minutes=1)
     ImportRun.objects.filter(finished_at__isnull=True, failure="", started_at__lt=now - STALE_AFTER).update(
-        failure="The import was interrupted (Unlist restarted). Import the file again."
+        failure=INTERRUPTED
     )
     directory = import_dir()
     if directory.is_dir():
