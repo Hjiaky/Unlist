@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class MonthlySnapshot(models.Model):
@@ -11,18 +12,18 @@ class MonthlySnapshot(models.Model):
     Only counts are kept, never a name.
     """
 
-    month = models.DateField(help_text="The first day of the month.")
+    month = models.DateField(help_text=_("The first day of the month."))
     subject = models.ForeignKey(
         "subjects.Subject",
         null=True,
         blank=True,
         on_delete=models.CASCADE,
         related_name="+",
-        help_text="Empty for the household total.",
+        help_text=_("Empty for the household total."),
     )
-    holding = models.PositiveIntegerField(help_text="Organizations holding the Subject's data.")
-    removed = models.PositiveIntegerField(help_text="Organizations that removed it.")
-    counts = models.JSONField(default=dict, blank=True, help_text="The other figures, as the page shows them.")
+    holding = models.PositiveIntegerField(help_text=_("Organizations holding the Subject's data."))
+    removed = models.PositiveIntegerField(help_text=_("Organizations that removed it."))
+    counts = models.JSONField(default=dict, blank=True, help_text=_("The other figures, as the page shows them."))
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

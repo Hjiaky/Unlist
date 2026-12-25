@@ -18,6 +18,8 @@ import statistics
 from collections import Counter
 from dataclasses import dataclass, field
 
+from django.utils.translation import gettext_noop
+
 from unlist.cases import deadlines, drafting, lifecycle, services
 from unlist.cases.lifecycle import State
 from unlist.cases.models import Case, CaseEvent
@@ -30,11 +32,12 @@ REMOVED = "removed"
 NOTHING_HELD = "nothing_held"
 REFUSED = "refused"
 KEPT = "kept"
+# English here (the Assistant gets these as they are); the statistics page translates them.
 OUTCOME_LABELS = {
-    REMOVED: "Removed",
-    NOTHING_HELD: "Nothing held",
-    REFUSED: "Refused or partly done",
-    KEPT: "Kept by choice",
+    REMOVED: gettext_noop("Removed"),
+    NOTHING_HELD: gettext_noop("Nothing held"),
+    REFUSED: gettext_noop("Refused or partly done"),
+    KEPT: gettext_noop("Kept by choice"),
 }
 
 # What an Organization's first answer to a request can be (not a bounce, not an extension).

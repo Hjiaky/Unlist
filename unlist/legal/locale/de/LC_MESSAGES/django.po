@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/legal/templates/legal/about.html
+msgid "About Unlist"
+msgstr "Über Unlist"
+
+#: unlist/legal/templates/legal/about.html
+msgid "Version %(version)s"
+msgstr "Version %(version)s"
+
+#: unlist/legal/templates/legal/about.html
+msgid "Unlist: a self-hosted helper for getting a household's personal data removed from the organizations that hold it."
+msgstr "Unlist: ein selbst betriebener Helfer, mit dem ein Haushalt seine personenbezogenen Daten bei den Organisationen löschen lässt, die sie haben."
+
+#: unlist/legal/templates/legal/about.html
+msgid "Full licence text"
+msgstr "Vollständiger Lizenztext"
+
+#: unlist/legal/templates/legal/about.html
+msgid "<a href=\"%(source_url)s\">Corresponding Source</a> of this running version"
+msgstr "<a href=\"%(source_url)s\">Zugehöriger Quellcode</a> (Corresponding Source) dieser laufenden Version"
+
+#: unlist/legal/templates/legal/about.html
+msgid "Third-party notices"
+msgstr "Hinweise zu Komponenten Dritter"
+
+#: unlist/legal/templates/legal/about.html
+msgid "Unlist has one small script. It only makes the “Copy” buttons work; everything else works without it."
+msgstr "Unlist hat ein kleines Skript. Es sorgt nur dafür, dass die Knöpfe „Kopieren“ funktionieren; alles andere geht ohne."
+
+#: unlist/legal/templates/legal/about.html
+msgid "Script"
+msgstr "Skript"
+
+#: unlist/legal/templates/legal/about.html
+msgid "Licence"
+msgstr "Lizenz"
+
+#: unlist/legal/templates/legal/about.html
+msgctxt "code"
+msgid "Source"
+msgstr "Quellcode"
+
+#: unlist/legal/templates/legal/about.html
+msgid "Whoever runs a modified Unlist must offer the source of their version to everyone who uses it over the network (AGPL section 13). The Operator sets the environment variable <code>UNLIST_SOURCE_URL</code> to the address of that source; the link above and the one in the footer then point there. Without it they point to the release tag of this version."
+msgstr "Wer ein verändertes Unlist betreibt, muss allen, die es über das Netz nutzen, den Quellcode dieser Version anbieten (AGPL, Abschnitt 13). Der Betreiber setzt die Umgebungsvariable <code>UNLIST_SOURCE_URL</code> auf die Adresse dieses Quellcodes; der Link oben und der in der Fußzeile zeigen dann dorthin. Ohne sie zeigen beide auf das Release-Tag dieser Version."

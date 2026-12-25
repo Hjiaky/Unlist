@@ -1,20 +1,21 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Needs you · Unlist{% endblock %}
+{% load i18n dates %}
+{% block title %}{% translate "Needs you · Unlist" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Needs you</h1>
+  <h1>{% translate "Needs you" %}</h1>
   {% include "unlist/_view_toggle.html" %}
 </div>
 
 {% if first_run %}
 <section class="card card-accent" aria-labelledby="first-steps">
-  <h2 id="first-steps">First steps</h2>
-  <p>Three steps, then Unlist shows which Organizations mailed the Subject.</p>
+  <h2 id="first-steps">{% translate "First steps" %}</h2>
+  <p>{% translate "Three steps, then Unlist shows which Organizations mailed the Subject." %}</p>
   <ol class="steps">
-    <li{% if first_run.has_subject %} class="done"{% endif %}><span>{% if first_run.has_subject %}{{ first_run.subject.name }} is added.{% else %}<a href="{% url 'subjects:add' %}">Add your first Subject</a>: the person whose data should be removed (you, or someone in your household).{% endif %}</span></li>
-    <li{% if first_run.consent %} class="done"{% endif %}><span>{% if first_run.consent %}Consent is recorded.{% elif first_run.has_subject %}<a href="{% url 'subjects:consent' first_run.subject.pk %}">Record {{ first_run.subject.name }}'s consent</a>. Nothing is drafted without it.{% else %}Record their consent. Nothing is drafted without it.{% endif %}</span></li>
-    <li{% if first_run.mail %} class="done"{% endif %}><span>{% if first_run.has_subject %}<a href="{% url 'mail:upload' first_run.subject.pk %}">Import their mail</a> from an export file, or <a href="{% url 'mail:connections' first_run.subject.pk %}">connect the mailbox</a>.{% else %}Import their mail from an export file, or connect the mailbox.{% endif %}</span></li>
+    <li{% if first_run.has_subject %} class="done"{% endif %}><span>{% if first_run.has_subject %}{% blocktranslate with name=first_run.subject.name %}{{ name }} is added.{% endblocktranslate %}{% else %}{% url 'subjects:add' as add_url %}{% blocktranslate %}<a href="{{ add_url }}">Add your first Subject</a>: the person whose data should be removed (you, or someone in your household).{% endblocktranslate %}{% endif %}</span></li>
+    <li{% if first_run.consent %} class="done"{% endif %}><span>{% if first_run.consent %}{% translate "Consent is recorded." %}{% elif first_run.has_subject %}{% url 'subjects:consent' first_run.subject.pk as consent_url %}{% blocktranslate with name=first_run.subject.name %}<a href="{{ consent_url }}">Record {{ name }}'s consent</a>. Nothing is drafted without it.{% endblocktranslate %}{% else %}{% translate "Record their consent. Nothing is drafted without it." %}{% endif %}</span></li>
+    <li{% if first_run.mail %} class="done"{% endif %}><span>{% if first_run.has_subject %}{% url 'mail:upload' first_run.subject.pk as upload_url %}{% url 'mail:connections' first_run.subject.pk as connect_url %}{% blocktranslate %}<a href="{{ upload_url }}">Import their mail</a> from an export file, or <a href="{{ connect_url }}">connect the mailbox</a>.{% endblocktranslate %}{% else %}{% translate "Import their mail from an export file, or connect the mailbox." %}{% endif %}</span></li>
   </ol>
 </section>
 {% endif %}
@@ -26,73 +27,73 @@
 {% else %}
 
 {% if empty %}
-<p class="calm">Nothing needs you right now. Unlist keeps the deadlines; anything new shows up here.</p>
+<p class="calm">{% translate "Nothing needs you right now. Unlist keeps the deadlines; anything new shows up here." %}</p>
 {% endif %}
 
 {% if not empty %}
-<ul class="jump" aria-label="On this page">
-  {% if drafts %}<li><a href="#h-drafts"><b>{{ drafts|length }}</b> to approve</a></li>{% endif %}
-  {% if to_send %}<li><a href="#h-send"><b>{{ to_send|length }}</b> to send</a></li>{% endif %}
-  {% if reply_total %}<li><a href="#h-replies"><b>{{ reply_total }}</b> repl{{ reply_total|pluralize:"y,ies" }} to confirm</a></li>{% endif %}
-  {% if attention %}<li><a href="#h-attention"><b>{{ attention|length }}</b> overdue, bounced or stuck</a></li>{% endif %}
-  {% if decisions %}<li><a href="#h-decisions"><b>{{ decisions|length }}</b> to decide</a></li>{% endif %}
-  {% if contact_changes %}<li><a href="#h-contacts"><b>{{ contact_changes|length }}</b> contact change{{ contact_changes|length|pluralize }}</a></li>{% endif %}
+<ul class="jump" aria-label="{% translate 'On this page' %}">
+  {% if drafts %}<li><a href="#h-drafts">{% blocktranslate with n=drafts|length %}<b>{{ n }}</b> to approve{% endblocktranslate %}</a></li>{% endif %}
+  {% if to_send %}<li><a href="#h-send">{% blocktranslate with n=to_send|length %}<b>{{ n }}</b> to send{% endblocktranslate %}</a></li>{% endif %}
+  {% if reply_total %}<li><a href="#h-replies">{% blocktranslate count n=reply_total %}<b>{{ n }}</b> reply to confirm{% plural %}<b>{{ n }}</b> replies to confirm{% endblocktranslate %}</a></li>{% endif %}
+  {% if attention %}<li><a href="#h-attention">{% blocktranslate count n=attention|length %}<b>{{ n }}</b> overdue, bounced or stuck{% plural %}<b>{{ n }}</b> overdue, bounced or stuck{% endblocktranslate %}</a></li>{% endif %}
+  {% if decisions %}<li><a href="#h-decisions">{% blocktranslate with n=decisions|length %}<b>{{ n }}</b> to decide{% endblocktranslate %}</a></li>{% endif %}
+  {% if contact_changes %}<li><a href="#h-contacts">{% blocktranslate count n=contact_changes|length %}<b>{{ n }}</b> contact change{% plural %}<b>{{ n }}</b> contact changes{% endblocktranslate %}</a></li>{% endif %}
 </ul>
 {% endif %}
 
 {% if drafts %}
 <section aria-labelledby="h-drafts">
-  <div class="section-head"><h2 id="h-drafts">Drafts to approve <span class="count">{{ drafts|length }}</span></h2></div>
-  <p class="muted">Nothing leaves in a Subject's name before you approve it. The next page shows every letter and its recipient once more.</p>
+  <div class="section-head"><h2 id="h-drafts">{% translate "Drafts to approve" %} <span class="count">{{ drafts|length }}</span></h2></div>
+  <p class="muted">{% translate "Nothing leaves in a Subject's name before you approve it. The next page shows every letter and its recipient once more." %}</p>
   <div class="table-wrap">
     <table class="table stack">
-      <thead><tr><th class="select-cell"><span class="visually-hidden">Tick</span></th><th>Organization</th><th>Draft</th><th>To</th><th>How it leaves</th></tr></thead>
+      <thead><tr><th class="select-cell"><span class="visually-hidden">{% translate "Tick" %}</span></th><th>{% translate "Organization" %}</th><th>{% translate "Draft" %}</th><th>{% translate "To" %}</th><th>{% translate "How it leaves" %}</th></tr></thead>
       {% for group in draft_groups %}
       <tbody>
         <tr class="group"><th colspan="5" scope="rowgroup"><span class="bar"><span>{{ group.subject.name }} <span class="count">{{ group.drafts|length }}</span></span>
-          <button form="batch" type="submit" name="subject" value="{{ group.subject.pk }}" class="small">Review all {{ group.drafts|length }}<span class="visually-hidden"> drafts for {{ group.subject.name }}</span></button></span></th></tr>
+          <button form="batch" type="submit" name="subject" value="{{ group.subject.pk }}" class="small">{% blocktranslate count n=group.drafts|length with subject=group.subject.name %}Review all {{ n }}<span class="visually-hidden"> drafts for {{ subject }}</span>{% plural %}Review all {{ n }}<span class="visually-hidden"> drafts for {{ subject }}</span>{% endblocktranslate %}</button></span></th></tr>
         {% for item in group.drafts %}{% with draft=item.draft %}
         <tr>
-          <td class="select-cell"><input type="checkbox" form="batch" name="draft" value="{{ draft.pk }}" id="draft-{{ draft.pk }}" aria-label="Tick the {{ draft.get_kind_display }} to {{ draft.case.organization.name }} for {{ draft.case.subject.name }}"></td>
+          <td class="select-cell"><input type="checkbox" form="batch" name="draft" value="{{ draft.pk }}" id="draft-{{ draft.pk }}" aria-label="{% blocktranslate with kind=draft.get_kind_display organization=draft.case.organization.name subject=draft.case.subject.name %}Tick the {{ kind }} to {{ organization }} for {{ subject }}{% endblocktranslate %}"></td>
           <td><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</td>
-          <td class="nowrap" data-label="Draft">{{ draft.get_kind_display }}</td>
-          <td class="recipient" data-label="To">{{ draft.recipient }}</td>
-          <td class="nowrap" data-label="How it leaves"><span title="{{ item.text }}">{{ item.short }}</span></td>
+          <td class="nowrap" data-label="{% translate 'Draft' %}">{{ draft.get_kind_display }}</td>
+          <td class="recipient" data-label="{% translate 'To' %}">{{ draft.recipient }}</td>
+          <td class="nowrap" data-label="{% translate 'How it leaves' %}"><span title="{{ item.text }}">{{ item.short }}</span></td>
         </tr>
         {% endwith %}{% endfor %}
       </tbody>
       {% endfor %}
     </table>
   </div>
-  <div class="sticky-actions"><button form="batch" type="submit" class="primary">Review the ticked drafts</button></div>
+  <div class="sticky-actions"><button form="batch" type="submit" class="primary">{% translate "Review the ticked drafts" %}</button></div>
 </section>
 {% endif %}
 
 {% if to_send %}
 <section aria-labelledby="h-send">
-  <div class="section-head"><h2 id="h-send">Approved, still to send <span class="count">{{ to_send|length }}</span></h2></div>
-  <p class="muted">Each letter leaves from the Subject's own mail app, so the Organization recognises them. Send it, then tick it here: only then does the deadline run. Sent on another day? Enter that on the Case page.</p>
+  <div class="section-head"><h2 id="h-send">{% translate "Approved, still to send" %} <span class="count">{{ to_send|length }}</span></h2></div>
+  <p class="muted">{% translate "Each letter leaves from the Subject's own mail app, so the Organization recognises them. Send it, then tick it here: only then does the deadline run. Sent on another day? Enter that on the Case page." %}</p>
   <form method="post" action="{% url 'mark_sent' %}">{% csrf_token %}
   <div class="table-wrap">
     <table class="table stack">
-      <thead><tr><th class="select-cell"><span class="visually-hidden">Sent</span></th><th>Organization</th><th>Letter</th><th>Subject</th><th>Send it</th></tr></thead>
+      <thead><tr><th class="select-cell"><span class="visually-hidden">{% translate "Sent" %}</span></th><th>{% translate "Organization" %}</th><th>{% translate "Letter" context "column" %}</th><th>{% translate "Subject" %}</th><th>{% translate "Send it" %}</th></tr></thead>
       <tbody>
       {% for item in to_send %}{% with draft=item.draft %}
         <tr>
-          <td class="select-cell"><input type="checkbox" name="draft" value="{{ draft.pk }}" aria-label="The {{ draft.get_kind_display }} to {{ draft.case.organization.name }} was sent"></td>
+          <td class="select-cell"><input type="checkbox" name="draft" value="{{ draft.pk }}" aria-label="{% blocktranslate with kind=draft.get_kind_display organization=draft.case.organization.name %}The {{ kind }} to {{ organization }} was sent{% endblocktranslate %}"></td>
           <td><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</td>
-          <td class="nowrap" data-label="Letter">{{ draft.get_kind_display }}</td>
-          <td data-label="Subject">{{ draft.case.subject.name }}</td>
-          <td>{% if item.interrupted %}<span class="warn">Unlist was interrupted while sending. <a href="{% url 'cases:detail' draft.case.pk %}">Check first</a> whether it went out.</span>
-            {% elif draft.channel == "email" %}<a href="{{ item.mailto }}">Open in the mail app</a> · <a href="{% url 'cases:draft_eml' draft.pk %}">.eml file</a>
-            {% elif draft.channel == "webform" %}<a href="{{ draft.recipient }}" rel="noopener noreferrer">Open their web form</a> · <a href="{% url 'cases:detail' draft.case.pk %}">text to paste</a>
-            {% else %}<a href="{% url 'cases:draft_letter' draft.pk %}">Print the letter</a>{% endif %}</td>
+          <td class="nowrap" data-label="{% translate 'Letter' context 'column' %}">{{ draft.get_kind_display }}</td>
+          <td data-label="{% translate 'Subject' %}">{{ draft.case.subject.name }}</td>
+          <td>{% if item.interrupted %}<span class="warn">{% url 'cases:detail' draft.case.pk as case_url %}{% blocktranslate %}Unlist was interrupted while sending. <a href="{{ case_url }}">Check first</a> whether it went out.{% endblocktranslate %}</span>
+            {% elif draft.channel == "email" %}<a href="{{ item.mailto }}">{% translate "Open in the mail app" %}</a> · <a href="{% url 'cases:draft_eml' draft.pk %}">{% translate ".eml file" %}</a>
+            {% elif draft.channel == "webform" %}<a href="{{ draft.recipient }}" rel="noopener noreferrer">{% translate "Open their web form" %}</a> · <a href="{% url 'cases:detail' draft.case.pk %}">{% translate "text to paste" %}</a>
+            {% else %}<a href="{% url 'cases:draft_letter' draft.pk %}">{% translate "Print the letter" %}</a>{% endif %}</td>
         </tr>
       {% endwith %}{% endfor %}
       </tbody>
     </table>
   </div>
-  <div class="sticky-actions"><button type="submit" class="primary">Mark the ticked ones as sent today</button></div>
+  <div class="sticky-actions"><button type="submit" class="primary">{% translate "Mark the ticked ones as sent today" %}</button></div>
   </form>
 </section>
 {% endif %}
@@ -100,28 +101,28 @@
 {% if replies or unmatched %}
 <section aria-labelledby="h-replies">
   <div class="section-head">
-    <h2 id="h-replies">Replies to confirm <span class="count">{{ reply_total }}</span></h2>
-    <a href="{% url 'cases:replies' %}">Open the replies</a>
+    <h2 id="h-replies">{% translate "Replies to confirm" %} <span class="count">{{ reply_total }}</span></h2>
+    <a href="{% url 'cases:replies' %}">{% translate "Open the replies" %}</a>
   </div>
-  <p class="muted">Unlist suggests what each reply means. Nothing changes until you confirm.</p>
+  <p class="muted">{% translate "Unlist suggests what each reply means. Nothing changes until you confirm." %}</p>
   <div class="table-wrap">
     <table class="table stack">
-      <thead><tr><th>From</th><th>Subject</th><th>Reply</th><th>Suggested</th></tr></thead>
+      <thead><tr><th>{% translate "From" %}</th><th>{% translate "Subject" %}</th><th>{% translate "Reply" %}</th><th>{% translate "Suggested" %}</th></tr></thead>
       <tbody>
       {% for reply in replies %}
         <tr>
           <td><a href="{% url 'cases:detail' reply.case.pk %}">{{ reply.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=reply.case.organization %}</td>
-          <td data-label="Subject">{{ reply.subject.name }}</td>
-          <td class="anywhere"><a href="{% url 'cases:replies' %}#reply-{{ reply.pk }}">{{ reply.subject_line|default:"(no subject)" }}</a> <span class="muted">{{ reply.received_at|date:"j M" }}</span></td>
-          <td data-label="Suggested">{{ reply.suggested_label|default:"—" }}</td>
+          <td data-label="{% translate 'Subject' %}">{{ reply.subject.name }}</td>
+          <td class="anywhere"><a href="{% url 'cases:replies' %}#reply-{{ reply.pk }}">{{ reply.subject_line|default:_("(no subject)") }}</a> <span class="muted">{{ reply.received_at|day_month }}</span></td>
+          <td data-label="{% translate 'Suggested' %}">{{ reply.suggested_label|default:"—" }}</td>
         </tr>
       {% endfor %}
       {% for reply in unmatched %}
         <tr>
           <td class="recipient">{{ reply.from_address }}</td>
-          <td data-label="Subject">{{ reply.subject.name }}</td>
-          <td class="anywhere"><a href="{% url 'cases:replies' %}#reply-{{ reply.pk }}">{{ reply.subject_line|default:"(no subject)" }}</a> <span class="muted">{{ reply.received_at|date:"j M" }}</span></td>
-          <td><span class="pill pill-quiet">Not matched</span> <span class="muted">assign it to a Case</span></td>
+          <td data-label="{% translate 'Subject' %}">{{ reply.subject.name }}</td>
+          <td class="anywhere"><a href="{% url 'cases:replies' %}#reply-{{ reply.pk }}">{{ reply.subject_line|default:_("(no subject)") }}</a> <span class="muted">{{ reply.received_at|day_month }}</span></td>
+          <td><span class="pill pill-quiet">{% translate "Not matched" %}</span> <span class="muted">{% translate "assign it to a Case" %}</span></td>
         </tr>
       {% endfor %}
       </tbody>
@@ -132,18 +133,18 @@
 
 {% if attention %}
 <section aria-labelledby="h-attention">
-  <div class="section-head"><h2 id="h-attention">Overdue, bounced or stuck <span class="count">{{ attention|length }}</span></h2></div>
-  <p class="muted">Gentle first: a reminder before any Complaint draft.</p>
+  <div class="section-head"><h2 id="h-attention">{% translate "Overdue, bounced or stuck" %} <span class="count">{{ attention|length }}</span></h2></div>
+  <p class="muted">{% translate "Gentle first: a reminder before any Complaint draft." %}</p>
   <div class="table-wrap">
     <table class="table stack">
-      <thead><tr><th>Organization</th><th>Subject</th><th>State</th><th>Next step</th></tr></thead>
+      <thead><tr><th>{% translate "Organization" %}</th><th>{% translate "Subject" %}</th><th>{% translate "State" %}</th><th>{% translate "Next step" %}</th></tr></thead>
       <tbody>
       {% for case in attention %}
         <tr>
           <td><a href="{% url 'cases:detail' case.pk %}">{{ case.organization.name }}</a>{% include "unlist/_broker.html" with organization=case.organization %}</td>
-          <td data-label="Subject">{{ case.subject.name }}</td>
-          <td><span class="pill pill-warn">{{ case.state_label }}</span>{% if case.overdue_from %} <span class="muted">since {{ case.overdue_from|date:"j M Y" }}</span>{% endif %}</td>
-          <td class="muted">{% if case.state == "resting" %}The re-check was due on {{ case.recheck_on|date:"j M Y" }} but could not be drafted. Open the Case and prepare it by hand to see why.{% else %}{{ case.next_actor }}{% endif %}</td>
+          <td data-label="{% translate 'Subject' %}">{{ case.subject.name }}</td>
+          <td><span class="pill pill-warn">{{ case.state_label }}</span>{% if case.overdue_from %} <span class="muted">{% blocktranslate with day=case.overdue_from|short %}since {{ day }}{% endblocktranslate %}</span>{% endif %}</td>
+          <td class="muted">{% if case.state == "resting" %}{% blocktranslate with day=case.recheck_on|short %}The re-check was due on {{ day }} but could not be drafted. Open the Case and prepare it by hand to see why.{% endblocktranslate %}{% else %}{{ case.next_actor }}{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -154,16 +155,16 @@
 
 {% if decisions %}
 <section aria-labelledby="h-decisions">
-  <div class="section-head"><h2 id="h-decisions">For the Subject to decide <span class="count">{{ decisions|length }}</span></h2></div>
-  <p class="muted">The Organization answered or asked something. Talk it through with the Subject, then choose on the Case page.</p>
+  <div class="section-head"><h2 id="h-decisions">{% translate "For the Subject to decide" %} <span class="count">{{ decisions|length }}</span></h2></div>
+  <p class="muted">{% translate "The Organization answered or asked something. Talk it through with the Subject, then choose on the Case page." %}</p>
   <div class="table-wrap">
     <table class="table stack">
-      <thead><tr><th>Organization</th><th>Subject</th><th>What happened</th></tr></thead>
+      <thead><tr><th>{% translate "Organization" %}</th><th>{% translate "Subject" %}</th><th>{% translate "What happened" %}</th></tr></thead>
       <tbody>
       {% for case in decisions %}
         <tr>
           <td><a href="{% url 'cases:detail' case.pk %}">{{ case.organization.name }}</a>{% include "unlist/_broker.html" with organization=case.organization %}</td>
-          <td data-label="Subject">{{ case.subject.name }}</td>
+          <td data-label="{% translate 'Subject' %}">{{ case.subject.name }}</td>
           <td>{{ case.state_text }}</td>
         </tr>
       {% endfor %}
@@ -176,10 +177,10 @@
 {% if contact_changes %}
 <section aria-labelledby="h-contacts">
   <div class="section-head">
-    <h2 id="h-contacts">Contact changes to review <span class="count">{{ contact_changes|length }}</span></h2>
-    <a href="{% url 'organizations:pending' %}">Review them</a>
+    <h2 id="h-contacts">{% translate "Contact changes to review" %} <span class="count">{{ contact_changes|length }}</span></h2>
+    <a href="{% url 'organizations:pending' %}">{% translate "Review them" %}</a>
   </div>
-  <p class="muted">A list update changed the contact of an Organization with a Case. The old contact stays in use until you accept.</p>
+  <p class="muted">{% translate "A list update changed the contact of an Organization with a Case. The old contact stays in use until you accept." %}</p>
   <ul class="plain-list">
     {% for change in contact_changes %}<li><a href="{% url 'organizations:detail' change.organization.slug %}">{{ change.organization.name }}</a>{% include "unlist/_broker.html" with organization=change.organization %}</li>{% endfor %}
   </ul>
@@ -188,11 +189,11 @@
 
 {% if finds %}
 <section aria-labelledby="h-finds">
-  <div class="section-head"><h2 id="h-finds">Found in the mail</h2></div>
+  <div class="section-head"><h2 id="h-finds">{% translate "Found in the mail" %}</h2></div>
   <ul class="plain-list">
     {% for find in finds %}
-    <li>{{ find.subject.name }}: <a href="{% url 'mail:discoveries' find.subject.pk %}">{{ find.new }} Organization{{ find.new|pluralize }} to look at</a>
-      <span class="muted">from the {% if find.run.source == "imap" %}scan{% else %}import{% endif %} of {{ find.run.finished_at|date:"j M Y" }}. Pursue or ignore each; nothing is sent before you approve a draft.</span></li>
+    <li>{{ find.subject.name }}: <a href="{% url 'mail:discoveries' find.subject.pk %}">{% blocktranslate count n=find.new %}{{ n }} Organization to look at{% plural %}{{ n }} Organizations to look at{% endblocktranslate %}</a>
+      <span class="muted">{% if find.run.source == "imap" %}{% blocktranslate with day=find.run.finished_at|short %}from the scan of {{ day }}. Pursue or ignore each; nothing is sent before you approve a draft.{% endblocktranslate %}{% else %}{% blocktranslate with day=find.run.finished_at|short %}from the import of {{ day }}. Pursue or ignore each; nothing is sent before you approve a draft.{% endblocktranslate %}{% endif %}</span></li>
     {% endfor %}
   </ul>
 </section>

@@ -1,6 +1,7 @@
 {% extends "unlist/base_narrow.html" %}
-{% block title %}Too many attempts{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Too many attempts" %}{% endblock %}
 {% block content %}
-<h1>Too many failed logins</h1>
-<p>Logins from this address are paused for up to {{ minutes }} minutes. Try again later.</p>
+<h1>{% translate "Too many failed logins" %}</h1>
+<p>{% blocktranslate count n=minutes %}Logins from this address are paused for up to {{ n }} minute. Try again later.{% plural %}Logins from this address are paused for up to {{ n }} minutes. Try again later.{% endblocktranslate %}</p>
 {% endblock %}

@@ -2,6 +2,8 @@
 # Copyright (C) 2026 The Unlist contributors
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 ADULT_AGE = 18
 OWN_INVOLVEMENT_AGE = 12
@@ -9,10 +11,10 @@ OWN_INVOLVEMENT_AGE = 12
 
 class Subject(models.Model):
     name = models.CharField(max_length=200)
-    country = models.CharField(max_length=2, help_text="ISO 3166-1 alpha-2 code of the country of residence.")
+    country = models.CharField(max_length=2, help_text=_("ISO 3166-1 alpha-2 code of the country of residence."))
     year_of_birth = models.PositiveSmallIntegerField(null=True, blank=True)
     parental_responsibility = models.CharField(
-        max_length=200, blank=True, help_text="Who holds parental responsibility, for a child."
+        max_length=200, blank=True, help_text=_("Who holds parental responsibility, for a child.")
     )
     created_at = models.DateTimeField(default=timezone.now)
 
@@ -43,8 +45,8 @@ class Subject(models.Model):
 
 class Mailbox(models.Model):
     class Mode(models.TextChoices):
-        IMPORT = "import", "Import only"
-        LIVE = "live", "Live connection"
+        IMPORT = "import", _("Import only")
+        LIVE = "live", _("Live connection")
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="mailboxes")
     email = models.EmailField()
@@ -60,10 +62,10 @@ class Mailbox(models.Model):
 
 class IdentifyingDetail(models.Model):
     class Kind(models.TextChoices):
-        CUSTOMER_NUMBER = "customer_number", "Customer number"
-        PREVIOUS_ADDRESS = "previous_address", "Previous address"
-        DATE_OF_BIRTH = "date_of_birth", "Date of birth"
-        OTHER = "other", "Other"
+        CUSTOMER_NUMBER = "customer_number", _("Customer number")
+        PREVIOUS_ADDRESS = "previous_address", _("Previous address")
+        DATE_OF_BIRTH = "date_of_birth", _("Date of birth")
+        OTHER = "other", _("Other")
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="details")
     kind = models.CharField(max_length=20, choices=Kind.choices)
@@ -80,13 +82,13 @@ class IdentifyingDetail(models.Model):
 
 class Consent(models.Model):
     class GivenBy(models.TextChoices):
-        SUBJECT = "subject", "The Subject"
-        PARENT = "parent", "A parent (for a child)"
+        SUBJECT = "subject", _("The Subject")
+        PARENT = "parent", _("A parent (for a child)")
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="consents")
     given_by = models.CharField(max_length=10, choices=GivenBy.choices)
     given_at = models.DateTimeField(default=timezone.now)
-    scope = models.TextField(help_text="Version and wording of the scope that was agreed to.")
+    scope = models.TextField(help_text=_("Version and wording of the scope that was agreed to."))
     withdrawn_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -97,5 +99,6 @@ class Consent(models.Model):
 
     @property
     def scope_text(self):
-        """The scope without its version number, for people."""
-        return self.scope.partition(": ")[2] or self.scope
+        """The scope without its version number, for people, in their language if it is a current text."""
+        text = self.scope.partition(": ")[2] or self.scope
+        return gettext(text) if text else ""

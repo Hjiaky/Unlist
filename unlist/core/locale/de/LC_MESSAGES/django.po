@@ -8,10 +8,717 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: unlist/core/household.py
+msgid "Found"
+msgstr "Gefunden"
+
+#: unlist/core/household.py
+msgid "Found in the mail. Pick what to pursue."
+msgstr "In der E-Mail gefunden. Wählen Sie, wofür Sie einen Fall eröffnen."
+
+#: unlist/core/household.py
+#: unlist/core/templates/unlist/_nav.html
+#: unlist/core/templates/unlist/approve_summary.html
+#: unlist/core/templates/unlist/home.html
+msgid "Needs you"
+msgstr "Zu erledigen"
+
+#: unlist/core/household.py
+msgid "Approve, confirm, remind."
+msgstr "Freigeben, bestätigen, erinnern."
+
+#: unlist/core/household.py
+msgid "With the Subject"
+msgstr "Bei der Person"
+
+#: unlist/core/household.py
+msgid "To send by hand, or to decide."
+msgstr "Von Hand zu senden oder zu entscheiden."
+
+#: unlist/core/household.py
+msgid "Waiting"
+msgstr "Wartet"
+
+#: unlist/core/household.py
+msgid "On the Organization."
+msgstr "Auf die Organisation."
+
+#: unlist/core/household.py
+msgctxt "Cases"
+msgid "Done"
+msgstr "Erledigt"
+
+#: unlist/core/household.py
+msgid "Closed, or resting until a re-check."
+msgstr "Geschlossen oder ruht bis zur erneuten Prüfung."
+
+#: unlist/core/household.py
+msgid "Sent by hand"
+msgstr "Versand von Hand"
+
+#: unlist/core/household.py
+#: unlist/core/templates/unlist/_board.html
+msgid "Unlist sends it"
+msgstr "Versand durch Unlist"
+
+#: unlist/core/household.py
+msgid "email, by hand"
+msgstr "E-Mail, von Hand"
+
+#: unlist/core/household.py
+msgid "web form"
+msgstr "Webformular"
+
+#: unlist/core/household.py
+msgid "paste it into the web form"
+msgstr "in das Webformular einfügen"
+
+#: unlist/core/household.py
+msgid "by post"
+msgstr "per Post"
+
+#: unlist/core/household.py
+msgid "from {sender}, {subject}'s own mail app"
+msgstr "von {sender}, aus dem eigenen E-Mail-Programm von {subject}"
+
+#: unlist/core/household.py
+msgctxt "next date"
+msgid "re-check"
+msgstr "erneute Prüfung am"
+
+#: unlist/core/household.py
+msgctxt "next date"
+msgid "overdue since"
+msgstr "überfällig seit"
+
+#: unlist/core/household.py
+msgctxt "next date"
+msgid "due"
+msgstr "fällig am"
+
+#: unlist/core/household.py
+msgid "Live connection"
+msgstr "Live-Verbindung"
+
+#: unlist/core/household.py
+msgid "Import only"
+msgstr "Nur Import"
+
+#: unlist/core/household.py
+msgid "from {sender}"
+msgstr "von {sender}"
+
+#: unlist/core/household.py
+msgid "signed by {subject}, by post"
+msgstr "unterschrieben von {subject}, per Post"
+
+#: unlist/core/templates/unlist/_board.html
+#: unlist/core/templates/unlist/home.html
+msgid "Review the ticked drafts"
+msgstr "Angekreuzte Entwürfe prüfen"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "A reply to confirm"
+msgstr "Eine Antwort zu bestätigen"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "To <span class=\"recipient\">%(recipient)s</span>"
+msgstr "An <span class=\"recipient\">%(recipient)s</span>"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "the Subject sends it"
+msgstr "die Person sendet selbst"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "Tick to approve<span class=\"visually-hidden\"> the draft to %(organization)s</span>"
+msgstr "Zur Freigabe ankreuzen<span class=\"visually-hidden\">: Entwurf an %(organization)s</span>"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "Pursue<span class=\"visually-hidden\"> %(organization)s for %(subject)s</span>"
+msgstr "Fall eröffnen<span class=\"visually-hidden\">: %(organization)s für %(subject)s</span>"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "Pursue<span class=\"visually-hidden\"> %(organization)s</span>"
+msgstr "Fall eröffnen<span class=\"visually-hidden\">: %(organization)s</span>"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "Ignore<span class=\"visually-hidden\"> %(organization)s for %(subject)s</span>"
+msgstr "Ignorieren<span class=\"visually-hidden\">: %(organization)s für %(subject)s</span>"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "Ignore<span class=\"visually-hidden\"> %(organization)s</span>"
+msgstr "Ignorieren<span class=\"visually-hidden\">: %(organization)s</span>"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "Empty"
+msgstr "Leer"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "%(n)s more"
+msgid_plural "%(n)s more"
+msgstr[0] "%(n)s weiterer"
+msgstr[1] "%(n)s weitere"
+
+#: unlist/core/templates/unlist/_board.html
+msgid "%(n)s more: open a Subject, then “Found in the mail”"
+msgid_plural "%(n)s more: open a Subject, then “Found in the mail”"
+msgstr[0] "%(n)s weiterer: Öffnen Sie eine Person, dann „In der E-Mail gefunden“"
+msgstr[1] "%(n)s weitere: Öffnen Sie eine Person, dann „In der E-Mail gefunden“"
+
+#: unlist/core/templates/unlist/_broker.html
+msgid "Collects personal data and sells, rents or publishes it"
+msgstr "Sammelt personenbezogene Daten und verkauft, vermietet oder veröffentlicht sie"
+
+#: unlist/core/templates/unlist/_broker.html
+msgid "Broker"
+msgstr "Datenhändler"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "Main"
+msgstr "Hauptmenü"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "waiting for you"
+msgid_plural "waiting for you"
+msgstr[0] "wartet auf Sie"
+msgstr[1] "warten auf Sie"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "Household"
+msgstr "Haushalt"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "+ Add a Subject"
+msgstr "+ Person hinzufügen"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "Statistics"
+msgstr "Statistik"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "All Cases"
+msgstr "Alle Fälle"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "Organizations"
+msgstr "Organisationen"
+
+#: unlist/core/templates/unlist/_nav.html
+#: unlist/core/templates/unlist/settings.html
+msgid "Organization Lists"
+msgstr "Organisationslisten"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "Breach list"
+msgstr "Liste der Datenlecks"
+
+#: unlist/core/templates/unlist/_nav.html
+#: unlist/core/templates/unlist/settings.html
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: unlist/core/templates/unlist/_nav.html
+msgid "Log out"
+msgstr "Abmelden"
+
+#: unlist/core/templates/unlist/_view_toggle.html
+msgid "Show as"
+msgstr "Anzeigen als"
+
+#: unlist/core/templates/unlist/_view_toggle.html
+msgid "Table"
+msgstr "Tabelle"
+
+#: unlist/core/templates/unlist/_view_toggle.html
+msgid "Board"
+msgstr "Tafel"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "Approve %(n)s draft · Unlist"
+msgid_plural "Approve %(n)s drafts · Unlist"
+msgstr[0] "%(n)s Entwurf freigeben · Unlist"
+msgstr[1] "%(n)s Entwürfe freigeben · Unlist"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "Approve %(n)s draft?"
+msgid_plural "Approve %(n)s drafts?"
+msgstr[0] "%(n)s Entwurf freigeben?"
+msgstr[1] "%(n)s Entwürfe freigeben?"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "Check every recipient; open a subject line to read the text. “Sent by hand” means that approving sends nothing: you or the Subject send it afterwards."
+msgstr "Prüfen Sie jeden Empfänger. Öffnen Sie eine Betreffzeile, um den Text zu lesen. „Versand von Hand“ bedeutet, dass beim Freigeben nichts gesendet wird: Sie oder die betroffene Person senden es danach selbst."
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "To <strong class=\"recipient\">%(recipient)s</strong>"
+msgstr "An <strong class=\"recipient\">%(recipient)s</strong>"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "%(status)s: it will be skipped."
+msgstr "%(status)s: wird übersprungen."
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "%(kind)s for %(subject)s: <span lang=\"%(lang)s\">%(line)s</span>"
+msgstr "%(kind)s für %(subject)s: <span lang=\"%(lang)s\">%(line)s</span>"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "Text of the letter"
+msgstr "Text des Schreibens"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "Approve all %(n)s"
+msgid_plural "Approve all %(n)s"
+msgstr[0] "%(n)s freigeben"
+msgstr[1] "Alle %(n)s freigeben"
+
+#: unlist/core/templates/unlist/approve_summary.html
+msgid "Back, approve nothing"
+msgstr "Zurück, nichts freigeben"
+
+#: unlist/core/templates/unlist/base.html
+msgid "Skip to the content"
+msgstr "Zum Inhalt springen"
+
+#: unlist/core/templates/unlist/base.html
+msgid "Menu"
+msgstr "Menü"
+
+#: unlist/core/templates/unlist/base.html
+msgid "%(n)s waiting"
+msgid_plural "%(n)s waiting"
+msgstr[0] "%(n)s zu erledigen"
+msgstr[1] "%(n)s zu erledigen"
+
+#: unlist/core/templates/unlist/base.html
+#: unlist/core/templates/unlist/base_narrow.html
+msgid "Unlist is free software (AGPL-3.0-or-later) · <a href=\"%(source)s\">Source</a> · <a href=\"%(about)s\">About</a>"
+msgstr "Unlist ist freie Software (AGPL-3.0-or-later) · <a href=\"%(source)s\">Quellcode</a> · <a href=\"%(about)s\">Über Unlist</a>"
+
+#: unlist/core/templates/unlist/base_narrow.html
+msgid "Back to Unlist"
+msgstr "Zurück zu Unlist"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Needs you · Unlist"
+msgstr "Zu erledigen · Unlist"
+
+#: unlist/core/templates/unlist/home.html
+msgid "First steps"
+msgstr "Erste Schritte"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Three steps, then Unlist shows which Organizations mailed the Subject."
+msgstr "Drei Schritte, dann zeigt Unlist, welche Organisationen der betroffenen Person E-Mails geschickt haben."
+
+#: unlist/core/templates/unlist/home.html
+msgid "%(name)s is added."
+msgstr "%(name)s ist angelegt."
+
+#: unlist/core/templates/unlist/home.html
+msgid "<a href=\"%(add_url)s\">Add your first Subject</a>: the person whose data should be removed (you, or someone in your household)."
+msgstr "<a href=\"%(add_url)s\">Legen Sie die erste Person an</a>: die Person, deren Daten gelöscht werden sollen (Sie selbst oder jemand in Ihrem Haushalt)."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Consent is recorded."
+msgstr "Die Einwilligung ist festgehalten."
+
+#: unlist/core/templates/unlist/home.html
+msgid "<a href=\"%(consent_url)s\">Record %(name)s's consent</a>. Nothing is drafted without it."
+msgstr "<a href=\"%(consent_url)s\">Einwilligung für %(name)s festhalten</a>. Ohne sie wird nichts entworfen."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Record their consent. Nothing is drafted without it."
+msgstr "Halten Sie die Einwilligung der Person fest. Ohne sie wird nichts entworfen."
+
+#: unlist/core/templates/unlist/home.html
+msgid "<a href=\"%(upload_url)s\">Import their mail</a> from an export file, or <a href=\"%(connect_url)s\">connect the mailbox</a>."
+msgstr "<a href=\"%(upload_url)s\">Importieren Sie die E-Mails</a> aus einer Exportdatei oder <a href=\"%(connect_url)s\">verbinden Sie das Postfach</a>."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Import their mail from an export file, or connect the mailbox."
+msgstr "Importieren Sie die E-Mails aus einer Exportdatei oder verbinden Sie das Postfach."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Nothing needs you right now. Unlist keeps the deadlines; anything new shows up here."
+msgstr "Gerade ist nichts zu erledigen. Unlist behält die Fristen im Blick; alles Neue erscheint hier."
+
+#: unlist/core/templates/unlist/home.html
+msgid "On this page"
+msgstr "Auf dieser Seite"
+
+#: unlist/core/templates/unlist/home.html
+msgid "<b>%(n)s</b> to approve"
+msgstr "<b>%(n)s</b> freizugeben"
+
+#: unlist/core/templates/unlist/home.html
+msgid "<b>%(n)s</b> to send"
+msgstr "<b>%(n)s</b> zu senden"
+
+#: unlist/core/templates/unlist/home.html
+msgid "<b>%(n)s</b> reply to confirm"
+msgid_plural "<b>%(n)s</b> replies to confirm"
+msgstr[0] "<b>%(n)s</b> Antwort zu bestätigen"
+msgstr[1] "<b>%(n)s</b> Antworten zu bestätigen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "<b>%(n)s</b> overdue, bounced or stuck"
+msgid_plural "<b>%(n)s</b> overdue, bounced or stuck"
+msgstr[0] "<b>%(n)s</b> überfällig, unzustellbar oder hängt fest"
+msgstr[1] "<b>%(n)s</b> überfällig, unzustellbar oder hängen fest"
+
+#: unlist/core/templates/unlist/home.html
+msgid "<b>%(n)s</b> to decide"
+msgstr "<b>%(n)s</b> zu entscheiden"
+
+#: unlist/core/templates/unlist/home.html
+msgid "<b>%(n)s</b> contact change"
+msgid_plural "<b>%(n)s</b> contact changes"
+msgstr[0] "<b>%(n)s</b> Kontaktänderung"
+msgstr[1] "<b>%(n)s</b> Kontaktänderungen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Drafts to approve"
+msgstr "Entwürfe zur Freigabe"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Nothing leaves in a Subject's name before you approve it. The next page shows every letter and its recipient once more."
+msgstr "Nichts geht im Namen einer Person hinaus, bevor Sie es freigeben. Die nächste Seite zeigt jedes Schreiben und seinen Empfänger noch einmal."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Tick"
+msgstr "Ankreuzen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Organization"
+msgstr "Organisation"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Draft"
+msgstr "Entwurf"
+
+#: unlist/core/templates/unlist/home.html
+msgid "To"
+msgstr "An"
+
+#: unlist/core/templates/unlist/home.html
+msgid "How it leaves"
+msgstr "Versandweg"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Review all %(n)s<span class=\"visually-hidden\"> drafts for %(subject)s</span>"
+msgid_plural "Review all %(n)s<span class=\"visually-hidden\"> drafts for %(subject)s</span>"
+msgstr[0] "%(n)s prüfen<span class=\"visually-hidden\">: Entwurf für %(subject)s</span>"
+msgstr[1] "Alle %(n)s prüfen<span class=\"visually-hidden\">: Entwürfe für %(subject)s</span>"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Tick the %(kind)s to %(organization)s for %(subject)s"
+msgstr "Ankreuzen: %(kind)s an %(organization)s für %(subject)s"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Approved, still to send"
+msgstr "Freigegeben, noch zu senden"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Each letter leaves from the Subject's own mail app, so the Organization recognises them. Send it, then tick it here: only then does the deadline run. Sent on another day? Enter that on the Case page."
+msgstr "Jedes Schreiben geht aus dem eigenen E-Mail-Programm der Person hinaus, damit die Organisation sie erkennt. Senden Sie es und kreuzen Sie es dann hier an: Erst dann läuft die Frist. An einem anderen Tag gesendet? Tragen Sie das auf der Seite des Falls ein."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Sent"
+msgstr "Gesendet"
+
+#: unlist/core/templates/unlist/home.html
+msgctxt "column"
+msgid "Letter"
+msgstr "Schreiben"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Subject"
+msgstr "Person"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Send it"
+msgstr "Senden"
+
+#: unlist/core/templates/unlist/home.html
+msgid "The %(kind)s to %(organization)s was sent"
+msgstr "Gesendet: %(kind)s an %(organization)s"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Unlist was interrupted while sending. <a href=\"%(case_url)s\">Check first</a> whether it went out."
+msgstr "Unlist wurde beim Senden unterbrochen. <a href=\"%(case_url)s\">Prüfen Sie zuerst</a>, ob es hinausgegangen ist."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Open in the mail app"
+msgstr "Im E-Mail-Programm öffnen"
+
+#: unlist/core/templates/unlist/home.html
+msgid ".eml file"
+msgstr ".eml-Datei"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Open their web form"
+msgstr "Webformular der Organisation öffnen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "text to paste"
+msgstr "Text zum Einfügen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Print the letter"
+msgstr "Brief drucken"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Mark the ticked ones as sent today"
+msgstr "Angekreuzte als heute gesendet markieren"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Replies to confirm"
+msgstr "Antworten zu bestätigen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Open the replies"
+msgstr "Antworten öffnen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Unlist suggests what each reply means. Nothing changes until you confirm."
+msgstr "Unlist schlägt vor, was jede Antwort bedeutet. Nichts ändert sich, bevor Sie bestätigen."
+
+#: unlist/core/templates/unlist/home.html
+msgid "From"
+msgstr "Von"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Reply"
+msgstr "Antwort"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Suggested"
+msgstr "Vorschlag"
+
+#: unlist/core/templates/unlist/home.html
+msgid "(no subject)"
+msgstr "(kein Betreff)"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Not matched"
+msgstr "Nicht zugeordnet"
+
+#: unlist/core/templates/unlist/home.html
+msgid "assign it to a Case"
+msgstr "einem Fall zuordnen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Overdue, bounced or stuck"
+msgstr "Überfällig, unzustellbar oder festgefahren"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Gentle first: a reminder before any Complaint draft."
+msgstr "Erst freundlich: eine Erinnerung vor jedem Beschwerdeentwurf."
+
+#: unlist/core/templates/unlist/home.html
+msgid "State"
+msgstr "Stand"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Next step"
+msgstr "Nächster Schritt"
+
+#: unlist/core/templates/unlist/home.html
+msgid "since %(day)s"
+msgstr "seit %(day)s"
+
+#: unlist/core/templates/unlist/home.html
+msgid "The re-check was due on %(day)s but could not be drafted. Open the Case and prepare it by hand to see why."
+msgstr "Die erneute Prüfung war am %(day)s fällig, konnte aber nicht entworfen werden. Öffnen Sie den Fall und bereiten Sie sie von Hand vor, um den Grund zu sehen."
+
+#: unlist/core/templates/unlist/home.html
+msgid "For the Subject to decide"
+msgstr "Von der Person zu entscheiden"
+
+#: unlist/core/templates/unlist/home.html
+msgid "The Organization answered or asked something. Talk it through with the Subject, then choose on the Case page."
+msgstr "Die Organisation hat geantwortet oder nachgefragt. Besprechen Sie das mit der betroffenen Person und wählen Sie dann auf der Seite des Falls."
+
+#: unlist/core/templates/unlist/home.html
+msgid "What happened"
+msgstr "Was passiert ist"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Contact changes to review"
+msgstr "Kontaktänderungen zu prüfen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "Review them"
+msgstr "Prüfen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "A list update changed the contact of an Organization with a Case. The old contact stays in use until you accept."
+msgstr "Eine Listenaktualisierung hat den Kontakt einer Organisation geändert, zu der es einen Fall gibt. Der alte Kontakt bleibt in Gebrauch, bis Sie die Änderung annehmen."
+
+#: unlist/core/templates/unlist/home.html
+msgid "Found in the mail"
+msgstr "In der E-Mail gefunden"
+
+#: unlist/core/templates/unlist/home.html
+msgid "%(n)s Organization to look at"
+msgid_plural "%(n)s Organizations to look at"
+msgstr[0] "%(n)s Organisation anzusehen"
+msgstr[1] "%(n)s Organisationen anzusehen"
+
+#: unlist/core/templates/unlist/home.html
+msgid "from the scan of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft."
+msgstr "aus dem Scan vom %(day)s. Eröffnen Sie jeweils einen Fall oder ignorieren Sie die Organisation; nichts wird gesendet, bevor Sie einen Entwurf freigeben."
+
+#: unlist/core/templates/unlist/home.html
+msgid "from the import of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft."
+msgstr "aus dem Import vom %(day)s. Eröffnen Sie jeweils einen Fall oder ignorieren Sie die Organisation; nichts wird gesendet, bevor Sie einen Entwurf freigeben."
+
+#: unlist/core/templates/unlist/login.html
+msgid "Log in to Unlist"
+msgstr "Bei Unlist anmelden"
+
+#: unlist/core/templates/unlist/login.html
+msgid "Log in"
+msgstr "Anmelden"
+
+#: unlist/core/templates/unlist/login.html
+msgid "Forgot the password? Run <code>docker compose exec --user unlist unlist python manage.py changepassword</code> with your user name at the end, in the folder of <code>compose.yaml</code>."
+msgstr "Passwort vergessen? Führen Sie <code>docker compose exec --user unlist unlist python manage.py changepassword</code> mit Ihrem Benutzernamen am Ende aus, im Ordner von <code>compose.yaml</code>."
+
+#: unlist/core/templates/unlist/login_blocked.html
+msgid "Too many attempts"
+msgstr "Zu viele Versuche"
+
+#: unlist/core/templates/unlist/login_blocked.html
+msgid "Too many failed logins"
+msgstr "Zu viele fehlgeschlagene Anmeldungen"
+
+#: unlist/core/templates/unlist/login_blocked.html
+msgid "Logins from this address are paused for up to %(n)s minute. Try again later."
+msgid_plural "Logins from this address are paused for up to %(n)s minutes. Try again later."
+msgstr[0] "Anmeldungen von dieser Adresse sind für bis zu %(n)s Minute gesperrt. Versuchen Sie es später noch einmal."
+msgstr[1] "Anmeldungen von dieser Adresse sind für bis zu %(n)s Minuten gesperrt. Versuchen Sie es später noch einmal."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Settings · Unlist"
+msgstr "Einstellungen · Unlist"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Unlist works without any of these. Each is off or empty until you change it."
+msgstr "Unlist funktioniert ohne all das. Alles hier ist aus oder leer, bis Sie es ändern."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Which lists describe the Organizations, in which order, and updating them. Lists are fetched only when you press the button there."
+msgstr "Welche Listen die Organisationen beschreiben, in welcher Reihenfolge, und das Aktualisieren der Listen. Listen werden nur abgerufen, wenn Sie dort den Knopf drücken."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Mailbox connections"
+msgstr "Postfachverbindungen"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Optional, per Subject: a live connection scans a mailbox over IMAP and sends approved requests from it. Without one, mail is imported from a file and requests are handed over."
+msgstr "Optional, je Person: Eine Live-Verbindung durchsucht ein Postfach über IMAP und sendet freigegebene Anträge daraus. Ohne sie werden E-Mails aus einer Datei importiert, und die Anträge werden Ihnen zum Senden übergeben."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "live connection"
+msgstr "Live-Verbindung"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "import only"
+msgstr "nur Import"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "no email address yet"
+msgstr "noch keine E-Mail-Adresse"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "No Subjects yet. <a href=\"%(add_url)s\">Add a Subject</a>."
+msgstr "Noch keine Person. <a href=\"%(add_url)s\">Person hinzufügen</a>."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "LLM (optional)"
+msgstr "Sprachmodell (optional)"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "A language model can help with four jobs. Off unless you switch it on. A local, free model is recommended; a remote one is a nonfree service."
+msgstr "Ein Sprachmodell kann bei vier Aufgaben helfen. Es ist aus, solange Sie es nicht einschalten. Empfohlen wird ein lokales, freies Modell; ein entferntes ist ein unfreier Dienst."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Backup"
+msgstr "Sicherung"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Download the household's data as one archive."
+msgstr "Die Daten des Haushalts als ein Archiv herunterladen."
+
+#: unlist/core/templates/unlist/settings.html
+msgid "About and source"
+msgstr "Über Unlist und Quellcode"
+
+#: unlist/core/templates/unlist/settings.html
+msgid "Version, licence (AGPL-3.0-or-later), the source code of this running version, and third-party notices."
+msgstr "Version, Lizenz (AGPL-3.0-or-later), der Quellcode dieser laufenden Version und Hinweise zu Komponenten Dritter."
+
+#: unlist/core/templates/unlist/setup.html
+msgid "Set up Unlist"
+msgstr "Unlist einrichten"
+
+#: unlist/core/templates/unlist/setup.html
+msgid "Welcome to Unlist"
+msgstr "Willkommen bei Unlist"
+
+#: unlist/core/templates/unlist/setup.html
+msgid "Create the Operator account: the one login for this instance. You will act for the people in your household, with their consent, and approve every email before it leaves in their name."
+msgstr "Legen Sie das Betreiberkonto an: die eine Anmeldung für diese Instanz. Sie handeln für die Menschen in Ihrem Haushalt, mit deren Einwilligung, und geben jede E-Mail frei, bevor sie in deren Namen hinausgeht."
+
+#: unlist/core/templates/unlist/setup.html
+msgid "Create the Operator account"
+msgstr "Betreiberkonto anlegen"
+
+#: unlist/core/templates/unlist/setup.html
+msgid "Forgot the password later? Run <code>docker compose exec --user unlist unlist python manage.py changepassword</code> with your user name at the end, in the folder of <code>compose.yaml</code>."
+msgstr "Passwort später vergessen? Führen Sie <code>docker compose exec --user unlist unlist python manage.py changepassword</code> mit Ihrem Benutzernamen am Ende aus, im Ordner von <code>compose.yaml</code>."
+
 #: unlist/core/templatetags/copy.py
 msgid "Copied"
-msgstr ""
+msgstr "Kopiert"
 
 #: unlist/core/templatetags/copy.py
 msgid "Selected: press Ctrl+C"
-msgstr ""
+msgstr "Markiert: Drücken Sie Strg+C"
+
+#: unlist/core/views.py
+msgid "{n} letter is approved, but not sent yet. Send from the Subject's own mail app, as listed below."
+msgid_plural "{n} letters are approved, but not sent yet. Send from the Subject's own mail app, as listed below."
+msgstr[0] "{n} Schreiben ist freigegeben, aber noch nicht gesendet. Senden Sie aus dem eigenen E-Mail-Programm der Person, wie unten aufgeführt."
+msgstr[1] "{n} Schreiben sind freigegeben, aber noch nicht gesendet. Senden Sie aus dem eigenen E-Mail-Programm der Person, wie unten aufgeführt."
+
+#: unlist/core/views.py
+msgid "Tick the drafts to approve first."
+msgstr "Kreuzen Sie zuerst die Entwürfe an, die Sie freigeben möchten."
+
+#: unlist/core/views.py
+msgid "{organization}: sending was interrupted. See “still to send”."
+msgstr "{organization}: Das Senden wurde unterbrochen. Siehe „noch zu senden“."
+
+#: unlist/core/views.py
+msgid "Tick the letters you sent first."
+msgstr "Kreuzen Sie zuerst die Schreiben an, die Sie gesendet haben."
+
+#: unlist/core/views.py
+msgid "{organization}: marked as sent today. The deadline runs now."
+msgstr "{organization}: als heute gesendet markiert. Die Frist läuft jetzt."
+
+#: unlist/core/views.py
+msgid "{organization} ({reference}): not approved. {error}"
+msgstr "{organization} ({reference}): nicht freigegeben. {error}"
+
+#: unlist/core/views.py
+msgid "{reference} ({organization}): not marked. {error}"
+msgstr "{reference} ({organization}): nicht markiert. {error}"
+
+#: unlist/core/views.py
+msgid "{n} email sent."
+msgid_plural "{n} emails sent."
+msgstr[0] "{n} E-Mail gesendet."
+msgstr[1] "{n} E-Mails gesendet."

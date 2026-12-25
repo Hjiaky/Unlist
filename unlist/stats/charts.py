@@ -9,7 +9,10 @@ series differ in more than colour: dashed against solid line, and circle against
 from datetime import date
 from xml.sax.saxutils import escape, quoteattr
 
-MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+from django.utils import formats
+from django.utils.translation import gettext as _
+
+from unlist.core import texts
 
 WIDTH, HEIGHT = 640, 280
 LEFT, RIGHT, TOP, BOTTOM = 44, 24, 28, 72
@@ -18,12 +21,13 @@ MAX_LABELLED_POINTS = 12
 
 
 def month_label(month: date) -> str:
-    return f"{MONTHS[month.month - 1]} {month.year}"
+    return texts.show(month, "month")
 
 
 def _short_label(month: date, *, first: bool) -> str:
     """Just the month, with the year where it starts: twelve full labels would run into each other."""
-    return f"{MONTHS[month.month - 1]} ’{month:%y}" if first or month.month == 1 else MONTHS[month.month - 1]
+    name = formats.date_format(month, "M")  # three letters in English and German
+    return f"{name} ’{month:%y}" if first or month.month == 1 else name
 
 
 def _nice_top(largest: int) -> int:
@@ -43,8 +47,9 @@ def _text(x, y, content, css, anchor="middle"):
     return f'<text class="{css}" x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}">{escape(str(content))}</text>'
 
 
-def line_chart(points, *, uid: str, title: str, description: str, names=("Holding data", "Removed")) -> str:
+def line_chart(points, *, uid: str, title: str, description: str, names=None) -> str:
     """``points`` is a list of ``(month, holding, removed)``; returns an ``<svg>`` element as text."""
+    names = names or (_("Holding data"), _("Removed"))
     plot_width, plot_height = WIDTH - LEFT - RIGHT, HEIGHT - TOP - BOTTOM
     top = _nice_top(max([value for _month, *values in points for value in values] or [0]))
 

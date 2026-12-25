@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 
 from django.db import connection, transaction
+from django.utils.translation import gettext as _
 
 log = logging.getLogger("unlist.subjects")
 
@@ -32,7 +33,8 @@ def delete_subject(subject) -> list[str]:
             problems.extend(step())
         except Exception as error:  # one failed step must not keep the others from erasing
             log.exception("A clean-up step failed after deleting Subject %s", pk)
-            problems.append(f"Some files about {name} could not be removed: {error}")
+            text = _("Some files about {name} could not be removed: {error}")
+            problems.append(text.format(name=name, error=error))
     problems.extend(_empty_write_ahead_log())
     return problems
 
@@ -44,7 +46,7 @@ def _empty_write_ahead_log() -> list[str]:
     with connection.cursor() as cursor:
         busy = cursor.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
     if busy:
-        return ["Unlist was busy, so traces may stay in unlist.sqlite3-wal until Unlist is restarted."]
+        return [_("Unlist was busy, so traces may stay in unlist.sqlite3-wal until Unlist is restarted.")]
     return []
 
 
@@ -69,5 +71,6 @@ def remove_import_files(subject_pk) -> list[str]:
         except FileNotFoundError:
             continue  # the import just finished and removed it
         except OSError as error:
-            problems.append(f"Uploaded mail could not be removed. Delete {path} by hand ({error.strerror}).")
+            text = _("Uploaded mail could not be removed. Delete {path} by hand ({error}).")
+            problems.append(text.format(path=path, error=error.strerror))
     return problems
