@@ -3,6 +3,7 @@
 from urllib.parse import urlsplit
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from unlist.llm import endpoint
 from unlist.llm.jobs import SORTABLE
@@ -12,30 +13,32 @@ DETECT, LOCAL, REMOTE = "detect", "local", "remote"
 
 
 class SettingsForm(forms.Form):
-    enabled = forms.BooleanField(required=False, label="Use the LLM")
+    enabled = forms.BooleanField(required=False, label=_("Use the LLM"))
     base_url = forms.CharField(
         max_length=500,
         required=False,
-        label="Endpoint address",
-        help_text="OpenAI-compatible base address, for example http://localhost:11434/v1 for Ollama "
-        "or http://localhost:8080/v1 for llama.cpp's server.",
+        label=_("Endpoint address"),
+        help_text=_(
+            "OpenAI-compatible base address, for example http://localhost:11434/v1 for Ollama "
+            "or http://localhost:8080/v1 for llama.cpp's server."
+        ),
     )
-    model = forms.CharField(max_length=200, required=False, label="Model name", help_text="For example llama3.1.")
+    model = forms.CharField(max_length=200, required=False, label=_("Model name"), help_text=_("For example llama3.1."))
     api_key = forms.CharField(
         required=False,
-        label="API key",
+        label=_("API key"),
         widget=forms.PasswordInput(render_value=False),
-        help_text="Optional; local models need none. Leave empty to keep the stored key. Stored encrypted.",
+        help_text=_("Optional; local models need none. Leave empty to keep the stored key. Stored encrypted."),
     )
-    forget_api_key = forms.BooleanField(required=False, label="Forget the stored API key")
+    forget_api_key = forms.BooleanField(required=False, label=_("Forget the stored API key"))
     location = forms.ChoiceField(
         choices=[
-            (DETECT, "Detect from the address"),
-            (LOCAL, "Local: a model you run yourself (this machine or your own network)"),
-            (REMOTE, "Remote: someone else's service"),
+            (DETECT, _("Detect from the address")),
+            (LOCAL, _("Local: a model you run yourself (this machine or your own network)")),
+            (REMOTE, _("Remote: someone else's service")),
         ],
         widget=forms.RadioSelect,
-        label="Local or remote",
+        label=_("Local or remote"),
     )
 
     def __init__(self, *args, settings=None, **kwargs):
@@ -52,16 +55,16 @@ class SettingsForm(forms.Form):
     def clean_base_url(self):
         url = self.cleaned_data["base_url"].strip()
         if url and (urlsplit(url).scheme not in ("http", "https") or not endpoint.host_of(url)):
-            raise forms.ValidationError("Enter an http:// or https:// address.")
+            raise forms.ValidationError(_("Enter an http:// or https:// address."))
         return url
 
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("enabled"):
             if not cleaned.get("base_url"):
-                self.add_error("base_url", "Enter the endpoint address to use the LLM.")
+                self.add_error("base_url", _("Enter the endpoint address to use the LLM."))
             if not cleaned.get("model", "").strip():
-                self.add_error("model", "Enter the model name to use the LLM.")
+                self.add_error("model", _("Enter the model name to use the LLM."))
         return cleaned
 
     def apply(self, settings):
@@ -92,25 +95,27 @@ class DraftProposalForm(forms.Form):
 
 
 class ContactUrlForm(forms.Form):
-    url = forms.CharField(max_length=1000, label="Privacy-policy address", help_text="The page's https:// address.")
+    url = forms.CharField(
+        max_length=1000, label=_("Privacy-policy address"), help_text=_("The page's https:// address.")
+    )
 
     def clean_url(self):
         url = self.cleaned_data["url"].strip()
         if urlsplit(url).scheme not in ("http", "https") or not endpoint.host_of(url):
-            raise forms.ValidationError("Enter an http:// or https:// address.")
+            raise forms.ValidationError(_("Enter an http:// or https:// address."))
         return url
 
 
 class ContactProposalForm(forms.Form):
-    email = forms.CharField(max_length=300, required=False, label="Email address")
+    email = forms.CharField(max_length=300, required=False, label=_("Email address"))
     address = forms.CharField(
-        max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 4}), label="Postal address"
+        max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 4}), label=_("Postal address")
     )
-    webform = forms.CharField(max_length=1000, required=False, label="Web form")
+    webform = forms.CharField(max_length=1000, required=False, label=_("Web form"))
     url = forms.CharField(max_length=1000, widget=forms.HiddenInput)
 
     def clean(self):
         cleaned = super().clean()
         if not any(cleaned.get(name, "").strip() for name in ("email", "address", "webform")):
-            raise forms.ValidationError("Keep at least one contact, or go back without saving.")
+            raise forms.ValidationError(_("Keep at least one contact, or go back without saving."))
         return cleaned

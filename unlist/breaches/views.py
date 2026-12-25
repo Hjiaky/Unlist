@@ -5,6 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from unlist.breaches import catalogue, matching
@@ -34,7 +36,12 @@ def update(request):
     except catalogue.CatalogueError as error:
         messages.error(request, str(error))
     else:
-        messages.success(request, f"Breach list updated from Have I Been Pwned: {count} breaches.")
+        text = ngettext(
+            "Breach list updated from Have I Been Pwned: {count} breaches.",
+            "Breach list updated from Have I Been Pwned: {count} breaches.",
+            count,
+        )
+        messages.success(request, text.format(count=count))
     return redirect("breaches:index")
 
 
@@ -73,12 +80,17 @@ def assign_detail(request, name):
     if request.method == "POST":
         organization = Organization.objects.filter(slug=request.POST.get("organization", ""), obsolete=False).first()
         if breach.excluded:
-            messages.error(request, "Spam lists, malware and fabricated breaches are never matched.")
+            messages.error(request, _("Spam lists, malware and fabricated breaches are never matched."))
         elif organization is None:
-            messages.error(request, "Choose an Organization.")
+            messages.error(request, _("Choose an Organization."))
         else:
             BreachAssignment.objects.update_or_create(breach_name=breach.name, defaults={"organization": organization})
-            messages.success(request, f"{breach.title} is now assigned to {organization.name}.")
+            messages.success(
+                request,
+                _("{title} is now assigned to {organization}.").format(
+                    title=breach.title, organization=organization.name
+                ),
+            )
             return redirect("breaches:assign", name=breach.name)
     query = request.GET.get("q", "").strip()
     organizations = []
@@ -102,5 +114,5 @@ def assign_detail(request, name):
 @require_POST
 def assign_remove(request, name):
     BreachAssignment.objects.filter(breach_name=name).delete()
-    messages.success(request, "Assignment removed.")
+    messages.success(request, _("Assignment removed."))
     return redirect("breaches:assign", name=name)

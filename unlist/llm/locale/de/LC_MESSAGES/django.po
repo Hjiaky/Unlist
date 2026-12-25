@@ -1,0 +1,474 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/llm/fetch.py
+#: unlist/llm/forms.py
+msgid "Enter an http:// or https:// address."
+msgstr "Geben Sie eine Adresse mit http:// oder https:// ein."
+
+#: unlist/llm/fetch.py
+msgid "The page is too large."
+msgstr "Die Seite ist zu groß."
+
+#: unlist/llm/fetch.py
+msgid "The page has no text."
+msgstr "Die Seite enthält keinen Text."
+
+#: unlist/llm/fetch.py
+msgid "The address is not a web page ({type})."
+msgstr "Die Adresse ist keine Webseite ({type})."
+
+#: unlist/llm/fetch.py
+msgid "{host} could not be found."
+msgstr "{host} wurde nicht gefunden."
+
+#: unlist/llm/fetch.py
+msgid "{host} is not a public address."
+msgstr "{host} ist keine öffentliche Adresse."
+
+#: unlist/llm/fetch.py
+msgid "The page answered HTTP {code}."
+msgstr "Die Seite hat mit HTTP {code} geantwortet."
+
+#: unlist/llm/fetch.py
+msgid "The page could not be fetched: {error}"
+msgstr "Die Seite konnte nicht abgerufen werden: {error}"
+
+#: unlist/llm/forms.py
+msgid "Use the LLM"
+msgstr "Sprachmodell verwenden"
+
+#: unlist/llm/forms.py
+msgid "Endpoint address"
+msgstr "Adresse des Endpunkts"
+
+#: unlist/llm/forms.py
+msgid "OpenAI-compatible base address, for example http://localhost:11434/v1 for Ollama or http://localhost:8080/v1 for llama.cpp's server."
+msgstr "OpenAI-kompatible Basisadresse, z. B. http://localhost:11434/v1 für Ollama oder http://localhost:8080/v1 für den Server von llama.cpp."
+
+#: unlist/llm/forms.py
+msgid "Model name"
+msgstr "Name des Modells"
+
+#: unlist/llm/forms.py
+msgid "For example llama3.1."
+msgstr "Zum Beispiel llama3.1."
+
+#: unlist/llm/forms.py
+msgid "API key"
+msgstr "API-Schlüssel"
+
+#: unlist/llm/forms.py
+msgid "Optional; local models need none. Leave empty to keep the stored key. Stored encrypted."
+msgstr "Optional. Lokale Modelle brauchen keinen. Leer lassen, um den gespeicherten Schlüssel zu behalten. Wird verschlüsselt gespeichert."
+
+#: unlist/llm/forms.py
+msgid "Forget the stored API key"
+msgstr "Gespeicherten API-Schlüssel löschen"
+
+#: unlist/llm/forms.py
+msgid "Local or remote"
+msgstr "Lokal oder entfernt"
+
+#: unlist/llm/forms.py
+msgid "Privacy-policy address"
+msgstr "Adresse der Datenschutzerklärung"
+
+#: unlist/llm/forms.py
+msgid "The page's https:// address."
+msgstr "Die https://-Adresse der Seite."
+
+#: unlist/llm/forms.py
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: unlist/llm/forms.py
+msgid "Postal address"
+msgstr "Postanschrift"
+
+#: unlist/llm/forms.py
+msgid "Web form"
+msgstr "Webformular"
+
+#: unlist/llm/forms.py
+msgid "Keep at least one contact, or go back without saving."
+msgstr "Behalten Sie mindestens einen Kontakt oder gehen Sie ohne Speichern zurück."
+
+#: unlist/llm/forms.py
+msgid "Detect from the address"
+msgstr "Aus der Adresse erkennen"
+
+#: unlist/llm/forms.py
+msgid "Local: a model you run yourself (this machine or your own network)"
+msgstr "Lokal: ein Modell, das Sie selbst betreiben (dieser Rechner oder Ihr eigenes Netzwerk)"
+
+#: unlist/llm/forms.py
+msgid "Remote: someone else's service"
+msgstr "Entfernt: ein Dienst von anderen"
+
+#: unlist/llm/forms.py
+msgid "Enter the endpoint address to use the LLM."
+msgstr "Geben Sie die Adresse des Endpunkts ein, um das Sprachmodell zu verwenden."
+
+#: unlist/llm/forms.py
+msgid "Enter the model name to use the LLM."
+msgstr "Geben Sie den Namen des Modells ein, um das Sprachmodell zu verwenden."
+
+#: unlist/llm/jobs.py
+msgid "Every request also carries the model name and Unlist's fixed instructions for the job."
+msgstr "Jede Anfrage enthält außerdem den Namen des Modells und die festen Anweisungen von Unlist für die Aufgabe."
+
+#: unlist/llm/jobs.py
+msgid "Sort leftover discovery mail"
+msgstr "Unsortierte E-Mails der Funde einordnen"
+
+#: unlist/llm/jobs.py
+msgid "Only when you click “Ask the LLM” on a sender the rules left unsorted: the sender's name and domain, and one subject line in which the Subject's name, email addresses and identifying details are replaced by placeholders."
+msgstr "Nur wenn Sie bei einem Absender, den die Regeln nicht eingeordnet haben, auf „Sprachmodell fragen“ klicken: Name und Domain des Absenders und eine Betreffzeile, in der Name, E-Mail-Adressen und identifizierende Angaben der betroffenen Person durch Platzhalter ersetzt sind."
+
+#: unlist/llm/jobs.py
+msgid "Adapt a draft to another language"
+msgstr "Einen Entwurf in eine andere Sprache übertragen"
+
+#: unlist/llm/jobs.py
+msgid "Only when you click “Adapt to …” on a draft: its subject line and text, with the Subject's name, email addresses, identifying details and the reference code replaced by placeholders, and the name of the language."
+msgstr "Nur wenn Sie bei einem Entwurf auf „Auf … übertragen“ klicken: seine Betreffzeile und sein Text, wobei Name, E-Mail-Adressen, identifizierende Angaben der betroffenen Person und die Referenz durch Platzhalter ersetzt sind, und der Name der Sprache."
+
+#: unlist/llm/jobs.py
+msgid "Suggest reply outcomes"
+msgstr "Ergebnisse von Antworten vorschlagen"
+
+#: unlist/llm/jobs.py
+msgid "For every reply Unlist takes in: the new text of the reply (without the quoted original), with the Subject's name, email addresses and identifying details replaced by placeholders. Not the sender, the subject line or any attachment."
+msgstr "Bei jeder Antwort, die Unlist aufnimmt: der neue Text der Antwort (ohne das zitierte Original), wobei Name, E-Mail-Adressen und identifizierende Angaben der betroffenen Person durch Platzhalter ersetzt sind. Nicht der Absender, die Betreffzeile oder ein Anhang."
+
+#: unlist/llm/jobs.py
+msgid "Find a privacy contact"
+msgstr "Einen Datenschutzkontakt finden"
+
+#: unlist/llm/jobs.py
+msgid "Only when you click “Find privacy contact”: the text of the public privacy-policy page whose address you paste. Unlist fetches the page itself."
+msgstr "Nur wenn Sie auf „Datenschutzkontakt suchen“ klicken: der Text der öffentlichen Seite mit der Datenschutzerklärung, deren Adresse Sie einfügen. Unlist ruft die Seite selbst ab."
+
+#: unlist/llm/models.py
+msgid "Suggested by the local model"
+msgstr "Vorschlag des lokalen Modells"
+
+#: unlist/llm/models.py
+msgid "a remote endpoint"
+msgstr "einem entfernten Endpunkt"
+
+#: unlist/llm/models.py
+msgid "Suggested by {host} — a remote, nonfree service"
+msgstr "Vorschlag von {host} – ein entfernter, unfreier Dienst"
+
+#: unlist/llm/templates/llm/_adapt_button.html
+msgid "No template exists for this language: ask the LLM for a translation to review"
+msgstr "Für diese Sprache gibt es keine Vorlage: beim Sprachmodell eine Übersetzung zum Prüfen anfordern"
+
+#: unlist/llm/templates/llm/_adapt_button.html
+msgid "Adapt to %(language)s"
+msgstr "Auf %(language)s übertragen"
+
+#: unlist/llm/templates/llm/_contact_link.html
+msgid "Find privacy contact"
+msgstr "Datenschutzkontakt suchen"
+
+#: unlist/llm/templates/llm/_contact_link.html
+msgid "with the LLM, from the Organization's privacy-policy page."
+msgstr "mit dem Sprachmodell, aus der Datenschutzerklärung der Organisation."
+
+#: unlist/llm/templates/llm/_sort_button.html
+msgid "Ask the LLM what kind of mail this is"
+msgstr "Das Sprachmodell fragen, was für eine E-Mail das ist"
+
+#: unlist/llm/templates/llm/_sort_button.html
+msgid "Ask the LLM"
+msgstr "Sprachmodell fragen"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "Adapted draft for %(reference)s"
+msgstr "Übertragener Entwurf für %(reference)s"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "%(kind)s in %(language)s"
+msgstr "%(kind)s auf %(language)s"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "Adapted draft"
+msgstr "Übertragener Entwurf"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "for <code>%(reference)s</code>"
+msgstr "für <code>%(reference)s</code>"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "A machine translation of the %(lang)s draft. The Subject's details were replaced by placeholders before it was sent and are filled in again here. Read it, correct it, then use it: the draft keeps waiting for your approval."
+msgstr "Eine maschinelle Übersetzung des Entwurfs (%(lang)s). Die Angaben der betroffenen Person wurden vor dem Senden durch Platzhalter ersetzt und sind hier wieder eingesetzt. Lesen Sie den Text, korrigieren Sie ihn und übernehmen Sie ihn dann: Der Entwurf wartet weiterhin auf Ihre Freigabe."
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "Use this text in the draft"
+msgstr "Diesen Text in den Entwurf übernehmen"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "Back, keep the draft as it is"
+msgstr "Zurück, Entwurf unverändert lassen"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "The draft as it is (%(lang)s)"
+msgstr "Der bisherige Entwurf (%(lang)s)"
+
+#: unlist/llm/templates/llm/adapt.html
+msgid "Text of the draft"
+msgstr "Text des Entwurfs"
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Find the privacy contact of %(name)s"
+msgstr "Datenschutzkontakt suchen für %(name)s"
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Find the privacy contact"
+msgstr "Datenschutzkontakt suchen"
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Proposed contact"
+msgstr "Vorgeschlagener Kontakt"
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Found in <a href=\"%(url)s\" rel=\"noopener noreferrer\">%(url)s</a>."
+msgstr "Gefunden in <a href=\"%(url)s\" rel=\"noopener noreferrer\">%(url)s</a>."
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Check it against the page, correct it, and confirm: it is saved as a local override, which also confirms the contact. Empty fields are left as they are."
+msgstr "Vergleichen Sie ihn mit der Seite, korrigieren Sie ihn und bestätigen Sie: Er wird als eigene Angabe gespeichert, womit auch der Kontakt bestätigt ist. Leere Felder bleiben unverändert."
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Confirm and save as local override"
+msgstr "Bestätigen und als eigene Angabe speichern"
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Back without saving"
+msgstr "Zurück ohne Speichern"
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Paste the address of %(name)s's privacy policy. Unlist fetches that public page now (only this once), sends its text to the LLM and shows what it finds. Nothing is saved until you confirm."
+msgstr "Fügen Sie die Adresse der Datenschutzerklärung von %(name)s ein. Unlist ruft diese öffentliche Seite jetzt ab (nur dieses eine Mal), sendet ihren Text an das Sprachmodell und zeigt, was es findet. Gespeichert wird erst, wenn Sie bestätigen."
+
+#: unlist/llm/templates/llm/contact.html
+msgid "Fetch the page and ask the LLM"
+msgstr "Seite abrufen und Sprachmodell fragen"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "LLM"
+msgstr "Sprachmodell"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Optional LLM"
+msgstr "Optionales Sprachmodell"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "<strong>Unlist is complete without an LLM.</strong> It is off unless you switch it on here. When it is on, a language model helps with four jobs; everything it says is a suggestion, marked with where it came from. It changes nothing and sends nothing until you press the button that applies it, and every email still waits for your approval."
+msgstr "<strong>Unlist ist auch ohne Sprachmodell vollständig.</strong> Es ist aus, solange Sie es nicht hier einschalten. Ist es an, hilft ein Sprachmodell bei vier Aufgaben. Alles, was es sagt, ist ein Vorschlag, gekennzeichnet mit seiner Herkunft. Es ändert nichts und sendet nichts, bis Sie auf die Schaltfläche klicken, die den Vorschlag anwendet, und jede E-Mail wartet weiterhin auf Ihre Freigabe."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "<strong>Recommended: a local, free model</strong> that runs on this machine or your own network, such as <a href=\"https://ollama.com/\" rel=\"noopener noreferrer\">Ollama</a> or the server of <a href=\"https://github.com/ggml-org/llama.cpp\" rel=\"noopener noreferrer\">llama.cpp</a>. Then nothing leaves your network. For example, with Ollama:"
+msgstr "<strong>Empfohlen: ein lokales, freies Modell</strong>, das auf diesem Rechner oder in Ihrem eigenen Netzwerk läuft, z. B. <a href=\"https://ollama.com/\" rel=\"noopener noreferrer\">Ollama</a> oder der Server von <a href=\"https://github.com/ggml-org/llama.cpp\" rel=\"noopener noreferrer\">llama.cpp</a>. Dann verlässt nichts Ihr Netzwerk. Zum Beispiel mit Ollama:"
+
+#: unlist/llm/templates/llm/settings.html
+msgid ""
+"Endpoint address: http://localhost:11434/v1\n"
+"Model name:       llama3.1"
+msgstr ""
+"Adresse des Endpunkts: http://localhost:11434/v1\n"
+"Name des Modells:      llama3.1"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "When Unlist runs in a container, the host machine is usually <code>http://host.docker.internal:11434/v1</code>, or the name of an Ollama container on the same network, such as <code>http://ollama:11434/v1</code>."
+msgstr "Läuft Unlist in einem Container, erreicht man den Host-Rechner meist über <code>http://host.docker.internal:11434/v1</code>. Alternativ geht der Name eines Ollama-Containers im selben Netzwerk, z. B. <code>http://ollama:11434/v1</code>."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Any OpenAI-compatible endpoint works, including a cloud provider's. <strong>A remote endpoint is someone else's service: it receives the data listed below, and its software is nonfree.</strong> Unlist will not use one until you have accepted that once."
+msgstr "Jeder OpenAI-kompatible Endpunkt funktioniert, auch der eines Cloud-Anbieters. <strong>Ein entfernter Endpunkt ist ein Dienst von anderen: Er erhält die unten aufgeführten Daten, und er ist keine freie Software.</strong> Unlist nutzt ihn erst, wenn Sie dem einmal zugestimmt haben."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "What each job sends"
+msgstr "Was jede Aufgabe sendet"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Without the LLM: the rules sort discovery mail, drafts use the English template, keyword rules suggest reply outcomes, and you type the privacy contact in."
+msgstr "Ohne Sprachmodell: Die Regeln ordnen die E-Mails der Funde ein, Entwürfe verwenden die englische Vorlage, Stichwortregeln schlagen Ergebnisse von Antworten vor, und den Datenschutzkontakt tippen Sie selbst ein."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Status"
+msgstr "Status"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "(none)"
+msgstr "(keines)"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "In use"
+msgstr "In Verwendung"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Switched on, but not in use yet"
+msgstr "Eingeschaltet, aber noch nicht in Verwendung"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Switched off"
+msgstr "Ausgeschaltet"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "model <code>%(model)s</code>"
+msgstr "Modell <code>%(model)s</code>"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "<strong>remote, nonfree service</strong> at %(host)s"
+msgstr "<strong>entfernter, unfreier Dienst</strong> unter %(host)s"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "local"
+msgstr "lokal"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "(detected from the address)"
+msgstr "(aus der Adresse erkannt)"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "(as you set it)"
+msgstr "(wie von Ihnen festgelegt)"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Suggestions are marked “%(label)s”."
+msgstr "Vorschläge sind gekennzeichnet mit „%(label)s“."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "<strong>%(host)s is a remote service.</strong> Unlist will send it, from then on and without asking again:"
+msgstr "<strong>%(host)s ist ein entfernter Dienst.</strong> Unlist wird von da an ohne erneute Rückfrage Folgendes dorthin senden:"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Its operator can read and keep what it receives, under its own terms. If you run this model yourself, choose “Local” below instead."
+msgstr "Wer den Dienst betreibt, kann alles Empfangene nach eigenen Bedingungen lesen und aufbewahren. Wenn Sie dieses Modell selbst betreiben, wählen Sie stattdessen unten „Lokal“."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "I accept: send this to %(host)s"
+msgstr "Ich stimme zu: Dies an %(host)s senden"
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Notice accepted %(when)s. Changing the host asks again."
+msgstr "Hinweis bestätigt am %(when)s. Bei einem anderen Host wird erneut gefragt."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "An API key is stored."
+msgstr "Ein API-Schlüssel ist gespeichert."
+
+#: unlist/llm/templates/llm/settings.html
+msgid "Save"
+msgstr "Speichern"
+
+#: unlist/llm/templates/llm/sort.html
+msgid "Suggested evidence"
+msgstr "Vorgeschlagener Hinweis"
+
+#: unlist/llm/templates/llm/sort.html
+msgid "What kind of mail is this?"
+msgstr "Was für eine E-Mail ist das?"
+
+#: unlist/llm/templates/llm/sort.html
+msgid "“%(line)s”"
+msgstr "„%(line)s“"
+
+#: unlist/llm/templates/llm/sort.html
+msgid "Suggested: <strong>%(label)s</strong>"
+msgstr "Vorschlag: <strong>%(label)s</strong>"
+
+#: unlist/llm/templates/llm/sort.html
+msgid "The model could not sort it either."
+msgstr "Auch das Modell konnte sie nicht einordnen."
+
+#: unlist/llm/templates/llm/sort.html
+msgid "Apply: %(label)s"
+msgstr "Übernehmen: %(label)s"
+
+#: unlist/llm/templates/llm/sort.html
+msgid "Back without changing anything"
+msgstr "Zurück, ohne etwas zu ändern"
+
+#: unlist/llm/views.py
+msgid "No suggestion: the LLM gave no usable answer (the log says why). Nothing changed."
+msgstr "Kein Vorschlag: Das Sprachmodell hat keine brauchbare Antwort gegeben (das Protokoll nennt den Grund). Es wurde nichts geändert."
+
+#: unlist/llm/views.py
+msgid "No contact found: No suggestion: the LLM gave no usable answer (the log says why). Nothing changed."
+msgstr "Kein Kontakt gefunden: Das Sprachmodell hat keine brauchbare Antwort gegeben (das Protokoll nennt den Grund). Es wurde nichts geändert."
+
+#: unlist/llm/views.py
+msgid "The LLM is not switched on. Set it up on the LLM page, or carry on without it."
+msgstr "Das Sprachmodell ist nicht eingeschaltet. Richten Sie es auf der Seite „Sprachmodell“ ein oder machen Sie ohne weiter."
+
+#: unlist/llm/views.py
+msgid "email"
+msgstr "E-Mail-Adresse"
+
+#: unlist/llm/views.py
+msgid "address"
+msgstr "Postanschrift"
+
+#: unlist/llm/views.py
+msgid "webform"
+msgstr "Webformular"
+
+#: unlist/llm/views.py
+msgid "There is no remote endpoint to accept."
+msgstr "Es gibt keinen entfernten Endpunkt, dem Sie zustimmen könnten."
+
+#: unlist/llm/views.py
+msgid "The rules have already sorted this sender."
+msgstr "Die Regeln haben diesen Absender bereits eingeordnet."
+
+#: unlist/llm/views.py
+msgid "That is not an evidence kind the LLM may suggest."
+msgstr "Diese Art von Hinweis darf das Sprachmodell nicht vorschlagen."
+
+#: unlist/llm/views.py
+msgid "Evidence for {item} set to “{label}”."
+msgstr "Hinweis für {item} auf „{label}“ gesetzt."
+
+#: unlist/llm/views.py
+msgid "This draft is already in the Organization's language, or no longer awaits approval."
+msgstr "Dieser Entwurf ist bereits in der Sprache der Organisation oder wartet nicht mehr auf Freigabe."
+
+#: unlist/llm/views.py
+msgid "The draft now holds the adapted text. It still waits for your approval."
+msgstr "Der Entwurf enthält jetzt den übertragenen Text. Er wartet weiterhin auf Ihre Freigabe."
+
+#: unlist/llm/views.py
+msgid "The adapted text was incomplete; the draft is unchanged."
+msgstr "Der übertragene Text war unvollständig. Der Entwurf ist unverändert."
+
+#: unlist/llm/views.py
+msgid "LLM settings saved."
+msgstr "Einstellungen zum Sprachmodell gespeichert."
+
+#: unlist/llm/views.py
+msgid "The rules have sorted this sender in the meantime; nothing changed."
+msgstr "Die Regeln haben diesen Absender inzwischen eingeordnet. Es wurde nichts geändert."
+
+#: unlist/llm/views.py
+msgid "Contact saved as a local override ({fields}) and confirmed."
+msgstr "Kontakt als eigene Angabe gespeichert ({fields}) und bestätigt."
+
+#: unlist/llm/views.py
+msgid "Notice accepted for {host}."
+msgstr "Hinweis für {host} bestätigt."

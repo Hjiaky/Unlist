@@ -9,6 +9,8 @@ shown, never applied: applying is a second, separate button.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from unlist import crypto
@@ -23,8 +25,13 @@ from unlist.organizations import merge
 from unlist.organizations import services as organization_services
 from unlist.organizations.models import Organization
 
-NO_ANSWER = "No suggestion: the LLM gave no usable answer (the log says why). Nothing changed."
-OFF = "The LLM is not switched on. Set it up on the LLM page, or carry on without it."
+NO_ANSWER = gettext_lazy("No suggestion: the LLM gave no usable answer (the log says why). Nothing changed.")
+NO_CONTACT = gettext_lazy(
+    "No contact found: No suggestion: the LLM gave no usable answer (the log says why). Nothing changed."
+)
+OFF = gettext_lazy("The LLM is not switched on. Set it up on the LLM page, or carry on without it.")
+# The contact fields, as messages name them.
+FIELD_NAMES = {"email": gettext_lazy("email"), "address": gettext_lazy("address"), "webform": gettext_lazy("webform")}
 
 
 def _require_usable(request, settings):
@@ -44,7 +51,7 @@ def settings_page(request):
         except crypto.MissingKey as error:
             messages.error(request, str(error))
         else:
-            messages.success(request, "LLM settings saved.")
+            messages.success(request, _("LLM settings saved."))
             return redirect("llm:settings")
     context = {"settings": settings, "form": form, "sends": jobs.SENDS, "common": jobs.COMMON}
     return render(request, "llm/settings.html", context)
@@ -55,10 +62,10 @@ def settings_page(request):
 def accept_notice(request):
     settings = LlmSettings.load()
     if settings.pk is None or not settings.base_url or not settings.remote:
-        messages.error(request, "There is no remote endpoint to accept.")
+        messages.error(request, _("There is no remote endpoint to accept."))
     else:
         settings.accept_notice()
-        messages.success(request, f"Notice accepted for {settings.host}.")
+        messages.success(request, _("Notice accepted for {host}.").format(host=settings.host))
     return redirect("llm:settings")
 
 
@@ -83,7 +90,7 @@ def sort_leftover(request, kind, pk):
     if not _require_usable(request, settings):
         return _back_to_mail(item)
     if item.evidence != scanner.NONE:
-        messages.info(request, "The rules have already sorted this sender.")
+        messages.info(request, _("The rules have already sorted this sender."))
         return _back_to_mail(item)
     suggestion = jobs.sort_leftover(item, settings)
     if suggestion is None:
@@ -106,11 +113,12 @@ def apply_evidence(request, kind, pk):
     item = _leftover(kind, pk)
     form = EvidenceForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "That is not an evidence kind the LLM may suggest.")
+        messages.error(request, _("That is not an evidence kind the LLM may suggest."))
     elif type(item).objects.filter(pk=item.pk, evidence=scanner.NONE).update(evidence=form.cleaned_data["evidence"]):
-        messages.success(request, f"Evidence for {item} set to “{Evidence(form.cleaned_data['evidence']).label}”.")
+        text = _("Evidence for {item} set to “{label}”.")
+        messages.success(request, text.format(item=item, label=Evidence(form.cleaned_data["evidence"]).label))
     else:
-        messages.info(request, "The rules have sorted this sender in the meantime; nothing changed.")
+        messages.info(request, _("The rules have sorted this sender in the meantime; nothing changed."))
     return _back_to_mail(item)
 
 
@@ -129,14 +137,20 @@ def adapt_draft(request, pk):
     if not _require_usable(request, settings):
         return redirect("cases:detail", pk=draft.case_id)
     if jobs.adapt_target(draft) is None:
-        messages.info(request, "This draft is already in the Organization's language, or no longer awaits approval.")
+        messages.info(request, _("This draft is already in the Organization's language, or no longer awaits approval."))
         return redirect("cases:detail", pk=draft.case_id)
     proposal = jobs.adapt_draft(draft, settings)
     if proposal is None:
         messages.info(request, NO_ANSWER)
         return redirect("cases:detail", pk=draft.case_id)
     form = DraftProposalForm(initial={"subject_line": proposal.subject_line, "body": proposal.body})
-    context = {"draft": draft, "case": draft.case, "proposal": proposal, "form": form}
+    context = {
+        "draft": draft,
+        "case": draft.case,
+        "proposal": proposal,
+        "form": form,
+        "language": _(proposal.language),  # Django's catalogue has the language names
+    }
     return render(request, "llm/adapt.html", context)
 
 
@@ -154,9 +168,9 @@ def accept_draft(request, pk):
             messages.error(request, str(error))
             context = {"draft": draft, "case": draft.case, "proposal": None, "form": form}
             return render(request, "llm/adapt.html", context)
-        messages.success(request, "The draft now holds the adapted text. It still waits for your approval.")
+        messages.success(request, _("The draft now holds the adapted text. It still waits for your approval."))
     else:
-        messages.error(request, "The adapted text was incomplete; the draft is unchanged.")
+        messages.error(request, _("The adapted text was incomplete; the draft is unchanged."))
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -178,7 +192,7 @@ def find_contact(request, slug):
             messages.error(request, str(error))
         else:
             if proposal is None:
-                messages.info(request, "No contact found: " + NO_ANSWER)
+                messages.info(request, NO_CONTACT)
             else:
                 proposal_form = ContactProposalForm(
                     initial={
@@ -209,10 +223,11 @@ def confirm_contact(request, slug):
             if text:
                 values[field] = organization_services.parse_override(field, text)
     except organization_services.OverrideError as error:
-        messages.error(request, f"{field}: {error}")
+        messages.error(request, f"{FIELD_NAMES[field]}: {error}")
         return redirect("llm:find_contact", slug=slug)
     note = f"found with the LLM in {form.cleaned_data['url']}"[:500]
     for field, value in values.items():
         organization_services.set_override(organization.slug, field, value, note)
-    messages.success(request, f"Contact saved as a local override ({', '.join(values)}) and confirmed.")
+    fields = ", ".join(str(FIELD_NAMES[field]) for field in values)
+    messages.success(request, _("Contact saved as a local override ({fields}) and confirmed.").format(fields=fields))
     return redirect("organizations:detail", slug=slug)

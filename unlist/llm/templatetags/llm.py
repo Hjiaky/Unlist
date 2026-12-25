@@ -9,6 +9,7 @@
 """
 
 from django import template
+from django.utils.translation import gettext
 
 from unlist.llm import jobs
 from unlist.llm.models import LlmSettings
@@ -37,7 +38,7 @@ def llm_adapt_button(context, draft):
     return {
         "shown": lang is not None,
         "draft": draft,
-        "language": jobs.language_name(lang) if lang else "",
+        "language": gettext(jobs.language_name(lang)) if lang else "",
         "csrf_token": context.get("csrf_token"),
     }
 

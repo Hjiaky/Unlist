@@ -4,6 +4,7 @@
 
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from unlist.llm import endpoint
 
@@ -13,12 +14,23 @@ class LlmSettings(models.Model):
 
     enabled = models.BooleanField(default=False)
     base_url = models.CharField(
-        max_length=500, blank=True, help_text="For example http://localhost:11434/v1 (Ollama on this machine)."
+        max_length=500,
+        blank=True,
+        help_text="For example http://localhost:11434/v1 (Ollama on this machine).",  # not shown
     )
-    model = models.CharField(max_length=200, blank=True, help_text="The model name the endpoint knows, e.g. llama3.1.")
-    api_key_encrypted = models.TextField(blank=True, help_text="Optional, encrypted with the instance key.")
+    model = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="The model name the endpoint knows, e.g. llama3.1.",  # not shown
+    )
+    api_key_encrypted = models.TextField(
+        blank=True,
+        help_text="Optional, encrypted with the instance key.",  # not shown
+    )
     is_remote = models.BooleanField(
-        null=True, blank=True, help_text="Set by the Operator; empty means: detect from the address."
+        null=True,
+        blank=True,
+        help_text="Set by the Operator; empty means: detect from the address.",  # not shown
     )
     remote_notice_accepted_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -61,8 +73,9 @@ class LlmSettings(models.Model):
     def source_label(self) -> str:
         """How every suggestion from this endpoint is marked in the UI."""
         if self.remote:
-            return f"Suggested by {self.host or 'a remote endpoint'} — a remote, nonfree service"
-        return "Suggested by the local model"
+            host = self.host or _("a remote endpoint")
+            return _("Suggested by {host} — a remote, nonfree service").format(host=host)
+        return _("Suggested by the local model")
 
     @property
     def has_api_key(self) -> bool:

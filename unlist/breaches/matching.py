@@ -4,6 +4,8 @@
 
 import datetime
 
+from django.utils.translation import gettext_lazy as _
+
 from unlist.breaches.models import Breach, BreachAssignment
 from unlist.organizations import lookup
 from unlist.organizations.domains import registrable_domain
@@ -12,13 +14,13 @@ from unlist.organizations.models import Domain
 WHILE, BEFORE, AFTER, UNKNOWN = "while", "before", "after", "unknown"
 
 TIMING_TEXT = {
-    WHILE: "While the Subject was known to them",
-    BEFORE: "Before the Subject was known to them",
-    AFTER: "After the Subject was last seen there",
-    UNKNOWN: "Cannot compare: no breach date or no mail dates",
+    WHILE: _("While the Subject was known to them"),
+    BEFORE: _("Before the Subject was known to them"),
+    AFTER: _("After the Subject was last seen there"),
+    UNKNOWN: _("Cannot compare: no breach date or no mail dates"),
 }
 
-NOT_A_CLAIM = (
+NOT_A_CLAIM = _(
     "This does not mean the Subject's own address was in the breach. Unlist never checks an address; "
     "it only shows breaches at Organizations that hold or held the Subject's data."
 )

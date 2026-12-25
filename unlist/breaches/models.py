@@ -11,9 +11,13 @@ from django.utils.html import strip_tags
 class Breach(models.Model):
     """One breach of the free Have I Been Pwned catalogue. Never says anything about a Subject."""
 
-    name = models.CharField(max_length=200, unique=True, help_text="HIBP's stable key.")
+    name = models.CharField(max_length=200, unique=True, help_text="HIBP's stable key.")  # not shown
     title = models.CharField(max_length=300)
-    domain = models.CharField(max_length=253, blank=True, help_text="The breached site's primary domain; often empty.")
+    domain = models.CharField(
+        max_length=253,
+        blank=True,
+        help_text="The breached site's primary domain; often empty.",  # not shown
+    )
     breach_date = models.DateField(null=True, blank=True)
     added_date = models.DateTimeField(null=True, blank=True)
     data_classes = models.JSONField(default=list, blank=True)
@@ -22,8 +26,15 @@ class Breach(models.Model):
     is_malware = models.BooleanField(default=False)
     is_fabricated = models.BooleanField(default=False)
     is_sensitive = models.BooleanField(default=False)
-    attribution = models.CharField(max_length=500, blank=True, help_text="HIBP's own credit for this breach.")
-    description = models.TextField(blank=True, help_text="Raw text from HIBP; may contain HTML. Show it as text only.")
+    attribution = models.CharField(
+        max_length=500,
+        blank=True,
+        help_text="HIBP's own credit for this breach.",  # not shown
+    )
+    description = models.TextField(
+        blank=True,
+        help_text="Raw text from HIBP; may contain HTML. Show it as text only.",  # not shown
+    )
 
     class Meta:
         ordering = ["title", "name"]
@@ -62,4 +73,7 @@ class BreachCatalogue(models.Model):
     source = models.CharField(max_length=500)
     fetched_at = models.DateTimeField()
     count = models.PositiveIntegerField(default=0)
-    bundled = models.BooleanField(default=True, help_text="False once the Operator pressed Update breach list.")
+    bundled = models.BooleanField(
+        default=True,
+        help_text="False once the Operator pressed Update breach list.",  # not shown
+    )
