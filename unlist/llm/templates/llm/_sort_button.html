@@ -1,3 +1,4 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
 {# Belongs to the page's own <form id="llm-sort" method="post">, because rows may sit inside another form. #}
-{% if shown %}<button type="submit" form="llm-sort" formaction="{% url 'llm:sort' kind item.pk %}" class="small" title="Ask the LLM what kind of mail this is">Ask the LLM</button>{% endif %}
+{% if shown %}<button type="submit" form="llm-sort" formaction="{% url 'llm:sort' kind item.pk %}" class="small" title="{% translate "Ask the LLM what kind of mail this is" %}">{% translate "Ask the LLM" %}</button>{% endif %}

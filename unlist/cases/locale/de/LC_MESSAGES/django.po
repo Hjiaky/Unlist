@@ -616,6 +616,10 @@ msgstr "{date} ist ein Arbeitstag: Das ist das Ende der Frist."
 msgid "{date} is {reason}"
 msgstr "{date} ist {reason}"
 
+#: unlist/cases/hooks.py
+msgid "consent withdrawn"
+msgstr ""
+
 #: unlist/cases/lifecycle.py
 msgid "Found"
 msgstr "Gefunden"

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from django.db import transaction
 from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.translation import gettext as _
 
 from unlist.breaches.models import Breach, BreachCatalogue
 
@@ -72,7 +73,7 @@ def store(records, *, source, fetched_at, bundled):
         if fields:
             parsed[record["Name"][:200]] = fields
     if not parsed:
-        raise CatalogueError("The catalogue holds no breaches.")
+        raise CatalogueError(_("The catalogue holds no breaches."))
     existing = {breach.name: breach for breach in Breach.objects.all()}
     for name, fields in parsed.items():
         breach = existing.get(name)
@@ -116,13 +117,13 @@ def fetch_catalogue(now=None):
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             body = response.read(MAX_BYTES + 1)
     except (urllib.error.URLError, OSError, ValueError) as error:
-        raise CatalogueError(f"Could not reach Have I Been Pwned: {error}") from error
+        raise CatalogueError(_("Could not reach Have I Been Pwned: {error}").format(error=error)) from error
     if len(body) > MAX_BYTES:
-        raise CatalogueError("The answer from Have I Been Pwned was too large; nothing was changed.")
+        raise CatalogueError(_("The answer from Have I Been Pwned was too large; nothing was changed."))
     try:
         records = json.loads(body)
     except ValueError as error:
-        raise CatalogueError("Have I Been Pwned did not return a catalogue; nothing was changed.") from error
+        raise CatalogueError(_("Have I Been Pwned did not return a catalogue; nothing was changed.")) from error
     if not isinstance(records, list):
-        raise CatalogueError("Have I Been Pwned did not return a catalogue; nothing was changed.")
+        raise CatalogueError(_("Have I Been Pwned did not return a catalogue; nothing was changed."))
     return store(records, source=SOURCE_URL, fetched_at=now or datetime.now(UTC), bundled=False)

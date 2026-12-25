@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from django.conf.locale import LANG_INFO
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import override
 
 from unlist.cases import drafting, replies
 from unlist.cases.lifecycle import OUTCOME_LABELS, Action
@@ -41,30 +43,38 @@ log = logging.getLogger("unlist.llm")
 
 SENDS = (
     (
-        "Sort leftover discovery mail",
-        "Only when you click “Ask the LLM” on a sender the rules left unsorted: the sender's name and "
-        "domain, and one subject line in which the Subject's name, email addresses and identifying details "
-        "are replaced by placeholders.",
+        _("Sort leftover discovery mail"),
+        _(
+            "Only when you click “Ask the LLM” on a sender the rules left unsorted: the sender's name and "
+            "domain, and one subject line in which the Subject's name, email addresses and identifying details "
+            "are replaced by placeholders."
+        ),
     ),
     (
-        "Adapt a draft to another language",
-        "Only when you click “Adapt to …” on a draft: its subject line and text, with the Subject's name, "
-        "email addresses, identifying details and the reference code replaced by placeholders, and the "
-        "name of the language.",
+        _("Adapt a draft to another language"),
+        _(
+            "Only when you click “Adapt to …” on a draft: its subject line and text, with the Subject's name, "
+            "email addresses, identifying details and the reference code replaced by placeholders, and the "
+            "name of the language."
+        ),
     ),
     (
-        "Suggest reply outcomes",
-        "For every reply Unlist takes in: the new text of the reply (without the quoted original), with the "
-        "Subject's name, email addresses and identifying details replaced by placeholders. Not the sender, "
-        "the subject line or any attachment.",
+        _("Suggest reply outcomes"),
+        _(
+            "For every reply Unlist takes in: the new text of the reply (without the quoted original), with the "
+            "Subject's name, email addresses and identifying details replaced by placeholders. Not the sender, "
+            "the subject line or any attachment."
+        ),
     ),
     (
-        "Find a privacy contact",
-        "Only when you click “Find privacy contact”: the text of the public privacy-policy page whose "
-        "address you paste. Unlist fetches the page itself.",
+        _("Find a privacy contact"),
+        _(
+            "Only when you click “Find privacy contact”: the text of the public privacy-policy page whose "
+            "address you paste. Unlist fetches the page itself."
+        ),
     ),
 )
-COMMON = "Every request also carries the model name and Unlist's fixed instructions for the job."
+COMMON = _("Every request also carries the model name and Unlist's fixed instructions for the job.")
 
 SORTABLE = (scanner.TRANSACTION, scanner.ACCOUNT, scanner.BULK)
 SORT_TEXT_MAX = 500
@@ -215,7 +225,8 @@ def adapt_draft(draft, settings=None) -> DraftProposal | None:
 
 def reply_messages(text: str) -> list[dict]:
     """The whole request for job 3: the (already redacted) reply text, nothing else."""
-    choices = " ".join(f"{action.value}: {OUTCOME_LABELS[action]}." for action in REPLY_OUTCOMES)
+    with override("en"):  # the prompt stays English, whoever is reading the page
+        choices = " ".join(f"{action.value}: {OUTCOME_LABELS[action]}." for action in REPLY_OUTCOMES)
     instructions = (
         "You read one reply an organization sent to a person's data-protection request (an access or "
         "erasure request). Choose the one outcome that fits best and answer with JSON only: "
@@ -248,7 +259,8 @@ def suggest_reply_outcome(reply, settings=None):
     outcome = str(found.get("outcome") or "").strip().lower()
     if outcome not in {action.value for action in REPLY_OUTCOMES}:
         return None
-    note = f"{settings.source_label}: {_reason(found)}".rstrip(": ")
+    with override("en"):  # stored with the reply
+        note = f"{settings.source_label}: {_reason(found)}".rstrip(": ")
     # The details the Operator confirms are read from the reply locally, as the rules read them.
     body = replies.strip_quoted(reply.body or "")
     if outcome == Action.REFUSED:

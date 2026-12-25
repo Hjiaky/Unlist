@@ -54,10 +54,10 @@ def urlopen(request, timeout):
 def chat(settings, messages: list[dict], *, timeout: float = TIMEOUT) -> str:
     """The endpoint's answer to ``messages`` (a list of ``{"role", "content"}``). Raises LlmError."""
     if settings is None or not settings.usable:
-        raise LlmUnavailable("The LLM is not switched on.")
+        raise LlmUnavailable("The LLM is not switched on.")  # not shown
     url = endpoint.chat_url(settings.base_url)
     if urlsplit(url).scheme not in ("http", "https"):
-        raise LlmUnavailable("The LLM address must start with http:// or https://.")
+        raise LlmUnavailable("The LLM address must start with http:// or https://.")  # not shown
     payload = {
         "model": settings.model,
         "messages": [{"role": str(item["role"]), "content": str(item["content"])} for item in messages],
@@ -65,12 +65,12 @@ def chat(settings, messages: list[dict], *, timeout: float = TIMEOUT) -> str:
     }
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     if len(data) > REQUEST_MAX:
-        raise LlmError("The request to the LLM is too large.")
+        raise LlmError("The request to the LLM is too large.")  # not shown
     headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT}
     try:
         key = settings.api_key()
     except Exception as error:  # crypto.MissingKey / WrongKey: do not send without the key it needs
-        raise LlmError(f"The stored API key cannot be read: {error}") from error
+        raise LlmError(f"The stored API key cannot be read: {error}") from error  # not shown
     if key:
         headers["Authorization"] = f"Bearer {key}"
     request = urllib.request.Request(url, data=data, headers=headers, method="POST")
@@ -78,17 +78,17 @@ def chat(settings, messages: list[dict], *, timeout: float = TIMEOUT) -> str:
         with urlopen(request, timeout) as response:
             body = response.read(RESPONSE_MAX + 1)
     except urllib.error.HTTPError as error:
-        raise LlmError(f"The LLM endpoint answered HTTP {error.code}.") from error
+        raise LlmError(f"The LLM endpoint answered HTTP {error.code}.") from error  # not shown
     except (urllib.error.URLError, OSError, ValueError) as error:
-        raise LlmError(f"The LLM endpoint could not be reached: {error}") from error
+        raise LlmError(f"The LLM endpoint could not be reached: {error}") from error  # not shown
     if len(body) > RESPONSE_MAX:
-        raise LlmError("The LLM's answer is too large.")
+        raise LlmError("The LLM's answer is too large.")  # not shown
     try:
         content = json.loads(body.decode("utf-8", errors="replace"))["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError, RecursionError) as error:
-        raise LlmError("The LLM's answer is not in the OpenAI chat format.") from error
+        raise LlmError("The LLM's answer is not in the OpenAI chat format.") from error  # not shown
     if not isinstance(content, str):
-        raise LlmError("The LLM's answer has no text.")
+        raise LlmError("The LLM's answer has no text.")  # not shown
     return content[:ANSWER_MAX]
 
 
@@ -102,8 +102,8 @@ def parse_json_object(text: str) -> dict:
             start = text.find("{", start + 1)
             continue
         except RecursionError as error:
-            raise LlmError("The LLM's answer is nested too deeply.") from error
+            raise LlmError("The LLM's answer is nested too deeply.") from error  # not shown
         if isinstance(found, dict):
             return found
         start = text.find("{", start + 1)
-    raise LlmError("The LLM's answer holds no JSON object.")
+    raise LlmError("The LLM's answer holds no JSON object.")  # not shown

@@ -16,6 +16,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
+from django.utils.translation import gettext as _
+
 from unlist.cases.replies import html_to_text
 from unlist.llm.client import USER_AGENT
 
@@ -33,15 +35,15 @@ def check_public_url(url: str) -> None:
     """Raise FetchError unless ``url`` is http(s) and its host resolves only to public addresses."""
     parts = urlsplit(url or "")
     if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise FetchError("Enter an http:// or https:// address.")
+        raise FetchError(_("Enter an http:// or https:// address."))
     try:
         infos = socket.getaddrinfo(parts.hostname, parts.port or None, proto=socket.IPPROTO_TCP)
     except (OSError, UnicodeError) as error:
-        raise FetchError(f"{parts.hostname} could not be found.") from error
+        raise FetchError(_("{host} could not be found.").format(host=parts.hostname)) from error
     for info in infos:
         address = ipaddress.ip_address(info[4][0].split("%", 1)[0])
         if not address.is_global:
-            raise FetchError(f"{parts.hostname} is not a public address.")
+            raise FetchError(_("{host} is not a public address.").format(host=parts.hostname))
 
 
 class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
@@ -74,13 +76,13 @@ def page_text(url: str) -> str:
     except FetchError:
         raise
     except urllib.error.HTTPError as error:
-        raise FetchError(f"The page answered HTTP {error.code}.") from error
+        raise FetchError(_("The page answered HTTP {code}.").format(code=error.code)) from error
     except (urllib.error.URLError, OSError, ValueError) as error:
-        raise FetchError(f"The page could not be fetched: {error}") from error
+        raise FetchError(_("The page could not be fetched: {error}").format(error=error)) from error
     if len(data) > PAGE_MAX:
-        raise FetchError("The page is too large.")
+        raise FetchError(_("The page is too large."))
     if content_type not in ("text/html", "application/xhtml+xml", "text/plain"):
-        raise FetchError(f"The address is not a web page ({content_type}).")
+        raise FetchError(_("The address is not a web page ({type}).").format(type=content_type))
     try:
         text = data.decode(charset, errors="replace")
     except LookupError:
@@ -89,5 +91,5 @@ def page_text(url: str) -> str:
         text = html_to_text(text)
     text = text.strip()
     if not text:
-        raise FetchError("The page has no text.")
+        raise FetchError(_("The page has no text."))
     return text[:TEXT_MAX]
