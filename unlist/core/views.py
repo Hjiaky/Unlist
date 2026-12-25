@@ -13,6 +13,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_POST
 from django.views.static import serve
 
@@ -148,7 +150,7 @@ def approve_batch(request):
     """
     drafts = _selected_drafts(request)
     if not drafts:
-        messages.error(request, "Tick the drafts to approve first.")
+        messages.error(request, _("Tick the drafts to approve first."))
         return redirect("home")
     if request.POST.get("confirm") != "yes":
         items = [
@@ -161,18 +163,24 @@ def approve_batch(request):
         try:
             case_services.approve(draft, seen=request.POST.get(f"seen-{draft.pk}", ""))
         except (case_services.CaseError, ConsentRequired) as error:
-            messages.error(request, f"{draft.case.organization.name} ({draft.case.reference}): not approved. {error}")
+            text = _("{organization} ({reference}): not approved. {error}")
+            values = {"organization": draft.case.organization.name, "reference": draft.case.reference}
+            messages.error(request, text.format(error=error, **values))
             continue
         by_hand += draft.status == Draft.Status.HANDED_OVER
         sent += draft.status == Draft.Status.SENT
         if draft.status == Draft.Status.APPROVED:
-            messages.error(request, f"{draft.case.organization.name}: sending was interrupted. See “still to send”.")
+            text = _("{organization}: sending was interrupted. See “still to send”.")
+            messages.error(request, text.format(organization=draft.case.organization.name))
     if sent:
-        messages.success(request, f"{sent} email{'s' if sent != 1 else ''} sent.")
+        messages.success(request, ngettext("{n} email sent.", "{n} emails sent.", sent).format(n=sent))
     if by_hand:
-        letters = "1 letter is" if by_hand == 1 else f"{by_hand} letters are"
-        text = f"{letters} approved, but not sent yet. Send from the Subject's own mail app, as listed below."
-        messages.success(request, text)
+        text = ngettext(
+            "{n} letter is approved, but not sent yet. Send from the Subject's own mail app, as listed below.",
+            "{n} letters are approved, but not sent yet. Send from the Subject's own mail app, as listed below.",
+            by_hand,
+        )
+        messages.success(request, text.format(n=by_hand))
         return redirect(reverse("home") + "#h-send")
     return redirect("home")
 
@@ -183,14 +191,17 @@ def mark_sent_batch(request):
     """The ticked letters were sent by hand today. Another day is entered on the Case page."""
     drafts = Draft.objects.filter(pk__in=_ticked(request)).select_related("case", "case__organization")
     if not drafts:
-        messages.error(request, "Tick the letters you sent first.")
+        messages.error(request, _("Tick the letters you sent first."))
     for draft in drafts:
         try:
             case_services.mark_sent(draft)
         except case_services.CaseError as error:
-            messages.error(request, f"{draft.case.reference} ({draft.case.organization.name}): not marked. {error}")
+            text = _("{reference} ({organization}): not marked. {error}")
+            values = {"reference": draft.case.reference, "organization": draft.case.organization.name}
+            messages.error(request, text.format(error=error, **values))
         else:
-            messages.success(request, f"{draft.case.organization.name}: marked as sent today. The deadline runs now.")
+            text = _("{organization}: marked as sent today. The deadline runs now.")
+            messages.success(request, text.format(organization=draft.case.organization.name))
     return redirect("home")
 
 

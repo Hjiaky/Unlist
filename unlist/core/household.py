@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, pgettext, pgettext_lazy
 
 from unlist.cases import sending
 from unlist.cases.lifecycle import State
@@ -33,11 +35,11 @@ WAITING_STATES = (State.WAITING, State.COMPLAINT_LODGED)
 
 # Board columns, in order: (key, heading, what it means).
 COLUMNS = [
-    ("found", "Found", "Found in the mail. Pick what to pursue."),
-    ("you", "Needs you", "Approve, confirm, remind."),
-    ("subject", "With the Subject", "To send by hand, or to decide."),
-    ("waiting", "Waiting", "On the Organization."),
-    ("done", "Done", "Closed, or resting until a re-check."),
+    ("found", gettext_lazy("Found"), gettext_lazy("Found in the mail. Pick what to pursue.")),
+    ("you", gettext_lazy("Needs you"), gettext_lazy("Approve, confirm, remind.")),
+    ("subject", gettext_lazy("With the Subject"), gettext_lazy("To send by hand, or to decide.")),
+    ("waiting", gettext_lazy("Waiting"), gettext_lazy("On the Organization.")),
+    ("done", pgettext_lazy("Cases", "Done"), gettext_lazy("Closed, or resting until a re-check.")),
 ]
 BOARD_LIMIT = 12  # cards per column; the rest are one link away
 
@@ -97,14 +99,16 @@ def sidebar() -> Sidebar:
 def delivery(draft) -> dict:
     """How an approved draft leaves: Unlist sends it, or the Subject sends it (and where to)."""
     subject = draft.case.subject.name
-    hand = {"mode": "hand", "label": "Sent by hand"}
+    hand = {"mode": "hand", "label": _("Sent by hand")}
     if sending.will_send(draft):
-        return {"mode": "send", "label": "Unlist sends it", "short": "Unlist sends it", "text": f"from {draft.sender}"}
+        sends = _("Unlist sends it")
+        return {"mode": "send", "label": sends, "short": sends, "text": _("from {sender}").format(sender=draft.sender)}
     if draft.channel == Draft.Channel.WEBFORM:
-        return {**hand, "short": "web form", "text": "paste it into the web form"}
+        return {**hand, "short": _("web form"), "text": _("paste it into the web form")}
     if draft.channel == Draft.Channel.LETTER:
-        return {**hand, "short": "by post", "text": f"signed by {subject}, by post"}
-    return {**hand, "short": "email, by hand", "text": f"from {draft.sender}, {subject}'s own mail app"}
+        return {**hand, "short": _("by post"), "text": _("signed by {subject}, by post").format(subject=subject)}
+    text = _("from {sender}, {subject}'s own mail app").format(sender=draft.sender, subject=subject)
+    return {**hand, "short": _("email, by hand"), "text": text}
 
 
 def drafts_awaiting(subject=None):
@@ -230,11 +234,11 @@ def reply_case_ids(subject=None) -> set[int]:
 def next_date(case):
     """(label, date) of a Case's next date: the answer's deadline, or the re-check."""
     if case.state == State.RESTING and case.recheck_on:
-        return "re-check", case.recheck_on
+        return pgettext("next date", "re-check"), case.recheck_on
     if case.state == State.OVERDUE and case.overdue_from:
-        return "overdue since", case.overdue_from
+        return pgettext("next date", "overdue since"), case.overdue_from
     if case.due_date:
-        return "due", case.due_date
+        return pgettext("next date", "due"), case.due_date
     return "", None
 
 
@@ -328,7 +332,7 @@ def mail_status(subject) -> dict:
         last = live.last_scan_at
     return {
         "mode": "live" if live else "import",
-        "mode_label": "Live connection" if live else "Import only",
+        "mode_label": _("Live connection") if live else _("Import only"),
         "live": live,
         "run": run,
         "last": last,

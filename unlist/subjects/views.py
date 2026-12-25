@@ -6,6 +6,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, pgettext, pgettext_lazy
 from django.views.decorators.http import require_POST
 
 from unlist.backup import service as backup_service
@@ -17,10 +19,10 @@ from unlist.subjects.models import Subject
 
 # The Subject page's tabs: label, and which board columns each shows (None: all).
 TABS = {
-    "all": ("All", None),
-    "needs": ("Needs you", {"you"}),
-    "open": ("Open", {"found", "you", "subject", "waiting"}),
-    "done": ("Done", {"done"}),
+    "all": (pgettext_lazy("Cases", "All"), None),
+    "needs": (gettext_lazy("Needs you"), {"you"}),
+    "open": (pgettext_lazy("Cases", "Open"), {"found", "you", "subject", "waiting"}),
+    "done": (pgettext_lazy("Cases", "Done"), {"done"}),
 }
 
 
@@ -74,17 +76,21 @@ def subject_detail(request, pk):
     cases_url = reverse("cases:list")
     here = reverse("subjects:detail", args=[pk])
     counts = [
-        ("Organizations", len(organizations), discoveries_url),
-        ("Brokers", sum(o.broker for o in organizations), discoveries_url + _query(broker="yes")),
-        ("Need you", sum(row["column"] == "you" for row in rows), here + _query(tab="needs")),
-        ("Waiting", sum(row["column"] == "waiting" for row in rows), cases_url + _query(subject=pk, state="waiting")),
-        ("Done", sum(row["column"] == "done" for row in rows), here + _query(tab="done")),
+        (_("Organizations"), len(organizations), discoveries_url),
+        (_("Brokers"), sum(o.broker for o in organizations), discoveries_url + _query(broker="yes")),
+        (_("Need you"), sum(row["column"] == "you" for row in rows), here + _query(tab="needs")),
+        (
+            _("Waiting"),
+            sum(row["column"] == "waiting" for row in rows),
+            cases_url + _query(subject=pk, state="waiting"),
+        ),
+        (pgettext("Cases", "Done"), sum(row["column"] == "done" for row in rows), here + _query(tab="done")),
     ]
     context = {
         "subject": subject,
         "mail": household.mail_status(subject),
         "counts": counts,
-        "tabs": [(key, label) for key, (label, _) in TABS.items()],
+        "tabs": [(key, label) for key, (label, _columns) in TABS.items()],
         "tab": tab,
         "view": view,
         "toggle_query": f"tab={tab}&" if tab != "all" else "",
@@ -120,7 +126,7 @@ def consent_record(request, pk):
         if household.mail_status(subject)["last"] is None:
             return redirect("mail:upload", pk=pk)  # first run: import the mail next
         return redirect("subjects:detail", pk=pk)
-    return render(request, "subjects/consent.html", {"subject": subject, "form": form, "scope": CONSENT_SCOPE})
+    return render(request, "subjects/consent.html", {"subject": subject, "form": form, "scope": _(CONSENT_SCOPE)})
 
 
 @login_required
@@ -172,10 +178,11 @@ def subject_delete(request, pk):
             problems += delete_problems
         else:
             kept = archives
-        messages.success(request, f"{subject.name} is deleted.")
+        messages.success(request, _("{name} is deleted.").format(name=subject.name))
         if kept:
             names = ", ".join(path.name for path in kept)
-            messages.warning(request, f"Backups that still contain {subject.name}: {names}.")
+            text = _("Backups that still contain {name}: {names}.")
+            messages.warning(request, text.format(name=subject.name, names=names))
         for problem in problems:
             messages.error(request, problem)
         return redirect("subjects:list")

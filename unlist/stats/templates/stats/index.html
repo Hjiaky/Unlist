@@ -1,39 +1,39 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% load static %}
-{% block title %}Statistics · Unlist{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "Statistics · Unlist" %}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'stats/stats.css' %}">{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Statistics</h1></div>
+<div class="page-head"><h1>{% translate "Statistics" %}</h1></div>
 
 <form method="get" class="filter">
   <div>
-    <label for="id_subject">Subject</label>
+    <label for="id_subject">{% translate "Subject" %}</label>
     <select name="subject" id="id_subject">
-      <option value="">The household (all Subjects)</option>
+      <option value="">{% translate "The household (all Subjects)" %}</option>
       {% for subject in subjects %}<option value="{{ subject.pk }}"{% if subject == selected %} selected{% endif %}>{{ subject.name }}</option>{% endfor %}
     </select>
   </div>
-  <button type="submit">Show</button>
+  <button type="submit">{% translate "Show" %}</button>
 </form>
 
 <section class="card">
-  <h2>Holding data and removed, by month</h2>
+  <h2>{% translate "Holding data and removed, by month" %}</h2>
   <p>
-    Holding data now: <a class="stat" href="{{ holding_url }}">{{ found.holding }}</a>.
-    Removed now: <a class="stat" href="{{ removed_url }}">{{ found.removed }}</a>.
+    {% blocktranslate with holding=found.holding %}Holding data now: <a class="stat" href="{{ holding_url }}">{{ holding }}</a>.{% endblocktranslate %}
+    {% blocktranslate with removed=found.removed %}Removed now: <a class="stat" href="{{ removed_url }}">{{ removed }}</a>.{% endblocktranslate %}
   </p>
   {{ chart }}
   <ul class="stats-definitions muted">
-    <li><strong>Holding data:</strong> a Listing was found at the Organization and has not been removed, or, with no Listing known, the mail showed an account or better and no Case closed as "nothing held" or "removed".</li>
-    <li><strong>Removed:</strong> the Organization confirmed the removal, and no Listing has been found since.</li>
-    <li>The current month is live. Earlier months are the counts recorded then, once a day; a month with no record is left out.</li>
+    <li>{% blocktranslate %}<strong>Holding data:</strong> a Listing was found at the Organization and has not been removed, or, with no Listing known, the mail showed an account or better and no Case closed as "nothing held" or "removed".{% endblocktranslate %}</li>
+    <li>{% blocktranslate %}<strong>Removed:</strong> the Organization confirmed the removal, and no Listing has been found since.{% endblocktranslate %}</li>
+    <li>{% translate "The current month is live. Earlier months are the counts recorded then, once a day; a month with no record is left out." %}</li>
   </ul>
 </section>
 
 <div class="stats-grid">
 <section class="card">
-  <h2>Cases by state</h2>
+  <h2>{% translate "Cases by state" %}</h2>
   {% if state_rows %}
   <div class="table-wrap fit">
   <table class="table">
@@ -42,39 +42,39 @@
       <tr><th scope="row">{{ row.label }}</th><td class="num"><a class="stat" href="{{ row.url }}" aria-label="{{ row.count }}, {{ row.label }}">{{ row.count }}</a></td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr><th scope="row">All Cases</th><td class="num"><a class="stat" href="{{ all_cases_url }}">{{ found.cases }}</a></td></tr></tfoot>
+    <tfoot><tr><th scope="row">{% translate "All Cases" %}</th><td class="num"><a class="stat" href="{{ all_cases_url }}">{{ found.cases }}</a></td></tr></tfoot>
   </table>
   </div>
   {% else %}
-  <p class="muted">No Cases yet.</p>
+  <p class="muted">{% translate "No Cases yet." %}</p>
   {% endif %}
 </section>
 
 <section class="card">
-  <h2>Outcomes</h2>
+  <h2>{% translate "Outcomes" %}</h2>
   <div class="table-wrap fit">
   <table class="table">
     <tbody>
     {% for row in outcome_rows %}
       <tr><th scope="row">{{ row.label }}</th><td class="num"><a class="stat" href="{{ row.url }}" aria-label="{{ row.count }}, {{ row.label }}">{{ row.count }}</a></td></tr>
       {% if forloop.first %}
-      <tr><th scope="row" class="muted">of which with a Suppression Record confirmed</th><td class="num"><a class="stat" href="{{ removed_confirmed_url }}" aria-label="{{ removed_confirmed }}, removed with a Suppression Record confirmed">{{ removed_confirmed }}</a></td></tr>
+      <tr><th scope="row" class="muted">{% translate "of which with a Suppression Record confirmed" %}</th><td class="num"><a class="stat" href="{{ removed_confirmed_url }}" aria-label="{% blocktranslate %}{{ removed_confirmed }}, removed with a Suppression Record confirmed{% endblocktranslate %}">{{ removed_confirmed }}</a></td></tr>
       {% endif %}
     {% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="muted">Where the last answer stands. A Case that is asked again after a re-check is counted by its newest answer.</p>
+  <p class="muted">{% translate "Where the last answer stands. A Case that is asked again after a re-check is counted by its newest answer." %}</p>
 </section>
 </div>
 
 <section class="card" id="found">
-  <h2>Organizations found</h2>
+  <h2>{% translate "Organizations found" %}</h2>
   {% if columns %}
   <div class="table-wrap fit">
   <table class="table">
     <thead>
-      <tr><th>Evidence in the mail</th>{% for column in columns %}<th class="num">{{ column.subject.name }}</th>{% endfor %}</tr>
+      <tr><th>{% translate "Evidence in the mail" %}</th>{% for column in columns %}<th class="num">{{ column.subject.name }}</th>{% endfor %}</tr>
     </thead>
     <tbody>
     {% for row in evidence_rows %}
@@ -89,34 +89,34 @@
   </table>
   </div>
   {% else %}
-  <p class="muted">No Subjects yet.</p>
+  <p class="muted">{% translate "No Subjects yet." %}</p>
   {% endif %}
 </section>
 
 <section class="card">
-  <h2>Per Organization</h2>
-  <p class="muted">The worst at answering on time come first. From the Cases on this instance only. Days to answer run from the day a request was sent to the first answer; on time means before the Case counted as overdue. A request still unanswered after that counts as not on time.</p>
+  <h2>{% translate "Per Organization" %}</h2>
+  <p class="muted">{% translate "The worst at answering on time come first. From the Cases on this instance only. Days to answer run from the day a request was sent to the first answer; on time means before the Case counted as overdue. A request still unanswered after that counts as not on time." %}</p>
   {% if organization_rows %}
   <div class="table-wrap">
   <table class="table">
     <thead>
-      <tr><th>Organization</th><th class="num">Cases</th><th class="num">Median days to answer</th><th class="num">Answered on time</th><th class="num">ID demands</th></tr>
+      <tr><th>{% translate "Organization" %}</th><th class="num">{% translate "Cases" %}</th><th class="num">{% translate "Median days to answer" %}</th><th class="num">{% translate "Answered on time" %}</th><th class="num">{% translate "ID demands" %}</th></tr>
     </thead>
     <tbody>
     {% for row in organization_rows %}
       <tr>
         <th scope="row"><a href="{{ row.url }}">{{ row.organization.name }}</a>{% include "unlist/_broker.html" with organization=row.organization %}</th>
-        <td class="num"><a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.cases }}, Cases, {{ row.organization.name }}">{{ row.cases }}</a></td>
-        <td class="num">{% if row.median %}<a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.median }}, median days to answer, {{ row.organization.name }}">{{ row.median }}</a>{% else %}<span class="muted">no answer yet</span>{% endif %}</td>
-        <td class="num">{% if row.on_time %}<a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.on_time }}, answered on time, {{ row.organization.name }}">{{ row.on_time }}</a>{% else %}<span class="muted">no answer yet</span>{% endif %}</td>
-        <td class="num"><a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.id_demands }}, ID demands, {{ row.organization.name }}">{{ row.id_demands }}</a></td>
+        <td class="num"><a class="stat" href="{{ row.cases_url }}" aria-label="{% blocktranslate with cases=row.cases name=row.organization.name %}{{ cases }}, Cases, {{ name }}{% endblocktranslate %}">{{ row.cases }}</a></td>
+        <td class="num">{% if row.median %}<a class="stat" href="{{ row.cases_url }}" aria-label="{% blocktranslate with median=row.median name=row.organization.name %}{{ median }}, median days to answer, {{ name }}{% endblocktranslate %}">{{ row.median }}</a>{% else %}<span class="muted">{% translate "no answer yet" %}</span>{% endif %}</td>
+        <td class="num">{% if row.on_time %}<a class="stat" href="{{ row.cases_url }}" aria-label="{% blocktranslate with on_time=row.on_time name=row.organization.name %}{{ on_time }}, answered on time, {{ name }}{% endblocktranslate %}">{{ row.on_time }}</a>{% else %}<span class="muted">{% translate "no answer yet" %}</span>{% endif %}</td>
+        <td class="num"><a class="stat" href="{{ row.cases_url }}" aria-label="{% blocktranslate with demands=row.id_demands name=row.organization.name %}{{ demands }}, ID demands, {{ name }}{% endblocktranslate %}">{{ row.id_demands }}</a></td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
   {% else %}
-  <p class="muted">No Cases yet.</p>
+  <p class="muted">{% translate "No Cases yet." %}</p>
   {% endif %}
 </section>
 {% endblock %}

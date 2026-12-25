@@ -1,28 +1,29 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# Copyright (C) 2026 The Unlist contributors #}
 {% extends "unlist/base.html" %}
-{% block title %}Backup - Unlist{% endblock %}
+{% load i18n dates %}
+{% block title %}{% translate "Backup - Unlist" %}{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{% url 'settings' %}">Settings</a></p>
-<h1>Backup</h1>
+<p class="breadcrumb"><a href="{% url 'settings' %}">{% translate "Settings" %}</a></p>
+<h1>{% translate "Backup" %}</h1>
 
 <section class="card">
   {% if last_backup %}
-    <p>Last backup: <time datetime="{{ last_backup|date:'c' }}">{{ last_backup|date:"j F Y, H:i" }} UTC</time></p>
+    <p>{% blocktranslate with iso=last_backup|date:"c" day=last_backup|day clock=last_backup|date:"H:i" %}Last backup: <time datetime="{{ iso }}">{{ day }}, {{ clock }} UTC</time>{% endblocktranslate %}</p>
   {% else %}
-    <p>No backup has been made on this instance yet.</p>
+    <p>{% translate "No backup has been made on this instance yet." %}</p>
   {% endif %}
   <form method="post" action="{% url 'backup:download' %}">{% csrf_token %}
-    <button type="submit" class="primary">Download backup</button>
+    <button type="submit" class="primary">{% translate "Download backup" %}</button>
   </form>
-  <p class="muted">The download is the only copy: Unlist does not keep one. The command <code>python manage.py backup</code>
-    writes archives to the <code>backups</code> folder of the data directory instead.</p>
+  <p class="muted">{% blocktranslate trimmed %}The download is the only copy: Unlist does not keep one. The command <code>python manage.py backup</code>
+    writes archives to the <code>backups</code> folder of the data directory instead.{% endblocktranslate %}</p>
 </section>
 
 <section class="card">
-  <p>The backup contains the household's data and replies. Store it encrypted and private.</p>
-  <p>The encryption key is not inside it. Keep the key file separately: without it, mailbox and LLM credentials
-    must be entered again after a restore.</p>
-  <p class="muted">To restore, start a fresh instance and run <code>python manage.py restore &lt;archive&gt;</code>.</p>
+  <p>{% translate "The backup contains the household's data and replies. Store it encrypted and private." %}</p>
+  <p>{% blocktranslate trimmed %}The encryption key is not inside it. Keep the key file separately: without it, mailbox and LLM credentials
+    must be entered again after a restore.{% endblocktranslate %}</p>
+  <p class="muted">{% blocktranslate %}To restore, start a fresh instance and run <code>python manage.py restore &lt;archive&gt;</code>.{% endblocktranslate %}</p>
 </section>
 {% endblock %}

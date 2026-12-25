@@ -1,12 +1,13 @@
 {% extends "unlist/base_narrow.html" %}
-{% block title %}Log in to Unlist{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Log in to Unlist" %}{% endblock %}
 {% block content %}
-<h1>Unlist</h1>
+<h1 translate="no">Unlist</h1>
 <form method="post" class="card">
   {% csrf_token %}
   {{ form.as_p }}
   <input type="hidden" name="next" value="{{ next }}">
-  <button type="submit" class="primary">Log in</button>
+  <button type="submit" class="primary">{% translate "Log in" %}</button>
 </form>
-<p class="muted">Forgot the password? Run <code>docker compose exec --user unlist unlist python manage.py changepassword</code> with your user name at the end, in the folder of <code>compose.yaml</code>.</p>
+<p class="muted">{% blocktranslate %}Forgot the password? Run <code>docker compose exec --user unlist unlist python manage.py changepassword</code> with your user name at the end, in the folder of <code>compose.yaml</code>.{% endblocktranslate %}</p>
 {% endblock %}

@@ -11,11 +11,11 @@
 </head>
 <body>
   {% block body %}
-  <a class="skip-link" href="#main">Skip to the content</a>
+  <a class="skip-link" href="#main">{% translate "Skip to the content" %}</a>
   <div class="app">
     <header class="topbar">
       <details>
-        <summary><span class="brand">Unlist</span> <span class="menu-label">Menu{% if sidebar.needs_you %} · {{ sidebar.needs_you }} waiting{% endif %}</span></summary>
+        <summary><span class="brand">Unlist</span> <span class="menu-label">{% translate "Menu" %}{% if sidebar.needs_you %} · {% blocktranslate count n=sidebar.needs_you %}{{ n }} waiting{% plural %}{{ n }} waiting{% endblocktranslate %}{% endif %}</span></summary>
         {% include "unlist/_nav.html" %}
       </details>
     </header>
@@ -30,7 +30,7 @@
       </div>
     </main>
     <footer class="site-footer">
-      Unlist is free software (AGPL-3.0-or-later) · <a href="{% source_url %}">Source</a> · <a href="{% url 'legal:about' %}">About</a>
+      {% source_url as source %}{% url 'legal:about' as about %}{% blocktranslate %}Unlist is free software (AGPL-3.0-or-later) · <a href="{{ source }}">Source</a> · <a href="{{ about }}">About</a>{% endblocktranslate %}
     </footer>
   </div>
   {% endblock %}

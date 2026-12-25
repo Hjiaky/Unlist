@@ -1,0 +1,1503 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/subjects/consent.py
+msgid "Import the Subject's mail; send Access Requests and Removal Requests from the Subject's address (each approved by the Operator first); read and store the replies; draft Complaints."
+msgstr "Die E-Mails der betroffenen Person importieren; Auskunftsanträge und Löschanträge von der Adresse der Person senden (jeden erst nach Freigabe durch den Betreiber); die Antworten lesen und speichern; Beschwerden entwerfen."
+
+#: unlist/subjects/consent.py
+msgid "{name} has no active consent; nothing may be drafted until it is recorded."
+msgstr "{name}: Es liegt keine gültige Einwilligung vor. Nichts darf entworfen werden, bis sie festgehalten ist."
+
+#: unlist/subjects/countries.py
+msgid "Andorra"
+msgstr "Andorra"
+
+#: unlist/subjects/countries.py
+msgid "United Arab Emirates"
+msgstr "Vereinigte Arabische Emirate"
+
+#: unlist/subjects/countries.py
+msgid "Afghanistan"
+msgstr "Afghanistan"
+
+#: unlist/subjects/countries.py
+msgid "Antigua and Barbuda"
+msgstr "Antigua und Barbuda"
+
+#: unlist/subjects/countries.py
+msgid "Anguilla"
+msgstr "Anguilla"
+
+#: unlist/subjects/countries.py
+msgid "Albania"
+msgstr "Albanien"
+
+#: unlist/subjects/countries.py
+msgid "Armenia"
+msgstr "Armenien"
+
+#: unlist/subjects/countries.py
+msgid "Angola"
+msgstr "Angola"
+
+#: unlist/subjects/countries.py
+msgid "Antarctica"
+msgstr "Antarktis"
+
+#: unlist/subjects/countries.py
+msgid "Argentina"
+msgstr "Argentinien"
+
+#: unlist/subjects/countries.py
+msgid "American Samoa"
+msgstr "Amerikanisch-Samoa"
+
+#: unlist/subjects/countries.py
+msgid "Austria"
+msgstr "Österreich"
+
+#: unlist/subjects/countries.py
+msgid "Australia"
+msgstr "Australien"
+
+#: unlist/subjects/countries.py
+msgid "Aruba"
+msgstr "Aruba"
+
+#: unlist/subjects/countries.py
+msgid "Åland Islands"
+msgstr "Ålandinseln"
+
+#: unlist/subjects/countries.py
+msgid "Azerbaijan"
+msgstr "Aserbaidschan"
+
+#: unlist/subjects/countries.py
+msgid "Bosnia and Herzegovina"
+msgstr "Bosnien und Herzegowina"
+
+#: unlist/subjects/countries.py
+msgid "Barbados"
+msgstr "Barbados"
+
+#: unlist/subjects/countries.py
+msgid "Bangladesh"
+msgstr "Bangladesch"
+
+#: unlist/subjects/countries.py
+msgid "Belgium"
+msgstr "Belgien"
+
+#: unlist/subjects/countries.py
+msgid "Burkina Faso"
+msgstr "Burkina Faso"
+
+#: unlist/subjects/countries.py
+msgid "Bulgaria"
+msgstr "Bulgarien"
+
+#: unlist/subjects/countries.py
+msgid "Bahrain"
+msgstr "Bahrain"
+
+#: unlist/subjects/countries.py
+msgid "Burundi"
+msgstr "Burundi"
+
+#: unlist/subjects/countries.py
+msgid "Benin"
+msgstr "Benin"
+
+#: unlist/subjects/countries.py
+msgid "Saint Barthélemy"
+msgstr "St. Barthélemy"
+
+#: unlist/subjects/countries.py
+msgid "Bermuda"
+msgstr "Bermuda"
+
+#: unlist/subjects/countries.py
+msgid "Brunei Darussalam"
+msgstr "Brunei Darussalam"
+
+#: unlist/subjects/countries.py
+msgid "Bolivia"
+msgstr "Bolivien"
+
+#: unlist/subjects/countries.py
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr "Bonaire, Sint Eustatius und Saba"
+
+#: unlist/subjects/countries.py
+msgid "Brazil"
+msgstr "Brasilien"
+
+#: unlist/subjects/countries.py
+msgid "Bahamas"
+msgstr "Bahamas"
+
+#: unlist/subjects/countries.py
+msgid "Bhutan"
+msgstr "Bhutan"
+
+#: unlist/subjects/countries.py
+msgid "Bouvet Island"
+msgstr "Bouvetinsel"
+
+#: unlist/subjects/countries.py
+msgid "Botswana"
+msgstr "Botsuana"
+
+#: unlist/subjects/countries.py
+msgid "Belarus"
+msgstr "Belarus"
+
+#: unlist/subjects/countries.py
+msgid "Belize"
+msgstr "Belize"
+
+#: unlist/subjects/countries.py
+msgid "Canada"
+msgstr "Kanada"
+
+#: unlist/subjects/countries.py
+msgid "Cocos (Keeling) Islands"
+msgstr "Kokosinseln (Keelinginseln)"
+
+#: unlist/subjects/countries.py
+msgid "Congo (Democratic Republic)"
+msgstr "Kongo (Demokratische Republik)"
+
+#: unlist/subjects/countries.py
+msgid "Central African Republic"
+msgstr "Zentralafrikanische Republik"
+
+#: unlist/subjects/countries.py
+msgid "Congo"
+msgstr "Kongo"
+
+#: unlist/subjects/countries.py
+msgid "Switzerland"
+msgstr "Schweiz"
+
+#: unlist/subjects/countries.py
+msgid "Côte d'Ivoire"
+msgstr "Côte d’Ivoire"
+
+#: unlist/subjects/countries.py
+msgid "Cook Islands"
+msgstr "Cookinseln"
+
+#: unlist/subjects/countries.py
+msgid "Chile"
+msgstr "Chile"
+
+#: unlist/subjects/countries.py
+msgid "Cameroon"
+msgstr "Kamerun"
+
+#: unlist/subjects/countries.py
+msgid "China"
+msgstr "China"
+
+#: unlist/subjects/countries.py
+msgid "Colombia"
+msgstr "Kolumbien"
+
+#: unlist/subjects/countries.py
+msgid "Costa Rica"
+msgstr "Costa Rica"
+
+#: unlist/subjects/countries.py
+msgid "Cuba"
+msgstr "Kuba"
+
+#: unlist/subjects/countries.py
+msgid "Cabo Verde"
+msgstr "Cabo Verde"
+
+#: unlist/subjects/countries.py
+msgid "Curaçao"
+msgstr "Curaçao"
+
+#: unlist/subjects/countries.py
+msgid "Christmas Island"
+msgstr "Weihnachtsinsel"
+
+#: unlist/subjects/countries.py
+msgid "Cyprus"
+msgstr "Zypern"
+
+#: unlist/subjects/countries.py
+msgid "Czechia"
+msgstr "Tschechien"
+
+#: unlist/subjects/countries.py
+msgid "Germany"
+msgstr "Deutschland"
+
+#: unlist/subjects/countries.py
+msgid "Djibouti"
+msgstr "Dschibuti"
+
+#: unlist/subjects/countries.py
+msgid "Denmark"
+msgstr "Dänemark"
+
+#: unlist/subjects/countries.py
+msgid "Dominica"
+msgstr "Dominica"
+
+#: unlist/subjects/countries.py
+msgid "Dominican Republic"
+msgstr "Dominikanische Republik"
+
+#: unlist/subjects/countries.py
+msgid "Algeria"
+msgstr "Algerien"
+
+#: unlist/subjects/countries.py
+msgid "Ecuador"
+msgstr "Ecuador"
+
+#: unlist/subjects/countries.py
+msgid "Estonia"
+msgstr "Estland"
+
+#: unlist/subjects/countries.py
+msgid "Egypt"
+msgstr "Ägypten"
+
+#: unlist/subjects/countries.py
+msgid "Western Sahara"
+msgstr "Westsahara"
+
+#: unlist/subjects/countries.py
+msgid "Eritrea"
+msgstr "Eritrea"
+
+#: unlist/subjects/countries.py
+msgid "Spain"
+msgstr "Spanien"
+
+#: unlist/subjects/countries.py
+msgid "Ethiopia"
+msgstr "Äthiopien"
+
+#: unlist/subjects/countries.py
+msgid "Finland"
+msgstr "Finnland"
+
+#: unlist/subjects/countries.py
+msgid "Fiji"
+msgstr "Fidschi"
+
+#: unlist/subjects/countries.py
+msgid "Falkland Islands"
+msgstr "Falklandinseln"
+
+#: unlist/subjects/countries.py
+msgid "Micronesia"
+msgstr "Mikronesien"
+
+#: unlist/subjects/countries.py
+msgid "Faroe Islands"
+msgstr "Färöer"
+
+#: unlist/subjects/countries.py
+msgid "France"
+msgstr "Frankreich"
+
+#: unlist/subjects/countries.py
+msgid "Gabon"
+msgstr "Gabun"
+
+#: unlist/subjects/countries.py
+msgid "United Kingdom"
+msgstr "Vereinigtes Königreich"
+
+#: unlist/subjects/countries.py
+msgid "Grenada"
+msgstr "Grenada"
+
+#: unlist/subjects/countries.py
+msgid "Georgia"
+msgstr "Georgien"
+
+#: unlist/subjects/countries.py
+msgid "French Guiana"
+msgstr "Französisch-Guayana"
+
+#: unlist/subjects/countries.py
+msgid "Guernsey"
+msgstr "Guernsey"
+
+#: unlist/subjects/countries.py
+msgid "Ghana"
+msgstr "Ghana"
+
+#: unlist/subjects/countries.py
+msgid "Gibraltar"
+msgstr "Gibraltar"
+
+#: unlist/subjects/countries.py
+msgid "Greenland"
+msgstr "Grönland"
+
+#: unlist/subjects/countries.py
+msgid "Gambia"
+msgstr "Gambia"
+
+#: unlist/subjects/countries.py
+msgid "Guinea"
+msgstr "Guinea"
+
+#: unlist/subjects/countries.py
+msgid "Guadeloupe"
+msgstr "Guadeloupe"
+
+#: unlist/subjects/countries.py
+msgid "Equatorial Guinea"
+msgstr "Äquatorialguinea"
+
+#: unlist/subjects/countries.py
+msgid "Greece"
+msgstr "Griechenland"
+
+#: unlist/subjects/countries.py
+msgid "South Georgia and the South Sandwich Islands"
+msgstr "Südgeorgien und die Südlichen Sandwichinseln"
+
+#: unlist/subjects/countries.py
+msgid "Guatemala"
+msgstr "Guatemala"
+
+#: unlist/subjects/countries.py
+msgid "Guam"
+msgstr "Guam"
+
+#: unlist/subjects/countries.py
+msgid "Guinea-Bissau"
+msgstr "Guinea-Bissau"
+
+#: unlist/subjects/countries.py
+msgid "Guyana"
+msgstr "Guyana"
+
+#: unlist/subjects/countries.py
+msgid "Hong Kong"
+msgstr "Hongkong"
+
+#: unlist/subjects/countries.py
+msgid "Heard Island and McDonald Islands"
+msgstr "Heard und McDonaldinseln"
+
+#: unlist/subjects/countries.py
+msgid "Honduras"
+msgstr "Honduras"
+
+#: unlist/subjects/countries.py
+msgid "Croatia"
+msgstr "Kroatien"
+
+#: unlist/subjects/countries.py
+msgid "Haiti"
+msgstr "Haiti"
+
+#: unlist/subjects/countries.py
+msgid "Hungary"
+msgstr "Ungarn"
+
+#: unlist/subjects/countries.py
+msgid "Indonesia"
+msgstr "Indonesien"
+
+#: unlist/subjects/countries.py
+msgid "Ireland"
+msgstr "Irland"
+
+#: unlist/subjects/countries.py
+msgid "Israel"
+msgstr "Israel"
+
+#: unlist/subjects/countries.py
+msgid "Isle of Man"
+msgstr "Isle of Man"
+
+#: unlist/subjects/countries.py
+msgid "India"
+msgstr "Indien"
+
+#: unlist/subjects/countries.py
+msgid "British Indian Ocean Territory"
+msgstr "Britisches Territorium im Indischen Ozean"
+
+#: unlist/subjects/countries.py
+msgid "Iraq"
+msgstr "Irak"
+
+#: unlist/subjects/countries.py
+msgid "Iran"
+msgstr "Iran"
+
+#: unlist/subjects/countries.py
+msgid "Iceland"
+msgstr "Island"
+
+#: unlist/subjects/countries.py
+msgid "Italy"
+msgstr "Italien"
+
+#: unlist/subjects/countries.py
+msgid "Jersey"
+msgstr "Jersey"
+
+#: unlist/subjects/countries.py
+msgid "Jamaica"
+msgstr "Jamaika"
+
+#: unlist/subjects/countries.py
+msgid "Jordan"
+msgstr "Jordanien"
+
+#: unlist/subjects/countries.py
+msgid "Japan"
+msgstr "Japan"
+
+#: unlist/subjects/countries.py
+msgid "Kenya"
+msgstr "Kenia"
+
+#: unlist/subjects/countries.py
+msgid "Kyrgyzstan"
+msgstr "Kirgisistan"
+
+#: unlist/subjects/countries.py
+msgid "Cambodia"
+msgstr "Kambodscha"
+
+#: unlist/subjects/countries.py
+msgid "Kiribati"
+msgstr "Kiribati"
+
+#: unlist/subjects/countries.py
+msgid "Comoros"
+msgstr "Komoren"
+
+#: unlist/subjects/countries.py
+msgid "Saint Kitts and Nevis"
+msgstr "St. Kitts und Nevis"
+
+#: unlist/subjects/countries.py
+msgid "North Korea"
+msgstr "Nordkorea"
+
+#: unlist/subjects/countries.py
+msgid "South Korea"
+msgstr "Südkorea"
+
+#: unlist/subjects/countries.py
+msgid "Kuwait"
+msgstr "Kuwait"
+
+#: unlist/subjects/countries.py
+msgid "Cayman Islands"
+msgstr "Kaimaninseln"
+
+#: unlist/subjects/countries.py
+msgid "Kazakhstan"
+msgstr "Kasachstan"
+
+#: unlist/subjects/countries.py
+msgid "Laos"
+msgstr "Laos"
+
+#: unlist/subjects/countries.py
+msgid "Lebanon"
+msgstr "Libanon"
+
+#: unlist/subjects/countries.py
+msgid "Saint Lucia"
+msgstr "St. Lucia"
+
+#: unlist/subjects/countries.py
+msgid "Liechtenstein"
+msgstr "Liechtenstein"
+
+#: unlist/subjects/countries.py
+msgid "Sri Lanka"
+msgstr "Sri Lanka"
+
+#: unlist/subjects/countries.py
+msgid "Liberia"
+msgstr "Liberia"
+
+#: unlist/subjects/countries.py
+msgid "Lesotho"
+msgstr "Lesotho"
+
+#: unlist/subjects/countries.py
+msgid "Lithuania"
+msgstr "Litauen"
+
+#: unlist/subjects/countries.py
+msgid "Luxembourg"
+msgstr "Luxemburg"
+
+#: unlist/subjects/countries.py
+msgid "Latvia"
+msgstr "Lettland"
+
+#: unlist/subjects/countries.py
+msgid "Libya"
+msgstr "Libyen"
+
+#: unlist/subjects/countries.py
+msgid "Morocco"
+msgstr "Marokko"
+
+#: unlist/subjects/countries.py
+msgid "Monaco"
+msgstr "Monaco"
+
+#: unlist/subjects/countries.py
+msgid "Moldova"
+msgstr "Republik Moldau"
+
+#: unlist/subjects/countries.py
+msgid "Montenegro"
+msgstr "Montenegro"
+
+#: unlist/subjects/countries.py
+msgid "Saint Martin (French part)"
+msgstr "St. Martin"
+
+#: unlist/subjects/countries.py
+msgid "Madagascar"
+msgstr "Madagaskar"
+
+#: unlist/subjects/countries.py
+msgid "Marshall Islands"
+msgstr "Marshallinseln"
+
+#: unlist/subjects/countries.py
+msgid "North Macedonia"
+msgstr "Nordmazedonien"
+
+#: unlist/subjects/countries.py
+msgid "Mali"
+msgstr "Mali"
+
+#: unlist/subjects/countries.py
+msgid "Myanmar"
+msgstr "Myanmar"
+
+#: unlist/subjects/countries.py
+msgid "Mongolia"
+msgstr "Mongolei"
+
+#: unlist/subjects/countries.py
+msgid "Macao"
+msgstr "Macau"
+
+#: unlist/subjects/countries.py
+msgid "Northern Mariana Islands"
+msgstr "Nördliche Marianen"
+
+#: unlist/subjects/countries.py
+msgid "Martinique"
+msgstr "Martinique"
+
+#: unlist/subjects/countries.py
+msgid "Mauritania"
+msgstr "Mauretanien"
+
+#: unlist/subjects/countries.py
+msgid "Montserrat"
+msgstr "Montserrat"
+
+#: unlist/subjects/countries.py
+msgid "Malta"
+msgstr "Malta"
+
+#: unlist/subjects/countries.py
+msgid "Mauritius"
+msgstr "Mauritius"
+
+#: unlist/subjects/countries.py
+msgid "Maldives"
+msgstr "Malediven"
+
+#: unlist/subjects/countries.py
+msgid "Malawi"
+msgstr "Malawi"
+
+#: unlist/subjects/countries.py
+msgid "Mexico"
+msgstr "Mexiko"
+
+#: unlist/subjects/countries.py
+msgid "Malaysia"
+msgstr "Malaysia"
+
+#: unlist/subjects/countries.py
+msgid "Mozambique"
+msgstr "Mosambik"
+
+#: unlist/subjects/countries.py
+msgid "Namibia"
+msgstr "Namibia"
+
+#: unlist/subjects/countries.py
+msgid "New Caledonia"
+msgstr "Neukaledonien"
+
+#: unlist/subjects/countries.py
+msgid "Niger"
+msgstr "Niger"
+
+#: unlist/subjects/countries.py
+msgid "Norfolk Island"
+msgstr "Norfolkinsel"
+
+#: unlist/subjects/countries.py
+msgid "Nigeria"
+msgstr "Nigeria"
+
+#: unlist/subjects/countries.py
+msgid "Nicaragua"
+msgstr "Nicaragua"
+
+#: unlist/subjects/countries.py
+msgid "Netherlands"
+msgstr "Niederlande"
+
+#: unlist/subjects/countries.py
+msgid "Norway"
+msgstr "Norwegen"
+
+#: unlist/subjects/countries.py
+msgid "Nepal"
+msgstr "Nepal"
+
+#: unlist/subjects/countries.py
+msgid "Nauru"
+msgstr "Nauru"
+
+#: unlist/subjects/countries.py
+msgid "Niue"
+msgstr "Niue"
+
+#: unlist/subjects/countries.py
+msgid "New Zealand"
+msgstr "Neuseeland"
+
+#: unlist/subjects/countries.py
+msgid "Oman"
+msgstr "Oman"
+
+#: unlist/subjects/countries.py
+msgid "Panama"
+msgstr "Panama"
+
+#: unlist/subjects/countries.py
+msgid "Peru"
+msgstr "Peru"
+
+#: unlist/subjects/countries.py
+msgid "French Polynesia"
+msgstr "Französisch-Polynesien"
+
+#: unlist/subjects/countries.py
+msgid "Papua New Guinea"
+msgstr "Papua-Neuguinea"
+
+#: unlist/subjects/countries.py
+msgid "Philippines"
+msgstr "Philippinen"
+
+#: unlist/subjects/countries.py
+msgid "Pakistan"
+msgstr "Pakistan"
+
+#: unlist/subjects/countries.py
+msgid "Poland"
+msgstr "Polen"
+
+#: unlist/subjects/countries.py
+msgid "Saint Pierre and Miquelon"
+msgstr "St. Pierre und Miquelon"
+
+#: unlist/subjects/countries.py
+msgid "Pitcairn"
+msgstr "Pitcairninseln"
+
+#: unlist/subjects/countries.py
+msgid "Puerto Rico"
+msgstr "Puerto Rico"
+
+#: unlist/subjects/countries.py
+msgid "Palestine"
+msgstr "Palästinensische Gebiete"
+
+#: unlist/subjects/countries.py
+msgid "Portugal"
+msgstr "Portugal"
+
+#: unlist/subjects/countries.py
+msgid "Palau"
+msgstr "Palau"
+
+#: unlist/subjects/countries.py
+msgid "Paraguay"
+msgstr "Paraguay"
+
+#: unlist/subjects/countries.py
+msgid "Qatar"
+msgstr "Katar"
+
+#: unlist/subjects/countries.py
+msgid "Réunion"
+msgstr "Réunion"
+
+#: unlist/subjects/countries.py
+msgid "Romania"
+msgstr "Rumänien"
+
+#: unlist/subjects/countries.py
+msgid "Serbia"
+msgstr "Serbien"
+
+#: unlist/subjects/countries.py
+msgid "Russia"
+msgstr "Russland"
+
+#: unlist/subjects/countries.py
+msgid "Rwanda"
+msgstr "Ruanda"
+
+#: unlist/subjects/countries.py
+msgid "Saudi Arabia"
+msgstr "Saudi-Arabien"
+
+#: unlist/subjects/countries.py
+msgid "Solomon Islands"
+msgstr "Salomonen"
+
+#: unlist/subjects/countries.py
+msgid "Seychelles"
+msgstr "Seychellen"
+
+#: unlist/subjects/countries.py
+msgid "Sudan"
+msgstr "Sudan"
+
+#: unlist/subjects/countries.py
+msgid "Sweden"
+msgstr "Schweden"
+
+#: unlist/subjects/countries.py
+msgid "Singapore"
+msgstr "Singapur"
+
+#: unlist/subjects/countries.py
+msgid "Saint Helena, Ascension and Tristan da Cunha"
+msgstr "St. Helena"
+
+#: unlist/subjects/countries.py
+msgid "Slovenia"
+msgstr "Slowenien"
+
+#: unlist/subjects/countries.py
+msgid "Svalbard and Jan Mayen"
+msgstr "Spitzbergen und Jan Mayen"
+
+#: unlist/subjects/countries.py
+msgid "Slovakia"
+msgstr "Slowakei"
+
+#: unlist/subjects/countries.py
+msgid "Sierra Leone"
+msgstr "Sierra Leone"
+
+#: unlist/subjects/countries.py
+msgid "San Marino"
+msgstr "San Marino"
+
+#: unlist/subjects/countries.py
+msgid "Senegal"
+msgstr "Senegal"
+
+#: unlist/subjects/countries.py
+msgid "Somalia"
+msgstr "Somalia"
+
+#: unlist/subjects/countries.py
+msgid "Suriname"
+msgstr "Suriname"
+
+#: unlist/subjects/countries.py
+msgid "South Sudan"
+msgstr "Südsudan"
+
+#: unlist/subjects/countries.py
+msgid "Sao Tome and Principe"
+msgstr "São Tomé und Príncipe"
+
+#: unlist/subjects/countries.py
+msgid "El Salvador"
+msgstr "El Salvador"
+
+#: unlist/subjects/countries.py
+msgid "Sint Maarten (Dutch part)"
+msgstr "Sint Maarten"
+
+#: unlist/subjects/countries.py
+msgid "Syria"
+msgstr "Syrien"
+
+#: unlist/subjects/countries.py
+msgid "Eswatini"
+msgstr "Eswatini"
+
+#: unlist/subjects/countries.py
+msgid "Turks and Caicos Islands"
+msgstr "Turks- und Caicosinseln"
+
+#: unlist/subjects/countries.py
+msgid "Chad"
+msgstr "Tschad"
+
+#: unlist/subjects/countries.py
+msgid "French Southern Territories"
+msgstr "Französische Süd- und Antarktisgebiete"
+
+#: unlist/subjects/countries.py
+msgid "Togo"
+msgstr "Togo"
+
+#: unlist/subjects/countries.py
+msgid "Thailand"
+msgstr "Thailand"
+
+#: unlist/subjects/countries.py
+msgid "Tajikistan"
+msgstr "Tadschikistan"
+
+#: unlist/subjects/countries.py
+msgid "Tokelau"
+msgstr "Tokelau"
+
+#: unlist/subjects/countries.py
+msgid "Timor-Leste"
+msgstr "Timor-Leste"
+
+#: unlist/subjects/countries.py
+msgid "Turkmenistan"
+msgstr "Turkmenistan"
+
+#: unlist/subjects/countries.py
+msgid "Tunisia"
+msgstr "Tunesien"
+
+#: unlist/subjects/countries.py
+msgid "Tonga"
+msgstr "Tonga"
+
+#: unlist/subjects/countries.py
+msgid "Türkiye"
+msgstr "Türkei"
+
+#: unlist/subjects/countries.py
+msgid "Trinidad and Tobago"
+msgstr "Trinidad und Tobago"
+
+#: unlist/subjects/countries.py
+msgid "Tuvalu"
+msgstr "Tuvalu"
+
+#: unlist/subjects/countries.py
+msgid "Taiwan"
+msgstr "Taiwan"
+
+#: unlist/subjects/countries.py
+msgid "Tanzania"
+msgstr "Tansania"
+
+#: unlist/subjects/countries.py
+msgid "Ukraine"
+msgstr "Ukraine"
+
+#: unlist/subjects/countries.py
+msgid "Uganda"
+msgstr "Uganda"
+
+#: unlist/subjects/countries.py
+msgid "United States Minor Outlying Islands"
+msgstr "Amerikanische Überseeinseln"
+
+#: unlist/subjects/countries.py
+msgid "United States"
+msgstr "Vereinigte Staaten"
+
+#: unlist/subjects/countries.py
+msgid "Uruguay"
+msgstr "Uruguay"
+
+#: unlist/subjects/countries.py
+msgid "Uzbekistan"
+msgstr "Usbekistan"
+
+#: unlist/subjects/countries.py
+msgid "Holy See"
+msgstr "Vatikanstadt"
+
+#: unlist/subjects/countries.py
+msgid "Saint Vincent and the Grenadines"
+msgstr "St. Vincent und die Grenadinen"
+
+#: unlist/subjects/countries.py
+msgid "Venezuela"
+msgstr "Venezuela"
+
+#: unlist/subjects/countries.py
+msgid "Virgin Islands (British)"
+msgstr "Britische Jungferninseln"
+
+#: unlist/subjects/countries.py
+msgid "Virgin Islands (U.S.)"
+msgstr "Amerikanische Jungferninseln"
+
+#: unlist/subjects/countries.py
+msgid "Viet Nam"
+msgstr "Vietnam"
+
+#: unlist/subjects/countries.py
+msgid "Vanuatu"
+msgstr "Vanuatu"
+
+#: unlist/subjects/countries.py
+msgid "Wallis and Futuna"
+msgstr "Wallis und Futuna"
+
+#: unlist/subjects/countries.py
+msgid "Samoa"
+msgstr "Samoa"
+
+#: unlist/subjects/countries.py
+msgid "Yemen"
+msgstr "Jemen"
+
+#: unlist/subjects/countries.py
+msgid "Mayotte"
+msgstr "Mayotte"
+
+#: unlist/subjects/countries.py
+msgid "South Africa"
+msgstr "Südafrika"
+
+#: unlist/subjects/countries.py
+msgid "Zambia"
+msgstr "Sambia"
+
+#: unlist/subjects/countries.py
+msgid "Zimbabwe"
+msgstr "Simbabwe"
+
+#: unlist/subjects/deletion.py
+msgid "Unlist was busy, so traces may stay in unlist.sqlite3-wal until Unlist is restarted."
+msgstr "Unlist war beschäftigt. Bis zum Neustart von Unlist können deshalb Spuren in unlist.sqlite3-wal bleiben."
+
+#: unlist/subjects/deletion.py
+msgid "Some files about {name} could not be removed: {error}"
+msgstr "Einige Dateien zu {name} konnten nicht entfernt werden: {error}"
+
+#: unlist/subjects/deletion.py
+msgid "Uploaded mail could not be removed. Delete {path} by hand ({error})."
+msgstr "Hochgeladene E-Mails konnten nicht entfernt werden. Löschen Sie {path} von Hand ({error})."
+
+#: unlist/subjects/forms.py
+#: unlist/subjects/templates/subjects/list.html
+msgid "Country"
+msgstr "Land"
+
+#: unlist/subjects/forms.py
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: unlist/subjects/forms.py
+msgid "Name"
+msgstr "Name"
+
+#: unlist/subjects/forms.py
+msgid "Year of birth (optional)"
+msgstr "Geburtsjahr (optional)"
+
+#: unlist/subjects/forms.py
+msgid "Parental responsibility"
+msgstr "Elterliche Verantwortung"
+
+#: unlist/subjects/forms.py
+msgid "Kind"
+msgstr "Art"
+
+#: unlist/subjects/forms.py
+msgid "Value"
+msgstr "Angabe"
+
+#: unlist/subjects/forms.py
+msgid "Organization (optional)"
+msgstr "Organisation (optional)"
+
+#: unlist/subjects/forms.py
+msgid "Who agreed"
+msgstr "Eingewilligt hat"
+
+#: unlist/subjects/forms.py
+msgid "I confirm that this person agreed to the scope above."
+msgstr "Ich bestätige, dass diese Person dem oben genannten Umfang zugestimmt hat."
+
+#: unlist/subjects/forms.py
+msgid "A parent knows this and agrees"
+msgstr "Ein Elternteil weiß davon und ist einverstanden"
+
+#: unlist/subjects/forms.py
+msgid "Enter a plausible year of birth."
+msgstr "Geben Sie ein plausibles Geburtsjahr ein."
+
+#: unlist/subjects/forms.py
+msgid "This address is already listed."
+msgstr "Diese Adresse ist schon eingetragen."
+
+#: unlist/subjects/forms.py
+msgid "Confirm that consent was given."
+msgstr "Bestätigen Sie, dass die Einwilligung erteilt wurde."
+
+#: unlist/subjects/forms.py
+msgid "{name} knows this and agrees"
+msgstr "{name} weiß davon und ist einverstanden"
+
+#: unlist/subjects/forms.py
+msgid "Choose a country"
+msgstr "Land wählen"
+
+#: unlist/subjects/models.py
+msgid "ISO 3166-1 alpha-2 code of the country of residence."
+msgstr "Ländercode nach ISO 3166-1 alpha-2 für das Wohnsitzland."
+
+#: unlist/subjects/models.py
+msgid "Who holds parental responsibility, for a child."
+msgstr "Bei einem Kind: wer die elterliche Verantwortung trägt."
+
+#: unlist/subjects/models.py
+msgid "Import only"
+msgstr "Nur Import"
+
+#: unlist/subjects/models.py
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Live connection"
+msgstr "Live-Verbindung"
+
+#: unlist/subjects/models.py
+msgid "Customer number"
+msgstr "Kundennummer"
+
+#: unlist/subjects/models.py
+msgid "Previous address"
+msgstr "Frühere Anschrift"
+
+#: unlist/subjects/models.py
+msgid "Date of birth"
+msgstr "Geburtsdatum"
+
+#: unlist/subjects/models.py
+msgid "Other"
+msgstr "Sonstiges"
+
+#: unlist/subjects/models.py
+msgid "The Subject"
+msgstr "Die betroffene Person"
+
+#: unlist/subjects/models.py
+msgid "A parent (for a child)"
+msgstr "Ein Elternteil (für ein Kind)"
+
+#: unlist/subjects/models.py
+msgid "Version and wording of the scope that was agreed to."
+msgstr "Version und Wortlaut des Umfangs, dem zugestimmt wurde."
+
+#: unlist/subjects/templates/subjects/add.html
+msgid "Add a Subject · Unlist"
+msgstr "Person hinzufügen · Unlist"
+
+#: unlist/subjects/templates/subjects/add.html
+msgid "First steps: 1 of 3"
+msgstr "Erste Schritte: 1 von 3"
+
+#: unlist/subjects/templates/subjects/add.html
+msgid "Add your first Subject"
+msgstr "Erste Person anlegen"
+
+#: unlist/subjects/templates/subjects/add.html
+msgid "A Subject is a person whose personal data should be removed: you, or someone in your household. Next you record their consent, then import their mail."
+msgstr "Eine betroffene Person ist jemand, dessen personenbezogene Daten gelöscht werden sollen: Sie selbst oder jemand in Ihrem Haushalt. Als Nächstes halten Sie die Einwilligung fest und importieren dann die E-Mails."
+
+#: unlist/subjects/templates/subjects/add.html
+#: unlist/subjects/templates/subjects/list.html
+msgid "Subjects"
+msgstr "Personen"
+
+#: unlist/subjects/templates/subjects/add.html
+msgid "Add a Subject"
+msgstr "Person hinzufügen"
+
+#: unlist/subjects/templates/subjects/add.html
+#: unlist/subjects/templates/subjects/detail_add.html
+#: unlist/subjects/templates/subjects/mailbox_add.html
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: unlist/subjects/templates/subjects/consent.html
+msgid "Record consent · Unlist"
+msgstr "Einwilligung festhalten · Unlist"
+
+#: unlist/subjects/templates/subjects/consent.html
+msgid "Record consent for %(name)s"
+msgstr "Einwilligung für %(name)s festhalten"
+
+#: unlist/subjects/templates/subjects/consent.html
+msgid "Consent covers the following:"
+msgstr "Die Einwilligung umfasst Folgendes:"
+
+#: unlist/subjects/templates/subjects/consent.html
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Record consent"
+msgstr "Einwilligung festhalten"
+
+#: unlist/subjects/templates/subjects/consent.html
+msgid "Not now"
+msgstr "Nicht jetzt"
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Delete %(name)s · Unlist"
+msgstr "%(name)s löschen · Unlist"
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Delete %(name)s?"
+msgstr "%(name)s löschen?"
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "This erases everything about this Subject: Cases, replies, attachments, discovery results, details, consent record and credentials. It cannot be undone."
+msgstr "Damit wird alles zu dieser Person gelöscht: Fälle, Antworten, Anhänge, Funde, Angaben, die festgehaltene Einwilligung und Zugangsdaten. Das lässt sich nicht rückgängig machen."
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "These backups in the <code>backups</code> folder were made while %(name)s was in Unlist, so they still contain their data:"
+msgstr "Diese Sicherungen im Ordner <code>backups</code> entstanden, während %(name)s in Unlist war. Sie enthalten diese Daten deshalb noch:"
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Delete these backups too. They hold the whole household, so make a new one afterwards."
+msgstr "Auch diese Sicherungen löschen. Sie enthalten den ganzen Haushalt, machen Sie danach also eine neue."
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Unlist may not read its <code>backups</code> folder, so it cannot say which backups still contain %(name)s. Look there yourself. Restarting the container usually repairs this."
+msgstr "Unlist darf seinen Ordner <code>backups</code> nicht lesen und kann deshalb nicht sagen, welche Sicherungen noch Daten von %(name)s enthalten. Sehen Sie selbst dort nach. Ein Neustart des Containers behebt das meistens."
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Unlist cannot erase what is outside it: backups you downloaded or copied elsewhere, the mail in %(name)s's own mailbox, and requests already sent. Organizations you entered details for stay in the Organization list; the ones that only came from their mail go."
+msgstr "Was außerhalb von Unlist liegt, kann Unlist nicht löschen: Sicherungen, die Sie heruntergeladen oder anderswohin kopiert haben, die E-Mails im eigenen Postfach von %(name)s und bereits gesendete Anträge. Organisationen, für die Sie selbst etwas eingetragen haben, bleiben in der Liste der Organisationen; die, die nur aus den E-Mails dieser Person stammen, werden entfernt."
+
+#: unlist/subjects/templates/subjects/delete.html
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "last scan %(day)s"
+msgstr "letzter Scan %(day)s"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "last import %(day)s"
+msgstr "letzter Import %(day)s"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "no mail imported yet"
+msgstr "noch keine E-Mails importiert"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Re-scan mailbox"
+msgstr "Postfach erneut durchsuchen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Import new export"
+msgstr "Neuen Export importieren"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Import mail"
+msgstr "E-Mails importieren"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "or connect a mailbox"
+msgstr "oder ein Postfach verbinden"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "No active consent. Nothing can be drafted for %(name)s until it is recorded. <a href=\"%(consent_url)s\">Record consent</a>"
+msgstr "Keine gültige Einwilligung. Für %(name)s kann nichts entworfen werden, bis sie festgehalten ist. <a href=\"%(consent_url)s\">Einwilligung festhalten</a>"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "This Subject is a child."
+msgstr "Diese Person ist ein Kind."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Parental responsibility: %(holder)s."
+msgstr "Elterliche Verantwortung: %(holder)s."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "From age 12, the Subject needs their own involvement: talk it through with them."
+msgstr "Ab 12 Jahren muss die Person selbst beteiligt werden: Besprechen Sie das mit ihr."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Counts"
+msgstr "Zahlen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Found in the mail"
+msgstr "In der E-Mail gefunden"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "new"
+msgid_plural "new"
+msgstr[0] "neu"
+msgstr[1] "neu"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Unassigned senders"
+msgstr "Nicht zugeordnete Absender"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Breaches"
+msgstr "Datenlecks"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Open a Case by hand"
+msgstr "Fall von Hand eröffnen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Consent and details"
+msgstr "Einwilligung und Angaben"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Which Cases"
+msgstr "Welche Fälle"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "%(n)s Organization found in the mail is waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>."
+msgid_plural "%(n)s Organizations found in the mail are waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>."
+msgstr[0] "%(n)s in der E-Mail gefundene Organisation wartet auf eine Entscheidung. <a href=\"%(found_url)s\">Fall eröffnen oder ignorieren</a>."
+msgstr[1] "%(n)s in der E-Mail gefundene Organisationen warten auf eine Entscheidung. <a href=\"%(found_url)s\">Fälle eröffnen oder ignorieren</a>."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Cases of %(name)s"
+msgstr "Fälle für %(name)s"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Organization"
+msgstr "Organisation"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "State"
+msgstr "Stand"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Next date"
+msgstr "Nächster Termin"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Who acts next"
+msgstr "Wer als Nächstes handelt"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "To <span class=\"recipient\">%(recipient)s</span>"
+msgstr "An <span class=\"recipient\">%(recipient)s</span>"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "A reply to confirm"
+msgstr "Eine Antwort zu bestätigen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Acts next"
+msgstr "Am Zug"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "No Cases yet. Pursue an Organization from the mail, or open a Case by hand."
+msgstr "Noch keine Fälle. Eröffnen Sie einen Fall zu einer in der E-Mail gefundenen Organisation oder eröffnen Sie einen von Hand."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Nothing here."
+msgstr "Hier ist nichts."
+
+#: unlist/subjects/templates/subjects/detail.html
+#: unlist/subjects/templates/subjects/list.html
+msgid "Consent"
+msgstr "Einwilligung"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Consent recorded on %(day)s, given by a parent (for a child)."
+msgstr "Einwilligung festgehalten am %(day)s, erteilt von einem Elternteil (für ein Kind)."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Consent recorded on %(day)s, given by the subject."
+msgstr "Einwilligung festgehalten am %(day)s, erteilt von der betroffenen Person."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Withdraw consent"
+msgstr "Einwilligung widerrufen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "No active consent. Nothing can be drafted for this Subject until it is recorded."
+msgstr "Keine gültige Einwilligung. Für diese Person kann nichts entworfen werden, bis sie festgehalten ist."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Withdrawn on %(day)s."
+msgstr "Widerrufen am %(day)s."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Email addresses"
+msgstr "E-Mail-Adressen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Country %(country)s, born %(year)s."
+msgstr "Land %(country)s, geboren %(year)s."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Country %(country)s."
+msgstr "Land %(country)s."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "live connection"
+msgstr "Live-Verbindung"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "import only"
+msgstr "nur Import"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Add an email address"
+msgstr "E-Mail-Adresse hinzufügen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Identifying details"
+msgstr "Angaben zur Identifizierung"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Sent only when an Organization asks for them, and only the ones you pick."
+msgstr "Sie werden nur gesendet, wenn eine Organisation danach fragt, und nur die, die Sie auswählen."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Remove<span class=\"visually-hidden\"> %(value)s</span>"
+msgstr "Entfernen<span class=\"visually-hidden\">: %(value)s</span>"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "None yet."
+msgstr "Noch keine."
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Add a detail"
+msgstr "Angabe hinzufügen"
+
+#: unlist/subjects/templates/subjects/detail.html
+msgid "Delete this Subject"
+msgstr "Diese Person löschen"
+
+#: unlist/subjects/templates/subjects/detail_add.html
+msgid "Add a detail for %(name)s · Unlist"
+msgstr "Angabe für %(name)s hinzufügen · Unlist"
+
+#: unlist/subjects/templates/subjects/detail_add.html
+msgid "Add an identifying detail for %(name)s"
+msgstr "Angabe zur Identifizierung für %(name)s hinzufügen"
+
+#: unlist/subjects/templates/subjects/list.html
+msgid "Subjects · Unlist"
+msgstr "Personen · Unlist"
+
+#: unlist/subjects/templates/subjects/list.html
+msgid "+ Add a Subject"
+msgstr "+ Person hinzufügen"
+
+#: unlist/subjects/templates/subjects/list.html
+msgid "Subject"
+msgstr "Person"
+
+#: unlist/subjects/templates/subjects/list.html
+msgid "consent recorded"
+msgstr "Einwilligung festgehalten"
+
+#: unlist/subjects/templates/subjects/list.html
+msgid "no consent"
+msgstr "keine Einwilligung"
+
+#: unlist/subjects/templates/subjects/list.html
+msgid "No Subjects yet."
+msgstr "Noch keine Person."
+
+#: unlist/subjects/templates/subjects/mailbox_add.html
+msgid "Add an email address for %(name)s · Unlist"
+msgstr "E-Mail-Adresse für %(name)s hinzufügen · Unlist"
+
+#: unlist/subjects/templates/subjects/mailbox_add.html
+msgid "Add an email address for %(name)s"
+msgstr "E-Mail-Adresse für %(name)s hinzufügen"
+
+#: unlist/subjects/views.py
+msgctxt "Cases"
+msgid "All"
+msgstr "Alle"
+
+#: unlist/subjects/views.py
+msgid "Needs you"
+msgstr "Zu erledigen"
+
+#: unlist/subjects/views.py
+msgctxt "Cases"
+msgid "Open"
+msgstr "Offen"
+
+#: unlist/subjects/views.py
+msgctxt "Cases"
+msgid "Done"
+msgstr "Erledigt"
+
+#: unlist/subjects/views.py
+msgid "Organizations"
+msgstr "Organisationen"
+
+#: unlist/subjects/views.py
+msgid "Brokers"
+msgstr "Datenhändler"
+
+#: unlist/subjects/views.py
+msgid "Need you"
+msgstr "Zu erledigen"
+
+#: unlist/subjects/views.py
+msgid "Waiting"
+msgstr "Wartet"
+
+#: unlist/subjects/views.py
+msgid "Backups that still contain {name}: {names}."
+msgstr "Sicherungen, die noch Daten von {name} enthalten: {names}."
+
+#: unlist/subjects/views.py
+msgid "{name} is deleted."
+msgstr "{name} ist gelöscht."

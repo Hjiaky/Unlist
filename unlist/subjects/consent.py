@@ -3,9 +3,12 @@
 """Consent rules. Other apps call `require_consent` before drafting anything for a Subject."""
 
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 CONSENT_SCOPE_VERSION = "1"
-CONSENT_SCOPE = (
+# Stored with each consent in English, as agreed to; only shown translated.
+CONSENT_SCOPE = gettext_noop(
     "Import the Subject's mail; send Access Requests and Removal Requests from the Subject's address "
     "(each approved by the Operator first); read and store the replies; draft Complaints."
 )
@@ -19,7 +22,8 @@ class ConsentRequired(Exception):
 
     def __init__(self, subject):
         self.subject = subject
-        super().__init__(f"{subject.name} has no active consent; nothing may be drafted until it is recorded.")
+        text = _("{name} has no active consent; nothing may be drafted until it is recorded.")
+        super().__init__(text.format(name=subject.name))
 
 
 def require_consent(subject):

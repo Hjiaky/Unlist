@@ -5,8 +5,9 @@ from urllib.parse import urlencode
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext as _
 
 from unlist.cases import lifecycle
 from unlist.stats import charts, figures, snapshots
@@ -29,7 +30,7 @@ def _with_query(url, **params) -> str:
 
 
 def _fmt_days(value) -> str:
-    return f"{value:g}"
+    return formats.localize(int(value) if value == int(value) else value)
 
 
 @login_required
@@ -61,9 +62,12 @@ def index(request):
         for kind in figures.EVIDENCE_ORDER
     ]
     discovery_rows = [
-        {"label": "All Organizations found", "cells": [(c["figures"].discoveries, c["url"]) for c in evidence_columns]},
         {
-            "label": "Of them Brokers",
+            "label": _("All Organizations found"),
+            "cells": [(c["figures"].discoveries, c["url"]) for c in evidence_columns],
+        },
+        {
+            "label": _("Of them Brokers"),
             "cells": [(c["figures"].brokers, _with_query(c["url"], broker="yes")) for c in evidence_columns],
         },
     ]
@@ -80,7 +84,7 @@ def index(request):
     all_cases_url = cases_url(subject_id)
     outcome_rows = [
         {
-            "label": figures.OUTCOME_LABELS[outcome],
+            "label": _(figures.OUTCOME_LABELS[outcome]),
             "count": found.outcomes[outcome],
             "url": cases_url(subject_id, result=outcome),
         }
@@ -89,14 +93,20 @@ def index(request):
 
     today = timezone.localdate()
     points = snapshots.history(subject_id, found, today)
-    who = selected.name if selected else "the household"
+    if selected:
+        title = _("Organizations holding data and removed, by month, for {name}").format(name=selected.name)
+    else:
+        title = _("Organizations holding data and removed, by month, for the household")
+    by_month = "; ".join(
+        _("{month}: {holding} holding, {removed} removed").format(month=charts.month_label(m), holding=h, removed=r)
+        for m, h, r in points
+    )
+    description = _("Two lines by month: Organizations holding the data, and Organizations that removed it.")
     chart = charts.line_chart(
         points,
         uid="stats-history",
-        title=f"Organizations holding data and removed, by month, for {who}",
-        description="Two lines by month: Organizations holding the data, and Organizations that removed it. "
-        + "; ".join(f"{charts.month_label(m)}: {h} holding, {r} removed" for m, h, r in points)
-        + ".",
+        title=title,
+        description=f"{description} {by_month}.",
     )
 
     organization_rows = []
@@ -109,7 +119,11 @@ def index(request):
                 "cases": row.cases,
                 "median": _fmt_days(row.median_days) if row.median_days is not None else None,
                 "answered": row.answered,
-                "on_time": f"{row.on_time} of {row.due} ({row.on_time_percent}%)" if row.due else None,
+                "on_time": _("{on_time} of {due} ({percent}%)").format(
+                    on_time=row.on_time, due=row.due, percent=row.on_time_percent
+                )
+                if row.due
+                else None,
                 "id_demands": row.id_demands,
             }
         )
