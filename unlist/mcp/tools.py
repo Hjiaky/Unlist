@@ -277,8 +277,8 @@ class Tools:
             "removed_with_suppression_record": found.removed_confirmed,
             "organizations_found": found.discoveries,
             "of_them_brokers": found.brokers,
-            "cases_by_state": {lifecycle.STATE_LABELS[State(s)]: n for s, n in found.cases_by_state.items() if n},
-            "outcomes": {label: found.outcomes[outcome] for outcome, label in figures.OUTCOME_LABELS.items()},
+            "cases_by_state": {str(lifecycle.STATE_LABELS[State(s)]): n for s, n in found.cases_by_state.items() if n},
+            "outcomes": {str(label): found.outcomes[outcome] for outcome, label in figures.OUTCOME_LABELS.items()},
         }
 
     # Preparing
@@ -397,7 +397,7 @@ def _case_row(case) -> dict:
         "broker": case.organization.broker,
         "state": case.state,
         "state_name": case.state_label,
-        "acts_next": lifecycle.NEXT_ACTOR[State(case.state)],
+        "acts_next": lifecycle.next_actor(State(case.state)),
         "next_date": {"what": label, "on": _day(on)} if on else None,
     }
 

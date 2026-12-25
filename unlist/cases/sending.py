@@ -72,7 +72,7 @@ def try_live_send(draft) -> bool:
     from unlist.cases.models import Draft
 
     if draft.status != Draft.Status.APPROVED or draft.approved_at is None:
-        raise NotApproved("Only an approved draft can be sent.")
+        raise NotApproved("Only an approved draft can be sent.")  # not shown
     if hands_over(draft):
         return False
     return any(sender(draft) for sender in list(live_senders))

@@ -75,10 +75,13 @@ from html.parser import HTMLParser
 from django.db import IntegrityError, transaction
 from django.db.models import Min
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from unlist.cases import services, storage
 from unlist.cases.lifecycle import OUTCOMES, Action
 from unlist.cases.models import Attachment, Case, CaseEvent, Draft, Reply
+from unlist.core.texts import T
 from unlist.mail import scanner
 from unlist.organizations import domains as organization_domains
 from unlist.organizations import lookup
@@ -327,7 +330,7 @@ def rules_suggestion(subject_line: str, body: str, *, has_files: bool = False) -
             continue
         if outcome == "listing_found" and _ACKNOWLEDGEMENT.search(text) and not has_files:
             return None  # "we received your request" is not an answer yet
-        note = f'it says "{" ".join(match.group(0).split())[:60]}"'
+        note = f"“{' '.join(match.group(0).split())[:60]}”"
         if outcome == "refused":
             return Suggestion(outcome, "rules", note, exception=cited_exception(text))
         if outcome == "removed":
@@ -336,7 +339,7 @@ def rules_suggestion(subject_line: str, body: str, *, has_files: bool = False) -
             return Suggestion(outcome, "rules", note, with_reasons=bool(REASONS_RE.search(text)))
         return Suggestion(outcome, "rules", note)
     if has_files:
-        return Suggestion("listing_found", "rules", "Files are attached")
+        return Suggestion("listing_found", "rules", gettext_noop("Files are attached"))
     return None
 
 
@@ -810,24 +813,28 @@ def _decide(reply: Reply, suggestion: Suggestion | None = None, *, report: Deliv
         if reply.kind == Reply.Kind.REPLY:
             _apply_suggestion(reply, suggestion if suggestion is not None else suggest(reply))
         elif reply.kind == Reply.Kind.BOUNCE:
-            _apply_suggestion(reply, Suggestion("bounce", "rules", "Delivery status notification"))
+            _apply_suggestion(reply, Suggestion("bounce", "rules", gettext_noop("Delivery status notification")))
         return
     if reply.kind == Reply.Kind.BOUNCE:
         if not returns_latest_draft(case, report):
-            note = "Delivery status notification, but not clearly for the last request sent"
+            note = gettext_noop("Delivery status notification, but not clearly for the last request sent")
             _apply_suggestion(reply, Suggestion("bounce", "rules", note))
             return
         try:
             event = services.record_outcome(case, Action.BOUNCE, on=reply.received_on, reply=reply.pk)
-        except services.CaseError as error:
-            note = f"Delivery status notification; not recorded automatically: {error}"
+        except services.CaseError:
+            note = gettext_noop("Delivery status notification that did not fit this Case at the time")
             _apply_suggestion(reply, Suggestion("bounce", "rules", note))
             return
         _finish(reply, event, Reply.Status.AUTO_RECORDED)
     elif reply.kind == Reply.Kind.AUTO_REPLY:
         event = services.add_note(
             case,
-            f"Automatic reply from {reply.from_address or 'the Organization'} ({reply.subject_line}). Nothing changes.",
+            T(
+                "Automatic reply from {sender} ({subject}). Nothing changes.",
+                sender=reply.from_address or case.organization.name,
+                subject=reply.subject_line,
+            ),
             on=reply.received_on,
             details={"reply": reply.pk},
         )
@@ -853,11 +860,11 @@ def ingest(subject, message, *, source: str, raw: bytes | None = None, case=None
     batch share one :class:`Matcher`. Raises ``ValueError`` for an unknown ``source``.
     """
     if source not in SOURCES:
-        raise ValueError(f"source must be one of {SOURCES}")
+        raise ValueError(f"source must be one of {SOURCES}")  # not shown
     if message is None:
         return Ingested(None, "unreadable")
     if case is not None and case.subject_id != subject.pk:
-        raise ValueError("The Case belongs to another Subject.")
+        raise ValueError("The Case belongs to another Subject.")  # not shown
     matcher = matcher or Matcher(subject)
     if not matcher.consented:
         return Ingested(None, "no_consent")
@@ -966,9 +973,9 @@ def confirm(reply: Reply, outcome: str, *, on: date | None = None, **details) ->
     Case without recording an outcome. ``details`` go to ``services.record_outcome``.
     """
     if reply.case_id is None:
-        raise services.CaseError("Assign the reply to a Case first.")
+        raise services.CaseError(_("Assign the reply to a Case first."))
     if reply.status != Reply.Status.TO_CONFIRM:
-        raise services.CaseError("This reply was already dealt with.")
+        raise services.CaseError(_("This reply was already dealt with."))
     on = on or reply.received_on
     with transaction.atomic():
         if outcome == ATTACH_ONLY:
@@ -988,9 +995,9 @@ def confirm(reply: Reply, outcome: str, *, on: date | None = None, **details) ->
 def assign(reply: Reply, case: Case) -> Reply:
     """Put an unmatched reply on one of its Subject's Cases; it then gets the usual treatment."""
     if case.subject_id != reply.subject_id:
-        raise services.CaseError("A reply can only go to a Case of the same Subject.")
+        raise services.CaseError(_("A reply can only go to a Case of the same Subject."))
     if not reply.is_unmatched:
-        raise services.CaseError("Only a reply in the unmatched queue can be assigned.")
+        raise services.CaseError(_("Only a reply in the unmatched queue can be assigned."))
     raw = storage.read_file(reply.raw_path) if reply.raw_path else b""
     message = parse_bytes(raw)
     written: list[str] = []
@@ -1018,7 +1025,7 @@ def assign(reply: Reply, case: Case) -> Reply:
 def dismiss(reply: Reply) -> Reply:
     """Drop a reply: its text and files are deleted; the headers stay so it is not taken in again."""
     if reply.status != Reply.Status.TO_CONFIRM:
-        raise services.CaseError("This reply was already dealt with.")
+        raise services.CaseError(_("This reply was already dealt with."))
     with transaction.atomic():
         attachments = list(reply.attachments.all())
         reply.raw_attachment = None

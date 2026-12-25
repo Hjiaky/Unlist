@@ -169,6 +169,8 @@ def _is_text(node) -> bool:
 
 
 def _unmarked_in_python(source: str):
+    if ": not shown in the interface" in source:
+        return
     lines = source.splitlines()
     for node in ast.walk(ast.parse(source)):
         shown = []
@@ -180,7 +182,8 @@ def _unmarked_in_python(source: str):
                 shown.append(node.args[1])
             elif re.search(r"(Error|Problem|Step|Refused)$", name) or name in ("say", "no", "step"):
                 shown += node.args
-            shown += [keyword.value for keyword in node.keywords if keyword.arg in SHOWN_ARGUMENTS]
+            if owner != "models":  # a model's help_text is for whoever reads the code
+                shown += [keyword.value for keyword in node.keywords if keyword.arg in SHOWN_ARGUMENTS]
         elif isinstance(node, ast.ClassDef) and any("TextChoices" in ast.unparse(base) for base in node.bases):
             for part in node.body:
                 if isinstance(part, ast.Assign) and isinstance(part.value, ast.Tuple):

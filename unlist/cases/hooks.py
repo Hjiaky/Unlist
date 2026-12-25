@@ -2,12 +2,14 @@
 # Copyright (C) 2026 The Unlist contributors
 """What the Cases app plugs into other apps' hooks. Registered from ``CasesConfig.ready()``."""
 
+from django.utils.translation import gettext_noop
+
 from unlist.backup import hooks as backup_hooks
 from unlist.cases import storage
 from unlist.organizations import hooks as organization_hooks
 from unlist.subjects import consent, deletion
 
-CONSENT_WITHDRAWN = "consent withdrawn"
+CONSENT_WITHDRAWN = gettext_noop("consent withdrawn")
 
 
 def organization_has_case(slug: str) -> bool:

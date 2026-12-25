@@ -1,0 +1,1666 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/cases/complaints.py
+msgid "Supervisory Authority chosen: {authority}."
+msgstr "Aufsichtsbehörde gewählt: {authority}."
+
+#: unlist/cases/complaints.py
+msgid "The request was made under UK law, which the Information Commission enforces."
+msgstr "Der Antrag wurde nach britischem Recht gestellt; dafür ist die Information Commission zuständig."
+
+#: unlist/cases/complaints.py
+msgid "Chosen by the Operator."
+msgstr "Vom Betreiber gewählt."
+
+#: unlist/cases/complaints.py
+msgid "The Supervisory Authority of the Subject's country of residence ({country})."
+msgstr "Die Aufsichtsbehörde im Wohnland der Person ({country})."
+
+#: unlist/cases/complaints.py
+msgid "The Supervisory Authority of the Organization's country ({country})."
+msgstr "Die Aufsichtsbehörde im Land der Organisation ({country})."
+
+#: unlist/cases/complaints.py
+msgid "The German authority responsible for this Organization, from its record."
+msgstr "Die für diese Organisation zuständige deutsche Behörde, aus ihrem Eintrag."
+
+#: unlist/cases/complaints.py
+msgid "The authority chosen for an earlier Complaint."
+msgstr "Die Behörde, die für eine frühere Beschwerde gewählt wurde."
+
+#: unlist/cases/complaints.py
+msgid "Germany has a data-protection authority for each Land. Choose the one of the Land of the Subject's home. The federal authority (BfDI) is only responsible for telecoms and postal companies and federal bodies."
+msgstr "In Deutschland hat jedes Bundesland eine eigene Datenschutzbehörde. Wählen Sie die des Landes, in dem die Person wohnt. Die Bundesbehörde (BfDI) ist nur für Telekommunikations- und Postunternehmen sowie Bundesbehörden zuständig."
+
+#: unlist/cases/complaints.py
+msgid "Germany has a data-protection authority for each Land. Choose the one of the Land of the Organization's seat. The federal authority (BfDI) is only responsible for telecoms and postal companies and federal bodies."
+msgstr "In Deutschland hat jedes Bundesland eine eigene Datenschutzbehörde. Wählen Sie die des Landes, in dem die Organisation ihren Sitz hat. Die Bundesbehörde (BfDI) ist nur für Telekommunikations- und Postunternehmen sowie Bundesbehörden zuständig."
+
+#: unlist/cases/complaints.py
+#: unlist/cases/lifecycle.py
+msgid "There is no Complaint draft."
+msgstr "Es gibt keinen Beschwerdeentwurf."
+
+#: unlist/cases/complaints.py
+msgid "A Complaint is only drafted where the lifecycle allows it."
+msgstr "Eine Beschwerde wird nur entworfen, wenn der Ablauf des Falls es erlaubt."
+
+#: unlist/cases/complaints.py
+msgid "First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may skip."
+msgstr "Erster Schritt (Vereinigtes Königreich): eine kurze Beschwerde an die Organisation nach DPA 2018 s.164A; die Person kann ihn überspringen."
+
+#: unlist/cases/complaints.py
+msgid "Addressed to {authority}."
+msgstr "Gerichtet an: {authority}."
+
+#: unlist/cases/complaints.py
+msgid "Choose the Supervisory Authority on the Complaint page."
+msgstr "Wählen Sie die Aufsichtsbehörde auf der Beschwerdeseite."
+
+#: unlist/cases/complaints.py
+msgid "Choose one of the Supervisory Authorities listed."
+msgstr "Wählen Sie eine der aufgeführten Aufsichtsbehörden."
+
+#: unlist/cases/complaints.py
+msgid "This step does not fit where the Complaint stands."
+msgstr "Dieser Schritt passt nicht zum Stand der Beschwerde."
+
+#: unlist/cases/complaints.py
+msgid "The Subject skipped the complaint to the Organization (DPA 2018 s.164A)."
+msgstr "Die Person hat die Beschwerde an die Organisation (DPA 2018 s.164A) übersprungen."
+
+#: unlist/cases/complaints.py
+#: unlist/cases/services.py
+msgid "The send date cannot be in the future."
+msgstr "Das Absendedatum darf nicht in der Zukunft liegen."
+
+#: unlist/cases/complaints.py
+msgid "The Subject sent the complaint to the Organization (DPA 2018 s.164A). The regulator draft follows after its answer, or from {date}."
+msgstr "Die Person hat die Beschwerde an die Organisation (DPA 2018 s.164A) abgeschickt. Der Entwurf für die Behörde folgt nach der Antwort oder ab {date}."
+
+#: unlist/cases/complaints.py
+msgid "The date cannot be in the future."
+msgstr "Das Datum darf nicht in der Zukunft liegen."
+
+#: unlist/cases/complaints.py
+msgid "The Organization answered the complaint under DPA 2018 s.164A."
+msgstr "Die Organisation hat auf die Beschwerde nach DPA 2018 s.164A geantwortet."
+
+#: unlist/cases/complaints.py
+msgid "Lodged with {authority}."
+msgstr "Eingereicht bei: {authority}."
+
+#: unlist/cases/complaints.py
+msgid "The answer cannot come before the complaint was sent."
+msgstr "Die Antwort kann nicht vor dem Absenden der Beschwerde liegen."
+
+#: unlist/cases/complaints.py
+msgid "The Complaint to the Supervisory Authority is not offered yet (UK: the s.164A step first)."
+msgstr "Die Beschwerde an die Aufsichtsbehörde ist noch nicht an der Reihe (Vereinigtes Königreich: zuerst der Schritt nach s.164A)."
+
+#: unlist/cases/complaints.py
+msgid "Choose the Supervisory Authority first."
+msgstr "Wählen Sie zuerst die Aufsichtsbehörde."
+
+#: unlist/cases/complaints.py
+msgid "Unlist knows no Supervisory Authority for this country ({country}). Choose one: Art. 77(1) GDPR allows the authority where the Subject lives or works, or where the infringement took place."
+msgstr "Unlist kennt für dieses Land ({country}) keine Aufsichtsbehörde. Wählen Sie eine: Nach Art. 77 Abs. 1 DSGVO kommt die Behörde infrage, wo die Person lebt oder arbeitet oder wo der Verstoß geschah."
+
+#: unlist/cases/complaints.py
+msgid "not set"
+msgstr "nicht angegeben"
+
+#: unlist/cases/deadlines.py
+msgid "proof of identity or further details"
+msgstr "einen Identitätsnachweis oder weitere Angaben"
+
+#: unlist/cases/deadlines.py
+msgid "clarification of what the Access Request covers"
+msgstr "eine Klarstellung, worum es im Auskunftsantrag geht"
+
+#: unlist/cases/deadlines.py
+msgid "All Saints' Day"
+msgstr "Allerheiligen"
+
+#: unlist/cases/deadlines.py
+msgid "Armistice Day"
+msgstr "Tag des Waffenstillstands"
+
+#: unlist/cases/deadlines.py
+msgid "Ascension Day"
+msgstr "Christi Himmelfahrt"
+
+#: unlist/cases/deadlines.py
+msgid "Assumption Day"
+msgstr "Mariä Himmelfahrt"
+
+#: unlist/cases/deadlines.py
+msgid "August bank holiday"
+msgstr "Bankfeiertag im August"
+
+#: unlist/cases/deadlines.py
+msgid "Bastille Day"
+msgstr "Französischer Nationalfeiertag"
+
+#: unlist/cases/deadlines.py
+msgid "Boxing Day"
+msgstr "Zweiter Weihnachtsfeiertag"
+
+#: unlist/cases/deadlines.py
+msgid "Christmas Day"
+msgstr "Weihnachten"
+
+#: unlist/cases/deadlines.py
+msgid "Christmas Eve"
+msgstr "Heiligabend"
+
+#: unlist/cases/deadlines.py
+msgid "Constitution Day"
+msgstr "Verfassungstag"
+
+#: unlist/cases/deadlines.py
+msgid "Corpus Christi"
+msgstr "Fronleichnam"
+
+#: unlist/cases/deadlines.py
+msgid "Czech Statehood Day"
+msgstr "Tag der tschechischen Staatlichkeit"
+
+#: unlist/cases/deadlines.py
+msgid "Early May bank holiday"
+msgstr "Bankfeiertag Anfang Mai"
+
+#: unlist/cases/deadlines.py
+msgid "Easter Monday"
+msgstr "Ostermontag"
+
+#: unlist/cases/deadlines.py
+msgid "Easter Sunday"
+msgstr "Ostersonntag"
+
+#: unlist/cases/deadlines.py
+msgid "Epiphany"
+msgstr "Heilige Drei Könige"
+
+#: unlist/cases/deadlines.py
+msgid "Europe Day"
+msgstr "Europatag"
+
+#: unlist/cases/deadlines.py
+msgid "Freedom Day"
+msgstr "Tag der Freiheit"
+
+#: unlist/cases/deadlines.py
+msgid "General Prayer Day"
+msgstr "Großer Bettag"
+
+#: unlist/cases/deadlines.py
+msgid "German Unity Day"
+msgstr "Tag der Deutschen Einheit"
+
+#: unlist/cases/deadlines.py
+msgid "Good Friday"
+msgstr "Karfreitag"
+
+#: unlist/cases/deadlines.py
+msgid "Immaculate Conception"
+msgstr "Mariä Empfängnis"
+
+#: unlist/cases/deadlines.py
+msgid "Independence Day"
+msgstr "Unabhängigkeitstag"
+
+#: unlist/cases/deadlines.py
+msgid "Independent Czechoslovak State Day"
+msgstr "Tag der Entstehung der Tschechoslowakei"
+
+#: unlist/cases/deadlines.py
+msgid "Jan Hus Day"
+msgstr "Jan-Hus-Tag"
+
+#: unlist/cases/deadlines.py
+msgid "June bank holiday"
+msgstr "Bankfeiertag im Juni"
+
+#: unlist/cases/deadlines.py
+msgid "King's Day"
+msgstr "Königstag"
+
+#: unlist/cases/deadlines.py
+msgid "Labour Day"
+msgstr "Tag der Arbeit"
+
+#: unlist/cases/deadlines.py
+msgid "Liberation Day"
+msgstr "Tag der Befreiung"
+
+#: unlist/cases/deadlines.py
+msgid "Maundy Thursday"
+msgstr "Gründonnerstag"
+
+#: unlist/cases/deadlines.py
+msgid "May Day"
+msgstr "Maifeiertag"
+
+#: unlist/cases/deadlines.py
+msgid "May bank holiday"
+msgstr "Bankfeiertag im Mai"
+
+#: unlist/cases/deadlines.py
+msgid "Midsummer Day"
+msgstr "Mittsommertag"
+
+#: unlist/cases/deadlines.py
+msgid "Midsummer Eve"
+msgstr "Mittsommerabend"
+
+#: unlist/cases/deadlines.py
+msgid "National Day"
+msgstr "Nationalfeiertag"
+
+#: unlist/cases/deadlines.py
+msgid "New Year's Day"
+msgstr "Neujahr"
+
+#: unlist/cases/deadlines.py
+msgid "New Year's Day and Restoration Day of the Independent Czech State"
+msgstr "Neujahr und Tag der Erneuerung des selbstständigen tschechischen Staates"
+
+#: unlist/cases/deadlines.py
+msgid "New Year's Eve"
+msgstr "Silvester"
+
+#: unlist/cases/deadlines.py
+msgid "October bank holiday"
+msgstr "Bankfeiertag im Oktober"
+
+#: unlist/cases/deadlines.py
+msgid "Portugal Day"
+msgstr "Portugal-Tag"
+
+#: unlist/cases/deadlines.py
+msgid "Republic Day"
+msgstr "Tag der Republik"
+
+#: unlist/cases/deadlines.py
+msgid "Restoration of Independence"
+msgstr "Tag der Wiederherstellung der Unabhängigkeit"
+
+#: unlist/cases/deadlines.py
+msgid "Saint Brigid's Day"
+msgstr "Tag der heiligen Brigida"
+
+#: unlist/cases/deadlines.py
+msgid "Saint Francis of Assisi Day"
+msgstr "Tag des heiligen Franz von Assisi"
+
+#: unlist/cases/deadlines.py
+msgid "Saint Patrick's Day"
+msgstr "St. Patrick’s Day"
+
+#: unlist/cases/deadlines.py
+msgid "Saint Stephen's Day"
+msgstr "Stephanstag"
+
+#: unlist/cases/deadlines.py
+msgid "Saints Cyril and Methodius Day"
+msgstr "Tag der Heiligen Kyrill und Method"
+
+#: unlist/cases/deadlines.py
+msgid "Second Day of Christmas"
+msgstr "Zweiter Weihnachtsfeiertag"
+
+#: unlist/cases/deadlines.py
+msgid "Spring bank holiday"
+msgstr "Bankfeiertag im Frühjahr"
+
+#: unlist/cases/deadlines.py
+msgid "St Stephen's Day"
+msgstr "Stephanstag"
+
+#: unlist/cases/deadlines.py
+msgid "Struggle for Freedom and Democracy Day"
+msgstr "Tag des Kampfes für Freiheit und Demokratie"
+
+#: unlist/cases/deadlines.py
+msgid "Summer bank holiday"
+msgstr "Bankfeiertag im Sommer"
+
+#: unlist/cases/deadlines.py
+msgid "Swiss National Day"
+msgstr "Schweizer Bundesfeier"
+
+#: unlist/cases/deadlines.py
+msgid "Victory in Europe Day"
+msgstr "Tag des Sieges in Europa"
+
+#: unlist/cases/deadlines.py
+msgid "Whit Monday"
+msgstr "Pfingstmontag"
+
+#: unlist/cases/deadlines.py
+msgid "Whit Sunday"
+msgstr "Pfingstsonntag"
+
+#: unlist/cases/deadlines.py
+msgid "Austria"
+msgstr "Österreich"
+
+#: unlist/cases/deadlines.py
+msgid "Belgium"
+msgstr "Belgien"
+
+#: unlist/cases/deadlines.py
+msgid "Czechia"
+msgstr "Tschechien"
+
+#: unlist/cases/deadlines.py
+msgid "Denmark"
+msgstr "Dänemark"
+
+#: unlist/cases/deadlines.py
+msgid "Finland"
+msgstr "Finnland"
+
+#: unlist/cases/deadlines.py
+msgid "France"
+msgstr "Frankreich"
+
+#: unlist/cases/deadlines.py
+msgid "Germany"
+msgstr "Deutschland"
+
+#: unlist/cases/deadlines.py
+msgid "Ireland"
+msgstr "Irland"
+
+#: unlist/cases/deadlines.py
+msgid "Italy"
+msgstr "Italien"
+
+#: unlist/cases/deadlines.py
+msgid "Luxembourg"
+msgstr "Luxemburg"
+
+#: unlist/cases/deadlines.py
+msgid "Poland"
+msgstr "Polen"
+
+#: unlist/cases/deadlines.py
+msgid "Portugal"
+msgstr "Portugal"
+
+#: unlist/cases/deadlines.py
+msgid "Spain"
+msgstr "Spanien"
+
+#: unlist/cases/deadlines.py
+msgid "Sweden"
+msgstr "Schweden"
+
+#: unlist/cases/deadlines.py
+msgid "Switzerland"
+msgstr "der Schweiz"
+
+#: unlist/cases/deadlines.py
+msgid "the Netherlands"
+msgstr "den Niederlanden"
+
+#: unlist/cases/deadlines.py
+msgid "the United Kingdom (England and Wales)"
+msgstr "dem Vereinigten Königreich (England und Wales)"
+
+#: unlist/cases/deadlines.py
+msgid "a weekend day"
+msgstr "ein Wochenendtag"
+
+#: unlist/cases/deadlines.py
+msgid "Reminder sent on {date}, giving the Organization {days} days, until {until}. This does not change the legal deadline."
+msgstr "Erinnerung verschickt am {date}, mit {days} Tagen Zeit für die Organisation, bis {until}. An der gesetzlichen Frist ändert das nichts."
+
+#: unlist/cases/deadlines.py
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} Tag"
+msgstr[1] "{n} Tage"
+
+#: unlist/cases/deadlines.py
+msgid "The clock stays paused while another question is unanswered."
+msgstr "Die Frist bleibt angehalten, solange eine andere Rückfrage offen ist."
+
+#: unlist/cases/deadlines.py
+msgid "Sent again on {date}. The clock still runs from the first send date, {start}."
+msgstr "Am {date} noch einmal verschickt. Die Frist läuft weiter ab dem ersten Absendetag, {start}."
+
+#: unlist/cases/deadlines.py
+msgid "The month after has no day {day}, so the period ends on the last day of that month, {date}."
+msgstr "Der Folgemonat hat keinen {day}. Tag, also endet die Frist am letzten Tag dieses Monats, {date}."
+
+#: unlist/cases/deadlines.py
+msgid "One month later is {date}."
+msgstr "Einen Monat später ist {date}."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked for {what}. A clarification only pauses the clock for an Access Request, so the deadline does not move."
+msgstr "Am {date} verlangte die Organisation {what}. Eine Rückfrage zum Umfang hält die Frist nur bei einem Auskunftsantrag an; das Fristende verschiebt sich daher nicht."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked again for {what} while the earlier question, of {earlier}, was still unanswered. The clock stays paused."
+msgstr "Am {date} verlangte die Organisation erneut {what}, während ihre frühere Rückfrage vom {earlier} noch offen war. Die Frist bleibt angehalten."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked for {what}. The clock is paused from this day until the answer is sent (EDPB Guidelines 01/2022 para. 159)."
+msgstr "Am {date} verlangte die Organisation {what}. Ab diesem Tag ist die Frist angehalten, bis die Antwort verschickt ist (EDSA-Leitlinien 01/2022, Rn. 159)."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Subject answered about {what}. No question had paused the clock, so nothing moves."
+msgstr "Am {date} antwortete die Person (verlangt war: {what}). Keine Rückfrage hatte die Frist angehalten, also ändert sich nichts."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization announced another extension. Only one extension of two months is allowed ({law}), so it is recorded and ignored."
+msgstr "Am {date} kündigte die Organisation eine weitere Verlängerung an. Erlaubt ist nur eine Verlängerung um zwei Monate ({law}); sie wird festgehalten, zählt aber nicht."
+
+#: unlist/cases/deadlines.py
+msgid "Art. 12(3) GDPR allows two further months only if the Organization says so within one month of receipt, with the reasons."
+msgstr "Art. 12 Abs. 3 DSGVO erlaubt zwei weitere Monate nur, wenn die Organisation das innerhalb eines Monats nach Eingang mitteilt und begründet."
+
+#: unlist/cases/deadlines.py
+msgid "UK GDPR Art. 12A(3)-(4) allows two further months only if the Organization says so before the end of the first month, stating the reasons."
+msgstr "UK GDPR Art. 12A(3)-(4) erlaubt zwei weitere Monate nur, wenn die Organisation das vor Ablauf des ersten Monats mitteilt und begründet."
+
+#: unlist/cases/deadlines.py
+msgid "So the extension is recorded and ignored."
+msgstr "Die Verlängerung wird deshalb festgehalten, zählt aber nicht."
+
+#: unlist/cases/deadlines.py
+msgid "The clock has been paused since {date}, waiting for the Subject to send {what}. The deadline is set again once the answer is sent."
+msgstr "Die Frist ist seit {date} angehalten: Die Organisation wartet auf {what}. Das Fristende wird neu berechnet, sobald die Antwort verschickt ist."
+
+#: unlist/cases/deadlines.py
+msgid "Unlist treats the request as overdue from {date}, {days} days after the deadline, to allow for differences in counting."
+msgstr "Unlist behandelt den Antrag ab {date} als überfällig, {days} Tage nach Fristende, weil unterschiedlich gezählt werden kann."
+
+#: unlist/cases/deadlines.py
+msgid "Something recorded for {date} lies before the request was sent, and is ignored."
+msgstr "Ein Eintrag vom {date} liegt vor dem Absenden des Antrags und zählt nicht."
+
+#: unlist/cases/deadlines.py
+msgid "substitute day for {holiday}"
+msgstr "Ersatztag für {holiday}"
+
+#: unlist/cases/deadlines.py
+msgid "The period now ends on {date}."
+msgstr "Die Frist endet jetzt am {date}."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked for {what}, after the deadline of {deadline} had passed. This does not pause the clock: a pause needs the question to be asked without undue delay (EDPB Guidelines 01/2022 para. 159)."
+msgstr "Am {date} verlangte die Organisation {what}, nachdem die Frist am {deadline} abgelaufen war. Das hält die Frist nicht an: Dafür muss die Rückfrage unverzüglich gestellt werden (EDSA-Leitlinien 01/2022, Rn. 159)."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked for {what}, after the deadline of {deadline} had passed. This does not pause the clock: the days excluded by UK GDPR Art. 12A(5) would lie after the period had already ended."
+msgstr "Am {date} verlangte die Organisation {what}, nachdem die Frist am {deadline} abgelaufen war. Das hält die Frist nicht an: Die nach UK GDPR Art. 12A(5) ausgenommenen Tage lägen erst nach dem Ende der Frist."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked for {what}. Under UK GDPR Art. 12A the month starts afresh on the day the requested information is received."
+msgstr "Am {date} verlangte die Organisation {what}. Nach UK GDPR Art. 12A beginnt der Monat neu an dem Tag, an dem die verlangten Angaben eingehen."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization asked for {what}. Under UK GDPR Art. 12A(5) the days from this day until the day the answer is received, both inclusive, do not count."
+msgstr "Am {date} verlangte die Organisation {what}. Nach UK GDPR Art. 12A(5) zählen die Tage von diesem Tag bis zum Eingang der Antwort nicht mit, beide eingeschlossen."
+
+#: unlist/cases/deadlines.py
+msgid "Art. 12(3) GDPR"
+msgstr "Art. 12 Abs. 3 DSGVO"
+
+#: unlist/cases/deadlines.py
+msgid "UK GDPR Art. 12A(3)"
+msgstr "UK GDPR Art. 12A(3)"
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization announced an extension, but it came after the first month ended on {end} and it gave no reasons for the delay."
+msgstr "Am {date} kündigte die Organisation eine Verlängerung an, aber erst nach dem Ende des ersten Monats am {end} und ohne Begründung."
+
+#: unlist/cases/deadlines.py
+msgid "The period is now three months from {start}."
+msgstr "Die Frist beträgt jetzt drei Monate ab {start}."
+
+#: unlist/cases/deadlines.py
+msgid "{skipped}. A deadline on a weekend or public holiday moves to the next working day ({law}): the deadline is {date}."
+msgstr "{skipped}. Fällt ein Fristende auf ein Wochenende oder einen Feiertag, verschiebt es sich auf den nächsten Arbeitstag ({law}): Die Frist endet am {date}."
+
+#: unlist/cases/deadlines.py
+msgid "a public holiday in {country}: {holiday}"
+msgstr "ein Feiertag in {country}: {holiday}"
+
+#: unlist/cases/deadlines.py
+msgid "Request sent on {date}; the clock starts on that day. Art. 12(3) GDPR: the Organization must answer within one month of receipt, counted under Reg. 1182/71 as EDPB Guidelines 01/2022 paras. 160-161 explain."
+msgstr "Antrag verschickt am {date}; an diesem Tag beginnt die Frist. Art. 12 Abs. 3 DSGVO: Die Organisation muss innerhalb eines Monats nach Eingang antworten, gezählt nach VO 1182/71, wie in den EDSA-Leitlinien 01/2022, Rn. 160-161, erklärt."
+
+#: unlist/cases/deadlines.py
+msgid "Request sent on {date}; the clock starts on that day. UK GDPR Arts. 12(3) and 12A: the Organization must answer within one month beginning with receipt, counted as the ICO's guidance explains."
+msgstr "Antrag verschickt am {date}; an diesem Tag beginnt die Frist. UK GDPR Art. 12(3) und 12A: Die Organisation muss innerhalb eines Monats ab dem Eingang antworten, gezählt nach den Hinweisen der britischen Behörde ICO."
+
+#: unlist/cases/deadlines.py
+msgid "The deadline of {deadline} had already passed when it asked; UK GDPR Art. 12A still restarts the month."
+msgstr "Bei der Rückfrage war die Frist am {deadline} schon abgelaufen; nach UK GDPR Art. 12A beginnt der Monat trotzdem neu."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Subject answered the Organization's question of {asked} ({what})."
+msgstr "Am {date} beantwortete die Person die Rückfrage der Organisation vom {asked} (verlangt war: {what})."
+
+#: unlist/cases/deadlines.py
+msgid "Under UK GDPR Art. 12A this is the new start: the period is three months (one month and the two-month extension) from {date}."
+msgstr "Nach UK GDPR Art. 12A ist das der neue Beginn: Die Frist beträgt drei Monate (ein Monat und die Verlängerung um zwei Monate) ab {date}."
+
+#: unlist/cases/deadlines.py
+msgid "Under UK GDPR Art. 12A this is the new start: the period is one month from {date}."
+msgstr "Nach UK GDPR Art. 12A ist das der neue Beginn: Die Frist beträgt einen Monat ab {date}."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization announced an extension, but it came after the first month ended on {end}."
+msgstr "Am {date} kündigte die Organisation eine Verlängerung an, aber erst nach dem Ende des ersten Monats am {end}."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization announced an extension, but it gave no reasons for the delay."
+msgstr "Am {date} kündigte die Organisation eine Verlängerung an, aber ohne Begründung."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization announced an extension with reasons, while the clock was paused, so within the first month."
+msgstr "Am {date} kündigte die Organisation eine begründete Verlängerung an, während die Frist angehalten war, also innerhalb des ersten Monats."
+
+#: unlist/cases/deadlines.py
+msgid "On {date} the Organization announced an extension with reasons, within the first month, which ended on {end}."
+msgstr "Am {date} kündigte die Organisation eine begründete Verlängerung an, innerhalb des ersten Monats, der am {end} endete."
+
+#: unlist/cases/deadlines.py
+msgid " and "
+msgstr " und "
+
+#: unlist/cases/deadlines.py
+msgid "The Organization's country is unknown, so only weekends count as non-working days."
+msgstr "Das Land der Organisation ist unbekannt, daher gelten nur Wochenenden als arbeitsfrei."
+
+#: unlist/cases/deadlines.py
+msgid "Unlist has no public holidays for country {country}, so only weekends count as non-working days."
+msgstr "Unlist kennt für das Land {country} keine Feiertage, daher gelten nur Wochenenden als arbeitsfrei."
+
+#: unlist/cases/deadlines.py
+msgid "Reg. 1182/71 Art. 3(4), EDPB Guidelines 01/2022 para. 161"
+msgstr "VO 1182/71 Art. 3 Abs. 4, EDSA-Leitlinien 01/2022, Rn. 161"
+
+#: unlist/cases/deadlines.py
+msgid "ICO guidance"
+msgstr "Hinweise der britischen Behörde ICO"
+
+#: unlist/cases/deadlines.py
+msgid "The clock was paused from {began} to {date}, {days}, so the deadline moves by {days}."
+msgstr "Die Frist war vom {began} bis {date} angehalten, {days}. Das Fristende verschiebt sich entsprechend."
+
+#: unlist/cases/deadlines.py
+msgid "The days from {began} to {date}, both inclusive, do not count (UK GDPR Art. 12A(5)): {days}, so the deadline moves by {days}."
+msgstr "Die Tage vom {began} bis {date}, beide eingeschlossen, zählen nicht mit (UK GDPR Art. 12A(5)): {days}. Das Fristende verschiebt sich entsprechend."
+
+#: unlist/cases/deadlines.py
+msgid "{date} is a working day, so the deadline is {date}."
+msgstr "{date} ist ein Arbeitstag: Das ist das Ende der Frist."
+
+#: unlist/cases/deadlines.py
+msgid "{date} is {reason}"
+msgstr "{date} ist {reason}"
+
+#: unlist/cases/lifecycle.py
+msgid "Found"
+msgstr "Gefunden"
+
+#: unlist/cases/lifecycle.py
+msgid "Draft awaiting approval"
+msgstr "Entwurf wartet auf Freigabe"
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Approved, not sent yet"
+msgstr "Freigegeben, noch nicht gesendet"
+
+#: unlist/cases/lifecycle.py
+msgid "Waiting"
+msgstr "Wartet auf Antwort"
+
+#: unlist/cases/lifecycle.py
+msgid "Paused"
+msgstr "Angehalten"
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Overdue"
+msgstr "Überfällig"
+
+#: unlist/cases/lifecycle.py
+msgid "Undeliverable"
+msgstr "Unzustellbar"
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Listing found"
+msgstr "Datensatz gefunden"
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Refused or partly done"
+msgstr "Abgelehnt oder nur teilweise erfüllt"
+
+#: unlist/cases/lifecycle.py
+msgid "Complaint draft"
+msgstr "Beschwerdeentwurf"
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Complaint lodged"
+msgstr "Beschwerde eingereicht"
+
+#: unlist/cases/lifecycle.py
+msgid "Resting"
+msgstr "Ruht"
+
+#: unlist/cases/lifecycle.py
+msgid "Closed"
+msgstr "Abgeschlossen"
+
+#: unlist/cases/lifecycle.py
+msgid "No request is running."
+msgstr "Zurzeit läuft kein Antrag."
+
+#: unlist/cases/lifecycle.py
+msgid "A draft is ready and waits for approval."
+msgstr "Ein Entwurf ist fertig und wartet auf die Freigabe."
+
+#: unlist/cases/lifecycle.py
+msgid "Nothing has left yet. Send it by hand, then mark it sent."
+msgstr "Noch ist nichts verschickt. Senden Sie den Brief selbst und markieren Sie ihn dann als gesendet."
+
+#: unlist/cases/lifecycle.py
+msgid "Sent. Waiting for the Organization's answer."
+msgstr "Verschickt. Die Antwort der Organisation steht noch aus."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization asked something back and waits for the answer."
+msgstr "Die Organisation hat eine Rückfrage gestellt und wartet auf die Antwort."
+
+#: unlist/cases/lifecycle.py
+msgid "No answer by the deadline."
+msgstr "Bis zum Ende der Frist kam keine Antwort."
+
+#: unlist/cases/lifecycle.py
+msgid "The email bounced. The contact needs fixing."
+msgstr "Die E-Mail kam zurück. Die Kontaktadresse muss berichtigt werden."
+
+#: unlist/cases/lifecycle.py
+msgid "A Listing was found. The Subject decides: remove or keep."
+msgstr "Die Organisation hat Daten gespeichert. Die Person entscheidet: löschen lassen oder behalten."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization refused, or did only part. The Subject decides what next."
+msgstr "Die Organisation hat abgelehnt oder nur einen Teil getan. Die Person entscheidet, wie es weitergeht."
+
+#: unlist/cases/lifecycle.py
+msgid "A Complaint draft is ready. The Subject lodges it themselves."
+msgstr "Ein Beschwerdeentwurf ist fertig. Die Person reicht ihn selbst ein."
+
+#: unlist/cases/lifecycle.py
+msgid "A Complaint was lodged with the Supervisory Authority."
+msgstr "Bei der Aufsichtsbehörde wurde Beschwerde eingereicht."
+
+#: unlist/cases/lifecycle.py
+msgid "Done for now. Resting until the re-check."
+msgstr "Vorerst erledigt. Ruht bis zur erneuten Prüfung."
+
+#: unlist/cases/lifecycle.py
+msgid "Closed."
+msgstr "Abgeschlossen."
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Access Request"
+msgstr "Auskunftsantrag"
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Removal Request"
+msgstr "Löschantrag"
+
+#: unlist/cases/lifecycle.py
+msgid "Reminder"
+msgstr "Erinnerung"
+
+#: unlist/cases/lifecycle.py
+msgid "Reply with the details asked for"
+msgstr "Antwort mit den verlangten Angaben"
+
+#: unlist/cases/lifecycle.py
+msgid "Reply pushing back on the ID demand"
+msgstr "Widerspruch gegen die Ausweisforderung"
+
+#: unlist/cases/lifecycle.py
+msgid "Reply the Subject sends with their ID attached"
+msgstr "Antwort, der die Person ihren Ausweis beilegt"
+
+#: unlist/cases/lifecycle.py
+msgid "Reply asking the Organization to reconsider or complete its answer"
+msgstr "Bitte an die Organisation, ihre Antwort zu überdenken oder zu vervollständigen"
+
+#: unlist/cases/lifecycle.py
+msgid "\"We hold nothing\""
+msgstr "„Wir haben nichts gespeichert“"
+
+#: unlist/cases/lifecycle.py
+msgid "Sent the data it holds (a Listing exists)"
+msgstr "Hat die gespeicherten Daten geschickt (es gibt einen Datensatz)"
+
+#: unlist/cases/lifecycle.py
+msgid "Confirmed removal"
+msgstr "Hat die Löschung bestätigt"
+
+#: unlist/cases/lifecycle.py
+msgid "Refused, or did only part"
+msgstr "Hat abgelehnt oder nur einen Teil getan"
+
+#: unlist/cases/lifecycle.py
+msgid "Asked for ID or more details"
+msgstr "Verlangt einen Ausweis oder weitere Angaben"
+
+#: unlist/cases/lifecycle.py
+msgid "Asked which data the Access Request is about (clarification)"
+msgstr "Fragt, um welche Daten es im Auskunftsantrag geht (Klarstellung)"
+
+#: unlist/cases/lifecycle.py
+msgid "Announced an extension"
+msgstr "Hat eine Verlängerung angekündigt"
+
+#: unlist/cases/lifecycle.py
+msgid "The email bounced"
+msgstr "Die E-Mail kam zurück"
+
+#: unlist/cases/lifecycle.py
+msgid "Prepare the request"
+msgstr "Antrag vorbereiten"
+
+#: unlist/cases/lifecycle.py
+msgid "Ask for removal"
+msgstr "Löschung verlangen"
+
+#: unlist/cases/lifecycle.py
+msgid "Keep the Listing"
+msgstr "Datensatz behalten"
+
+#: unlist/cases/lifecycle.py
+msgid "Send the details asked for"
+msgstr "Verlangte Angaben schicken"
+
+#: unlist/cases/lifecycle.py
+msgid "Push back on the ID demand"
+msgstr "Der Ausweisforderung widersprechen"
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject sends ID anyway"
+msgstr "Die Person schickt den Ausweis trotzdem"
+
+#: unlist/cases/lifecycle.py
+msgid "Contact fixed: prepare the email again"
+msgstr "Kontakt berichtigt: E-Mail neu vorbereiten"
+
+#: unlist/cases/lifecycle.py
+msgid "Prepare a reminder"
+msgstr "Erinnerung vorbereiten"
+
+#: unlist/cases/lifecycle.py
+msgid "Draft a Complaint"
+msgstr "Beschwerde entwerfen"
+
+#: unlist/cases/lifecycle.py
+msgid "Mark the Complaint as lodged"
+msgstr "Beschwerde als eingereicht markieren"
+
+#: unlist/cases/lifecycle.py
+msgid "Accept the refusal"
+msgstr "Ablehnung hinnehmen"
+
+#: unlist/cases/lifecycle.py
+msgid "Ask the Organization to reconsider or complete its answer"
+msgstr "Die Organisation bitten, ihre Antwort zu überdenken oder zu vervollständigen"
+
+#: unlist/cases/lifecycle.py
+msgid "Stop pursuing this Organization"
+msgstr "Diese Organisation nicht weiter verfolgen"
+
+#: unlist/cases/lifecycle.py
+msgid "Reopen the Case"
+msgstr "Fall wieder öffnen"
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization has not been asked anything that is still open."
+msgstr "Bei der Organisation ist nichts mehr offen, worauf sie antworten könnte."
+
+#: unlist/cases/lifecycle.py
+msgid "prepare the request, or stop"
+msgstr "Antrag vorbereiten oder aufhören"
+
+#: unlist/cases/lifecycle.py
+msgid "approve or discard"
+msgstr "freigeben oder verwerfen"
+
+#: unlist/cases/lifecycle.py
+msgid "send it, then mark it sent"
+msgstr "senden, dann als gesendet markieren"
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization"
+msgstr "Die Organisation"
+
+#: unlist/cases/lifecycle.py
+msgid "answer, or push back"
+msgstr "antworten oder widersprechen"
+
+#: unlist/cases/lifecycle.py
+msgid "a reminder first, then a Complaint draft"
+msgstr "zuerst eine Erinnerung, dann ein Beschwerdeentwurf"
+
+#: unlist/cases/lifecycle.py
+msgid "fix the contact"
+msgstr "Kontakt berichtigen"
+
+#: unlist/cases/lifecycle.py
+msgid "remove or keep, or ask for what is missing"
+msgstr "löschen lassen, behalten oder Fehlendes verlangen"
+
+#: unlist/cases/lifecycle.py
+msgid "accept, ask again, or draft a Complaint"
+msgstr "hinnehmen, noch einmal bitten oder eine Beschwerde entwerfen"
+
+#: unlist/cases/lifecycle.py
+msgid "lodge the Complaint"
+msgstr "Beschwerde einreichen"
+
+#: unlist/cases/lifecycle.py
+msgid "The Supervisory Authority, outside Unlist"
+msgstr "Die Aufsichtsbehörde, außerhalb von Unlist"
+
+#: unlist/cases/lifecycle.py
+msgid "Nobody, until the re-check date"
+msgstr "Niemand, bis zur erneuten Prüfung"
+
+#: unlist/cases/lifecycle.py
+msgid "Nobody (it can be reopened)"
+msgstr "Niemand (der Fall kann wieder geöffnet werden)"
+
+#: unlist/cases/lifecycle.py
+msgid "{draft} sent."
+msgstr "Verschickt: {draft}."
+
+#: unlist/cases/lifecycle.py
+msgid "Case closed. No re-check is planned."
+msgstr "Fall abgeschlossen. Eine erneute Prüfung ist nicht geplant."
+
+#: unlist/cases/lifecycle.py
+msgid "The pending draft ({draft}) was discarded because the Organization answered."
+msgstr "Der offene Entwurf ({draft}) wurde verworfen, weil die Organisation geantwortet hat."
+
+#: unlist/cases/lifecycle.py
+msgid "Kept by choice (the Subject still wants this Organization to hold the data)"
+msgstr "Bewusst behalten (die Person möchte, dass diese Organisation die Daten weiter hat)"
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject chose to keep the Listing. Case closed, no re-check."
+msgstr "Die Person hat entschieden, den Datensatz zu behalten. Fall abgeschlossen, keine erneute Prüfung."
+
+#: unlist/cases/lifecycle.py
+msgid "Draft discarded ({draft})."
+msgstr "Entwurf verworfen ({draft})."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization answered: it holds nothing about the Subject."
+msgstr "Die Organisation hat geantwortet: Sie hat nichts über die Person gespeichert."
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Nothing held"
+msgstr "Nichts gespeichert"
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization sent the data it holds. A Listing exists. The Subject decides what to do."
+msgstr "Die Organisation hat die gespeicherten Daten geschickt. Es gibt einen Datensatz. Die Person entscheidet, was geschehen soll."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization refused, or did only part."
+msgstr "Die Organisation hat abgelehnt oder nur einen Teil getan."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization asked which data the Access Request is about. The clock is paused until the Subject answers."
+msgstr "Die Organisation fragt, um welche Daten es im Auskunftsantrag geht. Die Frist ist angehalten, bis die Person antwortet."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization announced an extension. Whether it counts is worked out in the deadline."
+msgstr "Die Organisation hat eine Verlängerung angekündigt. Ob sie zählt, zeigt die Fristberechnung."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a reply saying the ID demand goes too far."
+msgstr "Unlist hat eine Antwort vorbereitet: Die Ausweisforderung geht zu weit."
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject decided to send ID. Unlist prepared a reply saying it is attached. The Subject attaches the document from their own device when sending; Unlist never stores it."
+msgstr "Die Person hat entschieden, den Ausweis zu schicken. Unlist hat eine Antwort vorbereitet, die ihn als Anlage nennt. Die Person hängt das Dokument beim Senden vom eigenen Gerät aus an; Unlist speichert es nie."
+
+#: unlist/cases/lifecycle.py
+msgid "Contact corrected. Unlist prepared the {draft} again."
+msgstr "Kontakt berichtigt. Unlist hat neu vorbereitet: {draft}."
+
+#: unlist/cases/lifecycle.py
+msgid "No answer by the deadline plus grace. The Case is overdue."
+msgstr "Auch nach Frist und Karenz kam keine Antwort. Der Fall ist überfällig."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a polite reminder. It waits for approval."
+msgstr "Unlist hat eine höfliche Erinnerung vorbereitet. Sie wartet auf die Freigabe."
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject lodged the Complaint and marked it as lodged."
+msgstr "Die Person hat die Beschwerde eingereicht und als eingereicht markiert."
+
+#: unlist/cases/lifecycle.py
+msgid "The Operator stopped pursuing this Organization ({reason})."
+msgstr "Diese Organisation wird nicht weiter verfolgt ({reason})."
+
+#: unlist/cases/lifecycle.py
+msgid "Re-check due. Unlist prepared a fresh Access Request. It waits for approval like any other email."
+msgstr "Die erneute Prüfung ist fällig. Unlist hat einen neuen Auskunftsantrag vorbereitet. Er wartet wie jede E-Mail auf die Freigabe."
+
+#: unlist/cases/lifecycle.py
+msgid "Unknown action."
+msgstr "Unbekannter Schritt."
+
+#: unlist/cases/lifecycle.py
+msgid "Done for now. Re-check in 1 day."
+msgstr "Vorerst erledigt. Erneute Prüfung in 1 Tag."
+
+#: unlist/cases/lifecycle.py
+msgid "Done for now. Re-check in {days} days."
+msgstr "Vorerst erledigt. Erneute Prüfung in {days} Tagen."
+
+#: unlist/cases/lifecycle.py
+msgid "A request is only prepared for a Case where nothing is in flight."
+msgstr "Ein Antrag wird nur vorbereitet, wenn in diesem Fall gerade nichts läuft."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a Removal Request directly, as chosen for this Case. It waits for approval."
+msgstr "Unlist hat direkt einen Löschantrag vorbereitet, wie für diesen Fall gewählt. Er wartet auf die Freigabe."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared an Access Request. It waits for approval."
+msgstr "Unlist hat einen Auskunftsantrag vorbereitet. Er wartet auf die Freigabe."
+
+#: unlist/cases/lifecycle.py
+msgid "Ask, then delete: a Removal Request is only sent after the Organization answered an Access Request."
+msgstr "Erst fragen, dann löschen: Ein Löschantrag folgt erst, wenn die Organisation auf einen Auskunftsantrag geantwortet hat."
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject chose removal. Unlist prepared a Removal Request that also asks the Broker to keep a minimal Suppression Record, so the Subject is not listed again."
+msgstr "Die Person möchte die Löschung. Unlist hat einen Löschantrag vorbereitet, der den Datenhändler auch um einen minimalen Sperrvermerk bittet, damit die Person nicht wieder erfasst wird."
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject chose removal. Unlist prepared a Removal Request."
+msgstr "Die Person möchte die Löschung. Unlist hat einen Löschantrag vorbereitet."
+
+#: unlist/cases/lifecycle.py
+msgid "There is no Listing to decide about right now."
+msgstr "Zurzeit gibt es keinen Datensatz, über den zu entscheiden wäre."
+
+#: unlist/cases/lifecycle.py
+msgid "Nothing is waiting for approval."
+msgstr "Nichts wartet auf eine Freigabe."
+
+#: unlist/cases/lifecycle.py
+msgid "Approved. Unlist sends it from the Subject's mailbox."
+msgstr "Freigegeben. Unlist sendet die E-Mail aus dem Postfach der Person."
+
+#: unlist/cases/lifecycle.py
+msgid "Approved. Unlist handed the email to the Subject to send from their own mail app."
+msgstr "Freigegeben. Die Person sendet die E-Mail aus dem eigenen Mailprogramm."
+
+#: unlist/cases/lifecycle.py
+msgid "No email is waiting to be sent by hand."
+msgstr "Es wartet keine E-Mail darauf, von Hand gesendet zu werden."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist sent it."
+msgstr "Unlist hat die E-Mail gesendet."
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject sent it and marked it as sent."
+msgstr "Die Person hat den Brief gesendet und als gesendet markiert."
+
+#: unlist/cases/lifecycle.py
+msgid "There is no draft to discard."
+msgstr "Es gibt keinen Entwurf zum Verwerfen."
+
+#: unlist/cases/lifecycle.py
+msgid "A copy of the data answers an Access Request, and none is open."
+msgstr "Eine Kopie der Daten ist die Antwort auf einen Auskunftsantrag, und keiner ist offen."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization erased the data instead of sending a copy."
+msgstr "Die Organisation hat die Daten gelöscht, statt eine Kopie zu schicken."
+
+#: unlist/cases/lifecycle.py
+msgid "The Broker confirmed the removal and that it keeps a minimal Suppression Record, so it will not list the Subject again."
+msgstr "Der Datenhändler hat die Löschung bestätigt und auch, dass er einen minimalen Sperrvermerk führt. Er wird die Person also nicht wieder erfassen."
+
+#: unlist/cases/lifecycle.py
+msgid "Removed, Suppression Record confirmed"
+msgstr "Gelöscht, Sperrvermerk bestätigt"
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization can only ask for ID or details while a request is open."
+msgstr "Einen Ausweis oder weitere Angaben kann die Organisation nur verlangen, solange ein Antrag offen ist."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization asked again after the pushback. The clock is paused. The Subject chooses: send ID, or draft a Complaint."
+msgstr "Die Organisation hat nach dem Widerspruch erneut nachgefragt. Die Frist ist angehalten. Die Person entscheidet: Ausweis schicken oder eine Beschwerde entwerfen."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization asked for ID or more details. The clock is paused until the Subject answers."
+msgstr "Die Organisation verlangt einen Ausweis oder weitere Angaben. Die Frist ist angehalten, bis die Person antwortet."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization can only ask for clarification while a request is open."
+msgstr "Eine Klarstellung kann die Organisation nur verlangen, solange ein Antrag offen ist."
+
+#: unlist/cases/lifecycle.py
+msgid "A clarification of which data is meant only applies to an Access Request. Record a question about a Removal Request as asking for ID or details."
+msgstr "Eine Klarstellung, um welche Daten es geht, gibt es nur beim Auskunftsantrag. Halten Sie eine Rückfrage zu einem Löschantrag als Forderung nach Ausweis oder Angaben fest."
+
+#: unlist/cases/lifecycle.py
+msgid "An extension notice only matters while a request is open."
+msgstr "Eine Verlängerung ist nur von Bedeutung, solange ein Antrag offen ist."
+
+#: unlist/cases/lifecycle.py
+msgid "Only a sent email can bounce."
+msgstr "Nur eine gesendete E-Mail kann zurückkommen."
+
+#: unlist/cases/lifecycle.py
+msgid "The email bounced ({draft}). The request itself had arrived, so its deadline stays."
+msgstr "Die E-Mail kam zurück ({draft}). Der Antrag selbst war angekommen, seine Frist bleibt."
+
+#: unlist/cases/lifecycle.py
+msgid "The email bounced. The clock never started: the Organization did not receive it."
+msgstr "Die E-Mail kam zurück. Die Frist hat nie begonnen: Die Organisation hat den Antrag nicht erhalten."
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization has not asked for anything."
+msgstr "Die Organisation hat nichts verlangt."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a reply saying that the request covers all data."
+msgstr "Unlist hat eine Antwort vorbereitet: Der Antrag betrifft alle Daten."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a reply with the details asked for."
+msgstr "Unlist hat eine Antwort mit den verlangten Angaben vorbereitet."
+
+#: unlist/cases/lifecycle.py
+msgid "There is no ID demand to push back on."
+msgstr "Es gibt keine Ausweisforderung, der zu widersprechen wäre."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist already pushed back once. The Subject chooses: send ID, or draft a Complaint."
+msgstr "Unlist hat bereits einmal widersprochen. Die Person entscheidet: Ausweis schicken oder eine Beschwerde entwerfen."
+
+#: unlist/cases/lifecycle.py
+msgid "There is no ID demand to answer."
+msgstr "Es gibt keine Ausweisforderung zu beantworten."
+
+#: unlist/cases/lifecycle.py
+msgid "No email has bounced."
+msgstr "Keine E-Mail kam zurück."
+
+#: unlist/cases/lifecycle.py
+msgid "Only a Case waiting for an answer can become overdue."
+msgstr "Überfällig werden kann nur ein Fall, der auf eine Antwort wartet."
+
+#: unlist/cases/lifecycle.py
+msgid "A reminder is only for an Organization that has missed its deadline."
+msgstr "Eine Erinnerung ist nur für Organisationen gedacht, die ihre Frist versäumt haben."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist drafts a Complaint about the refusal. The Subject lodges it; Unlist does not."
+msgstr "Unlist entwirft eine Beschwerde über die Ablehnung. Eingereicht wird sie von der Person, nicht von Unlist."
+
+#: unlist/cases/lifecycle.py
+msgid "There is no refusal to accept."
+msgstr "Es gibt keine Ablehnung, die hinzunehmen wäre."
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject accepted the outcome."
+msgstr "Die Person hat das Ergebnis hingenommen."
+
+#: unlist/cases/lifecycle.py
+msgid "Partly removed or refused (accepted)"
+msgstr "Teilweise gelöscht oder abgelehnt (hingenommen)"
+
+#: unlist/cases/lifecycle.py
+msgid "Access refused (accepted)"
+msgstr "Auskunft abgelehnt (hingenommen)"
+
+#: unlist/cases/lifecycle.py
+msgid "The Subject accepted the refusal. Case closed."
+msgstr "Die Person hat die Ablehnung hingenommen. Fall abgeschlossen."
+
+#: unlist/cases/lifecycle.py
+msgid "There is no refusal or incomplete answer to reply to."
+msgstr "Es gibt keine Ablehnung oder unvollständige Antwort, auf die zu antworten wäre."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a reply asking the Organization to complete its answer."
+msgstr "Unlist hat eine Antwort vorbereitet, die um Vervollständigung bittet."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist prepared a reply asking the Organization to reconsider."
+msgstr "Unlist hat eine Antwort vorbereitet, die um erneute Prüfung bittet."
+
+#: unlist/cases/lifecycle.py
+msgid "The Case is already closed."
+msgstr "Der Fall ist bereits abgeschlossen."
+
+#: unlist/cases/lifecycle.py
+msgid "Stopped by choice"
+msgstr "Auf eigenen Wunsch beendet"
+
+#: unlist/cases/lifecycle.py
+msgid "Only a closed Case can be reopened."
+msgstr "Nur ein abgeschlossener Fall kann wieder geöffnet werden."
+
+#: unlist/cases/lifecycle.py
+msgid "Case reopened. Nothing in flight."
+msgstr "Fall wieder geöffnet. Zurzeit läuft nichts."
+
+#: unlist/cases/lifecycle.py
+msgid "Case reopened where it was stopped: {state}."
+msgstr "Fall dort wieder geöffnet, wo er beendet wurde: {state}."
+
+#: unlist/cases/lifecycle.py
+msgid "Only a resting Case has a re-check."
+msgstr "Eine erneute Prüfung gibt es nur bei einem ruhenden Fall."
+
+#: unlist/cases/lifecycle.py
+msgid "The clock runs again."
+msgstr "Die Frist läuft weiter."
+
+#: unlist/cases/lifecycle.py
+msgid "The Broker confirmed the removal but said nothing about a Suppression Record. It may list the Subject again; the re-check will show it."
+msgstr "Der Datenhändler hat die Löschung bestätigt, aber nichts über einen Sperrvermerk gesagt. Er könnte die Person wieder erfassen; die erneute Prüfung wird es zeigen."
+
+#: unlist/cases/lifecycle.py
+msgid "Removed, no Suppression Record confirmed"
+msgstr "Gelöscht, kein Sperrvermerk bestätigt"
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization confirmed the removal."
+msgstr "Die Organisation hat die Löschung bestätigt."
+
+#: unlist/cases/lifecycle.py
+#: unlist/cases/models.py
+msgid "Removed"
+msgstr "Gelöscht"
+
+#: unlist/cases/lifecycle.py
+msgid "The Organization insists on ID after the pushback. Unlist drafts a Complaint. The Subject lodges it; Unlist does not."
+msgstr "Die Organisation besteht nach dem Widerspruch auf dem Ausweis. Unlist entwirft eine Beschwerde. Eingereicht wird sie von der Person, nicht von Unlist."
+
+#: unlist/cases/lifecycle.py
+msgid "Gentle first: push back on the ID demand before drafting a Complaint. A Complaint about an ID demand is only drafted when the Organization insists after the pushback."
+msgstr "Erst höflich: Widersprechen Sie der Ausweisforderung, bevor eine Beschwerde entworfen wird. Eine Beschwerde darüber gibt es nur, wenn die Organisation nach dem Widerspruch darauf besteht."
+
+#: unlist/cases/lifecycle.py
+msgid "Unlist drafts a Complaint about the missed deadline. The Subject lodges it; Unlist does not."
+msgstr "Unlist entwirft eine Beschwerde über die versäumte Frist. Eingereicht wird sie von der Person, nicht von Unlist."
+
+#: unlist/cases/lifecycle.py
+msgid "Gentle first: send a reminder before drafting a Complaint."
+msgstr "Erst höflich: Schicken Sie eine Erinnerung, bevor eine Beschwerde entworfen wird."
+
+#: unlist/cases/lifecycle.py
+msgid "The Broker lists the Subject again although it confirmed a Suppression Record. Unlist drafts a Complaint about it. The Subject lodges it; Unlist does not."
+msgstr "Der Datenhändler hat die Person trotz bestätigtem Sperrvermerk wieder erfasst. Unlist entwirft eine Beschwerde darüber. Eingereicht wird sie von der Person, nicht von Unlist."
+
+#: unlist/cases/lifecycle.py
+msgid "A Complaint is only drafted after a missed deadline plus a reminder, after a refusal, after an ID demand repeated despite a pushback, or when a Broker lists the Subject again despite a Suppression Record."
+msgstr "Eine Beschwerde wird nur entworfen: nach versäumter Frist und einer Erinnerung, nach einer Ablehnung, nach einer trotz Widerspruch wiederholten Ausweisforderung oder wenn ein Datenhändler die Person trotz Sperrvermerk wieder erfasst."
+
+#: unlist/cases/lifecycle.py
+msgid "by choice"
+msgstr "eigene Entscheidung"
+
+#: unlist/cases/models.py
+msgid "Enter a number of days, “close”, or leave it empty for the default."
+msgstr "Geben Sie eine Anzahl Tage oder „close“ ein, oder lassen Sie das Feld für die Voreinstellung leer."
+
+#: unlist/cases/models.py
+msgid "You"
+msgstr "Sie"
+
+#: unlist/cases/models.py
+msgid "Case opened"
+msgstr "Fall eröffnet"
+
+#: unlist/cases/models.py
+msgid "Draft prepared"
+msgstr "Entwurf vorbereitet"
+
+#: unlist/cases/models.py
+msgid "Draft approved"
+msgstr "Entwurf freigegeben"
+
+#: unlist/cases/models.py
+msgid "Draft discarded"
+msgstr "Entwurf verworfen"
+
+#: unlist/cases/models.py
+msgid "Sent"
+msgstr "Gesendet"
+
+#: unlist/cases/models.py
+msgid "ID or details asked"
+msgstr "Ausweis oder Angaben verlangt"
+
+#: unlist/cases/models.py
+msgid "Clarification asked"
+msgstr "Klarstellung verlangt"
+
+#: unlist/cases/models.py
+msgid "ID sent"
+msgstr "Ausweis geschickt"
+
+#: unlist/cases/models.py
+msgid "Portal handed over"
+msgstr "Portal übergeben"
+
+#: unlist/cases/models.py
+msgid "Letter of authority"
+msgstr "Vollmacht"
+
+#: unlist/cases/models.py
+msgid "Extension announced"
+msgstr "Verlängerung angekündigt"
+
+#: unlist/cases/models.py
+msgid "Bounced"
+msgstr "Kam zurück"
+
+#: unlist/cases/models.py
+msgid "Listing kept"
+msgstr "Datensatz behalten"
+
+#: unlist/cases/models.py
+msgid "Refusal accepted"
+msgstr "Ablehnung hingenommen"
+
+#: unlist/cases/models.py
+msgid "Complaint drafted"
+msgstr "Beschwerde entworfen"
+
+#: unlist/cases/models.py
+msgid "Stopped"
+msgstr "Beendet"
+
+#: unlist/cases/models.py
+msgid "Reopened"
+msgstr "Wieder geöffnet"
+
+#: unlist/cases/models.py
+msgid "Re-check due"
+msgstr "Erneute Prüfung fällig"
+
+#: unlist/cases/models.py
+msgid "Note"
+msgstr "Notiz"
+
+#: unlist/cases/models.py
+msgid "Awaiting approval"
+msgstr "Wartet auf Freigabe"
+
+#: unlist/cases/models.py
+msgid "Approved"
+msgstr "Freigegeben"
+
+#: unlist/cases/models.py
+msgid "Discarded"
+msgstr "Verworfen"
+
+#: unlist/cases/models.py
+msgid "Email"
+msgstr "E-Mail"
+
+#: unlist/cases/models.py
+msgid "Web form"
+msgstr "Webformular"
+
+#: unlist/cases/models.py
+msgid "Letter"
+msgstr "Brief"
+
+#: unlist/cases/models.py
+msgid "Reply"
+msgstr "Antwort"
+
+#: unlist/cases/models.py
+msgid "Bounce (delivery status notification)"
+msgstr "Unzustellbar-Meldung"
+
+#: unlist/cases/models.py
+msgid "Automatic reply"
+msgstr "Automatische Antwort"
+
+#: unlist/cases/models.py
+msgid "To confirm"
+msgstr "Zu bestätigen"
+
+#: unlist/cases/models.py
+msgid "Confirmed"
+msgstr "Bestätigt"
+
+#: unlist/cases/models.py
+msgid "Dismissed"
+msgstr "Verworfen"
+
+#: unlist/cases/models.py
+msgid "Recorded automatically"
+msgstr "Automatisch erfasst"
+
+#: unlist/cases/models.py
+msgid "Live mailbox (IMAP)"
+msgstr "Verbundenes Postfach (IMAP)"
+
+#: unlist/cases/models.py
+msgid "Mailbox import (mbox)"
+msgstr "Postfach-Import (mbox)"
+
+#: unlist/cases/models.py
+msgid "Uploaded .eml"
+msgstr "Hochgeladene .eml-Datei"
+
+#: unlist/cases/models.py
+msgid "It answers Unlist's email"
+msgstr "Antwortet auf die E-Mail von Unlist"
+
+#: unlist/cases/models.py
+msgid "Its subject line has the reference code"
+msgstr "Die Betreffzeile enthält die Referenz"
+
+#: unlist/cases/models.py
+msgid "It comes from this Organization's domain"
+msgstr "Kommt von der Domain dieser Organisation"
+
+#: unlist/cases/models.py
+msgid "You put it on this Case"
+msgstr "Von Ihnen diesem Fall zugeordnet"
+
+#: unlist/cases/models.py
+msgid "Keyword rules"
+msgstr "Stichwortregeln"
+
+#: unlist/cases/models.py
+msgid "LLM"
+msgstr "Sprachmodell"
+
+#: unlist/cases/rechecks.py
+msgid "no re-check: the re-check setting is “close”"
+msgstr "keine erneute Prüfung: Sie steht auf „close“"
+
+#: unlist/cases/rechecks.py
+msgid "New mail from this Organization since it said it holds nothing. Re-check early?"
+msgstr "Neue E-Mails dieser Organisation, seit sie angab, nichts gespeichert zu haben. Früher erneut prüfen?"
+
+#: unlist/cases/rechecks.py
+msgid "New mail from this Organization since it said it removed the Subject's data. Re-check early?"
+msgstr "Neue E-Mails dieser Organisation, seit sie angab, die Daten der Person gelöscht zu haben. Früher erneut prüfen?"
+
+#: unlist/cases/rechecks.py
+msgid "New mail from this Organization since it said it removed part of the Subject's data. Re-check early?"
+msgstr "Neue E-Mails dieser Organisation, seit sie angab, einen Teil der Daten gelöscht zu haben. Früher erneut prüfen?"
+
+#: unlist/cases/rechecks.py
+msgid "Re-check setting changed: the re-check moves from {old} to {new}."
+msgstr "Abstand geändert: Die erneute Prüfung verschiebt sich von {old} auf {new}."
+
+#: unlist/cases/rechecks.py
+msgid "Re-check setting changed: the re-check moves to {new}."
+msgstr "Abstand geändert: Die erneute Prüfung ist jetzt am {new}."
+
+#: unlist/cases/rechecks.py
+msgid "Say why the re-check should come early."
+msgstr "Geben Sie an, warum die erneute Prüfung früher stattfinden soll."
+
+#: unlist/cases/replies.py
+msgid "Files are attached"
+msgstr "Mit Dateianhang"
+
+#: unlist/cases/replies.py
+msgid "Delivery status notification, but not clearly for the last request sent"
+msgstr "Unzustellbar-Meldung, aber nicht eindeutig zur letzten gesendeten E-Mail"
+
+#: unlist/cases/replies.py
+msgid "Assign the reply to a Case first."
+msgstr "Ordnen Sie die Antwort zuerst einem Fall zu."
+
+#: unlist/cases/replies.py
+msgid "This reply was already dealt with."
+msgstr "Diese Antwort ist bereits erledigt."
+
+#: unlist/cases/replies.py
+msgid "A reply can only go to a Case of the same Subject."
+msgstr "Eine Antwort kann nur einem Fall derselben Person zugeordnet werden."
+
+#: unlist/cases/replies.py
+msgid "Only a reply in the unmatched queue can be assigned."
+msgstr "Nur eine Antwort ohne Fall kann zugeordnet werden."
+
+#: unlist/cases/replies.py
+msgid "Delivery status notification that did not fit this Case at the time"
+msgstr "Unzustellbar-Meldung, die zu diesem Zeitpunkt nicht zum Fall passte"
+
+#: unlist/cases/replies.py
+msgid "Automatic reply from {sender} ({subject}). Nothing changes."
+msgstr "Automatische Antwort von {sender} ({subject}). Es ändert sich nichts."
+
+#: unlist/cases/replies.py
+msgid "Delivery status notification"
+msgstr "Unzustellbar-Meldung"
+
+#: unlist/cases/services.py
+msgid "Sending was interrupted, and the Operator found that the email had not left."
+msgstr "Das Senden wurde unterbrochen; der Betreiber hat festgestellt, dass die E-Mail nicht verschickt wurde."
+
+#: unlist/cases/services.py
+msgid "A reply from {organization} waits to be confirmed. Read it before this step."
+msgstr "Eine Antwort von {organization} muss noch bestätigt werden. Lesen Sie sie vor diesem Schritt."
+
+#: unlist/cases/services.py
+msgid "Could not find a free reference code."
+msgstr "Es wurde keine freie Referenz gefunden."
+
+#: unlist/cases/services.py
+msgid "{subject} has no email address yet. Add one before anything is drafted."
+msgstr "{subject} hat noch keine E-Mail-Adresse. Fügen Sie eine hinzu, bevor etwas entworfen wird."
+
+#: unlist/cases/services.py
+msgid "The contact of {organization} has not been confirmed. Confirm it on the Organization's page (add it as a local override) before the first request."
+msgstr "Der Kontakt von {organization} ist noch nicht bestätigt. Bestätigen Sie ihn vor dem ersten Antrag auf der Seite der Organisation (als eigene Angabe)."
+
+#: unlist/cases/services.py
+msgid "Unlist knows no email address, web form or postal address for {organization}. Add one first."
+msgstr "Unlist kennt für {organization} weder E-Mail-Adresse noch Webformular noch Postanschrift. Tragen Sie zuerst etwas davon ein."
+
+#: unlist/cases/services.py
+msgid "Taken back: “{what}” of {date} was entered by mistake."
+msgstr "Zurückgenommen: „{what}“ vom {date} war ein Irrtum."
+
+#: unlist/cases/services.py
+msgid "{organization} no longer exists. Use the Organization that took it over."
+msgstr "{organization} gibt es nicht mehr. Nehmen Sie die Organisation, die sie übernommen hat."
+
+#: unlist/cases/services.py
+msgid "This had already left when the Case was changed: {draft}."
+msgstr "Das war schon verschickt, als der Fall geändert wurde: {draft}."
+
+#: unlist/cases/services.py
+msgid "The request was sent on {date}, so this answer cannot have arrived before. If it was sent earlier, take back “Sent” on the Case page and enter the right day."
+msgstr "Der Antrag wurde am {date} verschickt, diese Antwort kann also nicht davor eingegangen sein. Falls er früher verschickt wurde: Nehmen Sie „Gesendet“ auf der Fallseite zurück und geben Sie den richtigen Tag ein."
+
+#: unlist/cases/services.py
+msgid "The Organization insists on its own portal or web form. Handed over to the Subject to use it: {url}"
+msgstr "Die Organisation besteht auf ihrem eigenen Portal oder Webformular. Die Person übernimmt diesen Schritt: {url}"
+
+#: unlist/cases/services.py
+msgid "Letter of authority for {organization} written, dated {date}."
+msgstr "Vollmacht für {organization} geschrieben, datiert auf {date}."
+
+#: unlist/cases/services.py
+msgid "The Operator edited the draft."
+msgstr "Der Betreiber hat den Entwurf geändert."
+
+#: unlist/cases/services.py
+msgid "{text}"
+msgstr "{text}"
+
+#: unlist/cases/services.py
+msgid "This draft is no longer the Case's pending draft."
+msgstr "Dieser Entwurf ist nicht mehr der offene Entwurf des Falls."
+
+#: unlist/cases/services.py
+msgid "Case opened for {subject} at {organization}, asking removal directly."
+msgstr "Fall eröffnet für {subject} bei {organization}, direkt mit einem Löschantrag."
+
+#: unlist/cases/services.py
+msgid "Case opened for {subject} at {organization}, asking an Access Request first."
+msgstr "Fall eröffnet für {subject} bei {organization}, zuerst mit einem Auskunftsantrag."
+
+#: unlist/cases/services.py
+msgid "Asked again early, by the Operator: {reason}"
+msgstr "Früher erneut angefragt, vom Betreiber: {reason}"
+
+#: unlist/cases/services.py
+msgid "This email is not waiting for that answer."
+msgstr "Bei dieser E-Mail ist das nicht mehr offen."
+
+#: unlist/cases/services.py
+msgid "The Organization announced an extension. It does not count, so the Case stays overdue."
+msgstr "Die Organisation hat eine Verlängerung angekündigt. Sie zählt nicht, der Fall bleibt also überfällig."
+
+#: unlist/cases/services.py
+msgid "The day an answer arrived cannot be in the future."
+msgstr "Der Eingang einer Antwort darf nicht in der Zukunft liegen."
+
+#: unlist/cases/services.py
+msgid "Choose at least one detail to send."
+msgstr "Wählen Sie mindestens eine Angabe aus, die verschickt werden soll."
+
+#: unlist/cases/services.py
+msgid "Only the Subject's own details can be sent."
+msgstr "Es können nur Angaben der Person selbst verschickt werden."
+
+#: unlist/cases/services.py
+msgid "Enter the link to the Organization's portal or web form."
+msgstr "Geben Sie den Link zum Portal oder Webformular der Organisation ein."
+
+#: unlist/cases/services.py
+msgid "A portal demand only matters while a request is open."
+msgstr "Ein Portal ist nur von Bedeutung, solange ein Antrag offen ist."
+
+#: unlist/cases/services.py
+msgid "Enter the Operator's name for the letter."
+msgstr "Geben Sie für die Vollmacht den Namen des Betreibers ein."
+
+#: unlist/cases/services.py
+msgid "Only a draft awaiting approval can be changed."
+msgstr "Nur ein Entwurf, der auf Freigabe wartet, kann geändert werden."
+
+#: unlist/cases/services.py
+msgid "There is no step to take back: something happened after it."
+msgstr "Es gibt keinen Schritt zum Zurücknehmen: Danach ist schon etwas geschehen."
+
+#: unlist/cases/services.py
+msgid "Only a draft awaiting approval can be approved."
+msgstr "Nur ein Entwurf, der auf Freigabe wartet, kann freigegeben werden."
+
+#: unlist/cases/services.py
+msgid "The draft was changed after this page was loaded. Read it again, then approve it."
+msgstr "Der Entwurf wurde geändert, nachdem diese Seite geladen war. Lesen Sie ihn noch einmal und geben Sie ihn dann frei."
+
+#: unlist/cases/services.py
+msgid "The Case was deleted while its email was being sent. The email had already left."
+msgstr "Der Fall wurde gelöscht, während seine E-Mail gesendet wurde. Die E-Mail war schon verschickt."
+
+#: unlist/cases/services.py
+msgid "The Case was deleted while its email was being sent. The email was not sent."
+msgstr "Der Fall wurde gelöscht, während seine E-Mail gesendet wurde. Die E-Mail wurde nicht verschickt."
+
+#: unlist/cases/services.py
+msgid "This draft is not pending."
+msgstr "Dieser Entwurf ist nicht mehr offen."
+
+#: unlist/cases/services.py
+msgid "Unlist is sending this email right now. Look again in a few minutes."
+msgstr "Unlist sendet diese E-Mail gerade. Sehen Sie in ein paar Minuten noch einmal nach."
+
+#: unlist/cases/services.py
+msgid "Only a draft that was approved and handed over can be marked sent."
+msgstr "Als gesendet markieren lässt sich nur ein freigegebener Entwurf."
+
+#: unlist/cases/services.py
+msgid "The send date cannot be before the day the draft was approved."
+msgstr "Das Absendedatum darf nicht vor dem Tag der Freigabe liegen."
+
+#: unlist/cases/services.py
+msgid "ID sent on {date}. The Subject attached it from their own device; Unlist keeps no copy."
+msgstr "Ausweis geschickt am {date}. Die Person hat ihn vom eigenen Gerät aus angehängt; Unlist behält keine Kopie."
+
+#: unlist/cases/services.py
+msgid "Too early: the re-check is not planned. A fresh Access Request before then needs a reason (use “Early re-check” on the Case page)."
+msgstr "Zu früh: Eine erneute Prüfung ist nicht geplant. Ein neuer Auskunftsantrag braucht vorher einen Grund („Früher erneut prüfen“ auf der Fallseite)."
+
+#: unlist/cases/services.py
+msgid "Early re-check, asked by the Operator: {reason}"
+msgstr "Früher erneut geprüft, auf Wunsch des Betreibers: {reason}"
+
+#: unlist/cases/services.py
+msgid "{subject} already has a Case at {organization} ({case}). Reopen it instead."
+msgstr "{subject} hat bei {organization} bereits einen Fall ({case}). Öffnen Sie stattdessen diesen wieder."
+
+#: unlist/cases/services.py
+msgid "{organization} is only relevant in Switzerland, where Swiss law applies between it and {subject}. Unlist's letters rest on the GDPR, so it does not write this one."
+msgstr "{organization} ist nur in der Schweiz tätig; zwischen ihr und {subject} gilt Schweizer Recht. Die Briefe von Unlist stützen sich auf die DSGVO, deshalb schreibt es diesen nicht."
+
+#: unlist/cases/services.py
+msgid "The Organization answered on {date}. Asking again so soon needs a reason (use “Early re-check” on the Case page)."
+msgstr "Die Organisation hat am {date} geantwortet. So bald erneut zu fragen braucht einen Grund („Früher erneut prüfen“ auf der Fallseite)."
+
+#: unlist/cases/services.py
+msgid "Keep the reference code {case} in the subject line, so replies can be matched."
+msgstr "Lassen Sie die Referenz {case} in der Betreffzeile stehen, damit Antworten zugeordnet werden können."
+
+#: unlist/cases/services.py
+msgid "It counts: the deadline is now {date}."
+msgstr "Sie zählt: Die Frist endet jetzt am {date}."
+
+#: unlist/cases/services.py
+msgid "It does not count, so the deadline stays as it was."
+msgstr "Sie zählt nicht, die Frist bleibt also wie sie war."
+
+#: unlist/cases/services.py
+msgid "Too early: the re-check is on {date}. A fresh Access Request before then needs a reason (use “Early re-check” on the Case page)."
+msgstr "Zu früh: Die erneute Prüfung ist am {date}. Ein neuer Auskunftsantrag braucht vorher einen Grund („Früher erneut prüfen“ auf der Fallseite)."

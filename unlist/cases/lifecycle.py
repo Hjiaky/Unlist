@@ -84,6 +84,11 @@ Revision before the household trial (decided by agent, ticket #58)
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, gettext_noop
+
+from unlist.core.texts import T, join
+
 BROKER_RECHECK_DAYS = 90
 OTHER_RECHECK_DAYS = 365
 CLOSE = "close"
@@ -106,52 +111,60 @@ class State(StrEnum):
 
 
 STATE_LABELS = {
-    State.FOUND: "Found",
-    State.AWAITING_APPROVAL: "Draft awaiting approval",
-    State.HANDED_OVER: "Approved, not sent yet",
-    State.WAITING: "Waiting",
-    State.PAUSED: "Paused",
-    State.OVERDUE: "Overdue",
-    State.UNDELIVERABLE: "Undeliverable",
-    State.LISTING_FOUND: "Listing found",
-    State.REFUSED: "Refused or partly done",
-    State.COMPLAINT_DRAFT: "Complaint draft",
-    State.COMPLAINT_LODGED: "Complaint lodged",
-    State.RESTING: "Resting",
-    State.CLOSED: "Closed",
+    State.FOUND: gettext_lazy("Found"),
+    State.AWAITING_APPROVAL: gettext_lazy("Draft awaiting approval"),
+    State.HANDED_OVER: gettext_lazy("Approved, not sent yet"),
+    State.WAITING: gettext_lazy("Waiting"),
+    State.PAUSED: gettext_lazy("Paused"),
+    State.OVERDUE: gettext_lazy("Overdue"),
+    State.UNDELIVERABLE: gettext_lazy("Undeliverable"),
+    State.LISTING_FOUND: gettext_lazy("Listing found"),
+    State.REFUSED: gettext_lazy("Refused or partly done"),
+    State.COMPLAINT_DRAFT: gettext_lazy("Complaint draft"),
+    State.COMPLAINT_LODGED: gettext_lazy("Complaint lodged"),
+    State.RESTING: gettext_lazy("Resting"),
+    State.CLOSED: gettext_lazy("Closed"),
 }
 
 STATE_TEXT = {
-    State.FOUND: "No request is running.",
-    State.AWAITING_APPROVAL: "A draft is ready and waits for approval.",
-    State.HANDED_OVER: "Nothing has left yet. Send it by hand, then mark it sent.",
-    State.WAITING: "Sent. Waiting for the Organization's answer.",
-    State.PAUSED: "The Organization asked something back and waits for the answer.",
-    State.OVERDUE: "No answer by the deadline.",
-    State.UNDELIVERABLE: "The email bounced. The contact needs fixing.",
-    State.LISTING_FOUND: "A Listing was found. The Subject decides: remove or keep.",
-    State.REFUSED: "The Organization refused, or did only part. The Subject decides what next.",
-    State.COMPLAINT_DRAFT: "A Complaint draft is ready. The Subject lodges it themselves.",
-    State.COMPLAINT_LODGED: "A Complaint was lodged with the Supervisory Authority.",
-    State.RESTING: "Done for now. Resting until the re-check.",
-    State.CLOSED: "Closed.",
+    State.FOUND: gettext_lazy("No request is running."),
+    State.AWAITING_APPROVAL: gettext_lazy("A draft is ready and waits for approval."),
+    State.HANDED_OVER: gettext_lazy("Nothing has left yet. Send it by hand, then mark it sent."),
+    State.WAITING: gettext_lazy("Sent. Waiting for the Organization's answer."),
+    State.PAUSED: gettext_lazy("The Organization asked something back and waits for the answer."),
+    State.OVERDUE: gettext_lazy("No answer by the deadline."),
+    State.UNDELIVERABLE: gettext_lazy("The email bounced. The contact needs fixing."),
+    State.LISTING_FOUND: gettext_lazy("A Listing was found. The Subject decides: remove or keep."),
+    State.REFUSED: gettext_lazy("The Organization refused, or did only part. The Subject decides what next."),
+    State.COMPLAINT_DRAFT: gettext_lazy("A Complaint draft is ready. The Subject lodges it themselves."),
+    State.COMPLAINT_LODGED: gettext_lazy("A Complaint was lodged with the Supervisory Authority."),
+    State.RESTING: gettext_lazy("Done for now. Resting until the re-check."),
+    State.CLOSED: gettext_lazy("Closed."),
 }
 
-NEXT_ACTOR = {
-    State.FOUND: "Operator (prepare the request, or stop)",
-    State.AWAITING_APPROVAL: "Operator (approve or discard)",
-    State.HANDED_OVER: "Subject (send it, then mark it sent)",
-    State.WAITING: "The Organization",
-    State.PAUSED: "Subject (answer, or push back)",
-    State.OVERDUE: "Operator (a reminder first, then a Complaint draft)",
-    State.UNDELIVERABLE: "Operator (fix the contact)",
-    State.LISTING_FOUND: "Subject (remove or keep, or ask for what is missing)",
-    State.REFUSED: "Subject (accept, ask again, or draft a Complaint)",
-    State.COMPLAINT_DRAFT: "Subject (lodge the Complaint)",
-    State.COMPLAINT_LODGED: "The Supervisory Authority, outside Unlist",
-    State.RESTING: "Nobody, until the re-check date",
-    State.CLOSED: "Nobody (it can be reopened)",
+# Who acts next: the Operator, the Subject, or (None) neither of them. Then what they do.
+OPERATOR, SUBJECT = "Operator", "Subject"
+NEXT = {
+    State.FOUND: (OPERATOR, gettext_lazy("prepare the request, or stop")),
+    State.AWAITING_APPROVAL: (OPERATOR, gettext_lazy("approve or discard")),
+    State.HANDED_OVER: (SUBJECT, gettext_lazy("send it, then mark it sent")),
+    State.WAITING: (None, gettext_lazy("The Organization")),
+    State.PAUSED: (SUBJECT, gettext_lazy("answer, or push back")),
+    State.OVERDUE: (OPERATOR, gettext_lazy("a reminder first, then a Complaint draft")),
+    State.UNDELIVERABLE: (OPERATOR, gettext_lazy("fix the contact")),
+    State.LISTING_FOUND: (SUBJECT, gettext_lazy("remove or keep, or ask for what is missing")),
+    State.REFUSED: (SUBJECT, gettext_lazy("accept, ask again, or draft a Complaint")),
+    State.COMPLAINT_DRAFT: (SUBJECT, gettext_lazy("lodge the Complaint")),
+    State.COMPLAINT_LODGED: (None, gettext_lazy("The Supervisory Authority, outside Unlist")),
+    State.RESTING: (None, gettext_lazy("Nobody, until the re-check date")),
+    State.CLOSED: (None, gettext_lazy("Nobody (it can be reopened)")),
 }
+
+
+def next_actor(state: State, operator: str = OPERATOR, subject: str = SUBJECT) -> str:
+    """Who acts next and what they do, with the names to use for the Operator and the Subject."""
+    who, what = NEXT[state]
+    return str(what) if who is None else f"{operator if who == OPERATOR else subject} ({what})"
 
 
 class Request(StrEnum):
@@ -175,13 +188,13 @@ REQUEST_DRAFT = {Request.ACCESS: DraftKind.ACCESS_REQUEST, Request.REMOVAL: Draf
 DRAFT_REQUEST = {kind: request for request, kind in REQUEST_DRAFT.items()}
 
 DRAFT_NAMES = {
-    DraftKind.ACCESS_REQUEST: "Access Request",
-    DraftKind.REMOVAL_REQUEST: "Removal Request",
-    DraftKind.REMINDER: "Reminder",
-    DraftKind.DETAILS_REPLY: "Reply with the details asked for",
-    DraftKind.ID_PUSHBACK: "Reply pushing back on the ID demand",
-    DraftKind.ID_COPY_REPLY: "Reply the Subject sends with their ID attached",
-    DraftKind.RECONSIDER: "Reply asking the Organization to reconsider or complete its answer",
+    DraftKind.ACCESS_REQUEST: gettext_lazy("Access Request"),
+    DraftKind.REMOVAL_REQUEST: gettext_lazy("Removal Request"),
+    DraftKind.REMINDER: gettext_lazy("Reminder"),
+    DraftKind.DETAILS_REPLY: gettext_lazy("Reply with the details asked for"),
+    DraftKind.ID_PUSHBACK: gettext_lazy("Reply pushing back on the ID demand"),
+    DraftKind.ID_COPY_REPLY: gettext_lazy("Reply the Subject sends with their ID attached"),
+    DraftKind.RECONSIDER: gettext_lazy("Reply asking the Organization to reconsider or complete its answer"),
 }
 
 
@@ -229,31 +242,31 @@ OUTCOMES = (
 )
 
 OUTCOME_LABELS = {
-    Action.NOTHING_HELD: '"We hold nothing"',
-    Action.LISTING_FOUND: "Sent the data it holds (a Listing exists)",
-    Action.REMOVED: "Confirmed removal",
-    Action.REFUSED: "Refused, or did only part",
-    Action.ID_OR_DETAILS_ASKED: "Asked for ID or more details",
-    Action.CLARIFICATION_ASKED: "Asked which data the Access Request is about (clarification)",
-    Action.EXTENSION_ANNOUNCED: "Announced an extension",
-    Action.BOUNCE: "The email bounced",
+    Action.NOTHING_HELD: gettext_lazy('"We hold nothing"'),
+    Action.LISTING_FOUND: gettext_lazy("Sent the data it holds (a Listing exists)"),
+    Action.REMOVED: gettext_lazy("Confirmed removal"),
+    Action.REFUSED: gettext_lazy("Refused, or did only part"),
+    Action.ID_OR_DETAILS_ASKED: gettext_lazy("Asked for ID or more details"),
+    Action.CLARIFICATION_ASKED: gettext_lazy("Asked which data the Access Request is about (clarification)"),
+    Action.EXTENSION_ANNOUNCED: gettext_lazy("Announced an extension"),
+    Action.BOUNCE: gettext_lazy("The email bounced"),
 }
 
 ACTION_LABELS = {
-    Action.PREPARE_REQUEST: "Prepare the request",
-    Action.REQUEST_REMOVAL: "Ask for removal",
-    Action.KEEP_LISTING: "Keep the Listing",
-    Action.SEND_DETAILS: "Send the details asked for",
-    Action.PUSH_BACK: "Push back on the ID demand",
-    Action.SEND_ID: "The Subject sends ID anyway",
-    Action.FIX_CONTACT: "Contact fixed: prepare the email again",
-    Action.SEND_REMINDER: "Prepare a reminder",
-    Action.DRAFT_COMPLAINT: "Draft a Complaint",
-    Action.COMPLAINT_LODGED: "Mark the Complaint as lodged",
-    Action.ACCEPT_REFUSAL: "Accept the refusal",
-    Action.ASK_RECONSIDER: "Ask the Organization to reconsider or complete its answer",
-    Action.STOP: "Stop pursuing this Organization",
-    Action.REOPEN: "Reopen the Case",
+    Action.PREPARE_REQUEST: gettext_lazy("Prepare the request"),
+    Action.REQUEST_REMOVAL: gettext_lazy("Ask for removal"),
+    Action.KEEP_LISTING: gettext_lazy("Keep the Listing"),
+    Action.SEND_DETAILS: gettext_lazy("Send the details asked for"),
+    Action.PUSH_BACK: gettext_lazy("Push back on the ID demand"),
+    Action.SEND_ID: gettext_lazy("The Subject sends ID anyway"),
+    Action.FIX_CONTACT: gettext_lazy("Contact fixed: prepare the email again"),
+    Action.SEND_REMINDER: gettext_lazy("Prepare a reminder"),
+    Action.DRAFT_COMPLAINT: gettext_lazy("Draft a Complaint"),
+    Action.COMPLAINT_LODGED: gettext_lazy("Mark the Complaint as lodged"),
+    Action.ACCEPT_REFUSAL: gettext_lazy("Accept the refusal"),
+    Action.ASK_RECONSIDER: gettext_lazy("Ask the Organization to reconsider or complete its answer"),
+    Action.STOP: gettext_lazy("Stop pursuing this Organization"),
+    Action.REOPEN: gettext_lazy("Reopen the Case"),
 }
 
 # States in which an answer from the Organization is still expected or still welcome.
@@ -320,7 +333,7 @@ class CaseState:
 class Transition:
     case: CaseState
     error: str | None = None
-    messages: tuple[str, ...] = ()
+    messages: tuple[T, ...] = ()
     new_draft: DraftKind | None = None
     delivered: DraftKind | None = None
     discarded_draft: DraftKind | None = None
@@ -332,7 +345,7 @@ class Transition:
 
     @property
     def text(self) -> str:
-        return " ".join(self.messages)
+        return join(self.messages)
 
 
 def recheck_intervals(
@@ -368,10 +381,6 @@ def initial(
     )
 
 
-def _plural_days(days: int) -> str:
-    return "1 day" if days == 1 else f"{days} days"
-
-
 def transition(
     s: CaseState,
     action: Action | str,
@@ -391,13 +400,13 @@ def transition(
     try:
         action = Action(action)
     except ValueError:
-        return Transition(s, error="Unknown action.")
+        return Transition(s, error=_("Unknown action."))
 
     changes: dict = {}
-    messages: list[str] = []
+    messages: list[T] = []
     effects: dict = {}
 
-    def say(text):
+    def say(text: T):
         messages.append(text)
 
     def ok():
@@ -414,11 +423,15 @@ def transition(
         changes.update(result=result, request=None, draft=None, draft_back=None)
         if days is None:
             changes["state"] = State.CLOSED
-            say("Case closed. No re-check is planned.")
+            say(T("Case closed. No re-check is planned."))
         else:
             changes["state"] = State.RESTING
             effects["recheck_in_days"] = days
-            say(f"Done for now. Re-check in {_plural_days(days)}.")
+            say(
+                T("Done for now. Re-check in 1 day.")
+                if days == 1
+                else T("Done for now. Re-check in {days} days.", days=days)
+            )
 
     def close(result, back: State):
         """Closed by a decision, not by an answer: reopening goes ``back``."""
@@ -436,8 +449,8 @@ def transition(
             changes["asked"] = None
             if kind is DraftKind.ID_PUSHBACK:
                 changes["pushed_back"] = True
-            say("The clock runs again.")
-        say(f"{DRAFT_NAMES[kind]} sent.")
+            say(T("The clock runs again."))
+        say(T("{draft} sent.", draft=DRAFT_NAMES[kind]))
 
     # The state an answer from the Organization is judged against: while a follow-up draft is
     # pending, the state it was prepared in.
@@ -452,62 +465,74 @@ def transition(
         if pending_follow_up:
             effects["discarded_draft"] = s.draft
             changes.update(draft=None, draft_back=None)
-            say(f"The pending draft ({DRAFT_NAMES[s.draft]}) was discarded because the Organization answered.")
+            say(
+                T(
+                    "The pending draft ({draft}) was discarded because the Organization answered.",
+                    draft=DRAFT_NAMES[s.draft],
+                )
+            )
 
-    not_open = "The Organization has not been asked anything that is still open."
+    not_open = _("The Organization has not been asked anything that is still open.")
 
     match action:
         case Action.PREPARE_REQUEST:
             if s.state is not State.FOUND:
-                return no("A request is only prepared for a Case where nothing is in flight.")
+                return no(_("A request is only prepared for a Case where nothing is in flight."))
             kind = DraftKind.REMOVAL_REQUEST if s.direct_removal else DraftKind.ACCESS_REQUEST
             make_draft(kind)
             if s.direct_removal:
-                say("Unlist prepared a Removal Request directly, as chosen for this Case. It waits for approval.")
+                say(T("Unlist prepared a Removal Request directly, as chosen for this Case. It waits for approval."))
             else:
-                say("Unlist prepared an Access Request. It waits for approval.")
+                say(T("Unlist prepared an Access Request. It waits for approval."))
 
         case Action.REQUEST_REMOVAL:
             access_refused = s.state is State.REFUSED and s.request is Request.ACCESS
             if s.state is not State.LISTING_FOUND and not access_refused:
                 return no(
-                    "Ask, then delete: a Removal Request is only sent after the Organization answered an Access "
-                    "Request."
+                    _(
+                        "Ask, then delete: a Removal Request is only sent after the Organization answered an Access "
+                        "Request."
+                    )
                 )
             make_draft(DraftKind.REMOVAL_REQUEST)
             if s.broker:
                 say(
-                    "The Subject chose removal. Unlist prepared a Removal Request that also asks the Broker to keep "
-                    "a minimal Suppression Record, so the Subject is not listed again."
+                    T(
+                        "The Subject chose removal. Unlist prepared a Removal Request that also asks the Broker to "
+                        "keep a minimal Suppression Record, so the Subject is not listed again."
+                    )
                 )
             else:
-                say("The Subject chose removal. Unlist prepared a Removal Request.")
+                say(T("The Subject chose removal. Unlist prepared a Removal Request."))
 
         case Action.KEEP_LISTING:
             if s.state is not State.LISTING_FOUND:
-                return no("There is no Listing to decide about right now.")
-            close("Kept by choice (the Subject still wants this Organization to hold the data)", State.LISTING_FOUND)
-            say("The Subject chose to keep the Listing. Case closed, no re-check.")
+                return no(_("There is no Listing to decide about right now."))
+            close(
+                gettext_noop("Kept by choice (the Subject still wants this Organization to hold the data)"),
+                State.LISTING_FOUND,
+            )
+            say(T("The Subject chose to keep the Listing. Case closed, no re-check."))
 
         case Action.APPROVE:
             if s.state is not State.AWAITING_APPROVAL:
-                return no("Nothing is waiting for approval.")
+                return no(_("Nothing is waiting for approval."))
             changes["state"] = State.HANDED_OVER
             if live:
-                say("Approved. Unlist sends it from the Subject's mailbox.")
+                say(T("Approved. Unlist sends it from the Subject's mailbox."))
             else:
-                say("Approved. Unlist handed the email to the Subject to send from their own mail app.")
+                say(T("Approved. Unlist handed the email to the Subject to send from their own mail app."))
 
         case Action.MARK_SENT:
             if s.state is not State.HANDED_OVER:
-                return no("No email is waiting to be sent by hand.")
-            say("Unlist sent it." if sent else "The Subject sent it and marked it as sent.")
+                return no(_("No email is waiting to be sent by hand."))
+            say(T("Unlist sent it.") if sent else T("The Subject sent it and marked it as sent."))
             deliver(s.draft)
 
         case Action.DISCARD:
             if s.state not in (State.AWAITING_APPROVAL, State.HANDED_OVER):
-                return no("There is no draft to discard.")
-            say(f"Draft discarded ({DRAFT_NAMES[s.draft]}).")
+                return no(_("There is no draft to discard."))
+            say(T("Draft discarded ({draft}).", draft=DRAFT_NAMES[s.draft]))
             effects["discarded_draft"] = s.draft
             changes.update(state=s.draft_back, draft=None, draft_back=None)
 
@@ -515,219 +540,246 @@ def transition(
             if effective not in LATE_OK:
                 return no(not_open)
             drop_pending_follow_up()
-            say("The Organization answered: it holds nothing about the Subject.")
-            rest("Nothing held", s.recheck_after_nothing)
+            say(T("The Organization answered: it holds nothing about the Subject."))
+            rest(gettext_noop("Nothing held"), s.recheck_after_nothing)
 
         case Action.LISTING_FOUND:
             if effective not in LATE_OK:
                 return no(not_open)
             if s.request is not Request.ACCESS:
-                return no("A copy of the data answers an Access Request, and none is open.")
+                return no(_("A copy of the data answers an Access Request, and none is open."))
             drop_pending_follow_up()
             changes["state"] = State.LISTING_FOUND
-            say("The Organization sent the data it holds. A Listing exists. The Subject decides what to do.")
+            say(T("The Organization sent the data it holds. A Listing exists. The Subject decides what to do."))
 
         case Action.REMOVED:
             if effective not in LATE_OK:
                 return no(not_open)
             drop_pending_follow_up()
             if s.request is Request.ACCESS:
-                say("The Organization erased the data instead of sending a copy.")
+                say(T("The Organization erased the data instead of sending a copy."))
             if s.broker and suppression_confirmed:
                 say(
-                    "The Broker confirmed the removal and that it keeps a minimal Suppression Record, so it will "
-                    "not list the Subject again."
+                    T(
+                        "The Broker confirmed the removal and that it keeps a minimal Suppression Record, so it will "
+                        "not list the Subject again."
+                    )
                 )
-                rest("Removed, Suppression Record confirmed", s.recheck_after_removed)
+                rest(gettext_noop("Removed, Suppression Record confirmed"), s.recheck_after_removed)
             elif s.broker:
                 say(
-                    "The Broker confirmed the removal but said nothing about a Suppression Record. It may list the "
-                    "Subject again; the re-check will show it."
+                    T(
+                        "The Broker confirmed the removal but said nothing about a Suppression Record. It may list the "
+                        "Subject again; the re-check will show it."
+                    )
                 )
-                rest("Removed, no Suppression Record confirmed", s.recheck_after_removed)
+                rest(gettext_noop("Removed, no Suppression Record confirmed"), s.recheck_after_removed)
             else:
-                say("The Organization confirmed the removal.")
-                rest("Removed", s.recheck_after_removed)
+                say(T("The Organization confirmed the removal."))
+                rest(gettext_noop("Removed"), s.recheck_after_removed)
 
         case Action.REFUSED:
             if effective not in LATE_OK:
                 return no(not_open)
             drop_pending_follow_up()
             changes["state"] = State.REFUSED
-            say("The Organization refused, or did only part.")
+            say(T("The Organization refused, or did only part."))
 
         case Action.ID_OR_DETAILS_ASKED:
             if effective not in ASK_OK:
-                return no("The Organization can only ask for ID or details while a request is open.")
+                return no(_("The Organization can only ask for ID or details while a request is open."))
             drop_pending_follow_up()
             changes.update(state=State.PAUSED, asked=ASKED_ID_OR_DETAILS)
             if s.pushed_back:
                 say(
-                    "The Organization asked again after the pushback. The clock is paused. The Subject chooses: "
-                    "send ID, or draft a Complaint."
+                    T(
+                        "The Organization asked again after the pushback. The clock is paused. The Subject chooses: "
+                        "send ID, or draft a Complaint."
+                    )
                 )
             else:
-                say("The Organization asked for ID or more details. The clock is paused until the Subject answers.")
+                say(T("The Organization asked for ID or more details. The clock is paused until the Subject answers."))
 
         case Action.CLARIFICATION_ASKED:
             if effective not in ASK_OK:
-                return no("The Organization can only ask for clarification while a request is open.")
+                return no(_("The Organization can only ask for clarification while a request is open."))
             if s.request is not Request.ACCESS:
                 return no(
-                    "A clarification of which data is meant only applies to an Access Request. Record a question "
-                    "about a Removal Request as asking for ID or details."
+                    _(
+                        "A clarification of which data is meant only applies to an Access Request. Record a question "
+                        "about a Removal Request as asking for ID or details."
+                    )
                 )
             drop_pending_follow_up()
             changes.update(state=State.PAUSED, asked=ASKED_CLARIFICATION)
             say(
-                "The Organization asked which data the Access Request is about. The clock is paused until the "
-                "Subject answers."
+                T(
+                    "The Organization asked which data the Access Request is about. The clock is paused until the "
+                    "Subject answers."
+                )
             )
 
         case Action.EXTENSION_ANNOUNCED:
             if effective not in ASK_OK:
-                return no("An extension notice only matters while a request is open.")
+                return no(_("An extension notice only matters while a request is open."))
             drop_pending_follow_up()
             changes["state"] = State.WAITING
-            say("The Organization announced an extension. Whether it counts is worked out in the deadline.")
+            say(T("The Organization announced an extension. Whether it counts is worked out in the deadline."))
 
         case Action.BOUNCE:
             if effective not in ASK_OK:
-                return no("Only a sent email can bounce.")
+                return no(_("Only a sent email can bounce."))
             drop_pending_follow_up()
             changes["state"] = State.UNDELIVERABLE
             if s.last_sent in FOLLOW_UPS and s.last_sent is not DraftKind.RECONSIDER:
                 say(
-                    f"The email bounced ({DRAFT_NAMES[s.last_sent]}). The request itself had arrived, so its deadline "
-                    "stays."
+                    T(
+                        "The email bounced ({draft}). The request itself had arrived, so its deadline stays.",
+                        draft=DRAFT_NAMES[s.last_sent],
+                    )
                 )
             else:
-                say("The email bounced. The clock never started: the Organization did not receive it.")
+                say(T("The email bounced. The clock never started: the Organization did not receive it."))
 
         case Action.SEND_DETAILS:
             if s.state is not State.PAUSED:
-                return no("The Organization has not asked for anything.")
+                return no(_("The Organization has not asked for anything."))
             make_draft(DraftKind.DETAILS_REPLY)
             if s.asked == ASKED_CLARIFICATION:
-                say("Unlist prepared a reply saying that the request covers all data.")
+                say(T("Unlist prepared a reply saying that the request covers all data."))
             else:
-                say("Unlist prepared a reply with the details asked for.")
+                say(T("Unlist prepared a reply with the details asked for."))
 
         case Action.PUSH_BACK:
             if s.state is not State.PAUSED or s.asked == ASKED_CLARIFICATION:
-                return no("There is no ID demand to push back on.")
+                return no(_("There is no ID demand to push back on."))
             if s.pushed_back:
-                return no("Unlist already pushed back once. The Subject chooses: send ID, or draft a Complaint.")
+                return no(_("Unlist already pushed back once. The Subject chooses: send ID, or draft a Complaint."))
             make_draft(DraftKind.ID_PUSHBACK)
-            say("Unlist prepared a reply saying the ID demand goes too far.")
+            say(T("Unlist prepared a reply saying the ID demand goes too far."))
 
         case Action.SEND_ID:
             if s.state is not State.PAUSED or s.asked == ASKED_CLARIFICATION:
-                return no("There is no ID demand to answer.")
+                return no(_("There is no ID demand to answer."))
             make_draft(DraftKind.ID_COPY_REPLY)
             say(
-                "The Subject decided to send ID. Unlist prepared a reply saying it is attached. The Subject attaches "
-                "the document from their own device when sending; Unlist never stores it."
+                T(
+                    "The Subject decided to send ID. Unlist prepared a reply saying it is attached. The Subject "
+                    "attaches the document from their own device when sending; Unlist never stores it."
+                )
             )
 
         case Action.FIX_CONTACT:
             if s.state is not State.UNDELIVERABLE:
-                return no("No email has bounced.")
+                return no(_("No email has bounced."))
             kind = s.last_sent or REQUEST_DRAFT[s.request]
             make_draft(kind)
-            say(f"Contact corrected. Unlist prepared the {DRAFT_NAMES[kind]} again.")
+            say(T("Contact corrected. Unlist prepared the {draft} again.", draft=DRAFT_NAMES[kind]))
 
         case Action.MARK_OVERDUE:
             if s.state is not State.WAITING:
-                return no("Only a Case waiting for an answer can become overdue.")
+                return no(_("Only a Case waiting for an answer can become overdue."))
             changes["state"] = State.OVERDUE
-            say("No answer by the deadline plus grace. The Case is overdue.")
+            say(T("No answer by the deadline plus grace. The Case is overdue."))
 
         case Action.SEND_REMINDER:
             if s.state is not State.OVERDUE:
-                return no("A reminder is only for an Organization that has missed its deadline.")
+                return no(_("A reminder is only for an Organization that has missed its deadline."))
             make_draft(DraftKind.REMINDER)
-            say("Unlist prepared a polite reminder. It waits for approval.")
+            say(T("Unlist prepared a polite reminder. It waits for approval."))
 
         case Action.DRAFT_COMPLAINT:
             if s.state is State.REFUSED:
-                say("Unlist drafts a Complaint about the refusal. The Subject lodges it; Unlist does not.")
+                say(T("Unlist drafts a Complaint about the refusal. The Subject lodges it; Unlist does not."))
             elif s.state is State.PAUSED:
                 if not (s.pushed_back and s.asked == ASKED_ID_OR_DETAILS):
                     return no(
-                        "Gentle first: push back on the ID demand before drafting a Complaint. A Complaint about an "
-                        "ID demand is only drafted when the Organization insists after the pushback."
+                        _(
+                            "Gentle first: push back on the ID demand before drafting a Complaint. A Complaint about "
+                            "an ID demand is only drafted when the Organization insists after the pushback."
+                        )
                     )
                 say(
-                    "The Organization insists on ID after the pushback. Unlist drafts a Complaint. The Subject "
-                    "lodges it; Unlist does not."
+                    T(
+                        "The Organization insists on ID after the pushback. Unlist drafts a Complaint. The Subject "
+                        "lodges it; Unlist does not."
+                    )
                 )
             elif s.state is State.OVERDUE:
                 if s.reminders < 1:
-                    return no("Gentle first: send a reminder before drafting a Complaint.")
-                say("Unlist drafts a Complaint about the missed deadline. The Subject lodges it; Unlist does not.")
+                    return no(_("Gentle first: send a reminder before drafting a Complaint."))
+                say(T("Unlist drafts a Complaint about the missed deadline. The Subject lodges it; Unlist does not."))
             elif s.state is State.LISTING_FOUND and s.suppression_record:
                 say(
-                    "The Broker lists the Subject again although it confirmed a Suppression Record. Unlist drafts a "
-                    "Complaint about it. The Subject lodges it; Unlist does not."
+                    T(
+                        "The Broker lists the Subject again although it confirmed a Suppression Record. Unlist drafts "
+                        "a Complaint about it. The Subject lodges it; Unlist does not."
+                    )
                 )
             else:
                 return no(
-                    "A Complaint is only drafted after a missed deadline plus a reminder, after a refusal, after an "
-                    "ID demand repeated despite a pushback, or when a Broker lists the Subject again despite a "
-                    "Suppression Record."
+                    _(
+                        "A Complaint is only drafted after a missed deadline plus a reminder, after a refusal, after "
+                        "an ID demand repeated despite a pushback, or when a Broker lists the Subject again despite a "
+                        "Suppression Record."
+                    )
                 )
             changes["state"] = State.COMPLAINT_DRAFT
 
         case Action.COMPLAINT_LODGED:
             if s.state is not State.COMPLAINT_DRAFT:
-                return no("There is no Complaint draft.")
+                return no(_("There is no Complaint draft."))
             changes["state"] = State.COMPLAINT_LODGED
-            say("The Subject lodged the Complaint and marked it as lodged.")
+            say(T("The Subject lodged the Complaint and marked it as lodged."))
 
         case Action.ACCEPT_REFUSAL:
             if s.state is not State.REFUSED:
-                return no("There is no refusal to accept.")
+                return no(_("There is no refusal to accept."))
             if s.request is Request.REMOVAL:
-                say("The Subject accepted the outcome.")
-                rest("Partly removed or refused (accepted)", s.recheck_after_removed)
+                say(T("The Subject accepted the outcome."))
+                rest(gettext_noop("Partly removed or refused (accepted)"), s.recheck_after_removed)
             else:
-                close("Access refused (accepted)", State.REFUSED)
-                say("The Subject accepted the refusal. Case closed.")
+                close(gettext_noop("Access refused (accepted)"), State.REFUSED)
+                say(T("The Subject accepted the refusal. Case closed."))
 
         case Action.ASK_RECONSIDER:
             if s.state not in (State.REFUSED, State.LISTING_FOUND):
-                return no("There is no refusal or incomplete answer to reply to.")
+                return no(_("There is no refusal or incomplete answer to reply to."))
             make_draft(DraftKind.RECONSIDER)
             if s.request is Request.ACCESS:
-                say("Unlist prepared a reply asking the Organization to complete its answer.")
+                say(T("Unlist prepared a reply asking the Organization to complete its answer."))
             else:
-                say("Unlist prepared a reply asking the Organization to reconsider.")
+                say(T("Unlist prepared a reply asking the Organization to reconsider."))
 
         case Action.STOP:
             if s.state is State.CLOSED:
-                return no("The Case is already closed.")
+                return no(_("The Case is already closed."))
             if s.draft:
                 effects["discarded_draft"] = s.draft
             back = s.draft_back if s.draft else s.state
-            close(reason or "Stopped by choice", State.FOUND if back is State.RESTING else back)
-            say(f"The Operator stopped pursuing this Organization ({reason or 'by choice'}).")
+            close(reason or gettext_noop("Stopped by choice"), State.FOUND if back is State.RESTING else back)
+            say(
+                T(
+                    "The Operator stopped pursuing this Organization ({reason}).",
+                    reason=T(reason or gettext_noop("by choice")),
+                )
+            )
 
         case Action.REOPEN:
             if s.state is not State.CLOSED:
-                return no("Only a closed Case can be reopened.")
+                return no(_("Only a closed Case can be reopened."))
             back = s.stopped_in or State.FOUND
             changes.update(state=back, result="", request=s.stopped_request, stopped_in=None, stopped_request=None)
             if back is State.FOUND:
-                say("Case reopened. Nothing in flight.")
+                say(T("Case reopened. Nothing in flight."))
             else:
-                say(f"Case reopened where it was stopped: {STATE_LABELS[back]}.")
+                say(T("Case reopened where it was stopped: {state}.", state=STATE_LABELS[back]))
 
         case Action.RECHECK_DUE:
             if s.state is not State.RESTING:
-                return no("Only a resting Case has a re-check.")
+                return no(_("Only a resting Case has a re-check."))
             make_draft(DraftKind.ACCESS_REQUEST)
-            say("Re-check due. Unlist prepared a fresh Access Request. It waits for approval like any other email.")
+            say(T("Re-check due. Unlist prepared a fresh Access Request. It waits for approval like any other email."))
 
     return ok()
 

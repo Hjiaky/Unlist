@@ -22,22 +22,30 @@ from datetime import date, timedelta
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, gettext_noop
 
-from unlist.cases.drafting import format_date
 from unlist.cases.lifecycle import State
 from unlist.cases.models import CaseEvent
 from unlist.core.scheduler import job
+from unlist.core.texts import T
 
 log = logging.getLogger("unlist.cases")
 
 # The answers that put a Case to rest, and the interval each one uses.
 RESTING_KINDS = (CaseEvent.Kind.NOTHING_HELD, CaseEvent.Kind.REMOVED, CaseEvent.Kind.REFUSAL_ACCEPTED)
-NO_RECHECK = 'no re-check: the re-check setting is "close"'
+NO_RECHECK = gettext_noop("no re-check: the re-check setting is “close”")
 
-_SAID = {
-    CaseEvent.Kind.NOTHING_HELD: "it holds nothing",
-    CaseEvent.Kind.REMOVED: "it removed the Subject's data",
-    CaseEvent.Kind.REFUSAL_ACCEPTED: "it removed part of the Subject's data",
+_NEW_MAIL = {
+    CaseEvent.Kind.NOTHING_HELD: gettext_lazy(
+        "New mail from this Organization since it said it holds nothing. Re-check early?"
+    ),
+    CaseEvent.Kind.REMOVED: gettext_lazy(
+        "New mail from this Organization since it said it removed the Subject's data. Re-check early?"
+    ),
+    CaseEvent.Kind.REFUSAL_ACCEPTED: gettext_lazy(
+        "New mail from this Organization since it said it removed part of the Subject's data. Re-check early?"
+    ),
 }
 
 
@@ -90,12 +98,16 @@ def reschedule(case, *, on: date | None = None) -> date | None:
         old = case.recheck_on
         case.recheck_on = new
         case.save(update_fields=["recheck_on", "updated_at"])
-        before = f" from {format_date(old, 'en')}" if old else ""
+        text = (
+            T("Re-check setting changed: the re-check moves from {old} to {new}.", old=old, new=new)
+            if old
+            else T("Re-check setting changed: the re-check moves to {new}.", new=new)
+        )
         services._record(
             case,
             CaseEvent.Kind.NOTE,
             _today(on),
-            f"Re-check setting changed: the re-check moves{before} to {format_date(new, 'en')}.",
+            text,
             details={"recheck_on": new.isoformat()},
         )
     return new
@@ -107,7 +119,7 @@ def early_recheck(case, reason: str, *, on: date | None = None):
 
     reason = " ".join((reason or "").split())
     if not reason:
-        raise services.CaseError("Say why the re-check should come early.")
+        raise services.CaseError(_("Say why the re-check should come early."))
     if case.state == State.FOUND:
         return services.prepare_request(case, on=on, reason=reason)
     return services.prepare_recheck(case, on=on, reason=reason)
@@ -126,8 +138,7 @@ def early_recheck_suggestion(case, *, today: date | None = None) -> Suggestion |
     seen = timezone.localdate(discovery.last_seen)
     if seen <= event.occurred_on:
         return None
-    text = f"New mail from this Organization since it said {_SAID[event.kind]}. Re-check early?"
-    return Suggestion(last_seen=seen, answered_on=event.occurred_on, text=text)
+    return Suggestion(last_seen=seen, answered_on=event.occurred_on, text=str(_NEW_MAIL[event.kind]))
 
 
 def returned_listing(case) -> CaseEvent | None:

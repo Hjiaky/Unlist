@@ -74,26 +74,18 @@ from enum import StrEnum
 from functools import cache
 from pathlib import Path
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, gettext_noop, ngettext
+
+from unlist.core.texts import show
+
 HOLIDAYS_FILE = Path(__file__).resolve().parent / "data" / "holidays.json"
 
 GRACE_DAYS = 3
+_SUBSTITUTE = "substitute day for "
 REMINDER_DAYS = 14
 EXTENSION_MONTHS = 2
 
-_MONTHS = (
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-)
 _WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _WEEKDAYS = {name.lower(): number for number, name in enumerate(_WEEKDAY_NAMES)}
 _COUNTRY_ALIASES = {"UK": "GB"}
@@ -126,8 +118,8 @@ _ANSWER_TO_ASK = {
     EventKind.CLARIFICATION_ANSWERED: EventKind.CLARIFICATION_ASKED,
 }
 _ASK_WORDS = {
-    EventKind.ID_OR_DETAILS_ASKED: "proof of identity or further details",
-    EventKind.CLARIFICATION_ASKED: "clarification of what the Access Request covers",
+    EventKind.ID_OR_DETAILS_ASKED: gettext_lazy("proof of identity or further details"),
+    EventKind.CLARIFICATION_ASKED: gettext_lazy("clarification of what the Access Request covers"),
 }
 
 
@@ -217,8 +209,8 @@ def easter_sunday(year: int) -> date:
 
 
 def format_date(day: date) -> str:
-    """English long form, independent of the locale: ``Monday 5 October 2026``."""
-    return f"{_WEEKDAY_NAMES[day.weekday()]} {day.day} {_MONTHS[day.month - 1]} {day.year}"
+    """The long form in the reader's language: ``Monday 5 October 2026``."""
+    return show(day, "weekday")
 
 
 # --- Public holidays ---------------------------------------------------------------------
@@ -255,7 +247,7 @@ def _nth_weekday(year: int, month: int, weekday: int, nth: int) -> date:
         last = date(year, month, calendar.monthrange(year, month)[1])
         day = last - timedelta(days=(last.weekday() - weekday) % 7 + 7 * (-nth - 1))
     if day.month != month:
-        raise ValueError(f"no weekday number {nth} in {year}-{month:02d}")
+        raise ValueError(f"no weekday number {nth} in {year}-{month:02d}")  # not shown
     return day
 
 
@@ -275,7 +267,7 @@ def _rule_date(rule: dict, year: int) -> date:
     if kind == "weekday_on_or_after":
         start = date(year, rule["month"], rule["day"])
         return start + timedelta(days=(_WEEKDAYS[rule["weekday"]] - start.weekday()) % 7)
-    raise ValueError(f"unknown holiday rule {kind!r}")
+    raise ValueError(f"unknown holiday rule {kind!r}")  # not shown
 
 
 def _holiday_label(rule: dict) -> str:
@@ -307,7 +299,7 @@ def _holidays(country: str, year: int) -> dict[date, str]:
         candidate = day + timedelta(days=1)
         while candidate.weekday() >= 5 or candidate in found:
             candidate += timedelta(days=1)
-        found[candidate] = f"substitute day for {label}"
+        found[candidate] = f"{_SUBSTITUTE}{label}"
     return found
 
 
@@ -317,13 +309,106 @@ def public_holidays(country: str | None, year: int) -> dict[date, str]:
     return dict(_holidays(code, year)) if code else {}
 
 
+# The names in data/holidays.json, for the catalogue (a test compares the two).
+_HOLIDAY_NAMES = (
+    gettext_noop("All Saints' Day"),
+    gettext_noop("Armistice Day"),
+    gettext_noop("Ascension Day"),
+    gettext_noop("Assumption Day"),
+    gettext_noop("August bank holiday"),
+    gettext_noop("Bastille Day"),
+    gettext_noop("Boxing Day"),
+    gettext_noop("Christmas Day"),
+    gettext_noop("Christmas Eve"),
+    gettext_noop("Constitution Day"),
+    gettext_noop("Corpus Christi"),
+    gettext_noop("Czech Statehood Day"),
+    gettext_noop("Early May bank holiday"),
+    gettext_noop("Easter Monday"),
+    gettext_noop("Easter Sunday"),
+    gettext_noop("Epiphany"),
+    gettext_noop("Europe Day"),
+    gettext_noop("Freedom Day"),
+    gettext_noop("General Prayer Day"),
+    gettext_noop("German Unity Day"),
+    gettext_noop("Good Friday"),
+    gettext_noop("Immaculate Conception"),
+    gettext_noop("Independence Day"),
+    gettext_noop("Independent Czechoslovak State Day"),
+    gettext_noop("Jan Hus Day"),
+    gettext_noop("June bank holiday"),
+    gettext_noop("King's Day"),
+    gettext_noop("Labour Day"),
+    gettext_noop("Liberation Day"),
+    gettext_noop("Maundy Thursday"),
+    gettext_noop("May Day"),
+    gettext_noop("May bank holiday"),
+    gettext_noop("Midsummer Day"),
+    gettext_noop("Midsummer Eve"),
+    gettext_noop("National Day"),
+    gettext_noop("New Year's Day"),
+    gettext_noop("New Year's Day and Restoration Day of the Independent Czech State"),
+    gettext_noop("New Year's Eve"),
+    gettext_noop("October bank holiday"),
+    gettext_noop("Portugal Day"),
+    gettext_noop("Republic Day"),
+    gettext_noop("Restoration of Independence"),
+    gettext_noop("Saint Brigid's Day"),
+    gettext_noop("Saint Francis of Assisi Day"),
+    gettext_noop("Saint Patrick's Day"),
+    gettext_noop("Saint Stephen's Day"),
+    gettext_noop("Saints Cyril and Methodius Day"),
+    gettext_noop("Second Day of Christmas"),
+    gettext_noop("Spring bank holiday"),
+    gettext_noop("St Stephen's Day"),
+    gettext_noop("Struggle for Freedom and Democracy Day"),
+    gettext_noop("Summer bank holiday"),
+    gettext_noop("Swiss National Day"),
+    gettext_noop("Victory in Europe Day"),
+    gettext_noop("Whit Monday"),
+    gettext_noop("Whit Sunday"),
+)
+_COUNTRY_NAMES = (
+    gettext_noop("Austria"),
+    gettext_noop("Belgium"),
+    gettext_noop("Czechia"),
+    gettext_noop("Denmark"),
+    gettext_noop("Finland"),
+    gettext_noop("France"),
+    gettext_noop("Germany"),
+    gettext_noop("Ireland"),
+    gettext_noop("Italy"),
+    gettext_noop("Luxembourg"),
+    gettext_noop("Poland"),
+    gettext_noop("Portugal"),
+    gettext_noop("Spain"),
+    gettext_noop("Sweden"),
+    gettext_noop("Switzerland"),
+    gettext_noop("the Netherlands"),
+    gettext_noop("the United Kingdom (England and Wales)"),
+)
+
+
+def _spoken(label: str) -> str:
+    """A holiday's label in the reader's language: ``Good Friday (Karfreitag)``, ``Karfreitag``."""
+    if label.startswith(_SUBSTITUTE):
+        return _("substitute day for {holiday}").format(holiday=_spoken(label.removeprefix(_SUBSTITUTE)))
+    if " / " in label:
+        return " / ".join(_spoken(part) for part in label.split(" / "))
+    name, _bracket, local = label.partition(" (")
+    known, local = _(name), local.removesuffix(")")
+    return f"{known} ({local})" if local and local != known else known
+
+
 def _non_working_reason(day: date, country: str | None) -> str | None:
     if day.weekday() >= 5:
-        return "a weekend day"
+        return _("a weekend day")
     if country:
         holiday = _holidays(country, day.year).get(day)
         if holiday:
-            return f"a public holiday in {country_name(country)}: {holiday}"
+            return _("a public holiday in {country}: {holiday}").format(
+                country=_(country_name(country)), holiday=_spoken(holiday)
+            )
     return None
 
 
@@ -343,7 +428,7 @@ def next_working_day(day: date, country: str | None) -> date:
 
 
 def _days(n: int) -> str:
-    return "1 day" if n == 1 else f"{n} days"
+    return ngettext("{n} day", "{n} days", n).format(n=n)
 
 
 class _Clock:
@@ -382,242 +467,258 @@ class _Clock:
 
     def due_sentence(self) -> str:
         if self.open_asks:
-            return "The clock stays paused while another question is unanswered."
-        return f"The period now ends on {format_date(self.raw_due())}."
+            return _("The clock stays paused while another question is unanswered.")
+        return _("The period now ends on {date}.").format(date=format_date(self.raw_due()))
 
     # Events
 
     def sent(self, event: Event) -> None:
+        when = format_date(event.on)
         if self.start is not None:
-            self.step(
-                event.on,
-                f"Sent again on {format_date(event.on)}. The clock still runs from the first send date, "
-                f"{format_date(self.start)}.",
-            )
+            text = _("Sent again on {date}. The clock still runs from the first send date, {start}.")
+            self.step(event.on, text.format(date=when, start=format_date(self.start)))
             return
         self.start = event.on
-        rule = self.law(
-            "Art. 12(3) GDPR: the Organization must answer within one month of receipt, counted under "
-            "Reg. 1182/71 as EDPB Guidelines 01/2022 paras. 160-161 explain",
-            "UK GDPR Arts. 12(3) and 12A: the Organization must answer within one month beginning with "
-            "receipt, counted as the ICO's guidance explains",
-        )
+        text = self.law(
+            _(
+                "Request sent on {date}; the clock starts on that day. Art. 12(3) GDPR: the Organization must answer "
+                "within one month of receipt, counted under Reg. 1182/71 as EDPB Guidelines 01/2022 paras. 160-161 "
+                "explain."
+            ),
+            _(
+                "Request sent on {date}; the clock starts on that day. UK GDPR Arts. 12(3) and 12A: the Organization "
+                "must answer within one month beginning with receipt, counted as the ICO's guidance explains."
+            ),
+        ).format(date=when)
         one_month = add_months(event.on, 1)
-        text = f"Request sent on {format_date(event.on)}; the clock starts on that day. {rule}. "
         if one_month.day != event.on.day:
-            text += (
-                f"The month after has no day {event.on.day}, so the period ends on the last day of that month, "
-                f"{format_date(one_month)}."
-            )
+            end = _("The month after has no day {day}, so the period ends on the last day of that month, {date}.")
         else:
-            text += f"One month later is {format_date(one_month)}."
-        self.step(event.on, text, moves=True)
+            end = _("One month later is {date}.")
+        self.step(event.on, f"{text} {end.format(day=event.on.day, date=format_date(one_month))}", moves=True)
 
     def asked(self, event: Event) -> None:
-        what = _ASK_WORDS[event.kind]
-        when = format_date(event.on)
+        values = {"what": _ASK_WORDS[event.kind], "date": format_date(event.on)}
         if event.kind is EventKind.CLARIFICATION_ASKED and self.kind is RequestKind.REMOVAL:
-            self.step(
-                event.on,
-                f"On {when} the Organization asked for {what}. A clarification only pauses the clock for an "
-                "Access Request, so the deadline does not move.",
+            text = _(
+                "On {date} the Organization asked for {what}. A clarification only pauses the clock for an Access "
+                "Request, so the deadline does not move."
             )
+            self.step(event.on, text.format(**values))
             return
         if event.kind in self.open_asks:
-            self.step(
-                event.on,
-                f"On {when} the Organization asked again for {what} while the earlier question, of "
-                f"{format_date(self.open_asks[event.kind])}, was still unanswered. The clock stays paused.",
+            text = _(
+                "On {date} the Organization asked again for {what} while the earlier question, of {earlier}, was "
+                "still unanswered. The clock stays paused."
             )
+            self.step(event.on, text.format(**values, earlier=format_date(self.open_asks[event.kind])))
             return
         passed_deadline = None
         if not self.open_asks and event.on > self.due():
             passed_deadline = self.due()
         if passed_deadline and (self.eu or event.kind is EventKind.CLARIFICATION_ASKED):
-            reason = self.law(
-                "a pause needs the question to be asked without undue delay (EDPB Guidelines 01/2022 para. 159)",
-                "the days excluded by UK GDPR Art. 12A(5) would lie after the period had already ended",
+            text = self.law(
+                _(
+                    "On {date} the Organization asked for {what}, after the deadline of {deadline} had passed. This "
+                    "does not pause the clock: a pause needs the question to be asked without undue delay (EDPB "
+                    "Guidelines 01/2022 para. 159)."
+                ),
+                _(
+                    "On {date} the Organization asked for {what}, after the deadline of {deadline} had passed. This "
+                    "does not pause the clock: the days excluded by UK GDPR Art. 12A(5) would lie after the period "
+                    "had already ended."
+                ),
             )
-            self.step(
-                event.on,
-                f"On {when} the Organization asked for {what}, after the deadline of {format_date(passed_deadline)} "
-                f"had passed. This does not pause the clock: {reason}.",
-            )
+            self.step(event.on, text.format(**values, deadline=format_date(passed_deadline)))
             return
 
         self.open_asks[event.kind] = event.on
         if self.eu:
             if self.pause_began is None:
                 self.pause_began = event.on
-            text = (
-                f"On {when} the Organization asked for {what}. The clock is paused from this day until the "
-                "answer is sent (EDPB Guidelines 01/2022 para. 159)."
+            text = _(
+                "On {date} the Organization asked for {what}. The clock is paused from this day until the answer is "
+                "sent (EDPB Guidelines 01/2022 para. 159)."
             )
         elif event.kind is EventKind.ID_OR_DETAILS_ASKED:
-            text = (
-                f"On {when} the Organization asked for {what}. Under UK GDPR Art. 12A the month starts afresh "
-                "on the day the requested information is received."
+            text = _(
+                "On {date} the Organization asked for {what}. Under UK GDPR Art. 12A the month starts afresh on the "
+                "day the requested information is received."
             )
             if passed_deadline:
-                text += (
-                    f" The deadline of {format_date(passed_deadline)} had already passed when it asked; UK GDPR "
-                    "Art. 12A still restarts the month."
+                late = _(
+                    "The deadline of {deadline} had already passed when it asked; UK GDPR Art. 12A still restarts "
+                    "the month."
                 )
+                text += " " + late.format(deadline=format_date(passed_deadline))
         else:
-            text = (
-                f"On {when} the Organization asked for {what}. Under UK GDPR Art. 12A(5) the days from this "
-                "day until the day the answer is received, both inclusive, do not count."
+            text = _(
+                "On {date} the Organization asked for {what}. Under UK GDPR Art. 12A(5) the days from this day until "
+                "the day the answer is received, both inclusive, do not count."
             )
-        self.step(event.on, text, moves=True)
+        self.step(event.on, text.format(**values), moves=True)
 
     def answered(self, event: Event) -> None:
         ask_kind = _ANSWER_TO_ASK[event.kind]
-        what = _ASK_WORDS[ask_kind]
-        when = format_date(event.on)
+        values = {"what": _ASK_WORDS[ask_kind], "date": format_date(event.on)}
         asked_on = self.open_asks.pop(ask_kind, None)
         if asked_on is None:
-            self.step(
-                event.on,
-                f"On {when} the Subject answered about {what}. No question had paused the clock, so nothing moves.",
-            )
+            text = _("On {date} the Subject answered about {what}. No question had paused the clock, so nothing moves.")
+            self.step(event.on, text.format(**values))
             return
-        answer = f"On {when} the Subject answered the Organization's question of {format_date(asked_on)} ({what})."
-
-        if self.eu:
-            if self.open_asks:
-                self.step(
-                    event.on,
-                    f"{answer} {self.due_sentence()}",
-                    moves=True,
-                )
-                return
-            paused = (event.on - self.pause_began).days
-            began = self.pause_began
-            self.pause_began = None
-            self.shift += paused
-            self.step(
-                event.on,
-                f"{answer} The clock was "
-                f"paused from {format_date(began)} to {when}, {_days(paused)}, so the deadline moves by "
-                f"{_days(paused)}. {self.due_sentence()}",
-                moves=True,
+        parts = [
+            _("On {date} the Subject answered the Organization's question of {asked} ({what}).").format(
+                **values, asked=format_date(asked_on)
             )
+        ]
+        if self.eu:
+            if not self.open_asks:
+                paused, began = (event.on - self.pause_began).days, self.pause_began
+                self.pause_began = None
+                self.shift += paused
+                parts.append(
+                    _("The clock was paused from {began} to {date}, {days}, so the deadline moves by {days}.").format(
+                        began=format_date(began), date=values["date"], days=_days(paused)
+                    )
+                )
         elif ask_kind is EventKind.ID_OR_DETAILS_ASKED:
             self.start = event.on
             self.shift = 0
-            months = "three months (one month and the two-month extension)" if self.months > 1 else "one month"
-            text = f"{answer} Under UK GDPR Art. 12A this is the new start: the period is {months} from {when}. "
-            self.step(event.on, text + self.due_sentence(), moves=True)
+            text = (
+                _(
+                    "Under UK GDPR Art. 12A this is the new start: the period is three months (one month and the "
+                    "two-month extension) from {date}."
+                )
+                if self.months > 1
+                else _("Under UK GDPR Art. 12A this is the new start: the period is one month from {date}.")
+            )
+            parts.append(text.format(date=values["date"]))
         else:
             counted_from = max(asked_on, self.start)
             excluded = (event.on - counted_from).days + 1 if event.on >= self.start else 0
             self.shift += excluded
-            self.step(
-                event.on,
-                f"{answer} The days from "
-                f"{format_date(counted_from)} to {when}, both inclusive, do not count (UK GDPR Art. 12A(5)): "
-                f"{_days(excluded)}, so the deadline moves by {_days(excluded)}. {self.due_sentence()}",
-                moves=True,
+            parts.append(
+                _(
+                    "The days from {began} to {date}, both inclusive, do not count (UK GDPR Art. 12A(5)): {days}, so "
+                    "the deadline moves by {days}."
+                ).format(began=format_date(counted_from), date=values["date"], days=_days(excluded))
             )
+        self.step(event.on, " ".join([*parts, self.due_sentence()]), moves=True)
 
     def extension(self, event: Event) -> None:
         when = format_date(event.on)
         if any(decision.accepted for decision in self.extensions):
             self.extensions.append(ExtensionDecision(event.on, False, ExtensionIgnoredReason.SECOND_EXTENSION))
-            self.step(
-                event.on,
-                f"On {when} the Organization announced another extension. Only one extension of two months is "
-                f"allowed ({self.law('Art. 12(3) GDPR', 'UK GDPR Art. 12A(3)')}), so it is recorded and ignored.",
+            text = _(
+                "On {date} the Organization announced another extension. Only one extension of two months is allowed "
+                "({law}), so it is recorded and ignored."
             )
+            law = self.law(_("Art. 12(3) GDPR"), _("UK GDPR Art. 12A(3)"))
+            self.step(event.on, text.format(date=when, law=law))
             return
 
         first_month_end = None if self.open_asks else self.due(months=1)
         late = first_month_end is not None and event.on > first_month_end
-        problems = []
-        if late:
-            problems.append(f"it came after the first month ended on {format_date(first_month_end)}")
-        if not event.with_reasons:
-            problems.append("it gave no reasons for the delay")
         rule = self.law(
-            "Art. 12(3) GDPR allows two further months only if the Organization says so within one month of "
-            "receipt, with the reasons",
-            "UK GDPR Art. 12A(3)-(4) allows two further months only if the Organization says so before the end "
-            "of the first month, stating the reasons",
+            _(
+                "Art. 12(3) GDPR allows two further months only if the Organization says so within one month of "
+                "receipt, with the reasons."
+            ),
+            _(
+                "UK GDPR Art. 12A(3)-(4) allows two further months only if the Organization says so before the end of "
+                "the first month, stating the reasons."
+            ),
         )
-        if problems:
+        if late or not event.with_reasons:
             reason = ExtensionIgnoredReason.LATE if late else ExtensionIgnoredReason.NO_REASONS
             self.extensions.append(ExtensionDecision(event.on, False, reason))
-            self.step(
-                event.on,
-                f"On {when} the Organization announced an extension, but {' and '.join(problems)}. {rule}, so the "
-                "extension is recorded and ignored.",
-            )
+            if late and not event.with_reasons:
+                text = _(
+                    "On {date} the Organization announced an extension, but it came after the first month ended on "
+                    "{end} and it gave no reasons for the delay."
+                )
+            elif late:
+                text = _(
+                    "On {date} the Organization announced an extension, but it came after the first month ended on "
+                    "{end}."
+                )
+            else:
+                text = _("On {date} the Organization announced an extension, but it gave no reasons for the delay.")
+            end = format_date(first_month_end) if first_month_end else ""
+            ignored = _("So the extension is recorded and ignored.")
+            self.step(event.on, " ".join([text.format(date=when, end=end), rule, ignored]))
             return
 
         self.extensions.append(ExtensionDecision(event.on, True))
         self.months = 1 + EXTENSION_MONTHS
-        within = (
-            "while the clock was paused, so within the first month"
-            if first_month_end is None
-            else f"within the first month, which ended on {format_date(first_month_end)}"
-        )
-        self.step(
-            event.on,
-            f"On {when} the Organization announced an extension with reasons, {within}. {rule}; the period is "
-            f"now three months from {format_date(self.start)}. {self.due_sentence()}",
-            moves=True,
-        )
+        if first_month_end is None:
+            text = _(
+                "On {date} the Organization announced an extension with reasons, while the clock was paused, so "
+                "within the first month."
+            ).format(date=when)
+        else:
+            text = _(
+                "On {date} the Organization announced an extension with reasons, within the first month, which ended "
+                "on {end}."
+            ).format(date=when, end=format_date(first_month_end))
+        now = _("The period is now three months from {start}.").format(start=format_date(self.start))
+        self.step(event.on, " ".join([text, rule, now, self.due_sentence()]), moves=True)
 
     def reminder(self, event: Event) -> None:
         self.reminder_due = event.on + timedelta(days=REMINDER_DAYS)
+        text = _(
+            "Reminder sent on {date}, giving the Organization {days} days, until {until}. This does not change the "
+            "legal deadline."
+        )
         self.step(
             event.on,
-            f"Reminder sent on {format_date(event.on)}, giving the Organization {REMINDER_DAYS} days, until "
-            f"{format_date(self.reminder_due)}. This does not change the legal deadline.",
+            text.format(date=format_date(event.on), days=REMINDER_DAYS, until=format_date(self.reminder_due)),
         )
 
     def finish(self) -> Deadline:
         due = overdue = paused_since = None
         if self.open_asks:
             paused_since = self.pause_began if self.eu else min(self.open_asks.values())
-            waiting = " and ".join(_ASK_WORDS[kind] for kind in self.open_asks)
-            self.step(
-                paused_since,
-                f"The clock has been paused since {format_date(paused_since)}, waiting for the Subject to send "
-                f"{waiting}. The deadline is set again once the answer is sent.",
+            text = _(
+                "The clock has been paused since {date}, waiting for the Subject to send {what}. The deadline is set "
+                "again once the answer is sent."
             )
+            waiting = _(" and ").join(str(_ASK_WORDS[kind]) for kind in self.open_asks)
+            self.step(paused_since, text.format(date=format_date(paused_since), what=waiting))
         else:
             raw = self.raw_due()
             due = next_working_day(raw, self.country)
             if self.country is None:
-                self.step(raw, "The Organization's country is unknown, so only weekends count as non-working days.")
+                self.step(raw, _("The Organization's country is unknown, so only weekends count as non-working days."))
             elif self.country not in holiday_countries():
-                self.step(
-                    raw,
-                    f"Unlist has no public holidays for country {self.country}, so only weekends count as "
-                    "non-working days.",
+                text = _(
+                    "Unlist has no public holidays for country {country}, so only weekends count as non-working days."
                 )
+                self.step(raw, text.format(country=self.country))
             if due != raw:
                 skipped = []
                 day = raw
                 while day < due:
-                    skipped.append(f"{format_date(day)} is {_non_working_reason(day, self.country)}")
+                    skipped.append(
+                        _("{date} is {reason}").format(
+                            date=format_date(day), reason=_non_working_reason(day, self.country)
+                        )
+                    )
                     day += timedelta(days=1)
-                rule = self.law("Reg. 1182/71 Art. 3(4), EDPB Guidelines 01/2022 para. 161", "ICO guidance")
-                self.step(
-                    raw,
-                    f"{'; '.join(skipped)}. A deadline on a weekend or public holiday moves to the next working day "
-                    f"({rule}): the deadline is {format_date(due)}.",
-                    moves=True,
+                text = _(
+                    "{skipped}. A deadline on a weekend or public holiday moves to the next working day ({law}): the "
+                    "deadline is {date}."
                 )
+                law = self.law(_("Reg. 1182/71 Art. 3(4), EDPB Guidelines 01/2022 para. 161"), _("ICO guidance"))
+                self.step(raw, text.format(skipped="; ".join(skipped), law=law, date=format_date(due)), moves=True)
             else:
-                self.step(raw, f"{format_date(due)} is a working day, so the deadline is {format_date(due)}.")
+                self.step(raw, _("{date} is a working day, so the deadline is {date}.").format(date=format_date(due)))
             overdue = due + timedelta(days=GRACE_DAYS)
-            self.step(
-                due,
-                f"Unlist treats the request as overdue from {format_date(overdue)}, {GRACE_DAYS} days after the "
-                "deadline, to allow for differences in counting.",
+            text = _(
+                "Unlist treats the request as overdue from {date}, {days} days after the deadline, to allow for "
+                "differences in counting."
             )
+            self.step(due, text.format(date=format_date(overdue), days=GRACE_DAYS))
         return Deadline(
             jurisdiction=self.jurisdiction,
             country=self.country,
@@ -655,7 +756,7 @@ def compute_deadline(
     )
     first_sent = next((event for event in ordered if event.kind is EventKind.SENT), None)
     if first_sent is None:
-        raise ValueError("the request was never sent, so it has no deadline")
+        raise ValueError("the request was never sent, so it has no deadline")  # not shown
 
     handlers = {
         EventKind.SENT: clock.sent,
@@ -668,11 +769,8 @@ def compute_deadline(
     }
     for event in ordered:
         if clock.start is None and event is not first_sent:
-            clock.step(
-                event.on,
-                f"An event ({event.kind.value.replace('_', ' ')}) is dated {format_date(event.on)}, before the "
-                "request was sent, and is ignored.",
-            )
+            text = _("Something recorded for {date} lies before the request was sent, and is ignored.")
+            clock.step(event.on, text.format(date=format_date(event.on)))
             continue
         handlers[event.kind](event)
     return clock.finish()

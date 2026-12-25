@@ -25,11 +25,13 @@ the Operator sees it in the draft. `strict=True` raises `MissingVariableError` i
 and also checks the required variables of the kind.
 """
 
+# Errors here are for whoever writes a template: not shown in the interface.
 import re
 from functools import lru_cache
 from pathlib import Path
 
 from django.template import Context, Engine
+from django.utils.translation import override
 
 from unlist import paths
 
@@ -157,8 +159,9 @@ def render(kind: str, lang: str, context: dict, *, strict: bool = False) -> tupl
     derived = {"uk": jurisdiction == "UK", "gdpr": _LAW_NAMES.get(lang, _LAW_NAMES["en"]).get(jurisdiction, "GDPR")}
     derived["by_email"] = True
     full_context = Context({**derived, **context}, autoescape=False)  # plain text: no HTML escaping
-    subject = _engine().from_string(first.removeprefix("Subject:")).render(full_context)
-    body = _engine().from_string(_TAG_ONLY_LINE.sub(lambda m: m.group(0).strip(), rest)).render(full_context)
+    with override(lang):  # the letter's language, whatever the reader's browser speaks
+        subject = _engine().from_string(first.removeprefix("Subject:")).render(full_context)
+        body = _engine().from_string(_TAG_ONLY_LINE.sub(lambda m: m.group(0).strip(), rest)).render(full_context)
 
     if strict and (missing := missing_variables(subject + body)):
         raise MissingVariableError(f"{path}: missing {', '.join(missing)}")

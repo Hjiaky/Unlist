@@ -20,10 +20,13 @@ from datetime import date, timedelta
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop, override
 
 from unlist.cases import deadlines, drafting, lifecycle, sending, templating
 from unlist.cases.lifecycle import REQUEST_DRAFT, Action, DraftKind, Request, State
 from unlist.cases.models import Case, CaseEvent, Draft
+from unlist.core.texts import T, add
 from unlist.subjects.consent import require_consent
 
 log = logging.getLogger("unlist.cases")
@@ -65,7 +68,9 @@ class CaseExists(CaseError):
     def __init__(self, case):
         self.case = case
         super().__init__(
-            f"{case.subject} already has a Case at {case.organization} ({case.reference}). Reopen it instead."
+            _("{subject} already has a Case at {organization} ({case}). Reopen it instead.").format(
+                subject=case.subject, organization=case.organization, case=case.reference
+            )
         )
 
 
@@ -245,7 +250,8 @@ def has_unread_reply(case) -> bool:
 
 def read_first(case) -> None:
     if has_unread_reply(case):
-        raise CaseError(f"A reply from {case.organization} waits to be confirmed. Read it before this step.")
+        text = _("A reply from {organization} waits to be confirmed. Read it before this step.")
+        raise CaseError(text.format(organization=case.organization))
 
 
 def available_outcomes(case) -> list[Action]:
@@ -357,25 +363,28 @@ def new_reference() -> str:
         code = REFERENCE_PREFIX + "".join(secrets.choice(REFERENCE_ALPHABET) for _ in range(length))
         if not Case.objects.filter(reference=code).exists():
             return code
-    raise CaseError("Could not find a free reference code.")
+    raise CaseError(_("Could not find a free reference code."))
 
 
 def _sender(subject) -> str:
     mailbox = subject.mailboxes.order_by("id").first()
     if mailbox is None:
-        raise NoMailbox(f"{subject} has no email address yet. Add one before anything is drafted.")
+        text = _("{subject} has no email address yet. Add one before anything is drafted.")
+        raise NoMailbox(text.format(subject=subject))
     return mailbox.email
 
 
 def _check_contact(organization) -> tuple[str, str]:
     if not organization.contact_confirmed:
-        raise ContactNotConfirmed(
-            f"The contact of {organization} has not been confirmed. Confirm it on the Organization's page (add it "
-            "as a local override) before the first request."
+        text = _(
+            "The contact of {organization} has not been confirmed. Confirm it on the Organization's page (add it as "
+            "a local override) before the first request."
         )
+        raise ContactNotConfirmed(text.format(organization=organization))
     channel, recipient = drafting.choose_channel(organization)
     if not recipient:
-        raise NoContact(f"Unlist knows no email address, web form or postal address for {organization}. Add one first.")
+        text = _("Unlist knows no email address, web form or postal address for {organization}. Add one first.")
+        raise NoContact(text.format(organization=organization))
     return channel, recipient
 
 
@@ -383,8 +392,10 @@ def _check_law(subject, organization) -> None:
     """Refuse where the letters' law plainly does not apply."""
     if drafting.swiss_only(organization, subject):
         raise CaseError(
-            f"{organization} is only relevant in Switzerland, where Swiss law applies between it and {subject}. "
-            "Unlist's letters rest on the GDPR, so it does not write this one."
+            _(
+                "{organization} is only relevant in Switzerland, where Swiss law applies between it and {subject}. "
+                "Unlist's letters rest on the GDPR, so it does not write this one."
+            ).format(organization=organization, subject=subject)
         )
 
 
@@ -408,6 +419,7 @@ def _round_start_draft(case) -> tuple[Draft | None, CaseEvent | None]:
 
 
 def _context(case, kind: DraftKind, lang: str, jurisdiction: str, sender: str, extra: dict) -> dict:
+    """What the letter's template needs. Called with the letter's language active, not the reader's."""
     subject, organization = case.subject, case.organization
     context = {
         "jurisdiction": jurisdiction,
@@ -466,7 +478,8 @@ def _create_draft(case, kind: DraftKind, return_state: State, extra: dict | None
         jurisdiction, lang, subject_line, body = again.jurisdiction, again.lang, again.subject_line, again.body
     else:
         jurisdiction, lang = letter_rules(case, kind)
-        context = _context(case, kind, lang, jurisdiction, sender, extra or {})
+        with override(lang):
+            context = _context(case, kind, lang, jurisdiction, sender, extra or {})
         subject_line, body = templating.render(kind, lang, context)
     return Draft.objects.create(
         case=case,
@@ -485,12 +498,14 @@ def _create_draft(case, kind: DraftKind, return_state: State, extra: dict | None
 # --- The step machinery ------------------------------------------------------------------
 
 
-def _record(case, kind, on, text="", *, details=None, exception_text="", suppression_confirmed=None) -> CaseEvent:
+def _record(case, kind, on, *said, details=None, exception_text="", suppression_confirmed=None) -> CaseEvent:
+    """Add an event. ``said`` are its sentences (``T``), or plain text that is the same in every language."""
+    texts = [text if isinstance(text, T) else T("{text}", text=text) for text in said if text]
     return CaseEvent.objects.create(
         case=case,
         kind=kind,
         occurred_on=on,
-        details={"text": text, "state": case.state, **(details or {})},
+        details=add({"text": "", "state": str(case.state), **(details or {})}, *texts),
         exception_text=exception_text or "",
         suppression_confirmed=suppression_confirmed,
     )
@@ -544,7 +559,7 @@ def _step(
         case,
         event_kind,
         on,
-        result.text,
+        *result.messages,
         details=details,
         exception_text=exception_text,
         suppression_confirmed=suppression_confirmed,
@@ -562,6 +577,10 @@ def _bounced_follow_up(case) -> Draft | None:
     sent = _last_sent(case)
     draft = case.drafts.filter(pk=sent.details.get("draft")).first() if sent is not None else None
     return draft if draft is not None and draft.kind not in REQUESTS else None
+
+
+def _draft_name(draft):
+    return lifecycle.DRAFT_NAMES[DraftKind(draft.kind)]
 
 
 def _snapshot(case) -> dict:
@@ -601,9 +620,9 @@ def take_back(case) -> CaseEvent:
         require_consent(case.subject)
         event = can_take_back(case)
         if event is None:
-            raise IllegalStep("There is no step to take back: something happened after it.")
+            raise IllegalStep(_("There is no step to take back: something happened after it."))
         before = event.details["before"]
-        what, day = event.get_kind_display(), deadlines.format_date(event.occurred_on)
+        what, day = CaseEvent.Kind(event.kind).label, event.occurred_on
         case.state, case.request, case.result = before["state"], before["request"], before["result"]
         case.recheck_on = date.fromisoformat(before["recheck_on"]) if before["recheck_on"] else None
         case.save()
@@ -613,9 +632,8 @@ def take_back(case) -> CaseEvent:
         Reply.objects.filter(event=event).update(status=Reply.Status.TO_CONFIRM, event=None, decided_at=None)
         uploads = list(event.attachments.filter(reply=None))  # came with the mistaken entry; a reply keeps its own
         event.delete()
-        note = _record(
-            case, CaseEvent.Kind.NOTE, _today(None), f"Taken back: “{what}” of {day} was entered by mistake."
-        )
+        text = T("Taken back: “{what}” of {date} was entered by mistake.", what=what, date=day)
+        note = _record(case, CaseEvent.Kind.NOTE, _today(None), text)
         refresh_deadline(case)
     for attachment in uploads:
         storage.delete_attachment(attachment)
@@ -654,7 +672,7 @@ def _approved_on(draft) -> date:
 def _check_pending(draft):
     pending = draft.case.pending_draft
     if pending is None or pending.pk != draft.pk:
-        raise IllegalStep("This draft is no longer the Case's pending draft.")
+        raise IllegalStep(_("This draft is no longer the Case's pending draft."))
 
 
 # --- Public services ---------------------------------------------------------------------
@@ -672,7 +690,8 @@ def open_case(subject, organization, *, direct_removal: bool = False, on: date |
     require_consent(subject)
     _check_law(subject, organization)
     if organization.obsolete:
-        raise CaseError(f"{organization} no longer exists. Use the Organization that took it over.")
+        text = _("{organization} no longer exists. Use the Organization that took it over.")
+        raise CaseError(text.format(organization=organization))
     existing = Case.objects.filter(subject=subject, organization=organization).first()
     if existing:
         raise CaseExists(existing)
@@ -682,8 +701,13 @@ def open_case(subject, organization, *, direct_removal: bool = False, on: date |
         case = Case.objects.create(
             subject=subject, organization=organization, reference=new_reference(), direct_removal=direct_removal
         )
-        how = "removal directly" if direct_removal else "an Access Request first"
-        _record(case, CaseEvent.Kind.OPENED, on, f"Case opened for {subject} at {organization}, asking {how}.")
+        text = (
+            gettext_noop("Case opened for {subject} at {organization}, asking removal directly.")
+            if direct_removal
+            else gettext_noop("Case opened for {subject} at {organization}, asking an Access Request first.")
+        )
+        text = T(text, subject=subject.name, organization=organization.name)
+        _record(case, CaseEvent.Kind.OPENED, on, text)
         prepare_request(case, on=on)
     return case
 
@@ -714,13 +738,15 @@ def prepare_request(case, *, on: date | None = None, reason: str = "") -> Draft:
     recent = answered_recently(case, on=on)
     if recent is not None and not reason:
         raise CaseError(
-            f"The Organization answered on {deadlines.format_date(recent.occurred_on)}. Asking again so soon needs a "
-            'reason (use "Early re-check" on the Case page).'
+            _(
+                "The Organization answered on {date}. Asking again so soon needs a reason (use “Early re-check” on "
+                "the Case page)."
+            ).format(date=deadlines.format_date(recent.occurred_on))
         )
     with transaction.atomic():
         draft = _draft_step(case, Action.PREPARE_REQUEST, on)
         if recent is not None:
-            text = f"Asked again early, by the Operator: {reason}"
+            text = T("Asked again early, by the Operator: {reason}", reason=reason)
             _record(case, CaseEvent.Kind.NOTE, _today(on), text, details={"early": True})
     return draft
 
@@ -743,10 +769,10 @@ def approve(draft, *, on: date | None = None, seen: str | None = None) -> Draft:
         case = draft.case
         require_consent(case.subject)
         if draft.status != Draft.Status.AWAITING_APPROVAL:
-            raise IllegalStep("Only a draft awaiting approval can be approved.")
+            raise IllegalStep(_("Only a draft awaiting approval can be approved."))
         _check_pending(draft)
         if seen is not None and seen != sending.fingerprint(draft):
-            raise CaseError("The draft was changed after this page was loaded. Read it again, then approve it.")
+            raise CaseError(_("The draft was changed after this page was loaded. Read it again, then approve it."))
         live = sending.will_send(draft)
         draft.status = Draft.Status.APPROVED if live else Draft.Status.HANDED_OVER
         draft.approved_at = timezone.now()
@@ -774,8 +800,12 @@ def approve(draft, *, on: date | None = None, seen: str | None = None) -> Draft:
             if draft.status == Draft.Status.DISCARDED:
                 _sent_after_all(draft, on)
     except Draft.DoesNotExist:
-        left = "The email had already left." if sent else "The email was not sent."
-        raise CaseError(f"The Case was deleted while its email was being sent. {left}") from None
+        text = (
+            _("The Case was deleted while its email was being sent. The email had already left.")
+            if sent
+            else _("The Case was deleted while its email was being sent. The email was not sent.")
+        )
+        raise CaseError(text) from None
     return draft
 
 
@@ -790,7 +820,7 @@ def _sent_after_all(draft, on: date) -> None:
         case.refresh_from_db()
         draft.status, draft.sent_on = Draft.Status.SENT, on
         draft.save()
-        text = f"The {draft.get_kind_display()} had already left when the Case was changed."
+        text = T("This had already left when the Case was changed: {draft}.", draft=_draft_name(draft))
         _record(case, CaseEvent.Kind.SENT, on, text, details=_sent_details(draft))
         closing = case.events.filter(kind=CaseEvent.Kind.STOPPED).order_by("-id").first()
         if case.state == State.CLOSED and closing is not None:
@@ -817,9 +847,9 @@ def discard(draft, *, on: date | None = None) -> Draft:
     """Drop a pending draft; the Case goes back to where it was before the draft."""
     with transaction.atomic():
         if not draft.is_pending:
-            raise IllegalStep("This draft is not pending.")
+            raise IllegalStep(_("This draft is not pending."))
         if being_sent(draft):
-            raise CaseError("Unlist is sending this email right now. Look again in a few minutes.")
+            raise CaseError(_("Unlist is sending this email right now. Look again in a few minutes."))
         _check_pending(draft)
         case = draft.case
         _step(case, Action.DISCARD, _today(on), event_kind=CaseEvent.Kind.DISCARDED, details={"draft": draft.pk})
@@ -851,9 +881,9 @@ def _plan_recheck(case, on: date) -> None:
 def was_not_sent(draft) -> Draft:
     """The Operator looked: an email whose sending was interrupted did not leave. The Subject sends it."""
     if draft.status != Draft.Status.APPROVED or being_sent(draft):
-        raise CaseError("This email is not waiting for that answer.")
+        raise CaseError(_("This email is not waiting for that answer."))
     not_sent(draft)
-    text = "Sending was interrupted, and the Operator found that the email had not left."
+    text = T("Sending was interrupted, and the Operator found that the email had not left.")
     _record(draft.case, CaseEvent.Kind.NOTE, _today(None), text, details={"draft": draft.pk})
     return draft
 
@@ -867,12 +897,12 @@ def _settle(draft, on: date, *, by_unlist: bool = False) -> Draft:
     with transaction.atomic():
         draft.refresh_from_db()
         if draft.status not in (Draft.Status.HANDED_OVER, Draft.Status.APPROVED) or draft.approved_at is None:
-            raise IllegalStep("Only a draft that was approved and handed over can be marked sent.")
+            raise IllegalStep(_("Only a draft that was approved and handed over can be marked sent."))
         _check_pending(draft)
         if on > timezone.localdate():
-            raise CaseError("The send date cannot be in the future.")
+            raise CaseError(_("The send date cannot be in the future."))
         if on < _approved_on(draft):
-            raise CaseError("The send date cannot be before the day the draft was approved.")
+            raise CaseError(_("The send date cannot be before the day the draft was approved."))
         draft.status, draft.sent_on = Draft.Status.SENT, on
         _step(
             draft.case,
@@ -888,8 +918,10 @@ def _settle(draft, on: date, *, by_unlist: bool = False) -> Draft:
                 draft.case,
                 CaseEvent.Kind.ID_SENT,
                 on,
-                f"ID sent on {deadlines.format_date(on)}. The Subject attached it from their own device; Unlist "
-                "keeps no copy.",
+                T(
+                    "ID sent on {date}. The Subject attached it from their own device; Unlist keeps no copy.",
+                    date=on,
+                ),
                 details={"draft": draft.pk},
             )
     return draft
@@ -909,7 +941,7 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
     except ValueError:
         action = None
     if action not in lifecycle.OUTCOMES:
-        raise CaseError(f"Unknown outcome {outcome!r}.")
+        raise CaseError(f"Unknown outcome {outcome!r}.")  # not shown
     on = _today(on)
     exception = ""
     suppression = None
@@ -923,7 +955,7 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
         case.refresh_from_db()
         _check_answer_day(case, action, on)
         if action is Action.EXTENSION_ANNOUNCED and _is_overdue(case) and not _extension_counts(case, on, details):
-            text = "The Organization announced an extension. It does not count, so the Case stays overdue."
+            text = T("The Organization announced an extension. It does not count, so the Case stays overdue.")
             return _record(case, action.value, on, text, details={**details, "before": _snapshot(case)})
         _result, event, _draft = _step(
             case,
@@ -940,11 +972,10 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
             if decision is not None:
                 if decision.accepted:
                     event.details["extension"] = "accepted"
-                    due = deadlines.format_date(deadline.due_date)
-                    event.details["text"] += f" It counts: the deadline is now {due}."
+                    add(event.details, T("It counts: the deadline is now {date}.", date=deadline.due_date))
                 else:
                     event.details["extension"] = f"ignored: {decision.ignored_reason}"
-                    event.details["text"] += " It does not count, so the deadline stays as it was."
+                    add(event.details, T("It does not count, so the deadline stays as it was."))
                 event.save(update_fields=["details"])
     return event
 
@@ -955,14 +986,15 @@ def _check_answer_day(case, action: Action, on: date) -> None:
     A bounce may be older than the day the email was marked sent: it proves that it left earlier.
     """
     if on > timezone.localdate():
-        raise CaseError("The day an answer arrived cannot be in the future.")
+        raise CaseError(_("The day an answer arrived cannot be in the future."))
     sent = [event.occurred_on for event in _events(case) if _sent_kind(event) in REQUESTS]
     if sent and on < sent[-1] and action is not Action.BOUNCE:
         day = deadlines.format_date(sent[-1])
-        raise CaseError(
-            f"The request was sent on {day}, so this answer cannot have arrived before. If it was sent earlier, take "
+        text = _(
+            "The request was sent on {date}, so this answer cannot have arrived before. If it was sent earlier, take "
             "back “Sent” on the Case page and enter the right day."
         )
+        raise CaseError(text.format(date=day))
 
 
 def _is_overdue(case) -> bool:
@@ -1060,9 +1092,9 @@ def send_chosen_details(case, chosen, *, on: date | None = None) -> Draft:
     """Draft a details reply with exactly the chosen IdentifyingDetails of the Case's Subject."""
     chosen = list(chosen)
     if not chosen:
-        raise CaseError("Choose at least one detail to send.")
+        raise CaseError(_("Choose at least one detail to send."))
     if any(detail.subject_id != case.subject_id for detail in chosen):
-        raise CaseError("Only the Subject's own details can be sent.")
+        raise CaseError(_("Only the Subject's own details can be sent."))
     lang = details_language(case)
     return send_details(case, [detail_line(detail, lang) for detail in chosen], on=on)
 
@@ -1078,14 +1110,17 @@ def hand_over_to_portal(case, url: str, *, on: date | None = None) -> CaseEvent:
     """
     url = (url or "").strip()
     if not url:
-        raise CaseError("Enter the link to the Organization's portal or web form.")
+        raise CaseError(_("Enter the link to the Organization's portal or web form."))
     if case.state not in PORTAL_STATES:
-        raise IllegalStep("A portal demand only matters while a request is open.")
+        raise IllegalStep(_("A portal demand only matters while a request is open."))
     return _record(
         case,
         CaseEvent.Kind.PORTAL_HANDED_OVER,
         _today(on),
-        f"The Organization insists on its own portal or web form. Handed over to the Subject to use it: {url}",
+        T(
+            "The Organization insists on its own portal or web form. Handed over to the Subject to use it: {url}",
+            url=url,
+        ),
         details={"url": url},
     )
 
@@ -1098,7 +1133,7 @@ def authority_letter(case, operator_name: str, *, on: date | None = None) -> Cas
     """
     operator_name = " ".join((operator_name or "").split())
     if not operator_name:
-        raise CaseError("Enter the Operator's name for the letter.")
+        raise CaseError(_("Enter the Operator's name for the letter."))
     on = _today(on)
     require_consent(case.subject)
     organization, subject = case.organization, case.subject
@@ -1119,7 +1154,7 @@ def authority_letter(case, operator_name: str, *, on: date | None = None) -> Cas
         case,
         CaseEvent.Kind.AUTHORITY_LETTER,
         on,
-        f"Letter of authority for {organization} written, dated {drafting.format_date(on, 'en')}.",
+        T("Letter of authority for {organization} written, dated {date}.", organization=organization.name, date=on),
         details={
             "organization": organization.slug,
             "operator_name": operator_name,
@@ -1154,11 +1189,18 @@ def prepare_recheck(case, *, on: date | None = None, reason: str = "") -> Draft:
     details = {}
     if case.state == State.RESTING and (case.recheck_on is None or on < case.recheck_on):
         if not reason:
-            due = f"on {deadlines.format_date(case.recheck_on)}" if case.recheck_on else "not planned"
-            raise CaseError(
-                f"Too early: the re-check is {due}. A fresh Access Request before then needs a reason "
-                '(use "Early re-check" on the Case page).'
+            text = (
+                _(
+                    "Too early: the re-check is on {date}. A fresh Access Request before then needs a reason (use "
+                    "“Early re-check” on the Case page)."
+                ).format(date=deadlines.format_date(case.recheck_on))
+                if case.recheck_on
+                else _(
+                    "Too early: the re-check is not planned. A fresh Access Request before then needs a reason (use "
+                    "“Early re-check” on the Case page)."
+                )
             )
+            raise CaseError(text)
         details = {"early": True, "reason": reason}
     with transaction.atomic():
         require_consent(case.subject)
@@ -1166,7 +1208,7 @@ def prepare_recheck(case, *, on: date | None = None, reason: str = "") -> Draft:
             case, Action.RECHECK_DUE, on, event_kind=CaseEvent.Kind.RECHECK_DUE, details=details
         )
         if details:
-            event.details["text"] += f" Early re-check, asked by the Operator: {reason}"
+            add(event.details, T("Early re-check, asked by the Operator: {reason}", reason=reason))
             event.save(update_fields=["details"])
     return draft
 
@@ -1236,7 +1278,7 @@ def set_recheck_override(case, value: str) -> Case:
     return case
 
 
-def add_note(case, text: str, *, on: date | None = None, details: dict | None = None) -> CaseEvent:
+def add_note(case, text: T | str, *, on: date | None = None, details: dict | None = None) -> CaseEvent:
     """Record a dated note on the Case. Changes nothing else (no state, no clock)."""
     return _record(case, CaseEvent.Kind.NOTE, _today(on), text, details=details)
 
@@ -1247,13 +1289,17 @@ def edit_draft(draft, *, subject_line: str, body: str, on: date | None = None) -
     subject_line = " ".join((subject_line or "").split())
     draft.refresh_from_db()
     if draft.status != Draft.Status.AWAITING_APPROVAL:
-        raise IllegalStep("Only a draft awaiting approval can be changed.")
+        raise IllegalStep(_("Only a draft awaiting approval can be changed."))
     if draft.case.reference not in subject_line:
         raise CaseError(
-            f"Keep the reference code {draft.case.reference} in the subject line, so replies can be matched."
+            _("Keep the reference code {case} in the subject line, so replies can be matched.").format(
+                case=draft.case.reference
+            )
         )
     draft.subject_line = subject_line
     draft.body = (body or "").replace("\r\n", "\n")
     draft.save(update_fields=["subject_line", "body"])
-    _record(draft.case, CaseEvent.Kind.NOTE, _today(on), "The Operator edited the draft.", details={"draft": draft.pk})
+    _record(
+        draft.case, CaseEvent.Kind.NOTE, _today(on), T("The Operator edited the draft."), details={"draft": draft.pk}
+    )
     return draft

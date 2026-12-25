@@ -56,11 +56,13 @@ from enum import StrEnum
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from unlist.cases import drafting, lifecycle, sending, storage, templating
 from unlist.cases.deadlines import REMINDER_DAYS, Jurisdiction
 from unlist.cases.lifecycle import Action, DraftKind, State
 from unlist.cases.models import CaseEvent, Draft
+from unlist.core.texts import T, add
 
 GERMAN_COUNTRIES = frozenset({"DE", "AT", "LI"})
 UK_COUNTRIES = frozenset({"GB", "UK"})
@@ -171,12 +173,12 @@ def select_authority(subject, organization, chosen: str = "", *, law: str = "") 
         return AuthorityChoice(
             uk,
             (uk,) if uk else (),
-            "The request was made under UK law, which the Information Commission enforces.",
+            _("The request was made under UK law, which the Information Commission enforces."),
         )
     everything = [a for a in everything if a.slug not in NOT_EU_GDPR]
-    country, whose = subject_country(subject), "the Subject's country of residence"
+    country, own_country = subject_country(subject), True
     if country in UK_COUNTRIES or drafting.outside_gdpr(subject):
-        country, whose = drafting.country_for(organization) or "", "the Organization's country"
+        country, own_country = drafting.country_for(organization) or "", False
     in_country = [a for a in everything if country and country.lower() in [c.lower() for c in a.countries or []]]
     if country == "DE":
         in_country = [a for a in in_country if a.slug not in DE_NOT_GENERAL]
@@ -184,32 +186,44 @@ def select_authority(subject, organization, chosen: str = "", *, law: str = "") 
     by_slug = {a.slug: a for a in pool}
     candidates = tuple(pool)
     if chosen and chosen in by_slug:
-        return AuthorityChoice(by_slug[chosen], candidates, "Chosen by the Operator.")
+        return AuthorityChoice(by_slug[chosen], candidates, _("Chosen by the Operator."))
     if len(in_country) == 1:
-        return AuthorityChoice(in_country[0], candidates, f"The Supervisory Authority of {whose} ({country}).")
+        text = (
+            _("The Supervisory Authority of the Subject's country of residence ({country}).")
+            if own_country
+            else _("The Supervisory Authority of the Organization's country ({country}).")
+        )
+        return AuthorityChoice(in_country[0], candidates, text.format(country=country))
     if not in_country:
         return AuthorityChoice(
             None,
             candidates,
-            f"Unlist knows no Supervisory Authority for {whose} ({country or 'not set'}). "
-            "Choose one: Art. 77(1) GDPR allows the authority where the Subject lives or works, or where the "
-            "infringement took place.",
+            _(
+                "Unlist knows no Supervisory Authority for this country ({country}). Choose one: Art. 77(1) GDPR "
+                "allows the authority where the Subject lives or works, or where the infringement took place."
+            ).format(country=country or _("not set")),
         )
     own = (getattr(organization, "supervisory_authority", "") or "").strip().lower()
     if own in by_slug:
         return AuthorityChoice(
-            by_slug[own], candidates, "The German authority responsible for this Organization, from its record."
+            by_slug[own], candidates, _("The German authority responsible for this Organization, from its record.")
         )
-    whose_land = "the Subject's home" if country == subject_country(subject) else "the Organization's seat"
     remembered = _remembered_authority(subject, by_slug)
     if remembered:
-        return AuthorityChoice(by_slug[remembered], candidates, "The authority chosen for an earlier Complaint.")
+        return AuthorityChoice(by_slug[remembered], candidates, _("The authority chosen for an earlier Complaint."))
     return AuthorityChoice(
         None,
         candidates,
-        f"Germany has a data-protection authority for each Land. Choose the one of the Land of {whose_land}. "
-        "The federal authority (BfDI) is only responsible for "
-        "telecoms and postal companies and federal bodies.",
+        _(
+            "Germany has a data-protection authority for each Land. Choose the one of the Land of the Subject's home. "
+            "The federal authority (BfDI) is only responsible for telecoms and postal companies and federal bodies."
+        )
+        if own_country
+        else _(
+            "Germany has a data-protection authority for each Land. Choose the one of the Land of the Organization's "
+            "seat. The federal authority (BfDI) is only responsible for telecoms and postal companies and federal "
+            "bodies."
+        ),
     )
 
 
@@ -1206,7 +1220,7 @@ def _require_draft_state(case):
     from unlist.cases import services
 
     if case.state != State.COMPLAINT_DRAFT:
-        raise services.IllegalStep("There is no Complaint draft.")
+        raise services.IllegalStep(_("There is no Complaint draft."))
     services.read_first(case)
 
 
@@ -1215,22 +1229,26 @@ def on_complaint_drafted(case) -> None:
     from unlist.cases import services
 
     if case.state != State.COMPLAINT_DRAFT:
-        raise services.IllegalStep("A Complaint is only drafted where the lifecycle allows it.")
+        raise services.IllegalStep(_("A Complaint is only drafted where the lifecycle allows it."))
     events = _events(case)
     event = events[_drafted_index(events)]
     complaint = build_complaint(case)
     if uk_first_step(case):
         event.details[STAGE_KEY] = Stage.UK_ORGANIZATION
         event.details[UK_MESSAGE_ID_KEY] = sending.new_message_id(_sender(case))
-        event.details["text"] += (
-            " First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may skip."
+        add(
+            event.details,
+            T(
+                "First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may "
+                "skip."
+            ),
         )
     else:
         event.details[STAGE_KEY] = Stage.AUTHORITY
     if complaint.authority is not None:
-        event.details["text"] += f" Addressed to {complaint.choice.name}."
+        add(event.details, T("Addressed to {authority}.", authority=complaint.choice.name))
     else:
-        event.details["text"] += " Choose the Supervisory Authority on the Complaint page."
+        add(event.details, T("Choose the Supervisory Authority on the Complaint page."))
     event.save(update_fields=["details"])
 
 
@@ -1242,15 +1260,17 @@ def choose_authority(case, slug: str, *, on: date | None = None) -> CaseEvent:
     choice = select_authority(case.subject, case.organization, law=services.case_law(case))
     by_slug = {authority.slug: authority for authority in choice.candidates}
     if slug not in by_slug:
-        raise _error("Choose one of the Supervisory Authorities listed.")
+        raise _error(_("Choose one of the Supervisory Authorities listed."))
     name = authority_name(by_slug[slug])
-    return _record_note(case, _today(on), f"Supervisory Authority chosen: {name}.", {AUTHORITY_KEY: slug})
+    return _record_note(
+        case, _today(on), T("Supervisory Authority chosen: {authority}.", authority=name), {AUTHORITY_KEY: slug}
+    )
 
 
 def _require_stage(case, stage):
     _require_draft_state(case)
     if progress(case).stage != stage:
-        raise _error("This step does not fit where the Complaint stands.")
+        raise _error(_("This step does not fit where the Complaint stands."))
 
 
 def skip_uk_step(case, *, on: date | None = None) -> CaseEvent:
@@ -1260,7 +1280,7 @@ def skip_uk_step(case, *, on: date | None = None) -> CaseEvent:
         return _record_note(
             case,
             _today(on),
-            "The Subject skipped the complaint to the Organization (DPA 2018 s.164A).",
+            T("The Subject skipped the complaint to the Organization (DPA 2018 s.164A)."),
             {STAGE_KEY: Stage.UK_SKIPPED},
         )
 
@@ -1269,15 +1289,18 @@ def uk_letter_sent(case, *, on: date | None = None) -> CaseEvent:
     """The Subject sent the s.164A complaint (handed over, never sent by Unlist)."""
     on = _today(on)
     if on > timezone.localdate():
-        raise _error("The send date cannot be in the future.")
+        raise _error(_("The send date cannot be in the future."))
     with transaction.atomic():
         _require_stage(case, Stage.UK_ORGANIZATION)
         letter = uk_letter(case)
         return _record_note(
             case,
             on,
-            "The Subject sent the complaint to the Organization (DPA 2018 s.164A). The regulator draft follows "
-            f"after its answer, or from {drafting.format_date(on + timedelta(days=UK_WAIT_DAYS), 'en')}.",
+            T(
+                "The Subject sent the complaint to the Organization (DPA 2018 s.164A). The regulator draft follows "
+                "after its answer, or from {date}.",
+                date=on + timedelta(days=UK_WAIT_DAYS),
+            ),
             {
                 STAGE_KEY: Stage.UK_SENT,
                 "subject_line": letter.subject_line,
@@ -1294,15 +1317,15 @@ def uk_letter_answered(case, *, on: date | None = None, upload=None) -> CaseEven
     """The Organization answered the s.164A complaint: the regulator draft is offered now."""
     on = _today(on)
     if on > timezone.localdate():
-        raise _error("The date cannot be in the future.")
+        raise _error(_("The date cannot be in the future."))
     with transaction.atomic():
         _require_stage(case, Stage.UK_SENT)
         if on < progress(case).sent_on:
-            raise _error("The answer cannot come before the complaint was sent.")
+            raise _error(_("The answer cannot come before the complaint was sent."))
         event = _record_note(
             case,
             on,
-            "The Organization answered the complaint under DPA 2018 s.164A.",
+            T("The Organization answered the complaint under DPA 2018 s.164A."),
             {STAGE_KEY: Stage.UK_ANSWERED},
         )
         if upload is not None:
@@ -1316,14 +1339,16 @@ def mark_lodged(case, *, on: date | None = None) -> CaseEvent:
 
     on = _today(on)
     if on > timezone.localdate():
-        raise _error("The date cannot be in the future.")
+        raise _error(_("The date cannot be in the future."))
     with transaction.atomic():
         _require_draft_state(case)
         if not progress(case).authority_ready:
-            raise _error("The Complaint to the Supervisory Authority is not offered yet (UK: the s.164A step first).")
+            raise _error(
+                _("The Complaint to the Supervisory Authority is not offered yet (UK: the s.164A step first).")
+            )
         complaint = build_complaint(case)
         if complaint.authority is None:
-            raise _error("Choose the Supervisory Authority first.")
+            raise _error(_("Choose the Supervisory Authority first."))
         event = services.complaint_lodged(case, on=on)
         event.details["complaint"] = {
             "authority": complaint.authority.slug,
@@ -1332,7 +1357,7 @@ def mark_lodged(case, *, on: date | None = None) -> CaseEvent:
             "subject_line": complaint.subject_line,
             "body": complaint.body,
         }
-        event.details["text"] += f" Lodged with {complaint.choice.name}."
+        add(event.details, T("Lodged with {authority}.", authority=complaint.choice.name))
         event.save(update_fields=["details"])
         return event
 

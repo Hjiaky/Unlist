@@ -11,21 +11,24 @@ import re
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from unlist.cases import lifecycle
 from unlist.cases.lifecycle import State
+from unlist.core import texts
 
 _RECHECK_OVERRIDE = re.compile(r"^(close|[1-9][0-9]{0,4})?$")
 
 
 def validate_recheck_override(value):
     if not _RECHECK_OVERRIDE.fullmatch(value or ""):
-        raise ValidationError('Enter a number of days, "close", or leave it empty for the default.')
+        raise ValidationError(_("Enter a number of days, “close”, or leave it empty for the default."))
 
 
 class Case(models.Model):
     STATE_CHOICES = [(state.value, lifecycle.STATE_LABELS[state]) for state in State]
-    REQUEST_CHOICES = [("access", "Access Request"), ("removal", "Removal Request")]
+    REQUEST_CHOICES = [("access", _("Access Request")), ("removal", _("Removal Request"))]
 
     subject = models.ForeignKey("subjects.Subject", on_delete=models.CASCADE, related_name="cases")
     organization = models.ForeignKey("organizations.Organization", on_delete=models.PROTECT, related_name="cases")
@@ -62,19 +65,21 @@ class Case(models.Model):
 
     @property
     def state_label(self):
-        return lifecycle.STATE_LABELS[State(self.state)]
+        return str(lifecycle.STATE_LABELS[State(self.state)])
 
     @property
     def state_text(self):
-        return lifecycle.STATE_TEXT[State(self.state)]
+        return str(lifecycle.STATE_TEXT[State(self.state)])
 
     @property
     def next_actor(self):
         """Who acts next, by name: the reader is the Operator, and often the Subject too."""
-        text = lifecycle.NEXT_ACTOR[State(self.state)]
-        if text.startswith("Operator"):
-            return text.replace("Operator", "You", 1)
-        return text.replace("Subject", self.subject.name, 1) if text.startswith("Subject") else text
+        return lifecycle.next_actor(State(self.state), gettext("You"), self.subject.name)
+
+    @property
+    def result_text(self):
+        """The last outcome in the reader's language; it is stored in English."""
+        return gettext(self.result) if self.result else ""
 
     @property
     def is_open(self):
@@ -87,31 +92,31 @@ class Case(models.Model):
 
 class CaseEvent(models.Model):
     class Kind(models.TextChoices):
-        OPENED = "opened", "Case opened"
-        DRAFTED = "drafted", "Draft prepared"
-        APPROVED = "approved", "Draft approved"
-        DISCARDED = "discarded", "Draft discarded"
-        SENT = "sent", "Sent"
-        NOTHING_HELD = "nothing_held", "Nothing held"
-        LISTING_FOUND = "listing_found", "Listing found"
-        REMOVED = "removed", "Removed"
-        REFUSED = "refused", "Refused or partly done"
-        ID_OR_DETAILS_ASKED = "id_or_details_asked", "ID or details asked"
-        CLARIFICATION_ASKED = "clarification_asked", "Clarification asked"
-        ID_SENT = "id_sent", "ID sent"
-        PORTAL_HANDED_OVER = "portal_handed_over", "Portal handed over"
-        AUTHORITY_LETTER = "authority_letter", "Letter of authority"
-        EXTENSION_ANNOUNCED = "extension_announced", "Extension announced"
-        BOUNCE = "bounce", "Bounced"
-        LISTING_KEPT = "listing_kept", "Listing kept"
-        REFUSAL_ACCEPTED = "refusal_accepted", "Refusal accepted"
-        OVERDUE = "overdue", "Overdue"
-        COMPLAINT_DRAFTED = "complaint_drafted", "Complaint drafted"
-        COMPLAINT_LODGED = "complaint_lodged", "Complaint lodged"
-        STOPPED = "stopped", "Stopped"
-        REOPENED = "reopened", "Reopened"
-        RECHECK_DUE = "recheck_due", "Re-check due"
-        NOTE = "note", "Note"
+        OPENED = "opened", _("Case opened")
+        DRAFTED = "drafted", _("Draft prepared")
+        APPROVED = "approved", _("Draft approved")
+        DISCARDED = "discarded", _("Draft discarded")
+        SENT = "sent", _("Sent")
+        NOTHING_HELD = "nothing_held", _("Nothing held")
+        LISTING_FOUND = "listing_found", _("Listing found")
+        REMOVED = "removed", _("Removed")
+        REFUSED = "refused", _("Refused or partly done")
+        ID_OR_DETAILS_ASKED = "id_or_details_asked", _("ID or details asked")
+        CLARIFICATION_ASKED = "clarification_asked", _("Clarification asked")
+        ID_SENT = "id_sent", _("ID sent")
+        PORTAL_HANDED_OVER = "portal_handed_over", _("Portal handed over")
+        AUTHORITY_LETTER = "authority_letter", _("Letter of authority")
+        EXTENSION_ANNOUNCED = "extension_announced", _("Extension announced")
+        BOUNCE = "bounce", _("Bounced")
+        LISTING_KEPT = "listing_kept", _("Listing kept")
+        REFUSAL_ACCEPTED = "refusal_accepted", _("Refusal accepted")
+        OVERDUE = "overdue", _("Overdue")
+        COMPLAINT_DRAFTED = "complaint_drafted", _("Complaint drafted")
+        COMPLAINT_LODGED = "complaint_lodged", _("Complaint lodged")
+        STOPPED = "stopped", _("Stopped")
+        REOPENED = "reopened", _("Reopened")
+        RECHECK_DUE = "recheck_due", _("Re-check due")
+        NOTE = "note", _("Note")
 
     case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="events")
     kind = models.CharField(max_length=30, choices=Kind.choices)
@@ -131,23 +136,23 @@ class CaseEvent(models.Model):
 
     @property
     def text(self):
-        return self.details.get("text", "")
+        return texts.read(self.details)
 
 
 class Draft(models.Model):
     """One email (or web-form text, or letter) prepared for a Case. Nothing leaves before approval."""
 
     class Status(models.TextChoices):
-        AWAITING_APPROVAL = "awaiting_approval", "Awaiting approval"
-        APPROVED = "approved", "Approved"
-        HANDED_OVER = "handed_over", "Approved, not sent yet"
-        SENT = "sent", "Sent"
-        DISCARDED = "discarded", "Discarded"
+        AWAITING_APPROVAL = "awaiting_approval", _("Awaiting approval")
+        APPROVED = "approved", _("Approved")
+        HANDED_OVER = "handed_over", _("Approved, not sent yet")
+        SENT = "sent", _("Sent")
+        DISCARDED = "discarded", _("Discarded")
 
     class Channel(models.TextChoices):
-        EMAIL = "email", "Email"
-        WEBFORM = "webform", "Web form"
-        LETTER = "letter", "Letter"
+        EMAIL = "email", _("Email")
+        WEBFORM = "webform", _("Web form")
+        LETTER = "letter", _("Letter")
 
     PENDING = (Status.AWAITING_APPROVAL, Status.APPROVED, Status.HANDED_OVER)
     KIND_CHOICES = [(kind.value, lifecycle.DRAFT_NAMES[kind]) for kind in lifecycle.DraftKind]
@@ -212,30 +217,30 @@ class Reply(models.Model):
     """
 
     class Kind(models.TextChoices):
-        REPLY = "reply", "Reply"
-        BOUNCE = "bounce", "Bounce (delivery status notification)"
-        AUTO_REPLY = "auto_reply", "Automatic reply"
+        REPLY = "reply", _("Reply")
+        BOUNCE = "bounce", _("Bounce (delivery status notification)")
+        AUTO_REPLY = "auto_reply", _("Automatic reply")
 
     class Status(models.TextChoices):
-        TO_CONFIRM = "to_confirm", "To confirm"
-        CONFIRMED = "confirmed", "Confirmed"
-        DISMISSED = "dismissed", "Dismissed"
-        AUTO_RECORDED = "auto_recorded", "Recorded automatically"
+        TO_CONFIRM = "to_confirm", _("To confirm")
+        CONFIRMED = "confirmed", _("Confirmed")
+        DISMISSED = "dismissed", _("Dismissed")
+        AUTO_RECORDED = "auto_recorded", _("Recorded automatically")
 
     class Source(models.TextChoices):
-        IMAP = "imap", "Live mailbox (IMAP)"
-        MBOX = "mbox", "Mailbox import (mbox)"
-        UPLOAD = "upload", "Uploaded .eml"
+        IMAP = "imap", _("Live mailbox (IMAP)")
+        MBOX = "mbox", _("Mailbox import (mbox)")
+        UPLOAD = "upload", _("Uploaded .eml")
 
     class MatchedBy(models.TextChoices):
-        IN_REPLY_TO = "in_reply_to", "It answers Unlist's email"
-        REFERENCE = "reference", "Its subject line has the reference code"
-        SENDER_DOMAIN = "sender_domain", "It comes from this Organization's domain"
-        OPERATOR = "operator", "You put it on this Case"
+        IN_REPLY_TO = "in_reply_to", _("It answers Unlist's email")
+        REFERENCE = "reference", _("Its subject line has the reference code")
+        SENDER_DOMAIN = "sender_domain", _("It comes from this Organization's domain")
+        OPERATOR = "operator", _("You put it on this Case")
 
     class SuggestionSource(models.TextChoices):
-        RULES = "rules", "Keyword rules"
-        LLM = "llm", "LLM"
+        RULES = "rules", _("Keyword rules")
+        LLM = "llm", _("LLM")
 
     OUTCOME_CHOICES = [(action.value, lifecycle.OUTCOME_LABELS[action]) for action in lifecycle.OUTCOMES]
 
@@ -289,6 +294,6 @@ class Reply(models.Model):
     @property
     def suggested_label(self):
         try:
-            return lifecycle.OUTCOME_LABELS[lifecycle.Action(self.suggested_outcome)]
+            return str(lifecycle.OUTCOME_LABELS[lifecycle.Action(self.suggested_outcome)])
         except (KeyError, ValueError):
             return ""
