@@ -10,8 +10,8 @@ msgstr ""
 
 #: unlist/core/templatetags/copy.py
 msgid "Copied"
-msgstr ""
+msgstr "Kopiert"
 
 #: unlist/core/templatetags/copy.py
 msgid "Selected: press Ctrl+C"
-msgstr ""
+msgstr "Markiert: Strg+C drücken"

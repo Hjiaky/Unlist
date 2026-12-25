@@ -724,7 +724,7 @@ msgstr "Erneute Prüfung für diesen Fall"
 
 #: unlist/cases/forms.py
 msgid "Days between re-checks, \"close\" to close instead, or empty for the default."
-msgstr "Tage zwischen erneuten Prüfungen, „close“, um den Fall stattdessen zu schließen, oder leer für die Voreinstellung."
+msgstr "Tage zwischen erneuten Prüfungen, „close“, um den Fall stattdessen abzuschließen, oder leer für die Voreinstellung."
 
 #: unlist/cases/forms.py
 msgid "Upload a reply (.eml)"
@@ -789,7 +789,7 @@ msgstr "Beim Fall ablegen, ohne Ergebnis (zum Beispiel eine Eingangsbestätigung
 #: unlist/cases/forms.py
 #: unlist/cases/services.py
 msgid "Choose at least one detail to send."
-msgstr "Wählen Sie mindestens eine Angabe aus, die verschickt werden soll."
+msgstr "Wählen Sie mindestens eine Angabe aus, die gesendet werden soll."
 
 #: unlist/cases/forms.py
 msgid "Tick the box to confirm the Subject's decision."
@@ -797,7 +797,7 @@ msgstr "Setzen Sie das Häkchen, um die Entscheidung der betroffenen Person zu b
 
 #: unlist/cases/hooks.py
 msgid "consent withdrawn"
-msgstr ""
+msgstr "Einwilligung widerrufen"
 
 #: unlist/cases/lifecycle.py
 msgid "Found"
@@ -867,7 +867,7 @@ msgstr "Ein Entwurf ist fertig und wartet auf die Freigabe."
 
 #: unlist/cases/lifecycle.py
 msgid "Nothing has left yet. Send it by hand, then mark it sent."
-msgstr "Noch ist nichts verschickt. Senden Sie den Brief selbst und markieren Sie ihn dann als gesendet."
+msgstr "Noch ist nichts verschickt. Senden Sie es selbst und markieren Sie es dann als gesendet."
 
 #: unlist/cases/lifecycle.py
 msgid "Sent. Waiting for the Organization's answer."
@@ -1216,7 +1216,7 @@ msgstr "Freigegeben. Unlist sendet die E-Mail aus dem Postfach der Person."
 
 #: unlist/cases/lifecycle.py
 msgid "Approved. Unlist handed the email to the Subject to send from their own mail app."
-msgstr "Freigegeben. Die Person sendet die E-Mail aus dem eigenen Mailprogramm."
+msgstr "Freigegeben. Die Person sendet die E-Mail aus dem eigenen E-Mail-Programm."
 
 #: unlist/cases/lifecycle.py
 msgid "No email is waiting to be sent by hand."
@@ -1543,7 +1543,7 @@ msgstr "Antwort"
 
 #: unlist/cases/models.py
 msgid "Bounce (delivery status notification)"
-msgstr "Unzustellbar-Meldung"
+msgstr "Unzustellbarkeitsmeldung"
 
 #: unlist/cases/models.py
 msgid "Automatic reply"
@@ -1608,15 +1608,15 @@ msgstr "keine erneute Prüfung: Sie steht auf „close“"
 
 #: unlist/cases/rechecks.py
 msgid "New mail from this Organization since it said it holds nothing. Re-check early?"
-msgstr "Neue E-Mails dieser Organisation, seit sie angab, nichts gespeichert zu haben. Früher erneut prüfen?"
+msgstr "Neue E-Mails dieser Organisation, seit sie angab, nichts gespeichert zu haben. Vorzeitig erneut prüfen?"
 
 #: unlist/cases/rechecks.py
 msgid "New mail from this Organization since it said it removed the Subject's data. Re-check early?"
-msgstr "Neue E-Mails dieser Organisation, seit sie angab, die Daten der Person gelöscht zu haben. Früher erneut prüfen?"
+msgstr "Neue E-Mails dieser Organisation, seit sie angab, die Daten der Person gelöscht zu haben. Vorzeitig erneut prüfen?"
 
 #: unlist/cases/rechecks.py
 msgid "New mail from this Organization since it said it removed part of the Subject's data. Re-check early?"
-msgstr "Neue E-Mails dieser Organisation, seit sie angab, einen Teil der Daten gelöscht zu haben. Früher erneut prüfen?"
+msgstr "Neue E-Mails dieser Organisation, seit sie angab, einen Teil der Daten gelöscht zu haben. Vorzeitig erneut prüfen?"
 
 #: unlist/cases/rechecks.py
 msgid "Re-check setting changed: the re-check moves from {old} to {new}."
@@ -1636,7 +1636,7 @@ msgstr "Mit Dateianhang"
 
 #: unlist/cases/replies.py
 msgid "Delivery status notification, but not clearly for the last request sent"
-msgstr "Unzustellbar-Meldung, aber nicht eindeutig zur letzten gesendeten E-Mail"
+msgstr "Unzustellbarkeitsmeldung, aber nicht eindeutig zur letzten gesendeten E-Mail"
 
 #: unlist/cases/replies.py
 #: unlist/cases/views.py
@@ -1657,7 +1657,7 @@ msgstr "Nur eine Antwort ohne Fall kann zugeordnet werden."
 
 #: unlist/cases/replies.py
 msgid "Delivery status notification that did not fit this Case at the time"
-msgstr "Unzustellbar-Meldung, die zu diesem Zeitpunkt nicht zum Fall passte"
+msgstr "Unzustellbarkeitsmeldung, die zu diesem Zeitpunkt nicht zum Fall passte"
 
 #: unlist/cases/replies.py
 msgid "Automatic reply from {sender} ({subject}). Nothing changes."
@@ -1665,7 +1665,7 @@ msgstr "Automatische Antwort von {sender} ({subject}). Es ändert sich nichts."
 
 #: unlist/cases/replies.py
 msgid "Delivery status notification"
-msgstr "Unzustellbar-Meldung"
+msgstr "Unzustellbarkeitsmeldung"
 
 #: unlist/cases/services.py
 msgid "Sending was interrupted, and the Operator found that the email had not left."
@@ -1815,7 +1815,7 @@ msgstr "Ausweis geschickt am {date}. Die Person hat ihn vom eigenen Gerät aus a
 
 #: unlist/cases/services.py
 msgid "Too early: the re-check is not planned. A fresh Access Request before then needs a reason (use “Early re-check” on the Case page)."
-msgstr "Zu früh: Eine erneute Prüfung ist nicht geplant. Ein neuer Auskunftsantrag braucht vorher einen Grund („Früher erneut prüfen“ auf der Fallseite)."
+msgstr "Zu früh: Eine erneute Prüfung ist nicht geplant. Ein neuer Auskunftsantrag braucht vorher einen Grund („Vorzeitige erneute Prüfung“ auf der Fallseite)."
 
 #: unlist/cases/services.py
 msgid "Early re-check, asked by the Operator: {reason}"
@@ -1831,7 +1831,7 @@ msgstr "{organization} ist nur in der Schweiz tätig; zwischen ihr und {subject}
 
 #: unlist/cases/services.py
 msgid "The Organization answered on {date}. Asking again so soon needs a reason (use “Early re-check” on the Case page)."
-msgstr "Die Organisation hat am {date} geantwortet. So bald erneut zu fragen braucht einen Grund („Früher erneut prüfen“ auf der Fallseite)."
+msgstr "Die Organisation hat am {date} geantwortet. So bald erneut zu fragen braucht einen Grund („Vorzeitige erneute Prüfung“ auf der Fallseite)."
 
 #: unlist/cases/services.py
 msgid "Keep the reference code {case} in the subject line, so replies can be matched."
@@ -1847,7 +1847,7 @@ msgstr "Sie zählt nicht, die Frist bleibt also wie sie war."
 
 #: unlist/cases/services.py
 msgid "Too early: the re-check is on {date}. A fresh Access Request before then needs a reason (use “Early re-check” on the Case page)."
-msgstr "Zu früh: Die erneute Prüfung ist am {date}. Ein neuer Auskunftsantrag braucht vorher einen Grund („Früher erneut prüfen“ auf der Fallseite)."
+msgstr "Zu früh: Die erneute Prüfung ist am {date}. Ein neuer Auskunftsantrag braucht vorher einen Grund („Vorzeitige erneute Prüfung“ auf der Fallseite)."
 
 #: unlist/cases/templates/cases/_complaint_panel.html
 msgid "Complaint"
@@ -2002,7 +2002,7 @@ msgstr "Fall <a href=\"%(case_url)s\"><code>%(reference)s</code></a>, %(name)s."
 
 #: unlist/cases/templates/cases/authority_letter_form.html
 msgid "Unlist writes a new letter dated today, for %(organization)s and the reference %(reference)s only."
-msgstr "Unlist schreibt ein neues Schreiben mit dem heutigen Datum, nur für %(organization)s und das Aktenzeichen %(reference)s."
+msgstr "Unlist schreibt ein neues Schreiben mit dem heutigen Datum, nur für %(organization)s und die Referenz %(reference)s."
 
 #: unlist/cases/templates/cases/authority_letter_form.html
 msgid "%(name)s (or the person with parental responsibility) signs it."
@@ -2463,7 +2463,7 @@ msgstr[1] "Nach „nichts gespeichert“: erneute Prüfung nach %(days)s Tagen."
 
 #: unlist/cases/templates/cases/detail.html
 msgid "After “nothing held”: close."
-msgstr "Nach „nichts gespeichert“: Fall schließen."
+msgstr "Nach „nichts gespeichert“: Fall abschließen."
 
 #: unlist/cases/templates/cases/detail.html
 msgid "After “removed”: re-check after %(days)s day."
@@ -2473,7 +2473,7 @@ msgstr[1] "Nach „gelöscht“: erneute Prüfung nach %(days)s Tagen."
 
 #: unlist/cases/templates/cases/detail.html
 msgid "After “removed”: close."
-msgstr "Nach „gelöscht“: Fall schließen."
+msgstr "Nach „gelöscht“: Fall abschließen."
 
 #: unlist/cases/templates/cases/detail.html
 #: unlist/cases/templates/cases/draft_edit.html
@@ -2482,7 +2482,7 @@ msgstr "Speichern"
 
 #: unlist/cases/templates/cases/detail.html
 msgid "The Case closes and a waiting draft is discarded. Nothing is deleted, and you can reopen the Case later."
-msgstr "Der Fall wird geschlossen und ein wartender Entwurf verworfen. Nichts wird gelöscht, und Sie können den Fall später wieder öffnen."
+msgstr "Der Fall wird abgeschlossen und ein wartender Entwurf verworfen. Nichts wird gelöscht, und Sie können den Fall später wieder öffnen."
 
 #: unlist/cases/templates/cases/detail.html
 msgid "Stop this Case"
@@ -2556,7 +2556,7 @@ msgstr "Fall eröffnen"
 
 #: unlist/cases/templates/cases/list.html
 msgid "Organization or reference"
-msgstr "Organisation oder Aktenzeichen"
+msgstr "Organisation oder Referenz"
 
 #: unlist/cases/templates/cases/list.html
 #: unlist/cases/templates/cases/new.html
@@ -2640,7 +2640,7 @@ msgstr "Fällig"
 
 #: unlist/cases/templates/cases/list.html
 msgid "Reference"
-msgstr "Aktenzeichen"
+msgstr "Referenz"
 
 #: unlist/cases/templates/cases/list.html
 msgid "No Case matches."
@@ -2785,7 +2785,7 @@ msgstr "Nicht zugeordnet"
 
 #: unlist/cases/templates/cases/replies.html
 msgid "Mail from an Organization a Subject has a Case with, or carrying something like a reference code, that Unlist could not put on one Case. Assign it to a Case or dismiss it."
-msgstr "E-Mails von einer Organisation, bei der eine Person einen Fall hat, oder mit etwas, das wie ein Aktenzeichen aussieht, die Unlist keinem einzelnen Fall zuordnen konnte. Ordnen Sie sie einem Fall zu oder verwerfen Sie sie."
+msgstr "E-Mails von einer Organisation, bei der eine Person einen Fall hat, oder mit etwas, das wie eine Referenz aussieht, die Unlist keinem einzelnen Fall zuordnen konnte. Ordnen Sie sie einem Fall zu oder verwerfen Sie sie."
 
 #: unlist/cases/templates/cases/replies.html
 msgid "for %(name)s"
@@ -2929,7 +2929,7 @@ msgstr "Gespeichert."
 
 #: unlist/cases/views.py
 msgid "Saved. The Case is closed: it counts once the Case is reopened and answered."
-msgstr "Gespeichert. Der Fall ist geschlossen: Die Einstellung zählt, sobald der Fall wieder geöffnet und beantwortet wurde."
+msgstr "Gespeichert. Der Fall ist abgeschlossen: Die Einstellung zählt, sobald der Fall wieder geöffnet und beantwortet wurde."
 
 #: unlist/cases/views.py
 msgid "{organization}: recorded. {state}. Next: {actor}."

@@ -75,7 +75,7 @@ msgstr "Gespeicherten API-Schlüssel löschen"
 
 #: unlist/llm/forms.py
 msgid "Local or remote"
-msgstr "Lokal oder entfernt"
+msgstr "Lokal oder extern"
 
 #: unlist/llm/forms.py
 msgid "Privacy-policy address"
@@ -111,7 +111,7 @@ msgstr "Lokal: ein Modell, das Sie selbst betreiben (dieser Rechner oder Ihr eig
 
 #: unlist/llm/forms.py
 msgid "Remote: someone else's service"
-msgstr "Entfernt: ein Dienst von anderen"
+msgstr "Extern: ein Dienst von anderen"
 
 #: unlist/llm/forms.py
 msgid "Enter the endpoint address to use the LLM."
@@ -135,11 +135,11 @@ msgstr "Nur wenn Sie bei einem Absender, den die Regeln nicht eingeordnet haben,
 
 #: unlist/llm/jobs.py
 msgid "Adapt a draft to another language"
-msgstr "Einen Entwurf in eine andere Sprache übertragen"
+msgstr "Einen Entwurf in eine andere Sprache übersetzen"
 
 #: unlist/llm/jobs.py
 msgid "Only when you click “Adapt to …” on a draft: its subject line and text, with the Subject's name, email addresses, identifying details and the reference code replaced by placeholders, and the name of the language."
-msgstr "Nur wenn Sie bei einem Entwurf auf „Auf … übertragen“ klicken: seine Betreffzeile und sein Text, wobei Name, E-Mail-Adressen, identifizierende Angaben der betroffenen Person und die Referenz durch Platzhalter ersetzt sind, und der Name der Sprache."
+msgstr "Nur wenn Sie bei einem Entwurf auf „Auf … übersetzen“ klicken: seine Betreffzeile und sein Text, wobei Name, E-Mail-Adressen, identifizierende Angaben der betroffenen Person und die Referenz durch Platzhalter ersetzt sind, und der Name der Sprache."
 
 #: unlist/llm/jobs.py
 msgid "Suggest reply outcomes"
@@ -163,11 +163,11 @@ msgstr "Vorschlag des lokalen Modells"
 
 #: unlist/llm/models.py
 msgid "a remote endpoint"
-msgstr "einem entfernten Endpunkt"
+msgstr "einem externen Endpunkt"
 
 #: unlist/llm/models.py
 msgid "Suggested by {host} — a remote, nonfree service"
-msgstr "Vorschlag von {host} – ein entfernter, unfreier Dienst"
+msgstr "Vorschlag von {host} – ein externer, unfreier Dienst"
 
 #: unlist/llm/templates/llm/_adapt_button.html
 msgid "No template exists for this language: ask the LLM for a translation to review"
@@ -175,7 +175,7 @@ msgstr "Für diese Sprache gibt es keine Vorlage: beim Sprachmodell eine Überse
 
 #: unlist/llm/templates/llm/_adapt_button.html
 msgid "Adapt to %(language)s"
-msgstr "Auf %(language)s übertragen"
+msgstr "Auf %(language)s übersetzen"
 
 #: unlist/llm/templates/llm/_contact_link.html
 msgid "Find privacy contact"
@@ -195,7 +195,7 @@ msgstr "Sprachmodell fragen"
 
 #: unlist/llm/templates/llm/adapt.html
 msgid "Adapted draft for %(reference)s"
-msgstr "Übertragener Entwurf für %(reference)s"
+msgstr "Übersetzter Entwurf für %(reference)s"
 
 #: unlist/llm/templates/llm/adapt.html
 msgid "%(kind)s in %(language)s"
@@ -203,7 +203,7 @@ msgstr "%(kind)s auf %(language)s"
 
 #: unlist/llm/templates/llm/adapt.html
 msgid "Adapted draft"
-msgstr "Übertragener Entwurf"
+msgstr "Übersetzter Entwurf"
 
 #: unlist/llm/templates/llm/adapt.html
 msgid "for <code>%(reference)s</code>"
@@ -299,7 +299,7 @@ msgstr "Läuft Unlist in einem Container, erreicht man den Host-Rechner meist ü
 
 #: unlist/llm/templates/llm/settings.html
 msgid "Any OpenAI-compatible endpoint works, including a cloud provider's. <strong>A remote endpoint is someone else's service: it receives the data listed below, and its software is nonfree.</strong> Unlist will not use one until you have accepted that once."
-msgstr "Jeder OpenAI-kompatible Endpunkt funktioniert, auch der eines Cloud-Anbieters. <strong>Ein entfernter Endpunkt ist ein Dienst von anderen: Er erhält die unten aufgeführten Daten, und er ist keine freie Software.</strong> Unlist nutzt ihn erst, wenn Sie dem einmal zugestimmt haben."
+msgstr "Jeder OpenAI-kompatible Endpunkt funktioniert, auch der eines Cloud-Anbieters. <strong>Ein externer Endpunkt ist ein Dienst von anderen: Er erhält die unten aufgeführten Daten, und er ist keine freie Software.</strong> Unlist nutzt ihn erst, wenn Sie dem einmal zugestimmt haben."
 
 #: unlist/llm/templates/llm/settings.html
 msgid "What each job sends"
@@ -335,7 +335,7 @@ msgstr "Modell <code>%(model)s</code>"
 
 #: unlist/llm/templates/llm/settings.html
 msgid "<strong>remote, nonfree service</strong> at %(host)s"
-msgstr "<strong>entfernter, unfreier Dienst</strong> unter %(host)s"
+msgstr "<strong>externer, unfreier Dienst</strong> unter %(host)s"
 
 #: unlist/llm/templates/llm/settings.html
 msgid "local"
@@ -355,7 +355,7 @@ msgstr "Vorschläge sind gekennzeichnet mit „%(label)s“."
 
 #: unlist/llm/templates/llm/settings.html
 msgid "<strong>%(host)s is a remote service.</strong> Unlist will send it, from then on and without asking again:"
-msgstr "<strong>%(host)s ist ein entfernter Dienst.</strong> Unlist wird von da an ohne erneute Rückfrage Folgendes dorthin senden:"
+msgstr "<strong>%(host)s ist ein externer Dienst.</strong> Unlist wird von da an ohne erneute Rückfrage Folgendes dorthin senden:"
 
 #: unlist/llm/templates/llm/settings.html
 msgid "Its operator can read and keep what it receives, under its own terms. If you run this model yourself, choose “Local” below instead."
@@ -431,7 +431,7 @@ msgstr "Webformular"
 
 #: unlist/llm/views.py
 msgid "There is no remote endpoint to accept."
-msgstr "Es gibt keinen entfernten Endpunkt, dem Sie zustimmen könnten."
+msgstr "Es gibt keinen externen Endpunkt, dem Sie zustimmen könnten."
 
 #: unlist/llm/views.py
 msgid "The rules have already sorted this sender."
@@ -451,11 +451,11 @@ msgstr "Dieser Entwurf ist bereits in der Sprache der Organisation oder wartet n
 
 #: unlist/llm/views.py
 msgid "The draft now holds the adapted text. It still waits for your approval."
-msgstr "Der Entwurf enthält jetzt den übertragenen Text. Er wartet weiterhin auf Ihre Freigabe."
+msgstr "Der Entwurf enthält jetzt den übersetzten Text. Er wartet weiterhin auf Ihre Freigabe."
 
 #: unlist/llm/views.py
 msgid "The adapted text was incomplete; the draft is unchanged."
-msgstr "Der übertragene Text war unvollständig. Der Entwurf ist unverändert."
+msgstr "Der übersetzte Text war unvollständig. Der Entwurf ist unverändert."
 
 #: unlist/llm/views.py
 msgid "LLM settings saved."
