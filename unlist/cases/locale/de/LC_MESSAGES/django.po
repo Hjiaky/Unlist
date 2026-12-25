@@ -1,0 +1,1390 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: unlist/cases/complaint_views.py
+#: unlist/cases/forms.py
+msgid "On"
+msgstr "Am"
+
+#: unlist/cases/complaint_views.py
+msgid "The answer (.eml) or another file"
+msgstr "Die Antwort (.eml) oder eine andere Datei"
+
+#: unlist/cases/complaint_views.py
+#: unlist/cases/forms.py
+msgid "Kept as evidence."
+msgstr "Wird als Beleg aufbewahrt."
+
+#: unlist/cases/complaint_views.py
+msgid "Enter the day the Complaint was lodged."
+msgstr "Geben Sie an, an welchem Tag die Beschwerde eingereicht wurde."
+
+#: unlist/cases/complaint_views.py
+msgid "Marked as lodged. The Supervisory Authority takes it from here."
+msgstr "Als eingereicht vermerkt. Jetzt ist die Aufsichtsbehörde am Zug."
+
+#: unlist/cases/complaint_views.py
+msgid "Draft the Complaint first (“Draft a Complaint” on the Case page)."
+msgstr "Entwerfen Sie zuerst die Beschwerde („Beschwerde entwerfen“ auf der Seite des Falls)."
+
+#: unlist/cases/complaint_views.py
+msgid "Unknown step."
+msgstr "Unbekannter Schritt."
+
+#: unlist/cases/complaint_views.py
+#: unlist/cases/forms.py
+msgid "The file is larger than {size} MB."
+msgstr "Die Datei ist größer als {size} MB."
+
+#: unlist/cases/forms.py
+msgid "Never upload an ID document (passport, identity card, driving licence) or a message with one attached: Unlist cannot recognise one and would keep it. If the Subject sends ID, they attach it from their own device."
+msgstr "Laden Sie nie ein Ausweisdokument (Reisepass, Personalausweis, Führerschein) oder eine Nachricht mit einem solchen Anhang hoch: Unlist kann es nicht erkennen und würde es speichern. Wenn die betroffene Person einen Ausweis schickt, hängt sie ihn auf ihrem eigenen Gerät an."
+
+#: unlist/cases/forms.py
+msgid "The date cannot be in the future."
+msgstr "Das Datum darf nicht in der Zukunft liegen."
+
+#: unlist/cases/forms.py
+msgid "Request removal directly"
+msgstr "Direkt die Löschung verlangen"
+
+#: unlist/cases/forms.py
+msgid "Skip the Access Request and ask for removal straight away. By default Unlist asks first."
+msgstr "Den Auskunftsantrag überspringen und sofort die Löschung verlangen. Normalerweise fragt Unlist zuerst nach Auskunft."
+
+#: unlist/cases/forms.py
+msgid "What happened"
+msgstr "Was passiert ist"
+
+#: unlist/cases/forms.py
+msgid "The day the answer arrived."
+msgstr "Der Tag, an dem die Antwort ankam."
+
+#: unlist/cases/forms.py
+msgid "The Broker confirmed it keeps a Suppression Record"
+msgstr "Der Datenhändler hat bestätigt, dass er einen Sperrvermerk führt"
+
+#: unlist/cases/forms.py
+msgid "For a removal."
+msgstr "Bei einer Löschung."
+
+#: unlist/cases/forms.py
+msgid "Exception cited"
+msgstr "Genannte Ausnahme"
+
+#: unlist/cases/forms.py
+msgid "For a refusal: the reason or legal duty the Organization names, in its own words."
+msgstr "Bei einer Ablehnung: der Grund oder die rechtliche Pflicht, die die Organisation nennt, in ihren eigenen Worten."
+
+#: unlist/cases/forms.py
+msgid "The extension notice gives reasons"
+msgstr "Die Mitteilung zur Fristverlängerung nennt Gründe"
+
+#: unlist/cases/forms.py
+msgid "For an extension."
+msgstr "Bei einer Fristverlängerung."
+
+#: unlist/cases/forms.py
+msgid "Note"
+msgstr "Notiz"
+
+#: unlist/cases/forms.py
+msgid "The reply (.eml) or another file"
+msgstr "Die Antwort (.eml) oder eine andere Datei"
+
+#: unlist/cases/forms.py
+msgid "Sent on"
+msgstr "Gesendet am"
+
+#: unlist/cases/forms.py
+msgid "Subject line"
+msgstr "Betreff"
+
+#: unlist/cases/forms.py
+msgid "Body"
+msgstr "Text"
+
+#: unlist/cases/forms.py
+msgid "Re-check for this Case"
+msgstr "Erneute Prüfung für diesen Fall"
+
+#: unlist/cases/forms.py
+msgid "Days between re-checks, \"close\" to close instead, or empty for the default."
+msgstr "Tage zwischen erneuten Prüfungen, „close“, um den Fall stattdessen zu schließen, oder leer für die Voreinstellung."
+
+#: unlist/cases/forms.py
+msgid "Upload a reply (.eml)"
+msgstr "Antwort hochladen (.eml)"
+
+#: unlist/cases/forms.py
+msgid "What the reply says"
+msgstr "Was die Antwort sagt"
+
+#: unlist/cases/forms.py
+msgid "Arrived on"
+msgstr "Angekommen am"
+
+#: unlist/cases/forms.py
+msgid "For a refusal: the reason or legal duty the Organization names."
+msgstr "Bei einer Ablehnung: der Grund oder die rechtliche Pflicht, die die Organisation nennt."
+
+#: unlist/cases/forms.py
+msgid "Case"
+msgstr "Fall"
+
+#: unlist/cases/forms.py
+msgid "Details to send"
+msgstr "Zu sendende Angaben"
+
+#: unlist/cases/forms.py
+msgid "The Subject decided to send a copy of their ID and will attach it from their own device"
+msgstr "Die betroffene Person hat entschieden, eine Ausweiskopie zu schicken, und hängt sie auf ihrem eigenen Gerät an"
+
+#: unlist/cases/forms.py
+msgid "Portal or web form link"
+msgstr "Link zum Portal oder Webformular"
+
+#: unlist/cases/forms.py
+msgid "Where the Organization wants the request."
+msgstr "Wo die Organisation den Antrag haben möchte."
+
+#: unlist/cases/forms.py
+msgid "Operator's name"
+msgstr "Name des Betreibers"
+
+#: unlist/cases/forms.py
+msgid "The person the letter authorises (you)."
+msgstr "Die Person, die mit dem Schreiben bevollmächtigt wird (Sie)."
+
+#: unlist/cases/forms.py
+msgid "Choose what happened…"
+msgstr "Wählen Sie, was passiert ist…"
+
+#: unlist/cases/forms.py
+msgid "The Organization's email, saved as .eml."
+msgstr "Die E-Mail der Organisation, als .eml gespeichert."
+
+#: unlist/cases/forms.py
+msgid "This does not look like an email (.eml) file."
+msgstr "Das sieht nicht nach einer E-Mail-Datei (.eml) aus."
+
+#: unlist/cases/forms.py
+msgid "Keep it on the Case, no outcome (for example an acknowledgement)"
+msgstr "Beim Fall ablegen, ohne Ergebnis (zum Beispiel eine Eingangsbestätigung)"
+
+#: unlist/cases/forms.py
+msgid "Choose at least one detail to send."
+msgstr "Wählen Sie mindestens eine Angabe aus, die gesendet werden soll."
+
+#: unlist/cases/forms.py
+msgid "Tick the box to confirm the Subject's decision."
+msgstr "Setzen Sie das Häkchen, um die Entscheidung der betroffenen Person zu bestätigen."
+
+#: unlist/cases/templates/cases/_complaint_panel.html
+msgid "Complaint"
+msgstr "Beschwerde"
+
+#: unlist/cases/templates/cases/_complaint_panel.html
+msgid "The Complaint was lodged. The page keeps the text that was lodged and the evidence bundle."
+msgstr "Die Beschwerde wurde eingereicht. Die Seite bewahrt den eingereichten Text und das Belegpaket auf."
+
+#: unlist/cases/templates/cases/_complaint_panel.html
+msgid "First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may skip."
+msgstr "Erster Schritt (Vereinigtes Königreich): eine kurze Beschwerde an die Organisation nach Section 164A DPA 2018, die die betroffene Person überspringen kann."
+
+#: unlist/cases/templates/cases/_complaint_panel.html
+msgid "The complaint to the Organization was sent on %(sent)s. The Complaint to the Information Commission is offered once it answers, or from %(from)s."
+msgstr "Die Beschwerde an die Organisation wurde am %(sent)s gesendet. Die Beschwerde bei der Information Commission wird angeboten, sobald die Organisation antwortet, oder ab dem %(from)s."
+
+#: unlist/cases/templates/cases/_complaint_panel.html
+msgid "The Complaint to the Supervisory Authority is ready: the text to paste, the authority's channel and the evidence bundle."
+msgstr "Die Beschwerde bei der Aufsichtsbehörde ist fertig: der Text zum Einfügen, der Weg zur Behörde und das Belegpaket."
+
+#: unlist/cases/templates/cases/_complaint_panel.html
+msgid "Open the Complaint"
+msgstr "Beschwerde öffnen"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Unlist is handing this email to the mail server. That takes a moment: reload this page to see the result."
+msgstr "Unlist übergibt diese E-Mail gerade an den Mailserver. Das dauert einen Moment: Laden Sie diese Seite neu, um das Ergebnis zu sehen."
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Unlist started sending this, but the mail server never confirmed it. It may or may not have left. Look in the mailbox for a copy, a reply or a bounce, then say which it was:"
+msgstr "Unlist hat mit dem Senden begonnen, aber der Mailserver hat es nie bestätigt. Die E-Mail ist vielleicht rausgegangen, vielleicht nicht. Suchen Sie im Postfach nach einer Kopie, einer Antwort oder einer Unzustellbarkeitsmeldung und geben Sie dann an, was zutrifft:"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "It was sent"
+msgstr "Sie wurde gesendet"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "It was not sent"
+msgstr "Sie wurde nicht gesendet"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "%(name)s attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it."
+msgstr "%(name)s hängt die Ausweiskopie beim Senden auf dem eigenen Gerät an, mit geschwärzten nicht benötigten Angaben. Unlist speichert sie nie."
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Send it from <strong class=\"anywhere\">%(sender)s</strong> to <strong class=\"anywhere\" id=\"copy-to\">%(recipient)s</strong>."
+msgstr "Senden Sie die E-Mail von <strong class=\"anywhere\">%(sender)s</strong> an <strong class=\"anywhere\" id=\"copy-to\">%(recipient)s</strong>."
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Open in the mail app"
+msgstr "Im E-Mail-Programm öffnen"
+
+#: unlist/cases/templates/cases/_handover.html
+#: unlist/cases/templates/cases/complaint.html
+#: unlist/cases/templates/cases/detail.html
+#: unlist/cases/templates/cases/replies.html
+msgid "Download the .eml"
+msgstr ".eml herunterladen"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "In a webmail page:"
+msgstr "Für Webmail:"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Copy the address"
+msgstr "Adresse kopieren"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Copy the subject"
+msgstr "Betreff kopieren"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Copy the text"
+msgstr "Text kopieren"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Copy the text below into the Organization's web form."
+msgstr "Kopieren Sie den Text unten in das Webformular der Organisation."
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Open the web form"
+msgstr "Webformular öffnen"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Print the letter, sign it and post it to:"
+msgstr "Drucken Sie den Brief, unterschreiben Sie ihn und schicken Sie ihn per Post an:"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Print the letter"
+msgstr "Brief drucken"
+
+#: unlist/cases/templates/cases/_handover.html
+msgid "Then tell Unlist, so the deadline runs."
+msgstr "Teilen Sie das dann Unlist mit, damit die Frist läuft."
+
+#: unlist/cases/templates/cases/_handover.html
+#: unlist/cases/templates/cases/complaint.html
+msgid "Mark sent"
+msgstr "Als gesendet markieren"
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "The Listing has returned"
+msgstr "Der Datensatz ist wieder da"
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "%(organization)s confirmed a Suppression Record on %(day)s and holds a Listing again. The Subject may ask for removal again, keep it, or go straight to a Complaint draft (“Draft a Complaint” above)."
+msgstr "%(organization)s hat am %(day)s einen Sperrvermerk bestätigt und führt wieder einen Datensatz. Die betroffene Person kann erneut die Löschung verlangen, den Datensatz behalten oder direkt eine Beschwerde entwerfen lassen („Beschwerde entwerfen“ oben)."
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "Early re-check"
+msgstr "Vorzeitige erneute Prüfung"
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "Its answer came on %(answered_on)s; mail from it was seen on %(last_seen)s."
+msgstr "Die Antwort kam am %(answered_on)s; am %(last_seen)s wurde E-Mail von dort gesehen."
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "The Organization answered on %(day)s."
+msgstr "Die Organisation hat am %(day)s geantwortet."
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "The re-check is due on %(day)s."
+msgstr "Die erneute Prüfung ist am %(day)s fällig."
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "Asking again so soon needs a reason, which is recorded on the Case."
+msgstr "So bald erneut zu fragen braucht einen Grund, der beim Fall vermerkt wird."
+
+#: unlist/cases/templates/cases/_recheck_panel.html
+msgid "Prepare an early re-check"
+msgstr "Vorzeitige erneute Prüfung vorbereiten"
+
+#: unlist/cases/templates/cases/authority_letter.html
+msgid "Letter of authority · %(reference)s"
+msgstr "Vollmacht · %(reference)s"
+
+#: unlist/cases/templates/cases/authority_letter.html
+msgid "<a href=\"%(case_url)s\">Back to Case %(reference)s</a>. Print this page (your browser's print command); %(name)s signs it. It is for %(organization)s only, written on %(day)s."
+msgstr "<a href=\"%(case_url)s\">Zurück zum Fall %(reference)s</a>. Drucken Sie diese Seite (mit dem Druckbefehl Ihres Browsers); %(name)s unterschreibt sie. Die Vollmacht gilt nur für %(organization)s, ausgestellt am %(day)s."
+
+#: unlist/cases/templates/cases/authority_letter.html
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "Letter of authority for %(organization)s"
+msgstr "Vollmacht für %(organization)s"
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "Letter of authority · %(reference)s · Unlist"
+msgstr "Vollmacht · %(reference)s · Unlist"
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+#: unlist/cases/templates/cases/details.html
+#: unlist/cases/templates/cases/outcome.html
+msgid "Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a>, %(name)s."
+msgstr "Fall <a href=\"%(case_url)s\"><code>%(reference)s</code></a>, %(name)s."
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "Unlist writes a new letter dated today, for %(organization)s and the reference %(reference)s only."
+msgstr "Unlist schreibt ein neues Schreiben mit dem heutigen Datum, nur für %(organization)s und das Aktenzeichen %(reference)s."
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "%(name)s (or the person with parental responsibility) signs it."
+msgstr "%(name)s (oder wer die elterliche Sorge hat) unterschreibt es."
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "%(name)s signs it."
+msgstr "%(name)s unterschreibt es."
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "Never reuse it for another Organization: generate a new one there."
+msgstr "Verwenden Sie es nie für eine andere Organisation: Erzeugen Sie dort ein neues."
+
+#: unlist/cases/templates/cases/authority_letter_form.html
+msgid "Generate the letter"
+msgstr "Vollmacht erzeugen"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Complaint about %(organization)s · %(reference)s · Unlist"
+msgstr "Beschwerde über %(organization)s · %(reference)s · Unlist"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Complaint · <code>%(reference)s</code> %(name)s at %(organization)s"
+msgstr "Beschwerde · <code>%(reference)s</code> %(name)s gegen %(organization)s"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "<a href=\"%(case_url)s\">Back to the Case</a>. Unlist drafts the Complaint; the Subject lodges it with the Supervisory Authority. Unlist never submits it."
+msgstr "<a href=\"%(case_url)s\">Zurück zum Fall</a>. Unlist entwirft die Beschwerde; die betroffene Person reicht sie bei der Aufsichtsbehörde ein. Unlist reicht sie nie ein."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Lodged on %(day)s with %(authority)s"
+msgstr "Eingereicht am %(day)s bei: %(authority)s"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Lodged on %(day)s"
+msgstr "Eingereicht am %(day)s"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Download the evidence bundle (.zip)"
+msgstr "Belegpaket herunterladen (.zip)"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "First step: a complaint to the Organization"
+msgstr "Erster Schritt: eine Beschwerde an die Organisation"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "The Information Commission recommends giving the Organization a chance to put things right first, and its complaint form asks for a copy. Under section 164A of the Data Protection Act 2018 the Organization must acknowledge the complaint within 30 days. The Complaint to the Information Commission follows after the Organization's answer, or after 30 days without one."
+msgstr "Die Information Commission empfiehlt, der Organisation zuerst Gelegenheit zur Abhilfe zu geben, und ihr Beschwerdeformular verlangt eine Kopie davon. Nach Section 164A des Data Protection Act 2018 muss die Organisation den Eingang der Beschwerde innerhalb von 30 Tagen bestätigen. Die Beschwerde bei der Information Commission folgt nach der Antwort der Organisation oder nach 30 Tagen ohne Antwort."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Send it from <strong>%(sender)s</strong> to <strong>%(recipient)s</strong>, then mark it sent. Unlist does not send it."
+msgstr "Senden Sie die Beschwerde von <strong>%(sender)s</strong> an <strong>%(recipient)s</strong> und markieren Sie sie dann als gesendet. Unlist sendet sie nicht."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Submit it at the Organization's web form, <a href=\"%(recipient)s\" rel=\"noopener noreferrer\">%(recipient)s</a>, then mark it sent. Unlist does not send it."
+msgstr "Reichen Sie die Beschwerde über das Webformular der Organisation ein, <a href=\"%(recipient)s\" rel=\"noopener noreferrer\">%(recipient)s</a>, und markieren Sie sie dann als gesendet. Unlist sendet sie nicht."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Post it to the Organization, then mark it sent. Unlist does not send it."
+msgstr "Schicken Sie die Beschwerde per Post an die Organisation und markieren Sie sie dann als gesendet. Unlist sendet sie nicht."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Open in the mail app (mailto)"
+msgstr "Im E-Mail-Programm öffnen (mailto)"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Skip: go straight to the Information Commission"
+msgstr "Überspringen: direkt zur Information Commission"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Waiting for the Organization"
+msgstr "Warten auf die Organisation"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "The complaint to the Organization was sent on %(day)s."
+msgstr "Die Beschwerde an die Organisation wurde am %(day)s gesendet."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "30 days have passed without a recorded answer, so the Complaint to the Information Commission is ready below."
+msgstr "30 Tage sind ohne eingetragene Antwort vergangen, daher steht unten die Beschwerde bei der Information Commission bereit."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "The Complaint to the Information Commission is offered once the Organization answers, or from %(day)s."
+msgstr "Die Beschwerde bei der Information Commission wird angeboten, sobald die Organisation antwortet, oder ab dem %(day)s."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "The Organization answered"
+msgstr "Die Organisation hat geantwortet"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "To %(authority)s"
+msgstr "An: %(authority)s"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "To the Supervisory Authority"
+msgstr "An die Aufsichtsbehörde"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Supervisory Authority"
+msgstr "Aufsichtsbehörde"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Choose…"
+msgstr "Bitte wählen…"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Use this authority"
+msgstr "Diese Behörde verwenden"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Complaint form"
+msgstr "Beschwerdeformular"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Email"
+msgstr "E-Mail"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Postal address"
+msgstr "Postanschrift"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Telephone"
+msgstr "Telefon"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Website"
+msgstr "Website"
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Paste the text into the authority's form, or send it with the files from the evidence bundle. To get a PDF, print this page and choose “Save as PDF”. Add the Subject's postal address if the authority asks for it."
+msgstr "Fügen Sie den Text in das Formular der Behörde ein oder senden Sie ihn mit den Dateien aus dem Belegpaket. Für ein PDF drucken Sie diese Seite und wählen „Als PDF speichern“. Ergänzen Sie die Postanschrift der betroffenen Person, wenn die Behörde danach fragt."
+
+#: unlist/cases/templates/cases/complaint.html
+msgid "Mark lodged"
+msgstr "Als eingereicht markieren"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Case <code>%(reference)s</code>"
+msgstr "Fall <code>%(reference)s</code>"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Organization details"
+msgstr "Angaben zur Organisation"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "removal requested directly"
+msgstr "Löschung direkt verlangt"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "A reply is waiting to be read"
+msgstr "Eine Antwort wartet darauf, gelesen zu werden"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "%(organization)s wrote on %(day)s."
+msgstr "%(organization)s hat am %(day)s geschrieben."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Unlist thinks it says: <strong>%(label)s</strong>."
+msgstr "Unlist vermutet als Inhalt: <strong>%(label)s</strong>."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Reminders and Complaints wait until you have read it."
+msgstr "Erinnerungen und Beschwerden warten, bis Sie die Antwort gelesen haben."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Read and confirm the reply"
+msgstr "Antwort lesen und bestätigen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Being sent"
+msgstr "Wird gesendet"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Sending was interrupted"
+msgstr "Das Senden wurde unterbrochen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The email to <strong class=\"anywhere\">%(bounced_address)s</strong> came back. Look for the privacy address on the Organization's website, usually under “Privacy”."
+msgstr "Die E-Mail an <strong class=\"anywhere\">%(bounced_address)s</strong> kam zurück. Suchen Sie auf der Website der Organisation nach der Adresse für Datenschutzfragen, meist unter „Datenschutz“."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Its privacy address"
+msgstr "Ihre Adresse für Datenschutzfragen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Save it and prepare the email again"
+msgstr "Speichern und E-Mail neu vorbereiten"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Try the same address again"
+msgstr "Dieselbe Adresse erneut versuchen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Use a web form or letter instead"
+msgstr "Stattdessen Webformular oder Brief verwenden"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Who acts next"
+msgstr "Wer als Nächstes handelt"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Asked for"
+msgstr "Verlangt"
+
+#: unlist/cases/templates/cases/detail.html
+#: unlist/cases/templates/cases/list.html
+msgid "Result"
+msgstr "Ergebnis"
+
+#: unlist/cases/templates/cases/detail.html
+#: unlist/cases/templates/cases/list.html
+msgid "Re-check"
+msgstr "Erneute Prüfung"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Deadline"
+msgstr "Frist"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Paused since %(day)s, until %(name)s answers."
+msgstr "Angehalten seit dem %(day)s, bis %(name)s antwortet."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "(extended)"
+msgstr "(verlängert)"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Reminder answer due"
+msgstr "Antwort auf die Erinnerung fällig"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Overdue from"
+msgstr "Überfällig ab"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Rule used"
+msgstr "Angewandte Regel"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "UK GDPR"
+msgstr "UK GDPR"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "GDPR"
+msgstr "DSGVO"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "unknown"
+msgstr "unbekannt"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "country %(country)s"
+msgstr "Land %(country)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "public holidays counted"
+msgstr "Feiertage berücksichtigt"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "weekends only"
+msgstr "nur Wochenenden"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "How it was worked out"
+msgstr "Wie sie berechnet wurde"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Read and approve the draft"
+msgstr "Entwurf lesen und freigeben"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Another answer arrived"
+msgstr "Eine weitere Antwort ist angekommen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Record the Organization's answer"
+msgstr "Antwort der Organisation eintragen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Another law may apply"
+msgstr "Möglicherweise gilt ein anderes Recht"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "%(name)s lives outside the EU, the EEA and the UK. Unlist's letters rest on the GDPR, which applies when the Organization is established in the EU or the EEA. Elsewhere, local data-protection law applies, and Unlist has no letters for it."
+msgstr "%(name)s lebt außerhalb der EU, des EWR und des Vereinigten Königreichs. Die Schreiben von Unlist stützen sich auf die DSGVO, die gilt, wenn die Organisation in der EU oder im EWR niedergelassen ist. Andernfalls gilt das örtliche Datenschutzrecht, und dafür hat Unlist keine Schreiben."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The Organization asked which data is meant"
+msgstr "Die Organisation hat gefragt, welche Daten gemeint sind"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Unlist prepares a short reply saying that the Access Request covers all data."
+msgstr "Unlist bereitet eine kurze Antwort vor, die sagt, dass sich der Auskunftsantrag auf alle Daten bezieht."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The clock is paused until it is sent; the days until then do not count."
+msgstr "Die Frist ist angehalten, bis die Antwort gesendet ist; die Tage bis dahin zählen nicht."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The clock is paused until it is sent."
+msgstr "Die Frist ist angehalten, bis die Antwort gesendet ist."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The Organization insists on ID"
+msgstr "Die Organisation besteht auf einem Ausweis"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Unlist already pushed back once. The Subject chooses: send a copy of their ID themselves, or draft a Complaint to the Supervisory Authority. If it asks for details rather than an ID document, send those instead."
+msgstr "Unlist hat bereits einmal widersprochen. Die betroffene Person entscheidet: selbst eine Ausweiskopie schicken oder eine Beschwerde bei der Aufsichtsbehörde entwerfen. Verlangt die Organisation Angaben statt eines Ausweisdokuments, senden Sie stattdessen diese."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The Organization asked for ID or more details"
+msgstr "Die Organisation hat nach einem Ausweis oder weiteren Angaben gefragt"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The clock is paused until the Subject answers, then a new month starts."
+msgstr "Die Frist ist angehalten, bis die betroffene Person antwortet; dann beginnt ein neuer Monat."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The clock is paused until the Subject answers."
+msgstr "Die Frist ist angehalten, bis die betroffene Person antwortet."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "For details (a customer number, a previous address), send exactly the ones asked for. For a copy of an ID document, push back first: it may only ask for one if it has reasonable doubts."
+msgstr "Bei Angaben (eine Kundennummer, eine frühere Anschrift) senden Sie genau die erfragten. Bei der Kopie eines Ausweisdokuments widersprechen Sie zuerst: Die Organisation darf sie nur bei begründeten Zweifeln verlangen."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Never upload an ID document to Unlist. If the Subject sends one, Unlist drafts the reply and the Subject attaches the document from their own device."
+msgstr "Laden Sie nie ein Ausweisdokument in Unlist hoch. Wenn die betroffene Person eines schickt, entwirft Unlist die Antwort, und sie hängt das Dokument auf ihrem eigenen Gerät an."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Drafts"
+msgstr "Entwürfe"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "%(channel)s to <span class=\"recipient\">%(recipient)s</span> · from %(sender)s"
+msgstr "%(channel)s an <span class=\"recipient\">%(recipient)s</span> · von %(sender)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "sent %(day)s"
+msgstr "gesendet am %(day)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Text of the draft"
+msgstr "Text des Entwurfs"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Text of the letter"
+msgstr "Text des Schreibens"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Discard"
+msgstr "Verwerfen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "No drafts."
+msgstr "Keine Entwürfe."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Replies and attachments"
+msgstr "Antworten und Anhänge"
+
+#: unlist/cases/templates/cases/detail.html
+#: unlist/cases/templates/cases/replies.html
+msgid "(no subject)"
+msgstr "(ohne Betreff)"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "suggested: %(label)s"
+msgstr "Vorschlag: %(label)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Review and confirm"
+msgstr "Prüfen und bestätigen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "No replies taken in yet."
+msgstr "Noch keine Antworten eingespielt."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Upload"
+msgstr "Hochladen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Attachments"
+msgstr "Anhänge"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "None."
+msgstr "Keine."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Timeline"
+msgstr "Verlauf"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Exception cited: %(exception)s"
+msgstr "Genannte Ausnahme: %(exception)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "yes,no"
+msgstr "ja,nein"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Suppression Record confirmed: %(answer)s"
+msgstr "Sperrvermerk bestätigt: %(answer)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Note: %(note)s"
+msgstr "Notiz: %(note)s"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Show the letter"
+msgstr "Schreiben anzeigen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Take back “%(kind)s”"
+msgstr "„%(kind)s“ zurücknehmen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "if it was entered by mistake. The Case is then as before."
+msgstr "falls es versehentlich eingetragen wurde. Der Fall ist dann wie zuvor."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "How the deadline was worked out"
+msgstr "Wie die Frist berechnet wurde"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "When the Organization asks for more"
+msgstr "Wenn die Organisation mehr verlangt"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Generate a letter of authority"
+msgstr "Vollmacht erzeugen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "For an Organization that asks for proof that the Operator may act. A new dated letter for %(organization)s only."
+msgstr "Für eine Organisation, die einen Nachweis verlangt, dass der Betreiber handeln darf. Ein neues, datiertes Schreiben nur für %(organization)s."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Hand over to the Subject"
+msgstr "An die betroffene Person übergeben"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "If the Organization insists on its own portal or web form: the Subject uses it, and Unlist notes the link."
+msgstr "Wenn die Organisation auf ihrem eigenen Portal oder Webformular besteht: Die betroffene Person nutzt es, und Unlist vermerkt den Link."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Re-checks"
+msgstr "Erneute Prüfungen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "After “nothing held”: re-check after %(days)s day."
+msgid_plural "After “nothing held”: re-check after %(days)s days."
+msgstr[0] "Nach „nichts gespeichert“: erneute Prüfung nach %(days)s Tag."
+msgstr[1] "Nach „nichts gespeichert“: erneute Prüfung nach %(days)s Tagen."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "After “nothing held”: close."
+msgstr "Nach „nichts gespeichert“: Fall schließen."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "After “removed”: re-check after %(days)s day."
+msgid_plural "After “removed”: re-check after %(days)s days."
+msgstr[0] "Nach „gelöscht“: erneute Prüfung nach %(days)s Tag."
+msgstr[1] "Nach „gelöscht“: erneute Prüfung nach %(days)s Tagen."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "After “removed”: close."
+msgstr "Nach „gelöscht“: Fall schließen."
+
+#: unlist/cases/templates/cases/detail.html
+#: unlist/cases/templates/cases/draft_edit.html
+msgid "Save"
+msgstr "Speichern"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Stop pursuing this Organization"
+msgstr "Diese Organisation nicht weiter verfolgen"
+
+#: unlist/cases/templates/cases/detail.html
+msgid "The Case closes and a waiting draft is discarded. Nothing is deleted, and you can reopen the Case later."
+msgstr "Der Fall wird geschlossen und ein wartender Entwurf verworfen. Nichts wird gelöscht, und Sie können den Fall später wieder öffnen."
+
+#: unlist/cases/templates/cases/detail.html
+msgid "Stop this Case"
+msgstr "Fall beenden"
+
+#: unlist/cases/templates/cases/details.html
+msgid "Send details · %(reference)s · Unlist"
+msgstr "Angaben senden · %(reference)s · Unlist"
+
+#: unlist/cases/templates/cases/details.html
+msgid "Answer %(organization)s"
+msgstr "%(organization)s antworten"
+
+#: unlist/cases/templates/cases/details.html
+msgid "Send the details %(organization)s asked for"
+msgstr "Die von %(organization)s erfragten Angaben senden"
+
+#: unlist/cases/templates/cases/details.html
+msgid "The Organization asked which data the Access Request is about. The reply says that it covers all personal data, so nothing gets left out. To narrow it down instead, edit the draft before approving it."
+msgstr "Die Organisation hat gefragt, um welche Daten es im Auskunftsantrag geht. Die Antwort sagt, dass er alle personenbezogenen Daten umfasst, damit nichts ausgelassen wird. Wenn Sie ihn stattdessen eingrenzen wollen, bearbeiten Sie den Entwurf, bevor Sie ihn freigeben."
+
+#: unlist/cases/templates/cases/details.html
+#: unlist/cases/templates/cases/send_id.html
+msgid "Draft the reply"
+msgstr "Antwort entwerfen"
+
+#: unlist/cases/templates/cases/details.html
+msgid "Tick exactly the details the Organization asked for. Only the ticked lines go into the reply, as shown; you can still edit the draft before approving it."
+msgstr "Kreuzen Sie genau die Angaben an, die die Organisation erfragt hat. Nur die angekreuzten Zeilen kommen so wie angezeigt in die Antwort; Sie können den Entwurf vor dem Freigeben noch bearbeiten."
+
+#: unlist/cases/templates/cases/details.html
+msgid "%(name)s has no identifying details stored yet. <a href=\"%(subject_url)s\">Add them on the Subject's page</a>, then come back."
+msgstr "Für %(name)s sind noch keine Angaben zur Identifizierung gespeichert. <a href=\"%(subject_url)s\">Ergänzen Sie sie auf der Seite der Person</a> und kommen Sie dann zurück."
+
+#: unlist/cases/templates/cases/draft_edit.html
+msgid "Edit draft · %(reference)s · Unlist"
+msgstr "Entwurf bearbeiten · %(reference)s · Unlist"
+
+#: unlist/cases/templates/cases/draft_edit.html
+msgid "Edit the %(kind)s"
+msgstr "Entwurf bearbeiten (%(kind)s)"
+
+#: unlist/cases/templates/cases/draft_edit.html
+msgid "Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a> · to %(recipient)s. Keep <code>%(reference)s</code> in the subject line so replies can be matched. Keep it polite: no threats, no compensation demands."
+msgstr "Fall <a href=\"%(case_url)s\"><code>%(reference)s</code></a> · an %(recipient)s. Lassen Sie <code>%(reference)s</code> im Betreff, damit Antworten zugeordnet werden können. Bleiben Sie höflich: keine Drohungen, keine Schadensersatzforderungen."
+
+#: unlist/cases/templates/cases/letter.html
+msgid "Letter · %(reference)s"
+msgstr "Brief · %(reference)s"
+
+#: unlist/cases/templates/cases/letter.html
+msgid "<a href=\"%(case_url)s\">Back to Case %(reference)s</a>. Print this page (your browser's print command), sign it and post it."
+msgstr "<a href=\"%(case_url)s\">Zurück zum Fall %(reference)s</a>. Drucken Sie diese Seite (mit dem Druckbefehl Ihres Browsers), unterschreiben Sie sie und schicken Sie sie per Post."
+
+#: unlist/cases/templates/cases/list.html
+msgid "Cases · Unlist"
+msgstr "Fälle · Unlist"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Cases at %(name)s"
+msgstr "Fälle bei %(name)s"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Cases"
+msgstr "Fälle"
+
+#: unlist/cases/templates/cases/list.html
+#: unlist/cases/templates/cases/new.html
+msgid "Open a Case"
+msgstr "Fall eröffnen"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Organization or reference"
+msgstr "Organisation oder Aktenzeichen"
+
+#: unlist/cases/templates/cases/list.html
+#: unlist/cases/templates/cases/new.html
+msgid "Subject"
+msgstr "Person"
+
+#: unlist/cases/templates/cases/list.html
+msgid "All Subjects"
+msgstr "Alle Personen"
+
+#: unlist/cases/templates/cases/list.html
+msgid "State"
+msgstr "Status"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Any state"
+msgstr "Jeder Status"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Any result"
+msgstr "Jedes Ergebnis"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Brokers"
+msgstr "Datenhändler"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Brokers and others"
+msgstr "Datenhändler und andere"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Brokers only"
+msgstr "Nur Datenhändler"
+
+#: unlist/cases/templates/cases/list.html
+msgid "No Brokers"
+msgstr "Ohne Datenhändler"
+
+#: unlist/cases/templates/cases/list.html
+msgctxt "sorting"
+msgid "Order"
+msgstr "Sortierung"
+
+#: unlist/cases/templates/cases/list.html
+msgid "By Subject"
+msgstr "Nach Person"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Next date first"
+msgstr "Nächster Termin zuerst"
+
+#: unlist/cases/templates/cases/list.html
+msgid "By Organization"
+msgstr "Nach Organisation"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Last changed first"
+msgstr "Zuletzt geändert zuerst"
+
+#: unlist/cases/templates/cases/list.html
+msgctxt "button"
+msgid "Show"
+msgstr "Anzeigen"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+#: unlist/cases/templates/cases/list.html
+msgid "No Organization “%(organization_key)s”."
+msgstr "Keine Organisation „%(organization_key)s“."
+
+#: unlist/cases/templates/cases/list.html
+#: unlist/cases/templates/cases/new.html
+msgid "Organization"
+msgstr "Organisation"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Due"
+msgstr "Fällig"
+
+#: unlist/cases/templates/cases/list.html
+msgid "Reference"
+msgstr "Aktenzeichen"
+
+#: unlist/cases/templates/cases/list.html
+msgid "No Case matches."
+msgstr "Kein Fall passt."
+
+#: unlist/cases/templates/cases/list.html
+msgid "No Cases yet."
+msgstr "Noch keine Fälle."
+
+#: unlist/cases/templates/cases/new.html
+msgid "Open a Case · Unlist"
+msgstr "Fall eröffnen · Unlist"
+
+#: unlist/cases/templates/cases/new.html
+msgid "A Case is one Subject at one Organization. Opening it drafts an Access Request (or, if you choose, a Removal Request directly). Nothing leaves before you approve it."
+msgstr "Ein Fall ist eine Person bei einer Organisation. Beim Eröffnen wird ein Auskunftsantrag entworfen (oder, wenn Sie das wählen, direkt ein Löschantrag). Nichts wird versendet, bevor Sie es freigeben."
+
+#: unlist/cases/templates/cases/new.html
+msgid "Name, slug or domain"
+msgstr "Name, Kurzname oder Domain"
+
+#: unlist/cases/templates/cases/new.html
+msgid "Search"
+msgstr "Suchen"
+
+#: unlist/cases/templates/cases/new.html
+msgid "Add a Subject first: <a href=\"%(add_url)s\">add a Subject</a>."
+msgstr "Fügen Sie zuerst eine Person hinzu: <a href=\"%(add_url)s\">Person hinzufügen</a>."
+
+#: unlist/cases/templates/cases/new.html
+msgid "Organizations matching “%(query)s” (first %(limit)s)"
+msgstr "Organisationen zu „%(query)s“ (die ersten %(limit)s)"
+
+#: unlist/cases/templates/cases/new.html
+msgid "Organizations matching “%(query)s”"
+msgstr "Organisationen zu „%(query)s“"
+
+#: unlist/cases/templates/cases/new.html
+msgid "web form"
+msgstr "Webformular"
+
+#: unlist/cases/templates/cases/new.html
+msgid "letter"
+msgstr "Brief"
+
+#: unlist/cases/templates/cases/new.html
+msgid "no contact known"
+msgstr "kein Kontakt bekannt"
+
+#: unlist/cases/templates/cases/new.html
+msgid "contact not confirmed"
+msgstr "Kontakt nicht bestätigt"
+
+#: unlist/cases/templates/cases/new.html
+msgid "Request removal directly (skip the Access Request)"
+msgstr "Direkt die Löschung verlangen (ohne Auskunftsantrag)"
+
+#: unlist/cases/templates/cases/new.html
+msgid "Open the Case"
+msgstr "Fall eröffnen"
+
+#: unlist/cases/templates/cases/new.html
+msgid "No Organization matches “%(query)s”."
+msgstr "Keine Organisation passt zu „%(query)s“."
+
+#: unlist/cases/templates/cases/outcome.html
+msgid "Record an answer · %(reference)s · Unlist"
+msgstr "Antwort eintragen · %(reference)s · Unlist"
+
+#: unlist/cases/templates/cases/outcome.html
+msgid "Record the answer of %(organization)s"
+msgstr "Antwort von %(organization)s eintragen"
+
+#: unlist/cases/templates/cases/outcome.html
+msgctxt "button"
+msgid "Record"
+msgstr "Eintragen"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Replies · Unlist"
+msgstr "Antworten · Unlist"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Needs you"
+msgstr "Zu erledigen"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Replies"
+msgstr "Antworten"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Replies Unlist matched to a Case, with a suggested outcome. Nothing changes until you confirm. Bounces and automatic replies are recorded on their own."
+msgstr "Antworten, die Unlist einem Fall zugeordnet hat, mit einem vorgeschlagenen Ergebnis. Nichts ändert sich, bevor Sie bestätigen. Unzustellbarkeitsmeldungen und automatische Antworten werden von selbst eingetragen."
+
+#: unlist/cases/templates/cases/replies.html
+msgid "To confirm"
+msgstr "Zu bestätigen"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "%(name)s at %(organization)s"
+msgstr "%(name)s bei %(organization)s"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "due %(day)s"
+msgstr "fällig am %(day)s"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "from %(name)s &lt;%(address)s&gt;"
+msgstr "von %(name)s &lt;%(address)s&gt;"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "sender not authenticated"
+msgstr "Absender nicht authentifiziert"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Suggested: %(label)s"
+msgstr "Vorschlag: %(label)s"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "No suggestion: read it and choose."
+msgstr "Kein Vorschlag: Lesen Sie die Antwort und wählen Sie."
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Text of the reply"
+msgstr "Text der Antwort"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "(no text)"
+msgstr "(kein Text)"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Confirm<span class=\"visually-hidden\"> the reply from %(organization)s for %(name)s</span>"
+msgstr "Bestätigen<span class=\"visually-hidden\">: Antwort von %(organization)s für %(name)s</span>"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Dismiss<span class=\"visually-hidden\"> the reply from %(organization)s</span> (deletes the stored copy)"
+msgstr "Verwerfen<span class=\"visually-hidden\">: Antwort von %(organization)s</span> (löscht die gespeicherte Kopie)"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Nothing to confirm."
+msgstr "Nichts zu bestätigen."
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Not matched"
+msgstr "Nicht zugeordnet"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Mail from an Organization a Subject has a Case with, or carrying something like a reference code, that Unlist could not put on one Case. Assign it to a Case or dismiss it."
+msgstr "E-Mails von einer Organisation, bei der eine Person einen Fall hat, oder mit etwas, das wie ein Aktenzeichen aussieht, die Unlist keinem einzelnen Fall zuordnen konnte. Ordnen Sie sie einem Fall zu oder verwerfen Sie sie."
+
+#: unlist/cases/templates/cases/replies.html
+msgid "for %(name)s"
+msgstr "für %(name)s"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Assign<span class=\"visually-hidden\"> “%(title)s”</span>"
+msgstr "Zuordnen<span class=\"visually-hidden\">: „%(title)s“</span>"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Dismiss<span class=\"visually-hidden\"> “%(title)s”</span> (deletes the stored copy)"
+msgstr "Verwerfen<span class=\"visually-hidden\">: „%(title)s“</span> (löscht die gespeicherte Kopie)"
+
+#: unlist/cases/templates/cases/replies.html
+msgid "Nothing unmatched."
+msgstr "Nichts ohne Zuordnung."
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "The Subject sends ID · %(reference)s · Unlist"
+msgstr "Die betroffene Person schickt einen Ausweis · %(reference)s · Unlist"
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "%(name)s sends a copy of their ID to %(organization)s"
+msgstr "%(name)s schickt eine Ausweiskopie an %(organization)s"
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a>."
+msgstr "Fall <a href=\"%(case_url)s\"><code>%(reference)s</code></a>."
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "How this works"
+msgstr "So funktioniert es"
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "Unlist drafts a reply that says the ID copy is attached. You approve it like any other email."
+msgstr "Unlist entwirft eine Antwort, die sagt, dass die Ausweiskopie beiliegt. Sie geben sie frei wie jede andere E-Mail."
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "The Subject sends that reply from their own mail app and attaches the copy from their own device. Unlist always hands this one over, even with a live mailbox, and never receives, uploads or stores the document."
+msgstr "Die betroffene Person sendet diese Antwort aus ihrem eigenen E-Mail-Programm und hängt die Kopie auf ihrem eigenen Gerät an. Diese eine E-Mail versendet Unlist nie selbst, auch nicht bei verbundenem Postfach. Unlist erhält das Dokument nie; es wird weder hochgeladen noch gespeichert."
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "The Subject marks it sent. Unlist records only \"ID sent\" and the date, and the clock runs again."
+msgstr "Die betroffene Person markiert sie als gesendet. Unlist vermerkt nur „Ausweis gesendet“ und das Datum, und die Frist läuft weiter."
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "Before attaching: black out what is not needed"
+msgstr "Vor dem Anhängen: Unnötiges schwärzen"
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "The European Data Protection Board says the person may black out details on an ID copy that are not needed to confirm identity (Guidelines 01/2022, paragraphs 76 and 77), for example the photo, the document's access and serial numbers, nationality and the machine-readable zone. Some national rules require a full copy; the Organization should say so."
+msgstr "Nach Auffassung des Europäischen Datenschutzausschusses darf die Person auf einer Ausweiskopie Angaben schwärzen, die zur Bestätigung der Identität nicht nötig sind (Leitlinien 01/2022, Randnummern 76 und 77), zum Beispiel das Foto, die Zugangs- und die Seriennummer des Dokuments, die Staatsangehörigkeit und die maschinenlesbare Zone. Manche nationalen Vorschriften verlangen eine vollständige Kopie; die Organisation sollte das dann sagen."
+
+#: unlist/cases/templates/cases/send_id.html
+msgid "The draft says these details were blacked out. If the Subject does not do that, edit the draft before approving it."
+msgstr "Im Entwurf steht, dass diese Angaben geschwärzt wurden. Wenn die betroffene Person das nicht tut, bearbeiten Sie den Entwurf, bevor Sie ihn freigeben."
+
+#: unlist/cases/views.py
+msgid "Not taken in: it was sent from the Subject's own address. Only the Organization's replies are kept."
+msgstr "Nicht übernommen: Die E-Mail kam von der eigenen Adresse der betroffenen Person. Nur die Antworten der Organisation werden aufbewahrt."
+
+#: unlist/cases/views.py
+msgid "Not taken in: this message was taken in before."
+msgstr "Nicht übernommen: Diese Nachricht wurde schon einmal eingespielt."
+
+#: unlist/cases/views.py
+msgid "Not taken in: the Subject has no active consent. Record it on the Subject's page first."
+msgstr "Nicht übernommen: Für die betroffene Person liegt keine gültige Einwilligung vor. Halten Sie sie zuerst auf der Seite der Person fest."
+
+#: unlist/cases/views.py
+msgid "Not taken in: this bounce is about an earlier email. The one sent after it is what counts."
+msgstr "Nicht übernommen: Diese Unzustellbarkeitsmeldung betrifft eine frühere E-Mail. Es zählt die danach gesendete."
+
+#: unlist/cases/views.py
+msgid "Removed"
+msgstr "Gelöscht"
+
+#: unlist/cases/views.py
+msgid "Removed, with a Suppression Record confirmed"
+msgstr "Gelöscht, mit bestätigtem Sperrvermerk"
+
+#: unlist/cases/views.py
+msgid "Nothing held"
+msgstr "Nichts gespeichert"
+
+#: unlist/cases/views.py
+msgid "Refused or partly done"
+msgstr "Abgelehnt oder nur teilweise erfüllt"
+
+#: unlist/cases/views.py
+msgid "Kept by choice"
+msgstr "Bewusst behalten"
+
+#: unlist/cases/views.py
+msgid "Answer the question"
+msgstr "Die Frage beantworten"
+
+#: unlist/cases/views.py
+msgid "The email is prepared again. It waits for your approval."
+msgstr "Die E-Mail ist neu vorbereitet. Sie wartet auf Ihre Freigabe."
+
+#: unlist/cases/views.py
+msgid "Taken back. The Case is as it was before."
+msgstr "Zurückgenommen. Der Fall ist wie zuvor."
+
+#: unlist/cases/views.py
+msgid "No answer from the Organization can be recorded in this state."
+msgstr "In diesem Status kann keine Antwort der Organisation eingetragen werden."
+
+#: unlist/cases/views.py
+msgid "Draft discarded."
+msgstr "Entwurf verworfen."
+
+#: unlist/cases/views.py
+msgid "Enter the day it was sent."
+msgstr "Geben Sie an, an welchem Tag gesendet wurde."
+
+#: unlist/cases/views.py
+msgid "Marked sent. Unlist keeps the deadline from here."
+msgstr "Als gesendet markiert. Ab jetzt behält Unlist die Frist im Blick."
+
+#: unlist/cases/views.py
+msgid "Noted. Send it by hand as shown here."
+msgstr "Vermerkt. Senden Sie die E-Mail selbst, wie hier gezeigt."
+
+#: unlist/cases/views.py
+msgid "Only a draft awaiting approval can be changed."
+msgstr "Nur ein Entwurf, der auf Freigabe wartet, kann geändert werden."
+
+#: unlist/cases/views.py
+msgid "The reply from {organization} is not recorded. <a href=\"#reply-{pk}\">See why</a>."
+msgstr "Die Antwort von {organization} wurde nicht eingetragen. <a href=\"#reply-{pk}\">Warum?</a>"
+
+#: unlist/cases/views.py
+msgid "Assign the reply to a Case first."
+msgstr "Ordnen Sie die Antwort zuerst einem Fall zu."
+
+#: unlist/cases/views.py
+msgid "Reply dismissed. Its text and files were deleted."
+msgstr "Antwort verworfen. Ihr Text und ihre Dateien wurden gelöscht."
+
+#: unlist/cases/views.py
+msgid "Choose a Case of this Subject."
+msgstr "Wählen Sie einen Fall dieser Person."
+
+#: unlist/cases/views.py
+msgid "Not possible now."
+msgstr "Das ist gerade nicht möglich."
+
+#: unlist/cases/views.py
+msgid "Enter the link to the Organization's portal or web form."
+msgstr "Geben Sie den Link zum Portal oder Webformular der Organisation ein."
+
+#: unlist/cases/views.py
+msgid "Handed over to the Subject: they use the Organization's portal."
+msgstr "An die betroffene Person übergeben: Sie nutzt das Portal der Organisation."
+
+#: unlist/cases/views.py
+msgid "Choose a Subject and an Organization."
+msgstr "Wählen Sie eine Person und eine Organisation."
+
+#: unlist/cases/views.py
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: unlist/cases/views.py
+msgid "Saved. The Case is closed: it counts once the Case is reopened and answered."
+msgstr "Gespeichert. Der Fall ist geschlossen: Die Einstellung zählt, sobald der Fall wieder geöffnet und beantwortet wurde."
+
+#: unlist/cases/views.py
+msgid "{organization}: recorded. {state}. Next: {actor}."
+msgstr "{organization}: eingetragen. {state}. Als Nächstes: {actor}."
+
+#: unlist/cases/views.py
+msgid "Reply assigned to Case {reference}."
+msgstr "Antwort dem Fall {reference} zugeordnet."
+
+#: unlist/cases/views.py
+msgid "Reply taken in. Confirm what it says under Replies."
+msgstr "Antwort eingespielt. Bestätigen Sie unter „Antworten“, was sie sagt."
+
+#: unlist/cases/views.py
+msgid "Reply drafted. After approval the Subject attaches their ID and sends it."
+msgstr "Antwort entworfen. Nach der Freigabe hängt die betroffene Person ihren Ausweis an und sendet sie."
+
+#: unlist/cases/views.py
+msgid "Approve and send to {recipient} (Unlist sends it)"
+msgstr "Freigeben und an {recipient} senden (Unlist sendet)"
+
+#: unlist/cases/views.py
+msgid "Done. This Case is now: {state}."
+msgstr "Erledigt. Status dieses Falls: {state}."
+
+#: unlist/cases/views.py
+msgid "Enter another address than the one that bounced."
+msgstr "Geben Sie eine andere Adresse ein als die, von der die E-Mail zurückkam."
+
+#: unlist/cases/views.py
+msgid "Recorded. This Case is now: {state}."
+msgstr "Eingetragen. Status dieses Falls: {state}."
+
+#: unlist/cases/views.py
+msgid "A mistake? Take it back below."
+msgstr "Ein Versehen? Unten können Sie es zurücknehmen."
+
+#: unlist/cases/views.py
+msgid "Approved, but not sent yet. Send it as shown here."
+msgstr "Freigegeben, aber noch nicht gesendet. Senden Sie die E-Mail wie hier gezeigt."
+
+#: unlist/cases/views.py
+msgid "Approve, then send it by hand to {recipient}"
+msgstr "Freigeben, dann selbst an {recipient} senden"
+
+#: unlist/cases/views.py
+msgid "{organization} no longer exists, so nothing can be sent to it. Stop this Case."
+msgstr "{organization} gibt es nicht mehr, daher kann dorthin nichts gesendet werden. Beenden Sie diesen Fall."
+
+#: unlist/cases/views.py
+msgid "Invalid value."
+msgstr "Ungültiger Wert."
+
+#: unlist/cases/views.py
+msgid "Approved and sent to {recipient}."
+msgstr "Freigegeben und an {recipient} gesendet."
+
+#: unlist/cases/views.py
+msgid "Choose an .eml file."
+msgstr "Wählen Sie eine .eml-Datei."
+
+#: unlist/cases/views.py
+msgid "Not taken in ({reason})."
+msgstr "Nicht übernommen ({reason})."
+
+#: unlist/cases/views.py
+msgid "Reply taken in and recorded: {kind}."
+msgstr "Antwort eingespielt und eingetragen: {kind}."
+
+#: unlist/cases/views.py
+msgid "Case {reference} opened. Its first draft waits for approval."
+msgstr "Fall {reference} eröffnet. Sein erster Entwurf wartet auf Freigabe."
+
+#: unlist/cases/views.py
+msgid "Approve, then submit it at {recipient}"
+msgstr "Freigeben, dann unter {recipient} einreichen"
+
+#: unlist/cases/views.py
+msgid "Approve, then post it to {address}"
+msgstr "Freigeben, dann per Post an {address} schicken"

@@ -1,15 +1,17 @@
 {% extends "unlist/base.html" %}
+{% load i18n %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Edit draft · {{ case.reference }} · Unlist{% endblock %}
+{% block title %}{% blocktranslate trimmed with reference=case.reference %}Edit draft · {{ reference }} · Unlist{% endblocktranslate %}{% endblock %}
 {% block content %}
 {% include "cases/_crumbs.html" %}
-<h1>Edit the {{ draft.get_kind_display }}</h1>
-<p class="muted">Case <a href="{% url 'cases:detail' case.pk %}"><code>{{ case.reference }}</code></a> · to {{ draft.recipient }}. Keep <code>{{ case.reference }}</code> in the subject line so replies can be matched. Keep it polite: no threats, no compensation demands.</p>
+<h1>{% blocktranslate trimmed with kind=draft.get_kind_display %}Edit the {{ kind }}{% endblocktranslate %}</h1>
+{% url 'cases:detail' case.pk as case_url %}
+<p class="muted">{% blocktranslate trimmed with reference=case.reference recipient=draft.recipient %}Case <a href="{{ case_url }}"><code>{{ reference }}</code></a> · to {{ recipient }}. Keep <code>{{ reference }}</code> in the subject line so replies can be matched. Keep it polite: no threats, no compensation demands.{% endblocktranslate %}</p>
 <form method="post" class="card">
   {% csrf_token %}
   {% for field in form %}
   <div class="field">{{ field.label_tag }} <div lang="{{ draft.lang }}">{{ field }}</div> {{ field.errors }}</div>
   {% endfor %}
-  <button type="submit" class="primary">Save</button>
+  <button type="submit" class="primary">{% translate "Save" %}</button>
 </form>
 {% endblock %}

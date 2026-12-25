@@ -1,31 +1,31 @@
-{% load copy %}{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load copy i18n %}{# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# How an approved letter leaves by hand. Shown at the top of the Case page. #}
 <div class="handover">
   {% if being_sent %}
-  <p>Unlist is handing this email to the mail server. That takes a moment: reload this page to see the result.</p>
+  <p>{% blocktranslate trimmed %}Unlist is handing this email to the mail server. That takes a moment: reload this page to see the result.{% endblocktranslate %}</p>
   {% elif draft.status == "approved" %}
-  <p class="warn">Unlist started sending this, but the mail server never confirmed it. It may or may not have left. Look in the mailbox for a copy, a reply or a bounce, then say which it was:</p>
+  <p class="warn">{% blocktranslate trimmed %}Unlist started sending this, but the mail server never confirmed it. It may or may not have left. Look in the mailbox for a copy, a reply or a bounce, then say which it was:{% endblocktranslate %}</p>
   <div class="actions">
-    <form method="post" action="{% url 'cases:draft_sent' draft.pk %}">{% csrf_token %}{{ form.sent_on.label_tag }} {{ form.sent_on }} <button type="submit" class="primary">It was sent</button></form>
-    <form method="post" action="{% url 'cases:draft_not_sent' draft.pk %}">{% csrf_token %}<button type="submit">It was not sent</button></form>
+    <form method="post" action="{% url 'cases:draft_sent' draft.pk %}">{% csrf_token %}{{ form.sent_on.label_tag }} {{ form.sent_on }} <button type="submit" class="primary">{% translate "It was sent" %}</button></form>
+    <form method="post" action="{% url 'cases:draft_not_sent' draft.pk %}">{% csrf_token %}<button type="submit">{% translate "It was not sent" %}</button></form>
   </div>
   {% else %}
-  {% if draft.kind == "id_copy_reply" %}<p class="warn">{{ case.subject.name }} attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it.</p>{% endif %}
+  {% if draft.kind == "id_copy_reply" %}<p class="warn">{% blocktranslate trimmed with name=case.subject.name %}{{ name }} attaches the copy of their ID from their own device when sending, with the details that are not needed blacked out. Unlist never stores it.{% endblocktranslate %}</p>{% endif %}
   <ol class="steps">
     {% if draft.channel == "email" %}
-    <li><div><p>Send it from <strong class="anywhere">{{ draft.sender }}</strong> to <strong class="anywhere" id="copy-to">{{ draft.recipient }}</strong>.</p>
-      <div class="actions"><a class="button primary" href="{{ mailto }}">Open in the mail app</a> <a class="button" href="{% url 'cases:draft_eml' draft.pk %}">Download the .eml</a></div>
-      <div class="actions copies" hidden><span class="muted">In a webmail page:</span>{% copy_button "copy-to" "address" %}{% copy_button "copy-subject" "subject" %}{% copy_button "copy-body" "text" %}</div></div></li>
+    <li><div><p>{% blocktranslate trimmed with sender=draft.sender recipient=draft.recipient %}Send it from <strong class="anywhere">{{ sender }}</strong> to <strong class="anywhere" id="copy-to">{{ recipient }}</strong>.{% endblocktranslate %}</p>
+      <div class="actions"><a class="button primary" href="{{ mailto }}">{% translate "Open in the mail app" %}</a> <a class="button" href="{% url 'cases:draft_eml' draft.pk %}">{% translate "Download the .eml" %}</a></div>
+      <div class="actions copies" hidden><span class="muted">{% translate "In a webmail page:" %}</span>{% copy_button "copy-to" _("Copy the address") %}{% copy_button "copy-subject" _("Copy the subject") %}{% copy_button "copy-body" _("Copy the text") %}</div></div></li>
     {% elif draft.channel == "webform" %}
-    <li><div><p>Copy the text below into the Organization's web form.</p>
-      <div class="actions"><a class="button primary" href="{{ draft.recipient }}" rel="noopener noreferrer">Open the web form</a><span class="copies" hidden>{% copy_button "copy-body" "text" %}</span></div></div></li>
+    <li><div><p>{% blocktranslate trimmed %}Copy the text below into the Organization's web form.{% endblocktranslate %}</p>
+      <div class="actions"><a class="button primary" href="{{ draft.recipient }}" rel="noopener noreferrer">{% translate "Open the web form" %}</a><span class="copies" hidden>{% copy_button "copy-body" _("Copy the text") %}</span></div></div></li>
     {% else %}
-    <li><div><p>Print the letter, sign it and post it to:</p><pre class="address">{{ draft.recipient }}</pre>
-      <div class="actions"><a class="button primary" href="{% url 'cases:draft_letter' draft.pk %}">Print the letter</a></div></div></li>
+    <li><div><p>{% translate "Print the letter, sign it and post it to:" %}</p><pre class="address">{{ draft.recipient }}</pre>
+      <div class="actions"><a class="button primary" href="{% url 'cases:draft_letter' draft.pk %}">{% translate "Print the letter" %}</a></div></div></li>
     {% endif %}
     <li><form method="post" action="{% url 'cases:draft_sent' draft.pk %}" class="inline">{% csrf_token %}
-      <span>Then tell Unlist, so the deadline runs.</span><br> {{ form.sent_on.label_tag }} {{ form.sent_on }}
-      <button type="submit" class="primary">Mark sent</button></form></li>
+      <span>{% translate "Then tell Unlist, so the deadline runs." %}</span><br> {{ form.sent_on.label_tag }} {{ form.sent_on }}
+      <button type="submit" class="primary">{% translate "Mark sent" %}</button></form></li>
   </ol>
   {% endif %}
 </div>

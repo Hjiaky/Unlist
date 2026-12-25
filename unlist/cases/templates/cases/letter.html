@@ -1,12 +1,14 @@
 {% extends "unlist/base.html" %}
+{% load i18n dates %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Letter · {{ case.reference }}{% endblock %}
+{% block title %}{% blocktranslate trimmed with reference=case.reference %}Letter · {{ reference }}{% endblocktranslate %}{% endblock %}
 {% block body %}
 <main class="letter">
-  <p class="noprint"><a href="{% url 'cases:detail' case.pk %}">Back to Case {{ case.reference }}</a>. Print this page (your browser's print command), sign it and post it.</p>
+  {% url 'cases:detail' case.pk as case_url %}
+  <p class="noprint">{% blocktranslate trimmed with reference=case.reference %}<a href="{{ case_url }}">Back to Case {{ reference }}</a>. Print this page (your browser's print command), sign it and post it.{% endblocktranslate %}</p>
   <p class="from">{{ case.subject.name }}<br>{{ draft.sender }}</p>
   <pre class="address">{% if draft.channel == "letter" %}{{ draft.recipient }}{% else %}{{ case.organization.address }}{% endif %}</pre>
-  <p class="from">{{ today|date:"j F Y" }}</p>
+  <p class="from" lang="{{ draft.lang }}">{% language draft.lang %}{{ today|day }}{% endlanguage %}</p>
   <h1 lang="{{ draft.lang }}">{{ draft.subject_line }}</h1>
   <pre class="text" lang="{{ draft.lang }}">{{ draft.body }}</pre>
 </main>

@@ -1,27 +1,28 @@
 {% extends "unlist/base.html" %}
+{% load i18n dates %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Replies · Unlist{% endblock %}
+{% block title %}{% translate "Replies · Unlist" %}{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{% url 'home' %}">Needs you</a></p>
-<h1>Replies</h1>
-<p class="muted">Replies Unlist matched to a Case, with a suggested outcome. Nothing changes until you confirm. Bounces and automatic replies are recorded on their own.</p>
+<p class="breadcrumb"><a href="{% url 'home' %}">{% translate "Needs you" %}</a></p>
+<h1>{% translate "Replies" %}</h1>
+<p class="muted">{% blocktranslate trimmed %}Replies Unlist matched to a Case, with a suggested outcome. Nothing changes until you confirm. Bounces and automatic replies are recorded on their own.{% endblocktranslate %}</p>
 
 <section class="card">
-  <h2>To confirm</h2>
+  <h2>{% translate "To confirm" %}</h2>
   {% for item in to_confirm %}{% with reply=item.reply form=item.form %}
   <article class="item" id="reply-{{ reply.pk }}">
     <header>
       <a href="{% url 'cases:detail' reply.case.pk %}"><code>{{ reply.case.reference }}</code></a>
-      {{ reply.subject.name }} at {{ reply.case.organization.name }}{% include "unlist/_broker.html" with organization=reply.case.organization %}
-      <span class="muted">· {{ reply.case.state_label }}{% if reply.case.due_date %} · due {{ reply.case.due_date|date:"j M Y" }}{% endif %}</span>
+      {% blocktranslate trimmed with name=reply.subject.name organization=reply.case.organization.name %}{{ name }} at {{ organization }}{% endblocktranslate %}{% include "unlist/_broker.html" with organization=reply.case.organization %}
+      <span class="muted">· {{ reply.case.state_label }}{% if reply.case.due_date %} · {% blocktranslate trimmed with day=reply.case.due_date|short %}due {{ day }}{% endblocktranslate %}{% endif %}</span>
     </header>
-    <p><strong>{{ reply.subject_line|default:"(no subject)" }}</strong>
-      <span class="muted">· from {{ reply.from_name|default:"" }} &lt;{{ reply.from_address }}&gt; · {{ reply.received_at|date:"j M Y H:i" }} · {{ reply.get_kind_display }} · {{ reply.get_matched_by_display }}{% if not reply.authenticated %} · sender not authenticated{% endif %}</span></p>
-    <p class="suggestion">{% if reply.suggested_outcome %}Suggested: {{ reply.suggested_label }} <span class="muted">({{ reply.get_suggestion_source_display }}{% if reply.suggestion_note %}: {{ reply.suggestion_note }}{% endif %})</span>{% else %}No suggestion: read it and choose.{% endif %}</p>
+    <p><strong>{{ reply.subject_line|default:_("(no subject)") }}</strong>
+      <span class="muted">· {% blocktranslate trimmed with name=reply.from_name|default:"" address=reply.from_address %}from {{ name }} &lt;{{ address }}&gt;{% endblocktranslate %} · {{ reply.received_at|short_time }} · {{ reply.get_kind_display }} · {{ reply.get_matched_by_display }}{% if not reply.authenticated %} · {% translate "sender not authenticated" %}{% endif %}</span></p>
+    <p class="suggestion">{% if reply.suggested_outcome %}{% blocktranslate trimmed with label=reply.suggested_label %}Suggested: {{ label }}{% endblocktranslate %} <span class="muted">({{ reply.get_suggestion_source_display }}{% if reply.suggestion_note %}: {{ reply.suggestion_note }}{% endif %})</span>{% else %}{% translate "No suggestion: read it and choose." %}{% endif %}</p>
     <div class="reply-grid">
     <div>
-    <pre class="text" tabindex="0" aria-label="Text of the reply">{{ reply.body|default:"(no text)" }}</pre>
-    <p>{% if reply.raw_attachment %}<a href="{% url 'cases:attachment' reply.raw_attachment.pk %}">Download the .eml</a>{% endif %}
+    <pre class="text" tabindex="0" aria-label="{% translate "Text of the reply" %}">{{ reply.body|default:_("(no text)") }}</pre>
+    <p>{% if reply.raw_attachment %}<a href="{% url 'cases:attachment' reply.raw_attachment.pk %}">{% translate "Download the .eml" %}</a>{% endif %}
       {% for file in item.files %} · <a href="{% url 'cases:attachment' file.pk %}">{{ file.original_name }}</a> <span class="muted">{{ file.size|filesizeformat }}</span>{% endfor %}</p>
     </div>
     <form method="post" action="{% url 'cases:reply_confirm' reply.pk %}" class="reply-form outcome-form">{% csrf_token %}
@@ -33,34 +34,34 @@
         {{ field.errors }}
       </div>
       {% endfor %}
-      <div class="actions"><button type="submit" class="primary">Confirm<span class="visually-hidden"> the reply from {{ reply.case.organization.name }} for {{ reply.subject.name }}</span></button>
-        <button type="submit" formaction="{% url 'cases:reply_dismiss' reply.pk %}" formnovalidate>Dismiss<span class="visually-hidden"> the reply from {{ reply.case.organization.name }}</span> (deletes the stored copy)</button></div>
+      <div class="actions"><button type="submit" class="primary">{% blocktranslate trimmed with organization=reply.case.organization.name name=reply.subject.name %}Confirm<span class="visually-hidden"> the reply from {{ organization }} for {{ name }}</span>{% endblocktranslate %}</button>
+        <button type="submit" formaction="{% url 'cases:reply_dismiss' reply.pk %}" formnovalidate>{% blocktranslate trimmed with organization=reply.case.organization.name %}Dismiss<span class="visually-hidden"> the reply from {{ organization }}</span> (deletes the stored copy){% endblocktranslate %}</button></div>
     </form>
     </div>
   </article>
   {% endwith %}{% empty %}
-  <p class="muted">Nothing to confirm.</p>
+  <p class="muted">{% translate "Nothing to confirm." %}</p>
   {% endfor %}
 </section>
 
 <section class="card">
-  <h2>Not matched</h2>
-  <p class="muted">Mail from an Organization a Subject has a Case with, or carrying something like a reference code, that Unlist could not put on one Case. Assign it to a Case or dismiss it.</p>
+  <h2>{% translate "Not matched" %}</h2>
+  <p class="muted">{% blocktranslate trimmed %}Mail from an Organization a Subject has a Case with, or carrying something like a reference code, that Unlist could not put on one Case. Assign it to a Case or dismiss it.{% endblocktranslate %}</p>
   {% for item in unmatched %}{% with reply=item.reply form=item.form %}
   <article class="item" id="reply-{{ reply.pk }}">
-    <header><strong>{{ reply.subject_line|default:"(no subject)" }}</strong>
-      <span class="muted">· for {{ reply.subject.name }} · from {{ reply.from_name|default:"" }} &lt;{{ reply.from_address }}&gt; · {{ reply.received_at|date:"j M Y H:i" }} · {{ reply.get_kind_display }}{% if not reply.authenticated %} · sender not authenticated{% endif %}</span>
+    <header><strong>{{ reply.subject_line|default:_("(no subject)") }}</strong>
+      <span class="muted">· {% blocktranslate trimmed with name=reply.subject.name %}for {{ name }}{% endblocktranslate %} · {% blocktranslate trimmed with name=reply.from_name|default:"" address=reply.from_address %}from {{ name }} &lt;{{ address }}&gt;{% endblocktranslate %} · {{ reply.received_at|short_time }} · {{ reply.get_kind_display }}{% if not reply.authenticated %} · {% translate "sender not authenticated" %}{% endif %}</span>
     </header>
-    {% if reply.suggested_outcome %}<p class="suggestion">Suggested: {{ reply.suggested_label }} <span class="muted">({{ reply.get_suggestion_source_display }})</span></p>{% endif %}
-    <pre class="text" tabindex="0" aria-label="Text of the reply">{{ reply.body|default:"(no text)" }}</pre>
+    {% if reply.suggested_outcome %}<p class="suggestion">{% blocktranslate trimmed with label=reply.suggested_label %}Suggested: {{ label }}{% endblocktranslate %} <span class="muted">({{ reply.get_suggestion_source_display }})</span></p>{% endif %}
+    <pre class="text" tabindex="0" aria-label="{% translate "Text of the reply" %}">{{ reply.body|default:_("(no text)") }}</pre>
     <form method="post" action="{% url 'cases:reply_assign' reply.pk %}" class="inline">{% csrf_token %}
       {{ form.case.label_tag }} {{ form.case }}
-      <button type="submit" class="primary">Assign<span class="visually-hidden"> “{{ reply.subject_line }}”</span></button>
+      <button type="submit" class="primary">{% blocktranslate trimmed with title=reply.subject_line %}Assign<span class="visually-hidden"> “{{ title }}”</span>{% endblocktranslate %}</button>
     </form>
-    <form method="post" action="{% url 'cases:reply_dismiss' reply.pk %}" class="inline">{% csrf_token %}<button type="submit">Dismiss<span class="visually-hidden"> “{{ reply.subject_line }}”</span> (deletes the stored copy)</button></form>
+    <form method="post" action="{% url 'cases:reply_dismiss' reply.pk %}" class="inline">{% csrf_token %}<button type="submit">{% blocktranslate trimmed with title=reply.subject_line %}Dismiss<span class="visually-hidden"> “{{ title }}”</span> (deletes the stored copy){% endblocktranslate %}</button></form>
   </article>
   {% endwith %}{% empty %}
-  <p class="muted">Nothing unmatched.</p>
+  <p class="muted">{% translate "Nothing unmatched." %}</p>
   {% endfor %}
 </section>
 {% endblock %}
