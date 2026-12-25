@@ -251,7 +251,7 @@ class Tools:
         rows = [
             {
                 **_organization(discovery.organization),
-                "evidence": Evidence(discovery.evidence).label,
+                "evidence": str(Evidence(discovery.evidence).label),
                 "account_likely": discovery.evidence in scanner.ACCOUNT_OR_BETTER,
                 "emails": discovery.email_count,
                 "last_mail": _day(discovery.last_seen and timezone.localdate(discovery.last_seen)),

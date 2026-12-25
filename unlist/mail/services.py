@@ -7,6 +7,7 @@ import logging
 from django.apps import apps
 from django.core.exceptions import FieldError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from unlist.mail import scanner
 from unlist.mail.importer import assign_to
@@ -41,11 +42,12 @@ def pursue(discovery):
     """
     organization = lookup.get(discovery.organization.slug)
     if organization is None:
-        raise PursueError(f"{discovery.organization.name} no longer exists, according to the Organization Lists.")
+        gone = _("{name} no longer exists, according to the Organization Lists.")
+        raise PursueError(gone.format(name=discovery.organization.name))
     try:
         from unlist.cases.services import open_case
     except ImportError as error:
-        raise PursueError("Cases cannot be opened yet in this version.") from error
+        raise PursueError(_("Cases cannot be opened yet in this version.")) from error
     try:
         with transaction.atomic():
             case = open_case(discovery.subject, organization)
@@ -123,10 +125,12 @@ def assign_sender(sender, organization):
     Organization, so for it only this sender (this display name, this Subject) is assigned.
     """
     if organization.obsolete:
-        raise AssignError(f"{organization.name} is obsolete; choose the Organization it moved to.")
+        obsolete = _("{name} is obsolete; choose the Organization it moved to.")
+        raise AssignError(obsolete.format(name=organization.name))
     sender.refresh_from_db()
     if sender.status == UnassignedSender.Status.ASSIGNED and sender.organization is not None:
-        raise AssignError(f"{sender} is already assigned to {sender.organization.name}.")
+        taken = _("{sender} is already assigned to {name}.")
+        raise AssignError(taken.format(sender=sender, name=sender.organization.name))
     senders = [sender]
     if not sender.ambiguous:
         try:

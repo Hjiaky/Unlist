@@ -4,6 +4,8 @@
 
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from unlist.mail import scanner
 from unlist.organizations.models import Organization
@@ -11,20 +13,20 @@ from unlist.subjects.models import Mailbox, Subject
 
 
 class Evidence(models.TextChoices):
-    ORDER_MARKUP = scanner.ORDER_MARKUP, "Order or booking confirmation"
-    TRANSACTION = scanner.TRANSACTION, "Order, receipt, invoice or shipping"
-    ACCOUNT = scanner.ACCOUNT, "Account notice"
-    BULK = scanner.BULK, "Newsletter or other bulk mail"
-    NONE = scanner.NONE, "Unsorted"
+    ORDER_MARKUP = scanner.ORDER_MARKUP, _("Order or booking confirmation")
+    TRANSACTION = scanner.TRANSACTION, _("Order, receipt, invoice or shipping")
+    ACCOUNT = scanner.ACCOUNT, _("Account notice")
+    BULK = scanner.BULK, _("Newsletter or other bulk mail")
+    NONE = scanner.NONE, _("Unsorted")
 
 
 class Discovery(models.Model):
     """One Organization that mailed one Subject, with the strongest evidence seen."""
 
     class Status(models.TextChoices):
-        NEW = "new", "New"
-        PURSUED = "pursued", "Pursued"
-        IGNORED = "ignored", "Ignored"
+        NEW = "new", _("New")
+        PURSUED = "pursued", _("Pursued")
+        IGNORED = "ignored", _("Ignored")
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="discoveries")
     # An Organization that drops off every list is deleted by the merge (unless a Case keeps
@@ -45,7 +47,7 @@ class Discovery(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.organization} for {self.subject}"
+        return gettext("{organization} for {subject}").format(organization=self.organization, subject=self.subject)
 
 
 class UnassignedSender(models.Model):
@@ -57,14 +59,17 @@ class UnassignedSender(models.Model):
     """
 
     class Status(models.TextChoices):
-        OPEN = "open", "Open"
-        ASSIGNED = "assigned", "Assigned"
-        IGNORED = "ignored", "Ignored"
+        OPEN = "open", _("Open")
+        ASSIGNED = "assigned", _("Assigned")
+        IGNORED = "ignored", _("Ignored")
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="unassigned_senders")
     domain = models.CharField(max_length=253)
     display_name = models.CharField(max_length=200, blank=True)
-    ambiguous = models.BooleanField(default=False, help_text="A shared mail or platform domain.")
+    ambiguous = models.BooleanField(
+        default=False,
+        help_text="A shared mail or platform domain.",  # not shown
+    )
     email_count = models.PositiveIntegerField(default=0)
     first_seen = models.DateTimeField(null=True, blank=True)
     last_seen = models.DateTimeField(null=True, blank=True)
@@ -72,7 +77,12 @@ class UnassignedSender(models.Model):
     strongest_subject = models.CharField(max_length=scanner.SUBJECT_MAX, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
     organization = models.ForeignKey(
-        Organization, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", help_text="Assigned to."
+        Organization,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Assigned to.",  # not shown
     )
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -92,7 +102,7 @@ class ImportRun(models.Model):
     """One scan of an mbox upload (or, later, of an IMAP mailbox)."""
 
     class Source(models.TextChoices):
-        MBOX = "mbox", "mbox upload"
+        MBOX = "mbox", _("mbox upload")
         IMAP = "imap", "IMAP"
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="import_runs")
@@ -105,10 +115,19 @@ class ImportRun(models.Model):
     authenticated = models.PositiveIntegerField(default=0)
     personal_skipped = models.PositiveIntegerField(default=0)
     unauthenticated_skipped = models.PositiveIntegerField(default=0)
-    spam_skipped = models.PositiveIntegerField(default=0, help_text="Spam and Trash in a Google Takeout export.")
-    duplicates = models.PositiveIntegerField(default=0, help_text="Already counted by an earlier import.")
+    spam_skipped = models.PositiveIntegerField(
+        default=0,
+        help_text="Spam and Trash in a Google Takeout export.",  # not shown
+    )
+    duplicates = models.PositiveIntegerField(
+        default=0,
+        help_text="Already counted by an earlier import.",  # not shown
+    )
     errors = models.PositiveIntegerField(default=0)
-    failure = models.TextField(blank=True, help_text="Why the run stopped, if it did not finish.")
+    failure = models.TextField(
+        blank=True,
+        help_text="Why the run stopped, if it did not finish.",  # not shown
+    )
 
     class Meta:
         ordering = ["-started_at", "-id"]
@@ -141,24 +160,50 @@ class MailboxConnection(models.Model):
     """
 
     class Security(models.TextChoices):
-        SSL = "ssl", "SSL/TLS"
-        STARTTLS = "starttls", "STARTTLS"
+        SSL = "ssl", _("SSL/TLS")
+        STARTTLS = "starttls", _("STARTTLS")
 
     mailbox = models.OneToOneField(Mailbox, on_delete=models.CASCADE, related_name="connection")
     imap_host = models.CharField(max_length=253)
     imap_port = models.PositiveIntegerField(default=993)
     smtp_host = models.CharField(max_length=253)
-    smtp_port = models.PositiveIntegerField(default=465, help_text="465 (SSL/TLS) or 587 (STARTTLS).")
+    smtp_port = models.PositiveIntegerField(
+        default=465,
+        help_text="465 (SSL/TLS) or 587 (STARTTLS).",  # not shown
+    )
     smtp_security = models.CharField(max_length=10, choices=Security.choices, default=Security.SSL)
     username = models.CharField(max_length=320)
-    password_encrypted = models.TextField(help_text="The app password, encrypted with the instance key.")
-    scheduled_rescans = models.BooleanField(default=False, help_text="Re-scan on its own, at most every 6 hours.")
-    folder = models.CharField(max_length=500, blank=True, help_text="The folder the UID state below belongs to.")
+    password_encrypted = models.TextField(
+        help_text="The app password, encrypted with the instance key.",  # not shown
+    )
+    scheduled_rescans = models.BooleanField(
+        default=False,
+        help_text="Re-scan on its own, at most every 6 hours.",  # not shown
+    )
+    folder = models.CharField(
+        max_length=500,
+        blank=True,
+        help_text="The folder the UID state below belongs to.",  # not shown
+    )
     uidvalidity = models.PositiveBigIntegerField(null=True, blank=True)
-    last_uid = models.PositiveBigIntegerField(default=0, help_text="The highest UID scanned in that folder.")
-    last_scan_at = models.DateTimeField(null=True, blank=True, help_text="When the last scan finished.")
-    last_attempt_at = models.DateTimeField(null=True, blank=True, help_text="When a scan last started.")
-    last_error = models.TextField(blank=True, help_text="The last problem with IMAP or SMTP, for the Operator.")
+    last_uid = models.PositiveBigIntegerField(
+        default=0,
+        help_text="The highest UID scanned in that folder.",  # not shown
+    )
+    last_scan_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the last scan finished.",  # not shown
+    )
+    last_attempt_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When a scan last started.",  # not shown
+    )
+    last_error = models.TextField(
+        blank=True,
+        help_text="The last problem with IMAP or SMTP, for the Operator.",  # not shown
+    )
     created_at = models.DateTimeField(default=timezone.now)
 
     def __str__(self):

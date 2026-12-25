@@ -24,7 +24,9 @@ Pure functions, no database:
 
 from dataclasses import dataclass, field
 
-LOCAL = "local override"
+from django.utils.translation import gettext_noop
+
+LOCAL = gettext_noop("local override")  # stored in English, translated where shown
 
 # List-format field -> (Organization attribute, kind). `domains` is handled separately.
 FIELDS = {

@@ -1,33 +1,34 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Live connection for {{ subject.name }} · Unlist{% endblock %}
+{% load i18n dates %}
+{% block title %}{% blocktranslate with name=subject.name %}Live connection for {{ name }}{% endblocktranslate %} · Unlist{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
-<h1>Live connection for {{ subject.name }}</h1>
-<p>Optional. File import works for every mailbox and needs no password. A live connection lets Unlist
+<h1>{% blocktranslate with name=subject.name %}Live connection for {{ name }}{% endblocktranslate %}</h1>
+<p>{% blocktranslate trimmed %}Optional. File import works for every mailbox and needs no password. A live connection lets Unlist
 scan a mailbox over IMAP (read-only, headers only, nothing marked read) and send approved requests over
-SMTP from the Subject's own address, with an app password. Nothing is sent before you approve it.</p>
-<p class="muted">Outlook.com and Microsoft 365 generally require OAuth for IMAP, which Unlist does not use:
-import their mail from a file instead.</p>
+SMTP from the Subject's own address, with an app password. Nothing is sent before you approve it.{% endblocktranslate %}</p>
+<p class="muted">{% blocktranslate trimmed %}Outlook.com and Microsoft 365 generally require OAuth for IMAP, which Unlist does not use:
+import their mail from a file instead.{% endblocktranslate %}</p>
 
 {% if rows %}
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th>Email address</th><th>Mode</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <thead><tr><th>{% translate "Email address" %}</th><th>{% translate "Mode" %}</th><th>{% translate "Status" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
   <tbody>
   {% for row in rows %}
   <tr>
     <td>{{ row.mailbox.email }}</td>
     <td>{{ row.mailbox.get_mode_display }}</td>
     <td>
-      {% if not row.connection %}<span class="muted">Not connected</span>
-      {% elif row.connection.last_error %}<span class="warn">Problem: see the connection page</span>
-      {% elif row.connection.last_scan_at %}Last scan {{ row.connection.last_scan_at|date:"j F Y H:i" }}
-      {% else %}Connected, not scanned yet{% endif %}
+      {% if not row.connection %}<span class="muted">{% translate "Not connected" %}</span>
+      {% elif row.connection.last_error %}<span class="warn">{% translate "Problem: see the connection page" %}</span>
+      {% elif row.connection.last_scan_at %}{% blocktranslate with scanned=row.connection.last_scan_at|time %}Last scan {{ scanned }}{% endblocktranslate %}
+      {% else %}{% translate "Connected, not scanned yet" %}{% endif %}
     </td>
     <td>
-      {% if row.connection %}<a href="{% url 'mail:connection' subject.pk row.mailbox.pk %}">Open</a>
-      {% else %}<a href="{% url 'mail:connect' subject.pk row.mailbox.pk %}">Connect</a>{% endif %}
+      {% if row.connection %}<a href="{% url 'mail:connection' subject.pk row.mailbox.pk %}">{% translate "Open" context "link" %}</a>
+      {% else %}<a href="{% url 'mail:connect' subject.pk row.mailbox.pk %}">{% translate "Connect" %}</a>{% endif %}
     </td>
   </tr>
   {% endfor %}
@@ -35,6 +36,6 @@ import their mail from a file instead.</p>
 </table>
 </div>
 {% else %}
-<p class="card">{{ subject.name }} has no email address yet. <a href="{% url 'subjects:mailbox_add' subject.pk %}">Add one</a>.</p>
+<p class="card">{% url 'subjects:mailbox_add' subject.pk as add_url %}{% blocktranslate with name=subject.name %}{{ name }} has no email address yet. <a href="{{ add_url }}">Add one</a>.{% endblocktranslate %}</p>
 {% endif %}
 {% endblock %}

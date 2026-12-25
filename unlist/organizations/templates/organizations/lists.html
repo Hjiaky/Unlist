@@ -1,37 +1,38 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Organization Lists · Unlist{% endblock %}
+{% load i18n dates %}
+{% block title %}{% translate "Organization Lists" %} · Unlist{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{% url 'settings' %}">Settings</a></p>
-<h1>Organization Lists</h1>
-<p>Higher lists win field by field; your local overrides beat every list. Lists are fetched only when you press the button below. Bundled lists change with Unlist releases.</p>
-<form method="post" action="{% url 'organizations:update_lists' %}">{% csrf_token %}<button type="submit" class="primary">Update lists</button></form>
+<p class="breadcrumb"><a href="{% url 'settings' %}">{% translate "Settings" %}</a></p>
+<h1>{% translate "Organization Lists" %}</h1>
+<p>{% blocktranslate %}Higher lists win field by field; your local overrides beat every list. Lists are fetched only when you press the button below. Bundled lists change with Unlist releases.{% endblocktranslate %}</p>
+<form method="post" action="{% url 'organizations:update_lists' %}">{% csrf_token %}<button type="submit" class="primary">{% translate "Update lists" %}</button></form>
 
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th>Order</th><th>List</th><th>Version</th><th>Last updated</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <thead><tr><th>{% translate "Order" context "position" %}</th><th>{% translate "List" %}</th><th>{% translate "Version" %}</th><th>{% translate "Last updated" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
   <tbody>
   {% for list in lists %}
     <tr{% if not list.enabled %} class="muted"{% endif %}>
       <td>
-        <form method="post" action="{% url 'organizations:move_list' list.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="direction" value="up"><button type="submit" aria-label="Move {{ list.name }} up">↑</button></form>
-        <form method="post" action="{% url 'organizations:move_list' list.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="direction" value="down"><button type="submit" aria-label="Move {{ list.name }} down">↓</button></form>
+        <form method="post" action="{% url 'organizations:move_list' list.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="direction" value="up"><button type="submit" aria-label="{% blocktranslate with name=list.name %}Move {{ name }} up{% endblocktranslate %}">↑</button></form>
+        <form method="post" action="{% url 'organizations:move_list' list.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="direction" value="down"><button type="submit" aria-label="{% blocktranslate with name=list.name %}Move {{ name }} down{% endblocktranslate %}">↓</button></form>
       </td>
       <td>
-        <strong>{{ list.name }}</strong>{% if list.bundled %} <span class="muted">(bundled)</span>{% endif %}{% if not list.enabled %} <span class="muted">(disabled)</span>{% endif %}<br>
+        <strong>{{ list.name }}</strong>{% if list.bundled %} <span class="muted">{% translate "(bundled)" %}</span>{% endif %}{% if not list.enabled %} <span class="muted">{% translate "(disabled)" %}</span>{% endif %}<br>
         <span class="muted">{{ list.licence }}{% if list.url %} · {{ list.url }}{% endif %}</span>
-        {% if list.last_error %}<div class="warn">Last update failed: {{ list.last_error }}</div>{% endif %}
+        {% if list.last_error %}<div class="warn">{% translate "Last update failed:" %} <span translate="no" lang="en">{{ list.last_error }}</span></div>{% endif %}
         {% if list.notes %}
-        <details><summary>{{ list.notes|length }} skipped record{{ list.notes|length|pluralize }} or note{{ list.notes|length|pluralize }}</summary>
-          <ul>{% for note in list.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+        <details><summary>{% blocktranslate count n=list.notes|length %}{{ n }} skipped record or note{% plural %}{{ n }} skipped records or notes{% endblocktranslate %}</summary>
+          <ul translate="no" lang="en">{% for note in list.notes %}<li>{{ note }}</li>{% endfor %}</ul>
         </details>
         {% endif %}
       </td>
       <td>{{ list.version }}{% if list.date %}<br><span class="muted">{{ list.date|date:"Y-m-d" }}</span>{% endif %}</td>
-      <td>{{ list.last_updated|date:"Y-m-d H:i"|default:"never" }}</td>
+      <td>{{ list.last_updated|date:"Y-m-d H:i"|default:_("never") }}</td>
       <td>
-        <form method="post" action="{% url 'organizations:toggle_list' list.pk %}" class="inline">{% csrf_token %}<button type="submit">{% if list.enabled %}Disable{% else %}Enable{% endif %}<span class="visually-hidden"> {{ list.name }}</span></button></form>
-        {% if not list.bundled %}<form method="post" action="{% url 'organizations:remove_list' list.pk %}" class="inline">{% csrf_token %}<button type="submit">Remove<span class="visually-hidden"> {{ list.name }}</span></button></form>{% endif %}
+        <form method="post" action="{% url 'organizations:toggle_list' list.pk %}" class="inline">{% csrf_token %}<button type="submit">{% if list.enabled %}{% blocktranslate with name=list.name %}Disable<span class="visually-hidden"> {{ name }}</span>{% endblocktranslate %}{% else %}{% blocktranslate with name=list.name %}Enable<span class="visually-hidden"> {{ name }}</span>{% endblocktranslate %}{% endif %}</button></form>
+        {% if not list.bundled %}<form method="post" action="{% url 'organizations:remove_list' list.pk %}" class="inline">{% csrf_token %}<button type="submit">{% blocktranslate with name=list.name %}Remove<span class="visually-hidden"> {{ name }}</span>{% endblocktranslate %}</button></form>{% endif %}
       </td>
     </tr>
   {% endfor %}
@@ -40,12 +41,12 @@
 </div>
 
 <section class="card">
-  <h2>Add a list</h2>
-  <p class="muted">Adding a list fetches it once from its address.</p>
+  <h2>{% translate "Add a list" %}</h2>
+  <p class="muted">{% translate "Adding a list fetches it once from its address." %}</p>
   <form method="post" action="{% url 'organizations:add_list' %}">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Add</button>
+    <button type="submit">{% translate "Add" %}</button>
   </form>
 </section>
 {% endblock %}

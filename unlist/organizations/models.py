@@ -2,6 +2,7 @@
 # Copyright (C) 2026 The Unlist contributors
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 
 from unlist.organizations.merge import CONTACT_FIELDS, LOCAL, OVERRIDABLE
 
@@ -10,7 +11,11 @@ class OrganizationList(models.Model):
     """A subscribed Organization List. Lower `position` is higher priority."""
 
     name = models.CharField(max_length=200)
-    url = models.URLField(max_length=500, blank=True, help_text="Blank for a list bundled with Unlist.")
+    url = models.URLField(
+        max_length=500,
+        blank=True,
+        help_text="Blank for a list bundled with Unlist.",  # not shown
+    )
     position = models.PositiveIntegerField(default=0)
     licence = models.CharField(max_length=100, blank=True)
     homepage = models.URLField(max_length=500, blank=True)
@@ -20,7 +25,11 @@ class OrganizationList(models.Model):
     enabled = models.BooleanField(default=True)
     bundled = models.BooleanField(default=False)
     bundled_file = models.CharField(max_length=100, blank=True)
-    notes = models.JSONField(default=list, blank=True, help_text="Records skipped at the last load, and why.")
+    notes = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Records skipped at the last load, and why.",  # not shown
+    )
     last_error = models.TextField(blank=True)
 
     class Meta:
@@ -46,13 +55,13 @@ class Organization(models.Model):
     """The merged view of an Organization over all enabled lists and local overrides."""
 
     QUALITY_CHOICES = [
-        ("tested", "tested"),
-        ("verified", "verified"),
-        ("imported", "imported"),
-        ("scraped", "scraped"),
-        ("local", "local"),
+        ("tested", _("tested")),
+        ("verified", _("verified")),
+        ("imported", _("imported")),
+        ("scraped", _("scraped")),
+        ("local", _("local")),
     ]
-    CHANNEL_CHOICES = [("email", "email"), ("letter", "letter"), ("webform", "web form")]
+    CHANNEL_CHOICES = [("email", _("email")), ("letter", _("letter")), ("webform", _("web form"))]
 
     slug = models.CharField(max_length=200, unique=True)
     name = models.CharField(max_length=300)
@@ -76,7 +85,11 @@ class Organization(models.Model):
     supervisory_authority = models.CharField(max_length=100, blank=True)
     categories = models.JSONField(default=list, blank=True)
     broker = models.BooleanField(default=False)
-    recheck_default = models.PositiveIntegerField(null=True, blank=True, help_text="Days; empty uses the default.")
+    recheck_default = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        help_text="Days; empty uses the default.",  # not shown
+    )
     last_checked = models.DateField(null=True, blank=True)
     quality = models.CharField(max_length=20, choices=QUALITY_CHOICES, default="verified")
     sources = models.JSONField(default=list, blank=True)
@@ -86,7 +99,10 @@ class Organization(models.Model):
     aliases = models.JSONField(default=list, blank=True)
     obsolete = models.BooleanField(default=False)
     redirect_to = models.CharField(max_length=200, blank=True)
-    listed = models.BooleanField(default=True, help_text="False when no list has it any more but something keeps it.")
+    listed = models.BooleanField(
+        default=True,
+        help_text="False when no list has it any more but something keeps it.",  # not shown
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

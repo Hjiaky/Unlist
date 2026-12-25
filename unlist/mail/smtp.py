@@ -17,6 +17,10 @@ import logging
 import smtplib
 import ssl
 
+from django.utils import translation
+from django.utils.translation import gettext_noop
+
+from unlist.core.texts import T
 from unlist.mail.imap import ConnectionProblem, network_problem, stored_password
 
 log = logging.getLogger("unlist.mail")
@@ -30,7 +34,7 @@ _REFUSED = (
     smtplib.SMTPNotSupportedError,
 )
 
-AUTH_FAILED = (
+AUTH_FAILED = gettext_noop(
     "The provider refused the user name and app password for sending. Check the app password, or "
     "disconnect so that drafts are handed over for the Subject to send. Outlook.com and Microsoft 365 "
     "generally require OAuth, which Unlist does not use."
@@ -60,7 +64,7 @@ def open_smtp(connection, password=None):
         client.login(connection.username, password)
     except smtplib.SMTPAuthenticationError as error:
         close(client)
-        raise ConnectionProblem(AUTH_FAILED) from error
+        raise ConnectionProblem(T(AUTH_FAILED)) from error
     except (OSError, smtplib.SMTPException) as error:
         close(client)
         raise ConnectionProblem(network_problem(error, "SMTP", host, port)) from error
@@ -121,10 +125,12 @@ def send_draft(draft) -> bool:
         finally:
             close(client)
     except ConnectionProblem as error:
-        connection.record_error(f"Sending {draft.case.reference} failed: {error}")
+        with translation.override("en"):  # stored; the connection page shows it later
+            connection.record_error(f"Sending {draft.case.reference} failed: {error}")
         return False
     except (OSError, smtplib.SMTPException) as error:
-        problem = network_problem(error, "SMTP", connection.smtp_host, connection.smtp_port)
+        with translation.override("en"):
+            problem = str(network_problem(error, "SMTP", connection.smtp_host, connection.smtp_port))
         if isinstance(error, (OSError, smtplib.SMTPServerDisconnected)) and not isinstance(error, _REFUSED):
             connection.record_error(f"Sending {draft.case.reference} was interrupted, it may have been sent: {problem}")
             raise sending.DeliveryUnknown(problem) from error

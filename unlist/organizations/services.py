@@ -8,6 +8,8 @@ import json
 from django.db import transaction
 from django.db.models import Max
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from unlist.organizations import hooks, loading, merge, validation
 from unlist.organizations.domains import is_ambiguous, normalize_domain
@@ -27,15 +29,14 @@ def parse_override(field, text):
         for line in text.split():
             domain = normalize_domain(line)
             if not domain:
-                raise OverrideError(f"{line!r} is not a domain")
+                raise OverrideError(_("{line} is not a domain").format(line=repr(line)))
             if is_ambiguous(domain):
-                raise OverrideError(
-                    f"{domain} is a shared mail or platform domain and cannot belong to one Organization"
-                )
+                shared = _("{domain} is a shared mail or platform domain and cannot belong to one Organization")
+                raise OverrideError(shared.format(domain=domain))
             domains.append(domain)
         return sorted(set(domains))
     if field not in merge.FIELDS:
-        raise OverrideError(f"{field!r} cannot be overridden")
+        raise OverrideError(_("{field} cannot be overridden").format(field=repr(field)))
     kind = merge.FIELDS[field][1]
     if kind == "text":
         value = text.replace("\r\n", "\n")
@@ -43,22 +44,22 @@ def parse_override(field, text):
         value = [line.strip() for line in text.splitlines() if line.strip()]
     elif kind == "bool":
         if text.lower() not in ("yes", "no", "true", "false"):
-            raise OverrideError("enter yes or no")
+            raise OverrideError(_("enter yes or no"))
         value = text.lower() in ("yes", "true")
     elif kind == "int":
         if text and not text.isdecimal():
-            raise OverrideError("enter a number of days, or leave it empty")
+            raise OverrideError(_("enter a number of days, or leave it empty"))
         value = int(text) if text else None
     elif kind == "date":
         try:
             value = datetime.date.fromisoformat(text).isoformat() if text else ""
         except ValueError as error:
-            raise OverrideError("enter a date as YYYY-MM-DD") from error
+            raise OverrideError(_("enter a date as YYYY-MM-DD")) from error
     else:  # json
         try:
             value = json.loads(text) if text else []
         except ValueError as error:
-            raise OverrideError("enter valid JSON") from error
+            raise OverrideError(_("enter valid JSON")) from error
     if merge.has_value(value):
         errors = validation.validate(
             value, validation.schema()["definitions"]["record"]["properties"][field], validation.schema(), field
@@ -78,7 +79,7 @@ def add_domain(organization, domain):
     override = LocalOverride.objects.filter(organization_slug=organization.slug, field=merge.EXTRA_DOMAINS).first()
     known = override.value if override else []
     value = parse_override(merge.EXTRA_DOMAINS, "\n".join([*known, domain]))
-    set_override(organization.slug, merge.EXTRA_DOMAINS, value, note="assigned from mail discovery")
+    set_override(organization.slug, merge.EXTRA_DOMAINS, value, note=gettext_noop("assigned from mail discovery"))
 
 
 def delete_override(override):
@@ -107,14 +108,15 @@ def create_stub(domain, name=None):
     """
     domain = normalize_domain(domain)
     if not domain:
-        raise ValueError("not a domain")
+        raise ValueError(_("not a domain"))
     if is_ambiguous(domain):
-        raise ValueError(f"{domain} is a shared mail or platform domain")
+        raise ValueError(_("{domain} is a shared mail or platform domain").format(domain=domain))
     known = by_domain(domain)
     if known is not None:
         return known
     if Domain.objects.filter(domain=domain).exists():
-        raise ValueError(f"{domain} is claimed by more than one Organization; resolve that first")
+        claimed = _("{domain} is claimed by more than one Organization; resolve that first")
+        raise ValueError(claimed.format(domain=domain))
     base = "local-" + slugify(domain.replace(".", "-"))
     slug, number = base, 1
     while (
@@ -187,7 +189,7 @@ def add_list(url):
 
 def remove_list(organization_list):
     if organization_list.bundled:
-        raise ValueError("bundled lists can be disabled, not removed")
+        raise ValueError("bundled lists can be disabled, not removed")  # not shown
     organization_list.delete()
     loading.recompute()
 

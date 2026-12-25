@@ -15,6 +15,7 @@ import urllib.request
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from unlist.organizations import hooks, merge, validation
 from unlist.organizations.domains import DATA_DIR, normalize_domain
@@ -34,7 +35,8 @@ BUNDLED = [("organizations.json", "Unlist official Organization List"), ("jdm-do
 USER_AGENT = "Unlist (self-hosted; Organization List update requested by the Operator)"
 MAX_LIST_BYTES = 32 * 1024 * 1024
 FETCH_TIMEOUT = 30
-STUB_NOTE = "local stub"  # on the overrides Unlist makes itself for an Organization on no list
+# On the overrides Unlist makes itself for an Organization on no list. Stored and compared in English.
+STUB_NOTE = gettext_noop("local stub")
 
 
 class ListError(Exception):
@@ -56,14 +58,14 @@ def apply_list_document(organization_list, document):
     is kept. Raises ListError, changing nothing, when the file as a whole is unusable.
     """
     if not isinstance(document, dict) or not isinstance(document.get("records"), list):
-        raise ListError("not an Organization List file (no records)")
+        raise ListError("not an Organization List file (no records)")  # not shown: English, like all list file errors
     header = document.get("header")
     problems = validation.header_errors(header) if isinstance(header, dict) else ["header missing"]
     if problems:
-        raise ListError(f"invalid header: {problems[0]}")
+        raise ListError(f"invalid header: {problems[0]}")  # not shown: English, like all list file errors
     obsolete_entries = document.get("obsolete", [])
     if not isinstance(obsolete_entries, list):
-        raise ListError("obsolete must be a list")
+        raise ListError("obsolete must be a list")  # not shown: English, like all list file errors
 
     previous = {r.slug: r for r in organization_list.records.all()}
     notes = []
@@ -431,12 +433,12 @@ def recompute():
 def fetch_url(url):
     """Fetch a list file. Called only from the Operator's "Update lists" (or "Add") button."""
     if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
-        raise ListError("only http and https addresses can be fetched")
+        raise ListError("only http and https addresses can be fetched")  # not shown: English, like all list file errors
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT) as response:
         body = response.read(MAX_LIST_BYTES + 1)
     if len(body) > MAX_LIST_BYTES:
-        raise ListError("the file is larger than 32 MB")
+        raise ListError("the file is larger than 32 MB")  # not shown: English, like all list file errors
     return body
 
 
