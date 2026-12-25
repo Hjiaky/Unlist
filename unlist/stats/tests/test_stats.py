@@ -331,7 +331,7 @@ class PageTests(FixtureMixin, TestCase):
         for query in ({}, {"subject": self.subject.pk}):
             html = self.client.get("/statistics/", query).content.decode()
             main = html.split("<main", 1)[1].split("</main>", 1)[0]
-            links = re.findall(r'<a class="stat" href="([^"]*)">([^<]*)</a>', main)
+            links = re.findall(r'<a class="stat" href="([^"]*)"(?: aria-label="[^"]*")?>([^<]*)</a>', main)
             self.assertGreater(len(links), 20)
             for target, text in links:
                 self.assertTrue(target.startswith("/"), target)

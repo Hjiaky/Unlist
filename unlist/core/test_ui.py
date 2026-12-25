@@ -368,6 +368,16 @@ class NeedsYouTests(HouseholdMixin, TestCase):
         self.assertEqual(waiting.status, Draft.Status.AWAITING_APPROVAL)
         self.assertContains(self.client.post("/sent/", {}, follow=True), "Tick the letters you sent first")
 
+    def test_a_step_from_the_board_leads_back_to_the_board(self):
+        discovery = Discovery.objects.filter(status="new").first()
+        url = f"/mail/subjects/{discovery.subject_id}/discoveries/{discovery.pk}/ignore/"
+        self.assertContains(self.client.get("/?view=board"), 'name="next" value="home"')
+        self.assertRedirects(self.client.post(url, {"next": "home"}), "/")
+        self.assertRedirects(self.client.post(url, {"next": "subject"}), f"/subjects/{discovery.subject_id}/")
+        response = self.client.post(url, {"next": "https://evil.example/"}, follow=True)
+        self.assertEqual(response.redirect_chain[0][0], f"/mail/subjects/{discovery.subject_id}/discoveries/")
+        self.assertContains(response, "ignored. The discovery list keeps it.")
+
     def test_batch_without_drafts(self):
         response = self.client.post("/approve/", {}, follow=True)
         self.assertContains(response, "Tick the drafts to approve first.")

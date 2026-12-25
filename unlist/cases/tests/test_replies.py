@@ -416,6 +416,23 @@ class ReplyViewTests(ReplyTestCase):
         self.assertContains(page, "Something else")
         self.assertContains(page, self.case.reference)
 
+    def test_a_confirmation_that_fails_keeps_what_was_typed(self):
+        self.upload(make_message(sender="x@unrelated.example", body="We do not hold any data about you."))
+        reply = Reply.objects.get()
+        data = {"outcome": "nothing_held", "note": "typed with care"}
+        future = (timezone.localdate() + timedelta(days=9)).isoformat()
+        before_sent = (DAY0 - timedelta(days=9)).isoformat()
+        for day in (future, before_sent, ""):
+            with self.subTest(day=day):
+                fields = {f"r{reply.pk}-{name}": value for name, value in {**data, "occurred_on": day}.items()}
+                page = self.client.post(f"/cases/replies/{reply.pk}/confirm/", fields)
+                self.assertContains(page, "is not recorded", status_code=400)
+                self.assertContains(page, "typed with care", status_code=400)
+                self.assertContains(page, "errorlist", status_code=400)
+                self.assertNotContains(page, "occurred_on:", status_code=400)
+                reply.refresh_from_db()
+                self.assertEqual(reply.status, "to_confirm")
+
     def test_queue_lists_the_nearest_deadline_first(self):
         other = services.open_case(self.subject, make_organization("beta", "Beta", email="p@beta.example"), on=DAY0)
         later = send(other, date(2025, 3, 20))

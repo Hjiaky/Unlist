@@ -1,6 +1,6 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{% block title %}Assign a sender · Unlist{% endblock %}
+{% block title %}Assign {{ sender.domain }} · Unlist{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{% url 'subjects:detail' subject.pk %}">{{ subject.name }}</a></p>
 <h1>Assign {% if sender.display_name %}{{ sender.display_name }} {% endif %}<code>{{ sender.domain }}</code></h1>

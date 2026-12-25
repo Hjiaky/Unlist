@@ -7,7 +7,7 @@
   <p class="from">{{ case.subject.name }}<br>{{ draft.sender }}</p>
   <pre class="address">{% if draft.channel == "letter" %}{{ draft.recipient }}{% else %}{{ case.organization.address }}{% endif %}</pre>
   <p class="from">{{ today|date:"j F Y" }}</p>
-  <p><strong>{{ draft.subject_line }}</strong></p>
-  <pre class="text">{{ draft.body }}</pre>
+  <h1 lang="{{ draft.lang }}">{{ draft.subject_line }}</h1>
+  <pre class="text" lang="{{ draft.lang }}">{{ draft.body }}</pre>
 </main>
 {% endblock %}

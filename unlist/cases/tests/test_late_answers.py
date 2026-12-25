@@ -321,3 +321,12 @@ class TakeBackTests(LateCase):
         with self.assertRaisesMessage(services.IllegalStep, "something happened after it"):
             services.take_back(case)
         self.assertIsNone(services.can_take_back(self.after_tick(self.sent_case(slug="b", name="B"), 40)))
+
+
+class AnswerDayTests(LateCase):
+    def test_an_answer_comes_after_the_request_and_not_in_the_future(self):
+        case = self.sent_case()
+        for day in (days(-1), timezone.localdate() + timedelta(days=1)):
+            with self.assertRaises(services.CaseError):
+                services.record_outcome(case, "nothing_held", on=day)
+        services.record_outcome(case, "nothing_held", on=DAY0)

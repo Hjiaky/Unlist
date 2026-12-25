@@ -4,6 +4,7 @@
 {% block body %}
 <main class="letter">
   <p class="noprint"><a href="{% url 'cases:detail' case.pk %}">Back to Case {{ case.reference }}</a>. Print this page (your browser's print command); {{ case.subject.name }} signs it. It is for {{ case.organization.name }} only, written on {{ event.occurred_on|date:"j F Y" }}.</p>
-  <pre class="text">{{ event.details.letter }}</pre>
+  <h1 class="visually-hidden">Letter of authority for {{ case.organization.name }}</h1>
+  <pre class="text" lang="{{ event.details.lang }}">{{ event.details.letter }}</pre>
 </main>
 {% endblock %}

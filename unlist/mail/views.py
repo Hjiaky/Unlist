@@ -115,6 +115,13 @@ def _discovery(pk, discovery_pk):
     return get_object_or_404(Discovery.objects.select_related("subject", "organization"), pk=discovery_pk, subject=pk)
 
 
+def _back_to(request, pk):
+    """The board the button was on, else the Subject's discovery list."""
+    return {"home": redirect("home"), "subject": redirect("subjects:detail", pk=pk)}.get(
+        request.POST.get("next"), redirect("mail:discoveries", pk=pk)
+    )
+
+
 @login_required
 @require_POST
 def pursue(request, pk, discovery_pk):
@@ -125,7 +132,7 @@ def pursue(request, pk, discovery_pk):
         messages.error(request, str(error))
     else:
         messages.success(request, f"Case opened for {discovery.organization.name}.")
-    return redirect("mail:discoveries", pk=pk)
+    return _back_to(request, pk)
 
 
 @login_required
@@ -181,8 +188,8 @@ def decide(request, pk):
 def ignore(request, pk, discovery_pk):
     discovery = _discovery(pk, discovery_pk)
     services.ignore(discovery)
-    messages.success(request, f"{discovery.organization.name} ignored. It stays in this list, further down.")
-    return redirect("mail:discoveries", pk=pk)
+    messages.success(request, f"{discovery.organization.name} ignored. The discovery list keeps it.")
+    return _back_to(request, pk)
 
 
 @login_required

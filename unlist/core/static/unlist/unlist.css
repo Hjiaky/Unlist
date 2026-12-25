@@ -5,14 +5,14 @@
    live elsewhere. No inline styles: the Content-Security-Policy forbids them. */
 
 :root {
-  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d2125; --muted: #5d646c; --line: #dedbd2;
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d2125; --muted: #5d646c; --line: #dedbd2; --field-line: #85827a;
   --accent: #2f6f5e; --accent-ink: #ffffff; --soft: #e6efea; --bad: #9b2c2c; --bad-bg: #fbe9e9;
   --focus: #1f5fbf;
   --radius: 8px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16181a; --panel: #1f2326; --ink: #e7e5df; --muted: #a2a9b0; --line: #343a3f;
+    --bg: #16181a; --panel: #1f2326; --ink: #e7e5df; --muted: #a2a9b0; --line: #343a3f; --field-line: #737c84;
     --accent: #6fb7a2; --accent-ink: #10201b; --soft: #22322d; --bad: #f19a9a; --bad-bg: #3a2222;
     --focus: #8fb8ff;
   }
@@ -109,18 +109,20 @@ main.narrow { max-width: 560px; margin: 0 auto; padding: 32px 16px; }
 .recipient { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; overflow-wrap: anywhere; }
 .anywhere { overflow-wrap: anywhere; }
 .messages { list-style: none; padding: 0; margin: 0 0 16px; }
+.messages:focus { outline: none; }
 .messages li { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 8px; }
 .messages li.success { border-left: 3px solid var(--accent); }
 .messages li.error { border-left: 3px solid var(--bad); color: var(--bad); }
 .links { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 8px 0; list-style: none; }
 .plain-list { padding-left: 18px; }
 .plain-list li { margin-bottom: 4px; }
+.plain-list:has(> .card) { list-style: none; padding: 0; }
 
 /* --- Forms and buttons ------------------------------------------------------------------ */
 label { display: block; font-weight: 600; margin-bottom: 4px; }
 input[type=text], input[type=password], input[type=email], input[type=url], input[type=search], input[type=number],
 input[type=date], select, textarea {
-  font: inherit; max-width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line);
+  font: inherit; max-width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--field-line);
   background: var(--bg); color: var(--ink); }
 input[type=text], input[type=password], input[type=email], input[type=url], input[type=search], textarea { width: 100%; }
 select { width: 100%; }
@@ -164,6 +166,7 @@ form.inline input[type=text], form.inline input[type=url], form.inline input[typ
 .table th[scope=row] { font-weight: 600; }
 .table .row-quiet td { color: var(--muted); }
 .table .select-cell { width: 2.5em; }
+.table .select-cell input { width: 1.5em; height: 1.5em; }
 .table-wrap .table { min-width: 560px; }
 .table-wrap.fit .table { min-width: 0; }
 .table .group th { background: var(--soft); vertical-align: middle; }
@@ -266,7 +269,6 @@ form.inline input[type=text], form.inline input[type=url], form.inline input[typ
 .filter > .grow { flex: 2 1 220px; }
 .actions.tight { margin: 0; gap: 6px; }
 .item:first-of-type { border-top: 0; padding-top: 0; }
-.item-quiet { opacity: .85; }
 [hidden] { display: none !important; }
 .handover { margin-top: 8px; }
 .handover .steps li { margin-bottom: 16px; }
@@ -279,11 +281,13 @@ pre.address { font: inherit; margin: 8px 0; white-space: pre-wrap; }
 
 /* --- Letters and printing --------------------------------------------------------------- */
 main.letter { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+.letter h1 { font-size: 1rem; }
 .letter .text { max-height: none; border: 0; background: none; padding: 0; font: inherit; }
 .address { font: inherit; white-space: pre-wrap; margin: 24px 0; }
 @media print {
   .noprint, .site-footer, .sidebar, .topbar, .messages, .breadcrumb, .skip-link { display: none !important; }
   body { background: #fff; color: #000; }
+  .text { max-height: none; overflow: visible; }
   .app { display: block; }
   .app-main { padding: 0; }
 }

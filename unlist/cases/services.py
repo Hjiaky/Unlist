@@ -98,12 +98,15 @@ def _without_bounced(events: list[CaseEvent]) -> list[CaseEvent]:
     return kept
 
 
+REQUESTS = (DraftKind.ACCESS_REQUEST, DraftKind.REMOVAL_REQUEST)
+
+
 def reminders_sent(case) -> int:
     """Reminders that arrived since the current request (an Access or Removal Request) was sent."""
     count = 0
     for event in _without_bounced(_events(case)):
         kind = _sent_kind(event)
-        if kind in (DraftKind.ACCESS_REQUEST, DraftKind.REMOVAL_REQUEST):
+        if kind in REQUESTS:
             count = 0
         elif kind == DraftKind.REMINDER:
             count += 1
@@ -400,7 +403,7 @@ def _context(case, kind: DraftKind, lang: str, jurisdiction: str, sender: str, e
     }
     original, sent_event = _round_start_draft(case)
     context["by_email"] = original is None or original.channel == Draft.Channel.EMAIL
-    if kind in (DraftKind.ACCESS_REQUEST, DraftKind.REMOVAL_REQUEST):
+    if kind in REQUESTS:
         context["identifying_details"] = drafting.identifying_lines(organization, list(subject.details.all()), lang)
     if kind is DraftKind.REMOVAL_REQUEST:
         context["erasure_grounds"] = list(
@@ -833,6 +836,7 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
         details["with_reasons"] = bool(details.get("with_reasons", False))
     with transaction.atomic():
         case.refresh_from_db()
+        _check_answer_day(case, on)
         if action is Action.EXTENSION_ANNOUNCED and _is_overdue(case) and not _extension_counts(case, on, details):
             text = "The Organization announced an extension. It does not count, so the Case stays overdue."
             return _record(case, action.value, on, text, details=details)
@@ -858,6 +862,16 @@ def record_outcome(case, outcome: Action | str, *, on: date | None = None, **det
                     event.details["text"] += " It does not count, so the deadline stays as it was."
                 event.save(update_fields=["details"])
     return event
+
+
+def _check_answer_day(case, on: date) -> None:
+    """An answer comes after the request, and not in the future: the deadline is worked out from these days."""
+    if on > timezone.localdate():
+        raise CaseError("The day an answer arrived cannot be in the future.")
+    sent = [event.occurred_on for event in _events(case) if _sent_kind(event) in REQUESTS]
+    if sent and on < sent[-1]:
+        day = deadlines.format_date(sent[-1])
+        raise CaseError(f"The answer cannot have arrived before the request was sent ({day}).")
 
 
 def _is_overdue(case) -> bool:

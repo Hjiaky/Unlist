@@ -14,3 +14,10 @@
 .stats-chart .chart-removed { stroke: var(--accent); fill: var(--accent); }
 .stats-chart polyline.chart-line, .stats-chart line.chart-line { fill: none; }
 .stats-chart .chart-holding.chart-line { stroke-dasharray: 6 4; }
+
+/* On a phone the chart is drawn at half size: larger labels, and every other month. */
+@media (max-width: 560px) {
+  .stats-chart .chart-text, .stats-chart .chart-value { font-size: 20px; }
+  .stats-chart .chart-removed-value { transform: translateY(9px); }
+  .stats-chart .chart-other { display: none; }
+}

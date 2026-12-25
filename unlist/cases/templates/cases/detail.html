@@ -90,9 +90,9 @@
     </header>
     {% if draft.is_pending %}
     <p class="subject-line" id="copy-subject">{{ draft.subject_line }}</p>
-    <pre class="text" id="copy-body" lang="{{ draft.lang }}">{{ draft.body }}</pre>
+    <pre class="text" tabindex="0" aria-label="Text of the draft" id="copy-body" lang="{{ draft.lang }}">{{ draft.body }}</pre>
     {% else %}
-    <details><summary>{{ draft.subject_line }}</summary><pre class="text" lang="{{ draft.lang }}">{{ draft.body }}</pre></details>
+    <details><summary>{{ draft.subject_line }}</summary><pre class="text" tabindex="0" aria-label="Text of the letter" lang="{{ draft.lang }}">{{ draft.body }}</pre></details>
     {% endif %}
 
     {% if draft.status == "awaiting_approval" %}

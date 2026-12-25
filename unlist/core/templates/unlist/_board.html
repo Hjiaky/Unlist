@@ -1,5 +1,5 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{# Board: one column per state, each a list, so a screen reader reads it as six lists. #}
+{# Board: one column per state, each a list, so a screen reader reads it as five lists. #}
 <div class="board">
   {% for column in columns %}
   <section class="board-col{% if column.key == 'you' %} you{% endif %}" aria-labelledby="col-{{ column.key }}">
@@ -23,8 +23,8 @@
         <div class="org">{{ discovery.organization.name }}{% include "unlist/_broker.html" with organization=discovery.organization %}</div>
         <div class="meta">{% if show_subject %}{{ discovery.subject.name }} · {% endif %}{{ discovery.get_evidence_display }}</div>
         <div class="actions">
-          <form method="post" action="{% url 'mail:pursue' discovery.subject_id discovery.pk %}">{% csrf_token %}<button type="submit" class="small">Pursue<span class="visually-hidden"> {{ discovery.organization.name }}</span></button></form>
-          <form method="post" action="{% url 'mail:ignore' discovery.subject_id discovery.pk %}">{% csrf_token %}<button type="submit" class="small">Ignore<span class="visually-hidden"> {{ discovery.organization.name }}</span></button></form>
+          <form method="post" action="{% url 'mail:pursue' discovery.subject_id discovery.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% if show_subject %}home{% else %}subject{% endif %}"><button type="submit" class="small">Pursue<span class="visually-hidden"> {{ discovery.organization.name }}{% if show_subject %} for {{ discovery.subject.name }}{% endif %}</span></button></form>
+          <form method="post" action="{% url 'mail:ignore' discovery.subject_id discovery.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% if show_subject %}home{% else %}subject{% endif %}"><button type="submit" class="small">Ignore<span class="visually-hidden"> {{ discovery.organization.name }}{% if show_subject %} for {{ discovery.subject.name }}{% endif %}</span></button></form>
         </div>
       </li>
       {% endfor %}

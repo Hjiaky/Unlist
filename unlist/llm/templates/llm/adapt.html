@@ -20,6 +20,6 @@
 </section>
 <details class="card"><summary>The draft as it is ({{ draft.lang }})</summary>
   <p class="subject-line">{{ draft.subject_line }}</p>
-  <pre class="text">{{ draft.body }}</pre>
+  <pre class="text" tabindex="0" aria-label="Text of the draft" lang="{{ draft.lang }}">{{ draft.body }}</pre>
 </details>
 {% endblock %}

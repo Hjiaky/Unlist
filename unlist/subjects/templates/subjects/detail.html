@@ -103,7 +103,7 @@
   <p class="muted">Sent only when an Organization asks for them, and only the ones you pick.</p>
   <ul class="plain-list">{% for detail in details %}
     <li>{{ detail.get_kind_display }}: {{ detail.value }}{% if detail.organization_label %} <span class="muted">({{ detail.organization_label }})</span>{% endif %}
-      <form method="post" action="{% url 'subjects:detail_remove' subject.pk detail.pk %}" class="inline">{% csrf_token %}<button type="submit" class="small">Remove</button></form></li>
+      <form method="post" action="{% url 'subjects:detail_remove' subject.pk detail.pk %}" class="inline">{% csrf_token %}<button type="submit" class="small">Remove<span class="visually-hidden"> {{ detail.value }}</span></button></form></li>
   {% empty %}<li class="muted">None yet.</li>{% endfor %}</ul>
   <p><a href="{% url 'subjects:detail_add' subject.pk %}">Add a detail</a></p>
 </section>

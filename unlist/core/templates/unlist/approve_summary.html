@@ -4,25 +4,20 @@
 {% block content %}
 <p class="breadcrumb"><a href="{% url 'home' %}">Needs you</a></p>
 <h1>Approve {{ items|length }} draft{{ items|length|pluralize }}?</h1>
-<p>Check every recipient; open a subject line to read the text. Approving sends each draft, or hands it over to the Subject to send, exactly as listed.</p>
+<p>Check every recipient; open a subject line to read the text. “Sent by hand” means that approving sends nothing: you or the Subject send it afterwards.</p>
 
 <form method="post" action="{% url 'approve' %}">{% csrf_token %}
-  <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th>Subject</th><th>Organization</th><th>Draft</th><th>Recipient</th><th>How it leaves</th></tr></thead>
-      <tbody>
-      {% for item in items %}{% with draft=item.draft %}
-        <tr>
-          <td>{{ draft.case.subject.name }}<input type="hidden" name="draft" value="{{ draft.pk }}"><input type="hidden" name="seen-{{ draft.pk }}" value="{{ item.seen }}"></td>
-          <td><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</td>
-          <td>{{ draft.get_kind_display }}<details><summary class="anywhere">{{ draft.subject_line }}</summary><pre class="text">{{ draft.body }}</pre></details>{% if draft.status != "awaiting_approval" %}<div class="warn">{{ draft.get_status_display }}: it will be skipped.</div>{% endif %}</td>
-          <td class="recipient">{{ draft.recipient }}</td>
-          <td><span class="pill{% if item.mode == 'hand' %} pill-quiet{% endif %}">{{ item.label }}</span> <span class="muted">{{ item.text }}</span></td>
-        </tr>
-      {% endwith %}{% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <ul class="plain-list">
+  {% for item in items %}{% with draft=item.draft %}
+    <li class="card">
+      <input type="hidden" name="draft" value="{{ draft.pk }}"><input type="hidden" name="seen-{{ draft.pk }}" value="{{ item.seen }}">
+      <h2><a href="{% url 'cases:detail' draft.case.pk %}">{{ draft.case.organization.name }}</a>{% include "unlist/_broker.html" with organization=draft.case.organization %}</h2>
+      <p>To <strong class="recipient">{{ draft.recipient }}</strong> <span class="pill{% if item.mode == 'hand' %} pill-quiet{% endif %}">{{ item.label }}</span> <span class="muted">{{ item.text }}</span></p>
+      {% if draft.status != "awaiting_approval" %}<p class="warn">{{ draft.get_status_display }}: it will be skipped.</p>{% endif %}
+      <details><summary>{{ draft.get_kind_display }} for {{ draft.case.subject.name }}: <span lang="{{ draft.lang }}">{{ draft.subject_line }}</span></summary><pre class="text" tabindex="0" aria-label="Text of the letter" lang="{{ draft.lang }}">{{ draft.body }}</pre></details>
+    </li>
+  {% endwith %}{% endfor %}
+  </ul>
   <div class="actions">
     <button type="submit" name="confirm" value="yes" class="primary">Approve all {{ items|length }}</button>
     <a href="{% url 'home' %}">Back, approve nothing</a>

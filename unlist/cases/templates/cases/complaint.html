@@ -1,7 +1,7 @@
 {% extends "unlist/base.html" %}
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {% load static %}
-{% block title %}Complaint · {{ case.reference }}{% endblock %}
+{% block title %}Complaint about {{ case.organization.name }} · {{ case.reference }} · Unlist{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'cases/complaints.css' %}">{% endblock %}
 {% block content %}
 <div class="complaints-page">
@@ -15,8 +15,8 @@
 <section class="card">
   <h2>Lodged on {{ lodged.occurred_on|date:"j F Y" }}{% if lodged_text %} with {{ lodged_text.authority_name }}{% endif %}</h2>
   {% if lodged_text %}
-  <p class="complaints-subject-line">{{ lodged_text.subject_line }}</p>
-  <pre class="complaints-text">{{ lodged_text.body }}</pre>
+  <p class="complaints-subject-line" lang="{{ lodged_text.lang }}">{{ lodged_text.subject_line }}</p>
+  <pre class="complaints-text" lang="{{ lodged_text.lang }}">{{ lodged_text.body }}</pre>
   {% endif %}
   <p class="complaints-noprint"><a href="{% url 'cases:complaint_evidence' case.pk %}">Download the evidence bundle (.zip)</a></p>
 </section>
@@ -27,8 +27,8 @@
   <h2>First step: a complaint to the Organization</h2>
   <p>The Information Commission recommends giving the Organization a chance to put things right first, and its complaint form asks for a copy. Under section 164A of the Data Protection Act 2018 the Organization must acknowledge the complaint within 30 days. The Complaint to the Information Commission follows after the Organization's answer, or after 30 days without one.</p>
   <p class="muted">{% if uk_letter.channel == "email" %}Send it from <strong>{{ uk_letter.sender }}</strong> to <strong>{{ uk_letter.recipient }}</strong>{% elif uk_letter.channel == "webform" %}Submit it at the Organization's web form, <a href="{{ uk_letter.recipient }}" rel="noopener noreferrer">{{ uk_letter.recipient }}</a>{% else %}Post it to the Organization{% endif %}, then mark it sent. Unlist does not send it.</p>
-  <p class="complaints-subject-line">{{ uk_letter.subject_line }}</p>
-  <pre class="complaints-text">{{ uk_letter.body }}</pre>
+  <p class="complaints-subject-line" lang="en">{{ uk_letter.subject_line }}</p>
+  <pre class="complaints-text" lang="en">{{ uk_letter.body }}</pre>
   <div class="actions complaints-noprint">
     {% if uk_letter.channel == "email" %}<a class="button" href="{% url 'cases:complaint_uk_eml' case.pk %}">Download the .eml</a> <a class="button" href="{{ uk_mailto }}">Open in the mail app (mailto)</a>{% endif %}
     <form method="post" action="{% url 'cases:complaint_uk' case.pk 'sent' %}" class="inline">{% csrf_token %}
@@ -75,8 +75,8 @@
   </dl>
   {% endif %}
   <p class="muted complaints-noprint">Paste the text into the authority's form, or send it with the files from the evidence bundle. To get a PDF, print this page and choose “Save as PDF”. Add the Subject's postal address if the authority asks for it.</p>
-  <p class="complaints-subject-line">{{ complaint.subject_line }}</p>
-  <pre class="complaints-text">{{ complaint.body }}</pre>
+  <p class="complaints-subject-line" lang="{{ complaint.lang }}">{{ complaint.subject_line }}</p>
+  <pre class="complaints-text" lang="{{ complaint.lang }}">{{ complaint.body }}</pre>
   <div class="actions complaints-noprint">
     <a class="button" href="{% url 'cases:complaint_evidence' case.pk %}">Download the evidence bundle (.zip)</a>
     <form method="post" action="{% url 'cases:complaint_lodged' case.pk %}" class="inline">{% csrf_token %}

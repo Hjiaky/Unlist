@@ -8,7 +8,7 @@
 .complaints-channel { margin-bottom: 16px; }
 
 @media print {
-  .complaints-noprint, .site-footer { display: none; }
+  .complaints-noprint, .site-footer { display: none !important; }
   body { background: #fff; color: #000; }
   .complaints-page { max-width: none; padding: 0; }
   .complaints-page .card { border: 0; box-shadow: none; padding: 0; margin: 0 0 12pt; background: none; }

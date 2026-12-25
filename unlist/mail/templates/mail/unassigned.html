@@ -44,7 +44,7 @@ Assign a sender to an Organization, or ignore it.</p>
     <tr>
       <td>{% if sender.display_name %}{{ sender.display_name }} {% endif %}<code>{{ sender.domain }}</code></td>
       <td>{{ sender.email_count }} email{{ sender.email_count|pluralize }}</td>
-      <td><div class="actions tight"><form method="post" action="{% url 'mail:unignore_sender' subject.pk sender.pk %}">{% csrf_token %}<button type="submit">Un-ignore</button></form></div></td>
+      <td><div class="actions tight"><form method="post" action="{% url 'mail:unignore_sender' subject.pk sender.pk %}">{% csrf_token %}<button type="submit">Un-ignore<span class="visually-hidden"> {{ sender.domain }}</span></button></form></div></td>
     </tr>
   {% endfor %}
   </tbody>

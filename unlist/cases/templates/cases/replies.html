@@ -16,7 +16,7 @@
       <span class="muted">· {{ reply.case.state_label }}{% if reply.case.due_date %} · due {{ reply.case.due_date|date:"j M Y" }}{% endif %}</span>
     </header>
     <p><strong>{{ reply.subject_line|default:"(no subject)" }}</strong>
-      <span class="muted">· from {{ reply.from_name|default:"" }} &lt;{{ reply.from_address }}&gt; · {{ reply.received_at|date:"j M Y H:i" }} · {{ reply.get_kind_display }} · matched by {{ reply.get_matched_by_display|lower }}{% if not reply.authenticated %} · sender not authenticated{% endif %}</span></p>
+      <span class="muted">· from {{ reply.from_name|default:"" }} &lt;{{ reply.from_address }}&gt; · {{ reply.received_at|date:"j M Y H:i" }} · {{ reply.get_kind_display }} · {{ reply.get_matched_by_display }}{% if not reply.authenticated %} · sender not authenticated{% endif %}</span></p>
     <p class="suggestion">{% if reply.suggested_outcome %}Suggested: {{ reply.suggested_label }} <span class="muted">({{ reply.get_suggestion_source_display }}{% if reply.suggestion_note %}: {{ reply.suggestion_note }}{% endif %})</span>{% else %}No suggestion: read it and choose.{% endif %}</p>
     <div class="reply-grid">
     <div>
@@ -25,14 +25,16 @@
       {% for file in item.files %} · <a href="{% url 'cases:attachment' file.pk %}">{{ file.original_name }}</a> <span class="muted">{{ file.size|filesizeformat }}</span>{% endfor %}</p>
     </div>
     <form method="post" action="{% url 'cases:reply_confirm' reply.pk %}" class="reply-form outcome-form">{% csrf_token %}
+      {{ form.non_field_errors }}
       {% for field in form %}
       <div class="field f-{{ field.name }}">
         {% if field.field.widget.input_type == "checkbox" %}<label class="check">{{ field }} {{ field.label }}</label>
         {% else %}{{ field.label_tag }} {{ field }}{% endif %}
+        {{ field.errors }}
       </div>
       {% endfor %}
-      <div class="actions"><button type="submit" class="primary">Confirm</button>
-        <button type="submit" formaction="{% url 'cases:reply_dismiss' reply.pk %}" formnovalidate>Dismiss (deletes the stored copy)</button></div>
+      <div class="actions"><button type="submit" class="primary">Confirm<span class="visually-hidden"> the reply from {{ reply.case.organization.name }} for {{ reply.subject.name }}</span></button>
+        <button type="submit" formaction="{% url 'cases:reply_dismiss' reply.pk %}" formnovalidate>Dismiss<span class="visually-hidden"> the reply from {{ reply.case.organization.name }}</span> (deletes the stored copy)</button></div>
     </form>
     </div>
   </article>
@@ -53,9 +55,9 @@
     <pre class="text" tabindex="0" aria-label="Text of the reply">{{ reply.body|default:"(no text)" }}</pre>
     <form method="post" action="{% url 'cases:reply_assign' reply.pk %}" class="inline">{% csrf_token %}
       {{ form.case.label_tag }} {{ form.case }}
-      <button type="submit" class="primary">Assign</button>
+      <button type="submit" class="primary">Assign<span class="visually-hidden"> “{{ reply.subject_line }}”</span></button>
     </form>
-    <form method="post" action="{% url 'cases:reply_dismiss' reply.pk %}" class="inline">{% csrf_token %}<button type="submit">Dismiss (deletes the stored copy)</button></form>
+    <form method="post" action="{% url 'cases:reply_dismiss' reply.pk %}" class="inline">{% csrf_token %}<button type="submit">Dismiss<span class="visually-hidden"> “{{ reply.subject_line }}”</span> (deletes the stored copy)</button></form>
   </article>
   {% endwith %}{% empty %}
   <p class="muted">Nothing unmatched.</p>

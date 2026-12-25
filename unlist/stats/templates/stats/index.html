@@ -39,10 +39,10 @@
   <table class="table">
     <tbody>
     {% for row in state_rows %}
-      <tr><td>{{ row.label }}</td><td class="num"><a class="stat" href="{{ row.url }}">{{ row.count }}</a></td></tr>
+      <tr><th scope="row">{{ row.label }}</th><td class="num"><a class="stat" href="{{ row.url }}" aria-label="{{ row.count }}, {{ row.label }}">{{ row.count }}</a></td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr><th>All Cases</th><td class="num"><a class="stat" href="{{ all_cases_url }}">{{ found.cases }}</a></td></tr></tfoot>
+    <tfoot><tr><th scope="row">All Cases</th><td class="num"><a class="stat" href="{{ all_cases_url }}">{{ found.cases }}</a></td></tr></tfoot>
   </table>
   </div>
   {% else %}
@@ -56,9 +56,9 @@
   <table class="table">
     <tbody>
     {% for row in outcome_rows %}
-      <tr><td>{{ row.label }}</td><td class="num"><a class="stat" href="{{ row.url }}">{{ row.count }}</a></td></tr>
+      <tr><th scope="row">{{ row.label }}</th><td class="num"><a class="stat" href="{{ row.url }}" aria-label="{{ row.count }}, {{ row.label }}">{{ row.count }}</a></td></tr>
       {% if forloop.first %}
-      <tr><td class="muted">of which with a Suppression Record confirmed</td><td class="num"><a class="stat" href="{{ removed_confirmed_url }}">{{ removed_confirmed }}</a></td></tr>
+      <tr><th scope="row" class="muted">of which with a Suppression Record confirmed</th><td class="num"><a class="stat" href="{{ removed_confirmed_url }}" aria-label="{{ removed_confirmed }}, removed with a Suppression Record confirmed">{{ removed_confirmed }}</a></td></tr>
       {% endif %}
     {% endfor %}
     </tbody>
@@ -78,12 +78,12 @@
     </thead>
     <tbody>
     {% for row in evidence_rows %}
-      <tr><td>{{ row.label }}</td>{% for count, url in row.cells %}<td class="num"><a class="stat" href="{{ url }}">{{ count }}</a></td>{% endfor %}</tr>
+      <tr><th scope="row">{{ row.label }}</th>{% for count, url in row.cells %}<td class="num"><a class="stat" href="{{ url }}" aria-label="{{ count }}, {{ row.label }}">{{ count }}</a></td>{% endfor %}</tr>
     {% endfor %}
     </tbody>
     <tfoot>
     {% for row in discovery_rows %}
-      <tr><th>{{ row.label }}</th>{% for count, url in row.cells %}<td class="num"><a class="stat" href="{{ url }}">{{ count }}</a></td>{% endfor %}</tr>
+      <tr><th scope="row">{{ row.label }}</th>{% for count, url in row.cells %}<td class="num"><a class="stat" href="{{ url }}" aria-label="{{ count }}, {{ row.label }}">{{ count }}</a></td>{% endfor %}</tr>
     {% endfor %}
     </tfoot>
   </table>
@@ -105,11 +105,11 @@
     <tbody>
     {% for row in organization_rows %}
       <tr>
-        <td><a href="{{ row.url }}">{{ row.organization.name }}</a>{% include "unlist/_broker.html" with organization=row.organization %}</td>
-        <td class="num"><a class="stat" href="{{ row.cases_url }}">{{ row.cases }}</a></td>
-        <td class="num">{% if row.median %}<a class="stat" href="{{ row.cases_url }}">{{ row.median }}</a>{% else %}<span class="muted">no answer yet</span>{% endif %}</td>
-        <td class="num">{% if row.on_time %}<a class="stat" href="{{ row.cases_url }}">{{ row.on_time }}</a>{% else %}<span class="muted">no answer yet</span>{% endif %}</td>
-        <td class="num"><a class="stat" href="{{ row.cases_url }}">{{ row.id_demands }}</a></td>
+        <th scope="row"><a href="{{ row.url }}">{{ row.organization.name }}</a>{% include "unlist/_broker.html" with organization=row.organization %}</th>
+        <td class="num"><a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.cases }}, Cases, {{ row.organization.name }}">{{ row.cases }}</a></td>
+        <td class="num">{% if row.median %}<a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.median }}, median days to answer, {{ row.organization.name }}">{{ row.median }}</a>{% else %}<span class="muted">no answer yet</span>{% endif %}</td>
+        <td class="num">{% if row.on_time %}<a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.on_time }}, answered on time, {{ row.organization.name }}">{{ row.on_time }}</a>{% else %}<span class="muted">no answer yet</span>{% endif %}</td>
+        <td class="num"><a class="stat" href="{{ row.cases_url }}" aria-label="{{ row.id_demands }}, ID demands, {{ row.organization.name }}">{{ row.id_demands }}</a></td>
       </tr>
     {% endfor %}
     </tbody>

@@ -7,6 +7,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
 from unlist.cases import drafting, lifecycle, replies, sending, services, storage
@@ -258,6 +259,9 @@ def case_action(request, pk, action):
         service(case)
     except ERRORS as error:
         messages.error(request, str(error))
+    else:
+        case.refresh_from_db()
+        messages.success(request, f"Done. This Case is now: {case.state_label}.")
     return redirect("cases:detail", pk=pk)
 
 
@@ -321,6 +325,7 @@ def case_outcome(request, pk):
         else:
             if data["file"]:
                 storage.store_upload(case, data["file"], event=event)
+            messages.success(request, f"Recorded. This Case is now: {case.state_label}. A mistake? Take it back below.")
             return redirect("cases:detail", pk=pk)
     return render(request, "cases/outcome.html", {"case": case, "form": form})
 
@@ -332,7 +337,9 @@ def case_recheck(request, pk):
     form = RecheckForm(request.POST)
     if form.is_valid():
         services.set_recheck_override(case, form.cleaned_data["recheck_override"])
-        if case.state == State.CLOSED:
+        if case.state != State.CLOSED:
+            messages.success(request, "Saved.")
+        else:
             messages.success(request, "Saved. The Case is closed: it counts once the Case is reopened and answered.")
     else:
         messages.error(request, " ".join(form.errors.get("recheck_override", ["Invalid value."])))
@@ -351,6 +358,11 @@ def draft_approve(request, pk):
         services.approve(draft, seen=request.POST.get("seen", ""))
     except ERRORS as error:
         messages.error(request, str(error))
+    else:
+        if draft.status == Draft.Status.SENT:
+            messages.success(request, f"Approved and sent to {draft.recipient}.")
+        elif draft.status == Draft.Status.HANDED_OVER:
+            messages.success(request, "Approved, but not sent yet. Send it as shown here.")
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -362,6 +374,8 @@ def draft_discard(request, pk):
         services.discard(draft)
     except ERRORS as error:
         messages.error(request, str(error))
+    else:
+        messages.success(request, "Draft discarded.")
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -377,6 +391,8 @@ def draft_sent(request, pk):
         services.mark_sent(draft, on=form.cleaned_data["sent_on"])
     except ERRORS as error:
         messages.error(request, str(error))
+    else:
+        messages.success(request, "Marked sent. Unlist keeps the deadline from here.")
     return redirect("cases:detail", pk=draft.case_id)
 
 
@@ -437,16 +453,12 @@ def attachment_download(request, pk):
 # --- Replies (#49) -----------------------------------------------------------------------
 
 
-def _back(request, reply):
-    """Back to the Case page when the form came from there, else to the review queue."""
-    if request.POST.get("next") == "case" and reply.case_id:
-        return redirect("cases:detail", pk=reply.case_id)
-    return redirect(f"{reverse('cases:replies')}#reply-{reply.pk}")
-
-
 @login_required
-def reply_queue(request):
-    """Replies to confirm, nearest deadline first, and the unmatched queue."""
+def reply_queue(request, bound=None):
+    """Replies to confirm, nearest deadline first, and the unmatched queue.
+
+    ``bound`` maps a reply to its form that was not accepted: it is shown again as filled in.
+    """
     to_confirm = (
         Reply.objects.filter(status=Reply.Status.TO_CONFIRM, case__isnull=False)
         .select_related("case", "case__organization", "subject", "raw_attachment")
@@ -462,7 +474,7 @@ def reply_queue(request):
         "to_confirm": [
             {
                 "reply": reply,
-                "form": ReplyConfirmForm(reply=reply, prefix=f"r{reply.pk}"),
+                "form": (bound or {}).get(reply.pk) or ReplyConfirmForm(reply=reply, prefix=f"r{reply.pk}"),
                 "files": replies.reply_attachments(reply),
             }
             for reply in to_confirm
@@ -472,6 +484,19 @@ def reply_queue(request):
         ],
     }
     return render(request, "cases/replies.html", context)
+
+
+def _not_recorded(request, reply, form):
+    """The queue again, with what was filled in, the errors beside it, and a link to the place."""
+    messages.error(
+        request,
+        format_html(
+            'The reply from {} is not recorded. <a href="#reply-{}">See why</a>.', reply.case.organization, reply.pk
+        ),
+    )
+    response = reply_queue(request, bound={reply.pk: form})
+    response.status_code = 400
+    return response
 
 
 def _reply(pk):
@@ -484,22 +509,22 @@ def reply_confirm(request, pk):
     reply = _reply(pk)
     if reply.case is None:
         messages.error(request, "Assign the reply to a Case first.")
-        return _back(request, reply)
+        return redirect("cases:replies")
     form = ReplyConfirmForm(request.POST, reply=reply, prefix=f"r{reply.pk}")
     if not form.is_valid():
-        errors = "; ".join(f"{name}: {' '.join(errs)}" for name, errs in form.errors.items())
-        messages.error(request, f"Not recorded. {errors}")
-        return _back(request, reply)
+        return _not_recorded(request, reply, form)
     data = form.cleaned_data
     try:
         replies.confirm(reply, data["outcome"], on=data["occurred_on"], **form.outcome_details())
     except ERRORS as error:
-        messages.error(request, str(error))
-    else:
-        case = reply.case
-        case.refresh_from_db()
-        messages.success(request, f"{case.organization.name}: recorded. {case.state_label}. Next: {case.next_actor}.")
-    return _back(request, reply)
+        form.add_error(None, str(error))
+        return _not_recorded(request, reply, form)
+    case = reply.case
+    case.refresh_from_db()
+    messages.success(request, f"{case.organization.name}: recorded. {case.state_label}. Next: {case.next_actor}.")
+    if request.POST.get("next") == "case":
+        return redirect("cases:detail", pk=reply.case_id)
+    return redirect("cases:replies")
 
 
 @login_required

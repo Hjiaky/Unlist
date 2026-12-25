@@ -72,7 +72,8 @@ def line_chart(points, *, uid: str, title: str, description: str, names=("Holdin
     for index, (month, *_values) in enumerate(points):
         if index % every == 0 or index == len(points) - 1:
             label = month_label(month) if len(points) <= 6 else _short_label(month, first=index == 0)
-            parts.append(_text(x_at(index), HEIGHT - BOTTOM + 34, label, "chart-text"))
+            css = "chart-text chart-other" if (len(points) - 1 - index) // every % 2 else "chart-text"  # see stats.css
+            parts.append(_text(x_at(index), HEIGHT - BOTTOM + 34, label, css))
 
     for series, css in enumerate(("chart-holding", "chart-removed"), start=1):
         coordinates = [(x_at(index), y_at(point[series])) for index, point in enumerate(points)]
@@ -89,7 +90,7 @@ def line_chart(points, *, uid: str, title: str, description: str, names=("Holdin
                 )
             if len(points) <= MAX_LABELLED_POINTS or index == len(points) - 1:
                 offset = -10 if css == "chart-holding" else 18
-                parts.append(_text(x, y + offset, points[index][series], "chart-value"))
+                parts.append(_text(x, y + offset, points[index][series], f"chart-value {css}-value"))
 
     # Legend, as text under the axis.
     legend_y = HEIGHT - 14
