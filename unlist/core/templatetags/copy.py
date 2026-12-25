@@ -6,12 +6,17 @@ Without the script nothing appears, and people select the text themselves."""
 
 from django import template
 from django.utils.html import format_html
+from django.utils.translation import gettext as _
 
 register = template.Library()
 
 
 @register.simple_tag
-def copy_button(element_id, what):
+def copy_button(element_id, label):
     return format_html(
-        ' <button type="button" class="small copy" data-copy="{}">Copy the {}</button>', element_id, what
+        '<button type="button" class="small copy" data-copy="{}" data-done="{}" data-select="{}">{}</button>',
+        element_id,
+        _("Copied"),
+        _("Selected: press Ctrl+C"),
+        label,
     )

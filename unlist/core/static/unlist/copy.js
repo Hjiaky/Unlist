@@ -11,7 +11,7 @@ for (const button of document.querySelectorAll('button[data-copy]')) {
   const label = button.textContent;
   button.addEventListener('click', () => {
     getSelection().selectAllChildren(source);
-    button.textContent = document.execCommand('copy') ? 'Copied' : 'Selected: press Ctrl+C';
+    button.textContent = document.execCommand('copy') ? button.dataset.done : button.dataset.select;
     setTimeout(() => { button.textContent = label; }, 2500);
   });
 }

@@ -55,3 +55,42 @@ _Avoid_: DPA, regulator, data protection office
 **Complaint**:
 A submission to a **Supervisory Authority** about an **Organization** that failed to answer an **Access Request** or **Removal Request** properly or on time.
 _Avoid_: Escalation, report
+
+## German words
+
+The interface in German uses one word for each term, in formal address ("Sie"):
+
+| Term | German |
+|---|---|
+| Operator | Betreiber (in the interface mostly "Sie") |
+| Assistant | Assistent |
+| Subject | Person (first mention on a page: betroffene Person) |
+| Organization | Organisation |
+| Broker | Datenhändler |
+| Organization List | Organisationsliste |
+| Listing | Datensatz |
+| Access Request | Auskunftsantrag |
+| Removal Request | Löschantrag |
+| Case | Fall |
+| Suppression Record | Sperrvermerk |
+| Supervisory Authority | Aufsichtsbehörde |
+| Complaint | Beschwerde |
+| draft, approve, discard | Entwurf, freigeben, verwerfen |
+| reminder, deadline, overdue | Erinnerung, Frist, überfällig |
+| reply, answer (of an Organization) | Antwort |
+| re-check, resting | erneute Prüfung, ruht |
+| bounce, undeliverable | kam zurück, unzustellbar |
+| pushback (on an ID demand) | Widerspruch |
+| ID, ID document | Ausweis, Ausweisdokument |
+| web form, letter | Webformular, Brief |
+| consent | Einwilligung |
+| mailbox, email address | Postfach, E-Mail-Adresse |
+| discovery, found in the mail | Fund, in der E-Mail gefunden |
+| pursue, ignore | Fall eröffnen, ignorieren |
+| evidence (in the mail) | Hinweis |
+| evidence (for a Complaint) | Belege |
+| local override | eigene Angabe |
+| local stub | selbst angelegte Organisation |
+| breach | Datenleck |
+| household | Haushalt |
+| Needs you | Zu erledigen |
