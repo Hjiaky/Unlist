@@ -204,6 +204,26 @@ class RecomputeTests(TestCase):
         acme.refresh_from_db()
         self.assertEqual((acme.listed, acme.comments), (True, ["slow to answer"]))
 
+    def test_a_contact_entered_for_one_organization_does_not_replace_anothers(self):
+        old, new = ({"slug": s, "name": s.title(), "email": f"p@{s}.example"} for s in ("old", "new"))
+        self.load([old, new])
+        services.set_override("old", "email", "mine@old.example")
+        services.set_override("old", "name", "My name for it")
+        services.set_override("old", "comments", ["slow"])
+        gone = [{"slug": "old", "name": "Old", "redirect-to": "new"}]
+        loading.apply_list_document(self.high, document([new], obsolete=gone, name="High"))
+        loading.recompute()
+        target = Organization.objects.get(slug="new")
+        self.assertEqual((target.name, target.email, target.comments), ("New", "p@new.example", ["slow"]))
+
+    def test_a_contact_entered_for_an_organization_that_is_gone_stays_its_own(self):
+        self.load([ACME])
+        services.set_override("acme", "email", "mine@acme.example")
+        gone = [{"slug": "acme", "name": "ACME Ltd"}]
+        loading.apply_list_document(self.high, document([], obsolete=gone, name="High"))
+        loading.recompute()
+        self.assertEqual(Organization.objects.get(slug="acme").email, "mine@acme.example")
+
     def test_a_redirect_to_a_slug_another_list_knows_differently(self):
         new = {"slug": "rnew", "name": "R new", "domains": ["r.example"]}
         loading.apply_list_document(self.high, document([{**new, "slug": "rt", "name": "R"}], name="High"))

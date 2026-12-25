@@ -215,6 +215,12 @@ def merge(lists, overrides=None, stubs=()):
             if len(owners) == 1:  # a list knows this Organization now
                 key = next(iter(owners))
                 values = {name: value for name, value in values.items() if name not in stubs[slug]}
+        if redirected and key != slug:
+            # What the Operator knows about it comes along, but not who it is or where to write to:
+            # that was entered for another legal entity, and must not send this one's letters astray.
+            values = {name: value for name, value in values.items() if name not in ("name", *CONTACT_FIELDS)}
+            if key not in clusters and not values:
+                continue
         if key not in clusters:
             clusters[key] = MergedOrganization(slug=key, local_only=True)
         if key != slug:

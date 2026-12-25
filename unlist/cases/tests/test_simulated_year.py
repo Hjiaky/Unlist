@@ -21,7 +21,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 
-from unlist.cases import jobs, rechecks, replies, services
+from unlist.cases import complaints, jobs, rechecks, replies, services
 from unlist.cases.lifecycle import State
 from unlist.cases.models import Case, CaseEvent, Draft, Reply
 from unlist.cases.tests.helpers import make_organization, make_subject
@@ -29,7 +29,7 @@ from unlist.cases.tests.mail import DataDirMixin, delivery_report, make_message
 from unlist.core import household
 from unlist.organizations.models import SupervisoryAuthority
 
-RUNS, DAYS, FIRST = (int(n) for n in os.environ.get("UNLIST_SIMULATE", "1x60x1").split("x"))
+RUNS, DAYS, FIRST = (int(n) for n in os.environ.get("UNLIST_SIMULATE", "1x150x1").split("x"))
 START = datetime(2025, 1, 7, 9, 0, tzinfo=UTC)
 
 ANSWERS = [
@@ -135,8 +135,9 @@ class SimulatedYearTests(DataDirMixin, TestCase):
     @staticmethod
     def weight(action):
         """How likely a button is, next to the others: people mostly take the next step."""
-        rare = {"stop": 0.05, "discard": 0.1, "recheck": 0.05, "reply-upload": 0.1, "authority-letter": 0.05}
-        rare |= {"take-back": 0.05, "portal": 0.05, "dismiss": 0.2, "early-recheck": 0.05, "contact": 0.5}
+        rare = {"stop": 0.02, "discard": 0.05, "recheck": 0.02, "reply-upload": 0.05, "authority-letter": 0.02}
+        rare |= {"take-back": 0.05, "portal": 0.02, "dismiss": 0.2, "early-recheck": 0.05, "contact": 0.5}
+        rare |= {"approve": 4, "sent": 4, "confirm": 2, "draft_complaint": 6, "lodged": 0.3}
         return next((weight for part, weight in rare.items() if action.endswith(f"/{part}/")), 1)
 
     def press(self, url):
@@ -228,6 +229,11 @@ class SimulatedYearTests(DataDirMixin, TestCase):
                 # Gentle first: a Complaint never comes before a request.
                 if case.state in (State.COMPLAINT_DRAFT, State.COMPLAINT_LODGED):
                     self.assertTrue(sent)
+                    said = {e.kind for e in events} & set(complaints.REPLY_KINDS)
+                    body = complaints.build_complaint(case).body
+                    self.assertFalse(said and "It has not replied" in body)
+                    self.assertNotIn(" on .", body)
+                    self.assertNotIn("Am  ", body)
                 # The stored deadline is the one worked out from the history.
                 stored = (case.due_date, case.overdue_from)
                 services.refresh_deadline(case)
@@ -255,8 +261,8 @@ class SimulatedYearTests(DataDirMixin, TestCase):
         self.random, self.now = random.Random(seed), START
         self.approved, self.log, self.pressed = set(), [], Counter()
         self.household()
-        for _day in range(days):
-            self.now += timedelta(days=1)
+        while self.now < START + timedelta(days=days):
+            self.now += timedelta(days=self.random.choice([1, 1, 2, 3, 6]))
             self.client.force_login(self.operator)  # a session ends after two weeks
             jobs.mark_overdue_cases(self.now)
             rechecks.prepare_due_rechecks(self.now)

@@ -44,7 +44,7 @@ Anyone can publish a list: a household, a club, a consumer group, a company that
 
 Bundled lists do not update that way. They change with Unlist releases (see [upgrading](install.md#upgrading)).
 
-**Contact review.** If an update changes the privacy contact of an Organization you already have a Case with, the new contact is not applied automatically. It appears on a review page (`/organizations/pending/`) side by side with the old one, and applies only after you accept it. This stops a bad update from redirecting requests.
+**Contact review.** If an update changes the privacy contact of an Organization you already have a Case with, the new contact is not applied automatically. It appears on a review page (`/organizations/pending/`) side by side with the old one, and applies only after you accept it. This stops a bad update from redirecting requests. If a list says that an Organization was taken over by another, your Cases move there, but a contact you had entered for the old one does not: it was meant for somebody else.
 
 ## Local overrides
 
