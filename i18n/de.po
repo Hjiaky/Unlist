@@ -81,3 +81,36 @@ msgstr "Benutzername"
 
 msgid "Forgot the password? Run <code>unlist password</code> on the computer that Unlist runs on."
 msgstr "Passwort vergessen? Führen Sie <code>unlist password</code> auf dem Rechner aus, auf dem Unlist läuft."
+
+msgid "Attachment \"{name}\" of Case {reference}"
+msgstr "Anhang „{name}“ des Vorgangs {reference}"
+
+msgid "Unmatched reply {number}"
+msgstr "Nicht zugeordnete Antwort {number}"
+
+msgid "{label} points outside attachments/ ({path}); Unlist will not open it."
+msgstr "{label} verweist aus dem Ordner attachments hinaus ({path}); Unlist öffnet die Datei nicht."
+
+msgid "{label} is missing from attachments/ ({path})."
+msgstr "{label} fehlt im Ordner attachments ({path})."
+
+msgid "{label} has changed: its SHA-256 no longer matches ({path})."
+msgstr "{label} wurde verändert: Die SHA-256-Prüfsumme stimmt nicht mehr ({path})."
+
+msgid "There are too many files for one backup."
+msgstr "Das sind zu viele Dateien für eine Sicherung."
+
+msgid "This backup was made by a test version of Unlist that was never released. Unlist cannot restore it."
+msgstr "Diese Sicherung stammt aus einer nie veröffentlichten Testversion von Unlist. Unlist kann sie nicht wiederherstellen."
+
+msgid "The database in this backup is damaged or is not an Unlist database."
+msgstr "Die Datenbank in dieser Sicherung ist beschädigt oder keine Unlist-Datenbank."
+
+msgid "This backup was made by a newer Unlist. Update Unlist, then restore it."
+msgstr "Diese Sicherung stammt von einem neueren Unlist. Aktualisieren Sie Unlist und stellen Sie dann wieder her."
+
+msgid "No encryption key is available, so stored credentials cannot be read. Set UNLIST_KEY or provide the key file you kept. Without it: Mailbox and LLM credentials must be entered again in the settings."
+msgstr "Es gibt keinen Schlüssel, daher lassen sich die gespeicherten Zugangsdaten nicht lesen. Setzen Sie UNLIST_KEY oder legen Sie Ihre aufbewahrte Schlüsseldatei bereit. Ohne sie gilt: Zugangsdaten für Postfach und Sprachmodell müssen Sie in den Einstellungen neu eingeben."
+
+msgid "The encryption key here does not match the one used for this backup. Mailbox and LLM credentials must be entered again in the settings."
+msgstr "Der Schlüssel hier passt nicht zu dem, mit dem die Sicherung gemacht wurde. Zugangsdaten für Postfach und Sprachmodell müssen Sie in den Einstellungen neu eingeben."
