@@ -28,7 +28,7 @@ An AI assistant can look things up in Unlist and prepare drafts for you. You cou
 
 Your assistant's program needs to run one command, `unlist mcp`, on the computer where your data is. Unlist may be open meanwhile, and does not have to be. Open it once before, though: the command never makes a database of its own.
 
-Many programs take this form, with the path to your own copy of Unlist:
+Many programs take this form, with the path to your own copy of Unlist (on a Mac `/Applications/Unlist.app/Contents/MacOS/unlist`):
 
 ```json
 {

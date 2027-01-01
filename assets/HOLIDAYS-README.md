@@ -4,7 +4,7 @@ Copyright (C) 2026 The Unlist contributors
 -->
 # Public holidays (`holidays.json`)
 
-The deadline engine (`unlist/cases/deadlines.py`) uses this file to move a due date that falls on a public holiday of the Organization's country to the next working day. Weekends (Saturday and Sunday) are always skipped and are not listed here.
+The deadline engine (`src/deadlines.rs`) uses this file to move a due date that falls on a public holiday of the Organization's country to the next working day. Weekends (Saturday and Sunday) are always skipped and are not listed here.
 
 **National holidays only. Check before relying on them.** Regional, state, cantonal and local holidays are not included, so a deadline at an Organization in, say, Bavaria or Catalonia may in fact be a day later than Unlist says. Unlist adds 3 days of grace before it calls a request overdue, which covers most of these gaps.
 
@@ -53,4 +53,4 @@ Each holiday has an English `name`, an optional `local_name` and `note`, optiona
 | `nth_weekday` | `month`, `weekday`, `nth` (`1` first, `-1` last); optional `unless_day_falls_on: {day, weekday}` | last Monday of May |
 | `weekday_on_or_after` | `month`, `day`, `weekday` | Midsummer Day: first Saturday on or after 20 June |
 
-Easter is computed with the anonymous Gregorian algorithm, so dates exist for any year without network access. To correct or add a country, edit the JSON and run the deadline tests (`UNLIST_TESTING=1 python manage.py test unlist.cases`).
+Easter is computed with the anonymous Gregorian algorithm, so dates exist for any year without network access. To correct or add a country, edit the JSON and run the deadline tests (`cargo test --test deadlines`).

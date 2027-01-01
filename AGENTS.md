@@ -36,7 +36,7 @@ Ask the human only high-value decisions: hard to reverse, changing scope, touchi
 
 ## Planning and building
 
-- Unlist is being rebuilt in Rust as an app (`docs/adr/0002-rust-app.md`, `docs/agents/rust.md`). The Python code in `unlist/` is the reference until the Rust code does the same, then it goes. It is not released.
+- Unlist is an app written in Rust (`docs/adr/0002-rust-app.md`). How the code works and is changed: `docs/agents/rust.md`. It is not released yet.
 - The spec is `docs/spec/v1.0.0-rc1.md`. Each section links the decision behind it on the (closed) wayfinder map, https://github.com/Hjiaky/Unlist/issues/1.
 - The build backlog is https://github.com/Hjiaky/Unlist/issues/37 and its sub-issues. Take a ticket whose `Blocked by:` issues are all closed.
 - Research findings live in `docs/research/`, prototypes in `docs/prototypes/`, and architecture decisions in `docs/adr/`.

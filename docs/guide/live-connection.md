@@ -21,9 +21,9 @@ A live connection uses an **app password** (see below) to talk to the Subject's 
 - Keeps the Message-ID and the full sent message as evidence on the Case.
 - Does **not** copy the message into the mailbox's Sent folder. The Case holds the copy (you can download it as `.eml`).
 
-**Contact.** Unlist talks to the mail servers only when you press a button on the connection page, or if you have switched scheduled re-scans on. Nothing else.
+**Contact.** Unlist talks to the mail servers only when you press a button on the connection page, when you approve a draft that it sends, or if you have switched scheduled re-scans on. Nothing else.
 
-The app password is stored **encrypted** with the instance's [key](install.md#the-key).
+The app password is stored **encrypted** with your [key](install.md#the-key).
 
 ## Set it up
 
@@ -34,6 +34,8 @@ The app password is stored **encrypted** with the instance's [key](install.md#th
 5. Press **Test connection**. It only logs in to IMAP and SMTP and logs out again. Nothing is read, sent or saved.
 6. Press **Save and use live**. From now on, approving a draft from this address sends it.
 7. On the connection page, press **Scan now** for the first scan.
+
+If you later change the server of a connection, Unlist asks for the app password again, so that it is never sent to another server than the one you entered it for.
 
 IMAP always uses TLS (port 993 by default). For sending, choose port 465 (SSL/TLS) or 587 (STARTTLS).
 
@@ -52,11 +54,11 @@ What Unlist's built-in provider notes say, in general terms:
 | Fastmail | An app password in the settings under Privacy & Security, with access to IMAP and SMTP. |
 | iCloud Mail | Turn on two-factor authentication, then create an app-specific password in the Apple Account's sign-in and security settings. |
 
-**Warning: these provider settings are not verified.** The server names, ports and instructions in Unlist's provider list were written from the providers' help pages as remembered, and were not checked against the live services. Providers rename menus and change their rules. The list is marked as unverified in Unlist's own data file. If a value does not work, correct it in the form using your provider's current help page, and consider reporting it.
+**Warning: these provider settings are not verified.** The server names, ports and instructions in Unlist's provider list were written from the providers' help pages as remembered, and were not checked against the live services. Providers rename menus and change their rules. The list is marked as unverified in Unlist's own data file (`assets/mail-providers.json`). If a value does not work, correct it in the form using your provider's current help page, and consider reporting it.
 
 ## Scheduled re-scans (optional, off by default)
 
-On the connection page you can switch on **scheduled re-scans**. Unlist then scans that mailbox by itself, at most every **6 hours**, to find replies and new Organizations. Without it, the mailbox is scanned only when you press "Scan now". Switch it off again at any time. Scheduled re-scans only prepare things (new discoveries, replies waiting for your review). Nothing is ever sent without your approval.
+On the connection page you can switch on **scheduled re-scans**. Unlist then scans that mailbox by itself, at most every **6 hours**, to find replies and new Organizations. This happens only while Unlist is running: the app must be open, a server runs all the time. Without it, the mailbox is scanned only when you press "Scan now". Switch it off again at any time. Scheduled re-scans only prepare things (new discoveries, replies waiting for your review). Nothing is ever sent without your approval.
 
 ## Disconnecting
 

@@ -8,4 +8,4 @@
 - Licence: Mozilla Public License 2.0 (<https://mozilla.org/MPL/2.0/>). The licence text is in `LICENSE.MPL-2.0` next to it. The source of this file is the file itself.
 - Updates: only with a release of Unlist. There is no runtime refresh.
 
-`public-suffix-list.json` records the SHA-256 of the file. A test in `unlist/legal/tests/` fails if the file changes without the digest, so an accidental edit (an editor changing line endings, for example) is caught. When updating the list, replace the file with the new upstream copy and update the digest, commit and date here and in `THIRD-PARTY-NOTICES`.
+`public-suffix-list.json` records the SHA-256 of the file. When updating the list, replace the file with the new upstream copy and update the digest, commit and date here and in `NOTICES.txt`, then run `tools/notices.sh`.

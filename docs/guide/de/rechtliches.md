@@ -62,7 +62,7 @@ Jeder Antrag wird **im Namen der betroffenen Person und von deren eigener Adress
 
 ## Welche Daten Unlist speichert, und wo
 
-Alles liegt in **einem Ordner** (`./data`): einer SQLite-Datei und einem Ordner mit Anhängen.
+Alles liegt in **einem Ordner**, dem [Datenordner](schnellstart.md#wo-ihre-daten-liegen): eine Datenbankdatei und ein Ordner mit Anhängen.
 
 **Gespeichert werden:**
 
@@ -78,7 +78,7 @@ Alles liegt in **einem Ordner** (`./data`): einer SQLite-Datei und einem Ordner 
 
 **Verschlüsselung.** Nur Passwörter und Schlüssel sind verschlüsselt (mit einem Schlüssel außerhalb des Datenordners). Alles andere kann jeder lesen, der den Ordner lesen kann. Schützen Sie den Rechner und die Festplatte. Eine [Sicherung](../backup.md) ist genauso sensibel wie die Daten selbst.
 
-**Was die Instanz verlässt, und nur, wenn Sie es verlangen:**
+**Was Ihren Rechner verlässt, und nur, wenn Sie es verlangen:**
 
 | Was | Wann |
 |---|---|
@@ -88,9 +88,10 @@ Alles liegt in **einem Ordner** (`./data`): einer SQLite-Datei und einem Ordner 
 | Der Abruf einer Liste | Nur wenn Sie „Listen aktualisieren“ drücken, für Listen, die Sie per Adresse abonniert haben |
 | Eine Anfrage an Have I Been Pwned | Nur wenn Sie „Liste der Datenlecks aktualisieren“ drücken (ein unfreier Dienst) |
 | Der Abruf einer Webseite | Nur wenn Sie „Datenschutzkontakt suchen“ drücken und eine Adresse einfügen (braucht das Sprachmodell) |
+| Die Frage, ob es eine neuere Version gibt, an GitHub (Ihre Internetadresse, sonst nichts) | Nur wenn Sie „Nach Updates suchen“ drücken (ein unfreier Dienst) |
 | Namen, Fälle und Daten, an einen KI-Assistenten | Nur wenn Sie [einen verbinden](../mcp.md) (englisch); ein Assistent in der Cloud ist ein unfreier Dienst |
 
-Es gibt **keine Telemetrie**, kein Konto bei Unlist und keine automatische Update-Prüfung. Das Projekt erhält nichts von Ihrer Instanz.
+Es gibt **keine Telemetrie**, kein Konto beim Projekt und keine automatische Update-Prüfung. Das Projekt erhält nichts von Ihrem Unlist.
 
 ## Grenzen
 

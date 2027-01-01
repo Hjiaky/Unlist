@@ -22,7 +22,9 @@ Then, on Unlist's language model settings page (`/llm/`):
 
 `llama3.1` is only the example the app's own help uses. Any model Ollama offers works; larger ones give better suggestions and need more memory. For llama.cpp's server the address is typically `http://localhost:8080/v1`. A local model needs no API key.
 
-### If Unlist runs in Docker
+A model on your own computer or network may use plain `http://`. A **remote** one must use `https://`, because the text and your key would otherwise be readable on the way.
+
+### If Unlist runs in a container
 
 Inside the container, `localhost` is the container itself, not your machine. To reach Ollama running on the **host machine**, use the host name `host.docker.internal`.
 
@@ -71,8 +73,8 @@ Any OpenAI-compatible endpoint works, including a cloud provider's. **A remote e
 
 The first time you point Unlist at a remote host, it will **not use it** until you read a notice listing exactly what will be sent (the table above) and press the accept button. After that it asks no more. If you change to a different host, it asks again. If the host really is yours, set "Local or remote" to "Local" instead.
 
-The API key, if you enter one, is stored **encrypted** with the instance's [key](install.md#the-key). "Forget the stored API key" removes it.
+The API key, if you enter one, is stored **encrypted** with your [key](install.md#the-key). "Forget the stored API key" removes it.
 
 ## Switching it off
 
-Untick "Use the LLM" and save. Nothing more is sent. The settings stay, so you can switch it on later.
+Untick "Use the LLM" and save. Nothing more is sent. The settings stay, so you can switch it on later. After a [restore](backup.md#restore) it is off too.
