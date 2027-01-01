@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 The Unlist contributors
 //! `message`: what the email says is what Python's says, for the examples of
-//! tools/golden/message.py.
+//! tools/golden/outgoing.py.
 //!
 //! The reader of emails here is small and knows only what `message` writes. To let Python read
 //! them too: `UNLIST_WRITE_EMAILS=<folder> cargo test --test message`, then
-//! `python tools/golden/message.py <folder>`.
+//! `python tools/golden/outgoing.py <folder>`.
 
 use std::{collections::HashMap, fs, path::Path};
 
@@ -13,8 +13,8 @@ use jiff::Timestamp;
 use serde_json::Value;
 use unlist::{
     lifecycle::{DraftKind, State},
-    message::{email, mailto_link, new_message_id},
     model::{Channel, Draft, DraftStatus},
+    outgoing::{email, mailto_link, new_message_id},
 };
 
 fn draft(values: &Value) -> Draft {
@@ -85,7 +85,7 @@ fn read(raw: &[u8]) -> (HashMap<String, String>, String) {
 
 #[test]
 fn every_recorded_email_says_the_same() {
-    let examples: Vec<Value> = serde_json::from_str(include_str!("golden/message.json")).expect("golden file");
+    let examples: Vec<Value> = serde_json::from_str(include_str!("golden/outgoing.json")).expect("golden file");
     assert!(examples.len() >= 300);
     for (number, example) in examples.iter().enumerate() {
         let (means, name) = (&example["means"], example["draft"]["name"].as_str().expect("name"));

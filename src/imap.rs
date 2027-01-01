@@ -22,8 +22,8 @@ use zeroize::Zeroizing;
 
 use crate::{
     i18n::Text,
-    message::base64,
     model::Connection,
+    outgoing::base64,
     wire::{ANSWER, Fault, GOODBYE, Wire},
 };
 

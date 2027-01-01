@@ -127,7 +127,7 @@ fn sends_the_draft_exactly_as_the_file_holds_it() {
             line.strip_prefix('.').unwrap_or(line).to_owned() + "\r\n"
         })
         .collect();
-    assert_eq!(message.into_bytes(), message::email(&draft(), "Jürgen Example", false));
+    assert_eq!(message.into_bytes(), outgoing::email(&draft(), "Jürgen Example", false));
 }
 
 #[test]

@@ -6,7 +6,7 @@
 //! out twice, so it matters how sending ends: see `Outcome`.
 //!
 //! The sent message is not appended to the Sent folder (Unlist never writes to the mailbox). The
-//! evidence is what Unlist already keeps: `message::email` rebuilds from the draft exactly what
+//! evidence is what Unlist already keeps: `outgoing::email` rebuilds from the draft exactly what
 //! was sent.
 //!
 //! SMTP is written by hand here because so little of it is needed: one recipient, one message.
@@ -15,8 +15,8 @@ use zeroize::Zeroizing;
 
 use crate::{
     i18n::Text,
-    message::{self, base64},
     model::{Connection, Draft},
+    outgoing::{self, base64},
     web::fields::is_address,
     wire::{ANSWER, Fault, GOODBYE, Wire},
 };
@@ -45,7 +45,7 @@ pub fn send(connection: &Connection, password: &str, draft: &Draft, name: &str) 
             return Outcome::NotSent(refused.with("address", address.as_str()));
         }
     }
-    let message = message::email(draft, name, false);
+    let message = outgoing::email(draft, name, false);
     let mut session = match log_in(connection, password) {
         Ok(session) => session,
         Err(problem) => return Outcome::NotSent(problem),

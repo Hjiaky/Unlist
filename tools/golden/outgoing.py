@@ -3,7 +3,7 @@
 """Recorded examples of build_message and mailto_link (unlist/cases/sending.py) for tests/message.rs.
 
     UNLIST_TESTING=1 UNLIST_DATA_DIR=$(mktemp -d) UNLIST_KEY_FILE=$(mktemp -u) \
-    PYTHONDONTWRITEBYTECODE=1 python tools/golden/message.py
+    PYTHONDONTWRITEBYTECODE=1 python tools/golden/outgoing.py
 
 An example is the draft and what Python reads in the email it makes of it. With a folder as its
 argument, the script instead reads emails the Rust build wrote there (`<number>.eml`, see
@@ -30,7 +30,7 @@ django.setup()
 
 from unlist.cases import sending  # noqa: E402
 
-TARGET = ROOT / "tests/golden/message.json"
+TARGET = ROOT / "tests/golden/outgoing.json"
 rng = random.Random(2027)
 
 NAMES = [
