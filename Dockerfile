@@ -1,24 +1,20 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
-FROM python:3.13-slim
+# The server, without the window.
+FROM rust:1-slim-trixie AS build
+WORKDIR /src
+COPY . .
+RUN apt-get update && apt-get install -y --no-install-recommends cmake g++ make \
+ && cargo build --release --locked --no-default-features
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    UNLIST_DATA_DIR=/data \
-    UNLIST_KEY_FILE=/key/unlist.key
-
-RUN useradd --system --uid 1000 --home-dir /app unlist \
- && mkdir -p /app /data /key
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY --chown=unlist:unlist . .
-RUN UNLIST_TESTING=1 python manage.py collectstatic --noinput \
- && chmod +x docker/entrypoint.sh
-
-# The entrypoint starts as root only to fix ownership of the two volumes, then drops to `unlist`.
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 1000 --no-create-home unlist
+COPY --from=build /src/target/release/unlist /usr/local/bin/unlist
+ENV UNLIST_DATA_DIR=/data UNLIST_KEY_FILE=/key/unlist.key
 EXPOSE 8000
 VOLUME ["/data", "/key"]
-ENTRYPOINT ["/app/docker/entrypoint.sh"]
+# Docker makes missing folders as root. Hand them to the user without rights, and go on as that user.
+ENTRYPOINT ["/bin/sh", "-c", "umask 077; chown -R unlist:unlist /data /key && exec setpriv --reuid=unlist --regid=unlist --init-groups unlist \"$@\"", "unlist"]
+CMD ["serve"]

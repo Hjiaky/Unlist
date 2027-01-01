@@ -128,7 +128,7 @@ fn the_ends_of_the_calendar_do_not_panic() {
 
 #[test]
 fn every_holiday_and_country_has_a_german_name() {
-    let file: Value = serde_json::from_str(include_str!("../unlist/cases/data/holidays.json")).unwrap();
+    let file: Value = serde_json::from_str(include_str!("../assets/holidays.json")).unwrap();
     for country in file["countries"].as_object().unwrap().values() {
         for named in country["holidays"].as_array().unwrap().iter().chain([country]) {
             let name = named["name"].as_str().unwrap();

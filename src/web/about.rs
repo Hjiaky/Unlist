@@ -17,7 +17,7 @@ use crate::VERSION;
 const COPYRIGHT: &str = "Copyright (C) 2026 The Unlist contributors";
 const LICENCE: &str = include_str!("../../LICENSE");
 /// Written by `tools/notices.sh`.
-const NOTICES: &str = include_str!("../../THIRD-PARTY-NOTICES-RUST.txt");
+const NOTICES: &str = include_str!("../../THIRD-PARTY-NOTICES.txt");
 
 /// Where the Corresponding Source of this running version can be had (AGPL section 13).
 ///

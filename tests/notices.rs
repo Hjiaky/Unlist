@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! The notices inside the program name everything Cargo.lock brings in.
 
-const NOTICES: &str = include_str!("../THIRD-PARTY-NOTICES-RUST.txt");
+const NOTICES: &str = include_str!("../THIRD-PARTY-NOTICES.txt");
 const LOCK: &str = include_str!("../Cargo.lock");
 
 #[test]

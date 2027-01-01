@@ -23,7 +23,7 @@ use crate::{
     organizations::{self, Error, like, validation::parse_date},
 };
 
-const BUNDLED: &str = include_str!("../unlist/breaches/data/hibp-breaches.json");
+const BUNDLED: &str = include_str!("../assets/hibp-breaches.json");
 pub const SOURCE_URL: &str = "https://haveibeenpwned.com/api/v3/breaches";
 const USER_AGENT: &str = "Unlist (+https://github.com/Hjiaky/Unlist)";
 const TIMEOUT: Duration = Duration::from_secs(30);

@@ -7,7 +7,7 @@
 services:
   unlist:
     # Use the published image, or build it yourself from this folder with `docker compose up -d --build`.
-    image: ghcr.io/hjiaky/unlist:1.0.0b1
+    image: ghcr.io/hjiaky/unlist:1.0.0-beta.1
     build: .
     restart: unless-stopped
     ports:

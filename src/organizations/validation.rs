@@ -14,9 +14,8 @@ use serde_json::Value;
 /// More than this says nothing new: only the first is shown.
 const MAX_ERRORS: usize = 20;
 
-static SCHEMA: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../unlist/organizations/data/schema.json")).unwrap_or_default()
-});
+static SCHEMA: LazyLock<Value> =
+    LazyLock::new(|| serde_json::from_str(include_str!("../../assets/schema.json")).unwrap_or_default());
 
 pub fn record_errors(record: &Value) -> Vec<String> {
     errors_of(record, "record")

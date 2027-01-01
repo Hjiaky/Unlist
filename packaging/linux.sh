@@ -15,7 +15,7 @@ fill() { # the files as they lie below /usr
     install -Dm644 packaging/unlist.desktop "$1/share/applications/unlist.desktop"
     install -Dm644 packaging/unlist.svg "$1/share/icons/hicolor/scalable/apps/unlist.svg"
     install -Dm644 LICENSE "$1/share/doc/unlist/copyright"
-    install -Dm644 THIRD-PARTY-NOTICES-RUST.txt "$1/share/doc/unlist/THIRD-PARTY-NOTICES-RUST.txt"
+    install -Dm644 THIRD-PARTY-NOTICES.txt "$1/share/doc/unlist/THIRD-PARTY-NOTICES.txt"
 }
 
 fill "$work/deb/usr"

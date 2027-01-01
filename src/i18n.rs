@@ -67,24 +67,7 @@ pub fn with_lang<R>(lang: Lang, work: impl FnOnce() -> R) -> R {
 
 type Catalogue = HashMap<(String, String), Vec<String>>; // (context, English) -> German forms
 
-static GERMAN: LazyLock<Catalogue> = LazyLock::new(|| {
-    [
-        include_str!("../i18n/de.po"),
-        include_str!("../unlist/backup/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/breaches/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/cases/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/core/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/legal/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/llm/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/mail/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/organizations/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/stats/locale/de/LC_MESSAGES/django.po"),
-        include_str!("../unlist/subjects/locale/de/LC_MESSAGES/django.po"),
-    ]
-    .iter()
-    .flat_map(|file| read_po(file))
-    .collect()
-});
+static GERMAN: LazyLock<Catalogue> = LazyLock::new(|| read_po(include_str!("../i18n/de.po")));
 
 fn read_po(file: &str) -> Catalogue {
     let mut found = Catalogue::new();

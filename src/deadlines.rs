@@ -171,8 +171,8 @@ fn weekday_date(day: Date) -> String {
 // --- Public holidays ---------------------------------------------------------------------------
 
 static COUNTRIES: LazyLock<Value> = LazyLock::new(|| {
-    let mut file: Value = serde_json::from_str(include_str!("../unlist/cases/data/holidays.json"))
-        .expect("the bundled holidays are valid JSON");
+    let mut file: Value =
+        serde_json::from_str(include_str!("../assets/holidays.json")).expect("the bundled holidays are valid JSON");
     file["countries"].take()
 });
 

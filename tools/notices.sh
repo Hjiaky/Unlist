@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
-# Writes THIRD-PARTY-NOTICES-RUST.txt from the crates in Cargo.lock and their own licence files.
+# Writes THIRD-PARTY-NOTICES.txt from the crates in Cargo.lock and their own licence files.
 # Run it whenever Cargo.lock changes; tests/notices.rs fails until you do. Needs cargo and python3.
 set -eu
 cd "$(dirname "$0")/.."
@@ -23,7 +23,7 @@ LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE A
 EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE."""
-mpl = pathlib.Path("unlist/mail/data/LICENSE.MPL-2.0").read_text(encoding="utf-8")
+mpl = pathlib.Path("assets/LICENSE.MPL-2.0").read_text(encoding="utf-8")
 
 crates, texts = [], {}
 for package in sorted(json.load(sys.stdin)["packages"], key=lambda p: (p["name"], p["version"])):
@@ -43,8 +43,7 @@ for package in sorted(json.load(sys.stdin)["packages"], key=lambda p: (p["name"]
         note = f"{name} ships no licence file. Copyright (c) {who}, {package['\''repository'\'']}\n\n{standard.strip()}"
         texts.setdefault(note, []).append(f"{name}: standard text of its licence")
 
-data = pathlib.Path("THIRD-PARTY-NOTICES").read_text(encoding="utf-8")
-data = data[data.index("=== Public Suffix List") :].strip()
+data = pathlib.Path("assets/NOTICES.txt").read_text(encoding="utf-8").strip()
 out = [
     "Third-party software and data in Unlist",
     "Written by tools/notices.sh. Do not edit.",
@@ -68,6 +67,6 @@ out = [
 ]
 for text, users in texts.items():
     out += ["", "-" * 70, *users, "-" * 70, "", text]
-pathlib.Path("THIRD-PARTY-NOTICES-RUST.txt").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+pathlib.Path("THIRD-PARTY-NOTICES.txt").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 print(len(crates), "crates,", len(texts), "texts")
 '

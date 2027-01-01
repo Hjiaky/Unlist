@@ -31,7 +31,7 @@ use crate::{
     },
 };
 
-const FIXTURE: &[u8] = include_bytes!("../../../unlist/mail/tests/fixtures/discovery.mbox");
+const FIXTURE: &[u8] = include_bytes!("discovery.mbox");
 
 /// A data folder with a few Organizations and one Subject, Alex, who agreed.
 struct World {

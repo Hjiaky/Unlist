@@ -1,11 +1,8 @@
-.venv/
-__pycache__/
-*.pyc
+# The data and the key of a server that runs in this folder
 /data/
 /key/
-/staticfiles/
-/.claude/worktrees/
 
-# Rust
 /target/
-dist/
+/dist/
+__pycache__/
+/.claude/worktrees/

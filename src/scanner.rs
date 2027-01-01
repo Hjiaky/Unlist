@@ -95,7 +95,7 @@ pub(crate) fn cut(text: &str, max: usize) -> String {
 
 /// True if the domain belongs to a personal-mailbox provider such as gmail.com or hotmail.co.uk.
 pub fn is_personal_domain(domain: &str) -> bool {
-    const FILE: &str = include_str!("../unlist/mail/data/personal-mail-domains.json");
+    const FILE: &str = include_str!("../assets/personal-mail-domains.json");
     static DOMAINS: LazyLock<HashSet<String>> = LazyLock::new(|| bundled(FILE, "domains"));
     static NAMES: LazyLock<HashSet<String>> = LazyLock::new(|| bundled(FILE, "names"));
     psl::registrable_domain(domain)
@@ -403,8 +403,8 @@ struct Keywords {
 }
 
 static KEYWORDS: LazyLock<[(Evidence, Keywords); 2]> = LazyLock::new(|| {
-    let file: HashMap<String, Value> = serde_json::from_str(include_str!("../unlist/mail/data/evidence-keywords.json"))
-        .expect("a bundled file is JSON");
+    let file: HashMap<String, Value> =
+        serde_json::from_str(include_str!("../assets/evidence-keywords.json")).expect("a bundled file is JSON");
     [Evidence::Transaction, Evidence::Account].map(|kind| {
         let words = |which: &str| -> Vec<String> {
             let list = file[kind.as_str()][which].as_array();

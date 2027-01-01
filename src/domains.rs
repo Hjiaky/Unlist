@@ -75,7 +75,7 @@ pub(crate) fn bundled(file: &str, key: &str) -> HashSet<String> {
 /// True for shared mail and platform domains (and their subdomains), which identify no one Organization.
 pub fn is_ambiguous(domain: &str) -> bool {
     static SHARED: LazyLock<HashSet<String>> =
-        LazyLock::new(|| bundled(include_str!("../unlist/organizations/data/ambiguous-domains.json"), "domains"));
+        LazyLock::new(|| bundled(include_str!("../assets/ambiguous-domains.json"), "domains"));
     // All parents, not just down to the registrable domain: the list names platform suffixes such
     // as github.io, and their subdomains are shared too.
     normalize_domain(domain).is_some_and(|domain| with_parents(&domain).any(|name| SHARED.contains(name)))

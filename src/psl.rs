@@ -25,7 +25,7 @@ struct Rules {
 
 static RULES: LazyLock<Rules> = LazyLock::new(|| {
     let mut rules = Rules { normal: HashSet::new(), wildcard: HashSet::new(), exception: HashSet::new() };
-    for line in include_str!("../unlist/mail/data/public_suffix_list.dat").lines() {
+    for line in include_str!("../assets/public_suffix_list.dat").lines() {
         let Some(rule) = line.split_whitespace().next().filter(|rule| !rule.starts_with("//")) else { continue };
         let (target, name) = if let Some(name) = rule.strip_prefix('!') {
             (&mut rules.exception, name)

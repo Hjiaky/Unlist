@@ -106,8 +106,7 @@ fn facts(org: &Organization, countries: &Value) -> Value {
 fn recorded_drafting_examples() {
     let golden = golden();
     let countries = &golden["countries"];
-    let list: Value =
-        serde_json::from_str(include_str!("../unlist/organizations/data/organizations.json")).expect("list");
+    let list: Value = serde_json::from_str(include_str!("../assets/organizations.json")).expect("list");
     let records = list["records"].as_array().expect("records");
     assert_eq!(records.len(), golden["bundled"].as_object().expect("bundled").len());
     for record in records {

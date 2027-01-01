@@ -507,8 +507,7 @@ fn play(script: &str, number: usize, story: &Story, sentences: &[String], record
         let wanted = in_words(result, sentences);
         assert!(
             same && found == wanted,
-            "story {number}, step {at} on {}: {}\n\nPython: {wanted}\nRust:   {found}\n\nThe state {}.\nPython's: \
-             python tools/golden/{script}.py --show {number} {at}\nRust's:\n{after}\n\nBefore the step:\n{before}",
+            "story {number}, step {at} on {}: {}\n\nRecorded: {wanted}\nNow:      {found}\n\nThe state {}.\nNow:\n{after}\n\nBefore the step:\n{before}",
             clock.strftime("%F %R"),
             json!(step),
             if same { "is the same" } else { "differs" },

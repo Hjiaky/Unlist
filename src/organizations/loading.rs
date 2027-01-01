@@ -25,14 +25,10 @@ use crate::{
 };
 
 const BUNDLED: [(&str, &str, &str); 2] = [
-    (
-        "organizations.json",
-        "Unlist official Organization List",
-        include_str!("../../unlist/organizations/data/organizations.json"),
-    ),
-    ("jdm-domains.json", "JustDeleteMe domains", include_str!("../../unlist/organizations/data/jdm-domains.json")),
+    ("organizations.json", "Unlist official Organization List", include_str!("../../assets/organizations.json")),
+    ("jdm-domains.json", "JustDeleteMe domains", include_str!("../../assets/jdm-domains.json")),
 ];
-const AUTHORITIES: &str = include_str!("../../unlist/organizations/data/supervisory-authorities.json");
+const AUTHORITIES: &str = include_str!("../../assets/supervisory-authorities.json");
 const USER_AGENT: &str = "Unlist (self-hosted; Organization List update requested by the Operator)";
 const MAX_LIST_BYTES: u64 = 32 * 1024 * 1024;
 const FETCH_TIMEOUT: Duration = Duration::from_secs(30);

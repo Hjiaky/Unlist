@@ -23,7 +23,7 @@ static PRESETS: LazyLock<Vec<Provider>> = LazyLock::new(|| {
     struct File {
         providers: Vec<Provider>,
     }
-    let file: File = serde_json::from_str(include_str!("../unlist/mail/data/mail-providers.json"))
+    let file: File = serde_json::from_str(include_str!("../assets/mail-providers.json"))
         .expect("the file is part of the program and read by a test");
     file.providers
 });

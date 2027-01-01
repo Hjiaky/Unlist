@@ -1,9 +1,9 @@
 .git
 .github
 .claude
-.venv
-data
-key
-staticfiles
+/data
+/key
+target
+dist
 docs
-**/__pycache__
+tests

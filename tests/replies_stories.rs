@@ -319,8 +319,7 @@ fn play(number: usize, story: &Story, golden: &Golden, recorder: Option<&Recorde
             let mail: Vec<_> =
                 all.iter().map(|one| String::from_utf8_lossy(&bytes(one, &golden.lines)).into_owned()).collect();
             panic!(
-                "story {number}, step {at} on {}: {}\n{}\n\nPython: {wanted}\nRust:   {found}\n\nThe state {}.\n\
-                 Python's: python tools/golden/replies.py --show {number} {at}\nRust's:\n{after}\n\nBefore:\n{before}",
+                "story {number}, step {at} on {}: {}\n{}\n\nRecorded: {wanted}\nNow:      {found}\n\nThe state {}.\nNow:\n{after}\n\nBefore:\n{before}",
                 clock.strftime("%F %R"),
                 json!(step),
                 mail.join("\n=====\n"),
