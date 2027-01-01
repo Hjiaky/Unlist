@@ -242,7 +242,7 @@ out["authorities"] = {"count": len(authorities), "digest": digest(authorities)}
 # --- by_domain -----------------------------------------------------------------------------------
 
 known = sorted({d for d, _, _ in claims if d.isascii()})
-asked = rng.sample(known, 300)
+asked = rng.sample(known, 320)
 asked += [f"mail.{d}" for d in rng.sample(known, 80)]
 asked += [f"someone@www.{d.upper()}" for d in rng.sample(known, 40)]
 asked += [f"https://a.b.{d}/path?x=1" for d in rng.sample(known, 40)]
