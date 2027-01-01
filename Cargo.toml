@@ -52,6 +52,13 @@ unused_must_use = "deny"
 [lints.clippy]
 unwrap_used = "warn"
 
+# Enough to say where something failed, at a tenth of the disk space.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 lto = "thin"
 strip = true
