@@ -177,10 +177,6 @@ pub fn set_up(ctx: &mut Ctx) -> Result<Response, Failure> {
     Ok(logged_in(ctx, "/"))
 }
 
-pub fn home(ctx: &mut Ctx) -> Result<Response, Failure> {
-    view::page(ctx, "unlist/home.html", context!(empty => true, view => "table", toggle_query => ""))
-}
-
 pub fn log_out(ctx: &mut Ctx) -> Result<Response, Failure> {
     server_only(ctx)?;
     if let Some(key) = &ctx.session {

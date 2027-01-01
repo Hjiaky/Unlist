@@ -21,7 +21,9 @@ The human chose: rewrite in Rust, harden it, an app first with a server mode in 
 
 - No Docker and no Python for most people. The container stays as one way to run the server.
 - Mail parsing, IMAP, SMTP and TLS now come from libraries instead of a standard library, so there are more dependencies. `cargo deny` checks their licences and known holes on every push.
-- Without a paid signature, Windows and macOS warn when the app is first opened. To be decided before the release.
+- The app is **not signed, for good** (decided by the human, 2027-01-01). Windows and macOS warn when it is first opened. The guide shows how to open it and how to check the checksum. Whoever does not want the warning runs the server, for example on a Linux machine, and opens it in any browser.
+- **Updates:** a button "Look for updates" asks when somebody presses it, and never otherwise (decided by the human). It names the service it asks.
+- Windows and Linux are tried first and most thoroughly, because the household uses them.
 - Unlist only works while it is open. Whoever wants replies fetched at night, or wants to use it from a phone, runs the server.
 
 ## Hardening that comes with it (decided by agent)

@@ -5,10 +5,10 @@
 {% block content %}
 <div class="page-head">
   <h1>{{ subject.name }}</h1>
-  <span class="muted">{{ mail.mode_label }}{% if mail.last %} · {% if mail.live and mail.live.last_scan_at == mail.last %}{{ t("last scan %(day)s", day=mail.last|short) }}{% else %}{{ t("last import %(day)s", day=mail.last|short) }}{% endif %}{% else %} · {{ t("no mail imported yet") }}{% endif %}</span>
+  <span class="muted">{{ mail.mode_label }}{% if mail.last %} · {% if mail.scanned %}{{ t("last scan %(day)s", day=mail.last|short) }}{% else %}{{ t("last import %(day)s", day=mail.last|short) }}{% endif %}{% else %} · {{ t("no mail imported yet") }}{% endif %}</span>
   <div class="actions">
     {% if mail.live %}
-    <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mail.live.mailbox.id }}/connection/scan/"><button type="submit" class="primary">{{ t("Re-scan mailbox") }}</button></form>
+    <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mail.live }}/connection/scan/"><button type="submit" class="primary">{{ t("Re-scan mailbox") }}</button></form>
     {% elif mail.imported %}
     <a class="button" href="/mail/subjects/{{ subject.id }}/import/">{{ t("Import new export") }}</a>
     {% else %}
@@ -31,7 +31,7 @@
 </ul>
 
 <ul class="links">
-  <li><a href="/mail/subjects/{{ subject.id }}/discoveries/">{{ t("Found in the mail") }}</a>{% if found %} <span class="count">{{ found|length }}<span class="visually-hidden"> {{ tn("new", "new", found|length) }}</span></span>{% endif %}</li>
+  <li><a href="/mail/subjects/{{ subject.id }}/discoveries/">{{ t("Found in the mail") }}</a>{% if found %} <span class="count">{{ found }}<span class="visually-hidden"> {{ tn("new", "new", found) }}</span></span>{% endif %}</li>
   <li><a href="/mail/subjects/{{ subject.id }}/unassigned/">{{ t("Unassigned senders") }}</a>{% if unassigned %} <span class="count">{{ unassigned }}</span>{% endif %}</li>
   <li><a href="/breaches/subjects/{{ subject.id }}/">{{ t("Breaches") }}</a></li>
   <li><a href="/cases/new/?subject={{ subject.id }}">{{ t("Open a Case by hand") }}</a></li>
@@ -51,7 +51,7 @@
 {% with show_subject=False %}{% include "unlist/_board.html" %}{% endwith %}
 {% else %}
 {% if found %}
-<p class="calm">{% set found_url = "/mail/subjects/" ~ subject.id ~ "/discoveries/" %}{{ tn("%(n)s Organization found in the mail is waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>.", "%(n)s Organizations found in the mail are waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>.", found|length, found_url=found_url) }}</p>
+<p class="calm">{% set found_url = "/mail/subjects/" ~ subject.id ~ "/discoveries/" %}{{ tn("%(n)s Organization found in the mail is waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>.", "%(n)s Organizations found in the mail are waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>.", found, found_url=found_url) }}</p>
 {% endif %}
 <div class="table-wrap">
   <table class="table stack">

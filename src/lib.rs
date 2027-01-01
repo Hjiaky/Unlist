@@ -19,6 +19,7 @@ pub mod imap;
 pub mod letters;
 pub mod lifecycle;
 pub mod llm;
+pub mod mail_out;
 pub mod mbox;
 pub mod message;
 pub mod model;

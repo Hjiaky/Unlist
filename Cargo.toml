@@ -67,4 +67,5 @@ panic = "unwind" # a page that fails must not take the window down
 overflow-checks = true
 
 [dev-dependencies]
+rusqlite = { version = "0.44", features = ["trace"] } # to count the queries of a page
 tempfile = "3"

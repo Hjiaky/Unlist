@@ -32,9 +32,9 @@
 
 {% if not empty %}
 <ul class="jump" aria-label="{{ t("On this page") }}">
-  {% if drafts %}<li><a href="#h-drafts">{{ t("<b>%(n)s</b> to approve", n=drafts|length) }}</a></li>{% endif %}
+  {% if drafts %}<li><a href="#h-drafts">{{ t("<b>%(n)s</b> to approve", n=drafts) }}</a></li>{% endif %}
   {% if to_send %}<li><a href="#h-send">{{ t("<b>%(n)s</b> to send", n=to_send|length) }}</a></li>{% endif %}
-  {% if reply_total %}<li><a href="#h-replies">{{ tn("<b>%(n)s</b> reply to confirm", "<b>%(n)s</b> replies to confirm", reply_total) }}</a></li>{% endif %}
+  {% if replies|length %}<li><a href="#h-replies">{{ tn("<b>%(n)s</b> reply to confirm", "<b>%(n)s</b> replies to confirm", replies|length) }}</a></li>{% endif %}
   {% if attention %}<li><a href="#h-attention">{{ tn("<b>%(n)s</b> overdue, bounced or stuck", "<b>%(n)s</b> overdue, bounced or stuck", attention|length) }}</a></li>{% endif %}
   {% if decisions %}<li><a href="#h-decisions">{{ t("<b>%(n)s</b> to decide", n=decisions|length) }}</a></li>{% endif %}
   {% if contact_changes %}<li><a href="#h-contacts">{{ tn("<b>%(n)s</b> contact change", "<b>%(n)s</b> contact changes", contact_changes|length) }}</a></li>{% endif %}
@@ -43,7 +43,7 @@
 
 {% if drafts %}
 <section aria-labelledby="h-drafts">
-  <div class="section-head"><h2 id="h-drafts">{{ t("Drafts to approve") }} <span class="count">{{ drafts|length }}</span></h2></div>
+  <div class="section-head"><h2 id="h-drafts">{{ t("Drafts to approve") }} <span class="count">{{ drafts }}</span></h2></div>
   <p class="muted">{{ t("Nothing leaves in a Subject's name before you approve it. The next page shows every letter and its recipient once more.") }}</p>
   <div class="table-wrap">
     <table class="table stack">
@@ -98,10 +98,10 @@
 </section>
 {% endif %}
 
-{% if replies or unmatched %}
+{% if replies %}
 <section aria-labelledby="h-replies">
   <div class="section-head">
-    <h2 id="h-replies">{{ t("Replies to confirm") }} <span class="count">{{ reply_total }}</span></h2>
+    <h2 id="h-replies">{{ t("Replies to confirm") }} <span class="count">{{ replies|length }}</span></h2>
     <a href="/cases/replies/">{{ t("Open the replies") }}</a>
   </div>
   <p class="muted">{{ t("Unlist suggests what each reply means. Nothing changes until you confirm.") }}</p>
@@ -111,18 +111,12 @@
       <tbody>
       {% for reply in replies %}
         <tr>
-          <td><a href="/cases/{{ reply.case.id }}/">{{ reply.case.organization.name }}</a>{% with organization=reply.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          {% if reply.case %}<td><a href="/cases/{{ reply.case.id }}/">{{ reply.case.organization.name }}</a>{% with organization=reply.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          {% else %}<td class="recipient">{{ reply.from_address }}</td>{% endif %}
           <td data-label="{{ t("Subject") }}">{{ reply.subject.name }}</td>
           <td class="anywhere"><a href="/cases/replies/#reply-{{ reply.id }}">{{ reply.subject_line|default(t("(no subject)"), true) }}</a> <span class="muted">{{ reply.received_at|day_month }}</span></td>
-          <td data-label="{{ t("Suggested") }}">{{ reply.suggested_label|default("—", true) }}</td>
-        </tr>
-      {% endfor %}
-      {% for reply in unmatched %}
-        <tr>
-          <td class="recipient">{{ reply.from_address }}</td>
-          <td data-label="{{ t("Subject") }}">{{ reply.subject.name }}</td>
-          <td class="anywhere"><a href="/cases/replies/#reply-{{ reply.id }}">{{ reply.subject_line|default(t("(no subject)"), true) }}</a> <span class="muted">{{ reply.received_at|day_month }}</span></td>
-          <td><span class="pill pill-quiet">{{ t("Not matched") }}</span> <span class="muted">{{ t("assign it to a Case") }}</span></td>
+          {% if reply.case %}<td data-label="{{ t("Suggested") }}">{{ reply.suggested_label|default("—", true) }}</td>
+          {% else %}<td><span class="pill pill-quiet">{{ t("Not matched") }}</span> <span class="muted">{{ t("assign it to a Case") }}</span></td>{% endif %}
         </tr>
       {% endfor %}
       </tbody>
@@ -182,7 +176,7 @@
   </div>
   <p class="muted">{{ t("A list update changed the contact of an Organization with a Case. The old contact stays in use until you accept.") }}</p>
   <ul class="plain-list">
-    {% for change in contact_changes %}<li><a href="/organizations/o/{{ change.organization.slug }}/">{{ change.organization.name }}</a>{% with organization=change.organization %}{% include "unlist/_broker.html" %}{% endwith %}</li>{% endfor %}
+    {% for organization in contact_changes %}<li><a href="/organizations/o/{{ organization.slug }}/">{{ organization.name }}</a>{% include "unlist/_broker.html" %}</li>{% endfor %}
   </ul>
 </section>
 {% endif %}
@@ -193,7 +187,7 @@
   <ul class="plain-list">
     {% for find in finds %}
     <li>{{ find.subject.name }}: <a href="/mail/subjects/{{ find.subject.id }}/discoveries/">{{ tn("%(n)s Organization to look at", "%(n)s Organizations to look at", find.new) }}</a>
-      <span class="muted">{% if find.run.source == "imap" %}{{ t("from the scan of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft.", day=find.run.finished_at|short) }}{% else %}{{ t("from the import of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft.", day=find.run.finished_at|short) }}{% endif %}</span></li>
+      <span class="muted">{% if find.source == "imap" %}{{ t("from the scan of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft.", day=find.finished_at|short) }}{% else %}{{ t("from the import of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft.", day=find.finished_at|short) }}{% endif %}</span></li>
     {% endfor %}
   </ul>
 </section>

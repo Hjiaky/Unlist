@@ -7,8 +7,8 @@
   {% set case_url = "/cases/" ~ case.id ~ "/" %}
   <p class="noprint">{{ t("<a href=\"%(case_url)s\">Back to Case %(reference)s</a>. Print this page (your browser's print command), sign it and post it.", case_url=case_url, reference=case.reference) }}</p>
   <p class="from">{{ case.subject.name }}<br>{{ draft.sender }}</p>
-  <pre class="address">{% if draft.channel == "letter" %}{{ draft.recipient }}{% else %}{{ case.organization.address }}{% endif %}</pre>
-  <p class="from" lang="{{ draft.lang }}">{# language draft.lang #}{{ today|day }}{# endlanguage #}</p>
+  <pre class="address">{{ address }}</pre>
+  <p class="from" lang="{{ draft.lang }}">{{ date }}</p>
   <h1 lang="{{ draft.lang }}">{{ draft.subject_line }}</h1>
   <pre class="text" lang="{{ draft.lang }}">{{ draft.body }}</pre>
 </main>

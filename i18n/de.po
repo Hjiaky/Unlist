@@ -194,3 +194,9 @@ msgstr "Einen externen Dienst müssen Sie über https:// ansprechen. Unverschlü
 
 msgid "The address changed, so the stored API key was forgotten. Enter it again if the new one needs it."
 msgstr "Die Adresse hat sich geändert, deshalb wurde der gespeicherte API-Schlüssel gelöscht. Geben Sie ihn erneut ein, falls die neue Adresse ihn braucht."
+
+msgid "Sending {reference} failed: {problem}"
+msgstr "{reference} konnte nicht gesendet werden: {problem}"
+
+msgid "Sending {reference} was interrupted, it may have been sent: {problem}"
+msgstr "Das Senden von {reference} wurde unterbrochen, die E-Mail ist vielleicht hinausgegangen: {problem}"

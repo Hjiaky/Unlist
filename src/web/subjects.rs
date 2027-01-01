@@ -7,12 +7,13 @@ use std::path::Path;
 use axum::response::Response;
 use jiff::Timestamp;
 use minijinja::context;
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value as Json, json};
 
 use super::{
     Ctx, Failure,
     fields::{Field, Fields, Kind, with},
+    home::{chosen_view, remember_view},
     redirect,
     session::Say,
     view::{page, value},
@@ -20,8 +21,9 @@ use super::{
 use crate::{
     backup,
     countries::COUNTRIES,
+    household::{self, Line},
     i18n::{today, tr, tr_fmt, trc},
-    model::{Record, Subject},
+    model::{self, Consent, ImportRun, Record, Subject},
     subjects::{self, DETAIL_KINDS},
 };
 
@@ -45,6 +47,100 @@ pub fn list(ctx: &mut Ctx) -> Result<Response, Failure> {
     let subjects = all.iter().map(|subject| describe(ctx, subject)).collect::<Result<Vec<_>, _>>()?;
     page(ctx, "subjects/list.html", context!(subjects => value(subjects)))
 }
+
+// --- One Subject -----------------------------------------------------------------------------------
+
+/// Which columns of the board each tab of a Subject's page shows.
+fn tab_columns(tab: &str) -> &'static [&'static str] {
+    match tab {
+        "needs" => &["you"],
+        "open" => &["found", "you", "subject", "waiting"],
+        "done" => &["done"],
+        _ => &["found", "you", "subject", "waiting", "done"],
+    }
+}
+
+/// The Subject's mail: a live mailbox or imports, and when it was last read.
+fn mail_status(db: &Connection, subject: i64) -> rusqlite::Result<Json> {
+    let live = "WHERE mailbox_id IN (SELECT id FROM subjects_mailbox WHERE subject_id = ?1 AND mode = 'live') \
+                ORDER BY id";
+    let live = model::Connection::first(db, live, [subject])?;
+    let run = ImportRun::first(db, "WHERE subject_id = ?1 ORDER BY started_at DESC, id DESC", [subject])?;
+    let imported = run.as_ref().map(|run| run.finished_at.unwrap_or(run.started_at));
+    let scanned = live.as_ref().and_then(|live| live.last_scan_at);
+    Ok(json!({
+        "mode_label": subjects::mode_label(if live.is_some() { "live" } else { "import" }),
+        "live": live.map(|live| live.mailbox_id),
+        "last": imported.max(scanned),
+        "scanned": scanned.is_some() && scanned >= imported,
+        "imported": imported.is_some(),
+    }))
+}
+
+/// The Subject's hub: their mail, five counts, and their Cases as a table or a board.
+pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let (db, id) = (&ctx.db, subject.id);
+    let view = chosen_view(ctx);
+    let tabs = [
+        ("all", trc("Cases", "All")),
+        ("needs", tr("Needs you")),
+        ("open", trc("Cases", "Open")),
+        ("done", trc("Cases", "Done")),
+    ];
+    let tab = tabs.iter().map(|(key, _)| *key).find(|key| *key == ctx.query.get("tab")).unwrap_or("all");
+
+    let cases = household::cases(db, "WHERE c.subject_id = ?1 ORDER BY o.name, c.id", [id])?;
+    let drafts = household::drafts_awaiting(db, Some(id))?;
+    let mut lines = household::lines(db, &cases, &drafts)?;
+    let count = |column: &str| lines.iter().filter(|line| line.column == column).count() as i64;
+    // Every Organization known to hold this Subject's data: with a Case, or found in the mail.
+    let (organizations, brokers): (i64, i64) = db.query_row(
+        "SELECT count(*), total(broker) FROM organizations_organization WHERE id IN (SELECT organization_id FROM \
+         cases_case WHERE subject_id = ?1 UNION SELECT organization_id FROM mail_discovery WHERE subject_id = ?1 \
+         AND status != 'ignored')",
+        [id],
+        |row| Ok((row.get(0)?, row.get::<_, f64>(1)? as i64)),
+    )?;
+    let discoveries = format!("/mail/subjects/{id}/discoveries/");
+    let counts = [
+        (tr("Organizations"), organizations, discoveries.clone()),
+        (tr("Brokers"), brokers, format!("{discoveries}?broker=yes")),
+        (tr("Need you"), count("you"), format!("/subjects/{id}/?tab=needs")),
+        (tr("Waiting"), count("waiting"), format!("/cases/?subject={id}&state=waiting")),
+        (trc("Cases", "Done"), count("done"), format!("/subjects/{id}/?tab=done")),
+    ];
+    let columns = tab_columns(tab);
+    lines.retain(|line| columns.contains(&line.column));
+    let found = if columns.contains(&"found") { household::new_discoveries(db, Some(id))? } else { Vec::new() };
+    let unassigned: i64 = db.query_row(
+        "SELECT count(*) FROM mail_unassignedsender WHERE subject_id = ?1 AND status = 'open'",
+        [id],
+        |row| row.get(0),
+    )?;
+    let withdrawn =
+        Consent::first(db, "WHERE subject_id = ?1 AND withdrawn_at IS NOT NULL ORDER BY withdrawn_at DESC", [id])?;
+    let consent = subject.consent(db)?.map(|consent| with(&consent, json!({"scope_text": consent.scope_text()})));
+    let details: Vec<Json> =
+        subject.details(db)?.iter().map(|detail| with(detail, json!({"kind_label": detail.kind_label()}))).collect();
+    let context = context!(
+        subject => value(describe(ctx, &subject)?), mail => value(mail_status(db, id)?), counts => value(counts),
+        tabs => value(tabs), tab, view, has_drafts => !drafts.is_empty(), found => found.len(), unassigned,
+        toggle_query => if tab == "all" { String::new() } else { format!("tab={tab}&") },
+        mailboxes => value(subject.mailboxes(db)?), details => value(details),
+        consent => value(consent), last_withdrawn => value(withdrawn),
+    );
+    let cases = match view {
+        "board" => {
+            let all = format!("/cases/?subject={id}");
+            context!(columns => value(household::board(&lines, &found, &discoveries, &all)))
+        }
+        _ => context!(rows => value(lines.iter().map(Line::view).collect::<Vec<_>>())),
+    };
+    Ok(remember_view(ctx, page(ctx, "subjects/detail.html", context!(..context, ..cases))?))
+}
+
+// --- Adding one ------------------------------------------------------------------------------------
 
 /// Letters without their accents, so that Ägypten comes before Albanien.
 fn plain(name: &str) -> String {

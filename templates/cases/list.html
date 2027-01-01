@@ -65,7 +65,7 @@
       <tr>
         <td><a href="/cases/{{ case.id }}/">{{ case.organization.name }}</a>{% with organization=case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
         <td data-label="{{ t("Subject") }}">{{ case.subject.name }}</td>
-        <td>{{ case.state_label }}{% if case.result %} <span class="muted">({{ case.result }})</span>{% endif %}</td>
+        <td>{{ case.state_label }}{% if case.result %} <span class="muted">({{ case.result_label }})</span>{% endif %}</td>
         <td class="nowrap"{% if case.due_date %} data-label="{{ t("Due") }}"{% endif %}>{{ case.due_date|short }}</td>
         <td class="nowrap"{% if case.recheck_on %} data-label="{{ t("Re-check") }}"{% endif %}>{{ case.recheck_on|short }}</td>
         <td data-label="{{ t("Reference") }}"><code>{{ case.reference }}</code></td>
