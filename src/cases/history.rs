@@ -60,7 +60,7 @@ pub(crate) fn recorded<'a>(events: impl IntoIterator<Item = &'a Event>) -> Vec<&
 }
 
 /// The events without the bounces, and without the sends that bounced: for each the latest known then.
-fn without_bounced(events: &[Event]) -> Vec<&Event> {
+pub(crate) fn without_bounced(events: &[Event]) -> Vec<&Event> {
     let mut dropped: Vec<i64> = Vec::new();
     for bounce in recorded(events).into_iter().filter(|event| event.is(EventKind::Bounce)) {
         let before = |event: &&Event| event.is(EventKind::Sent) && event.id < bounce.id && !dropped.contains(&event.id);

@@ -18,6 +18,8 @@ Name: {{ organization_name }}
 
 3. What happened
 
+For each answer, the date is the day I received it.
+
 {% for item in timeline %}
 - {{ item }}
 {% endfor %}

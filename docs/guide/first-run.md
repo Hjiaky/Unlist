@@ -175,7 +175,7 @@ You can change the interval, or choose "close", for one Case or one Organization
 
 A Complaint goes to the **Supervisory Authority** (the public office that enforces data protection) of the Subject's country, or to the UK's Information Commission if the request was made under UK law. Unlist offers a draft after a missed deadline plus a reminder, after a refusal, or after repeated ID demands. It never offers one before the request was sent.
 
-A Complaint draft contains the Subject's details, the Organization's identity, a dated timeline from the Case, the problem in plain words, what is being asked for, and the earlier contact. You can download the evidence (the sent request with its headers, the reminder, the replies). In the UK, a short complaint to the Organization itself comes first, which the Subject may skip.
+A Complaint draft contains the Subject's details, the Organization's identity, a dated timeline from the Case, the problem in plain words, what is being asked for, and the earlier contact. You can download the evidence (what was sent, and the stored replies). An email that Unlist sent comes with its headers; of one that the Subject sent from their own mail app, Unlist has only the text. Above the draft, Unlist lists what it cannot know and you should check before the Subject sends it. In the UK, a short complaint to the Organization itself comes first, which the Subject may skip.
 
 **You lodge the Complaint yourself.** Unlist never submits it. It shows the authority's channel and gives the text or a PDF. After the Subject has lodged it, press the button to mark it lodged. A late answer still moves the Case on.
 

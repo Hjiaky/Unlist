@@ -31,7 +31,7 @@ pub use history::{
     case_state, demands, events, has_unread_reply, pending_draft, read_first, recheck_intervals, reminders_sent,
     sent_kind,
 };
-pub(crate) use history::{recorded, starts_round};
+pub(crate) use history::{recorded, starts_round, without_bounced};
 pub use steps::{
     Answer, act, complaint_lodged, hand_over_to_portal, mark_overdue_if_due, record_outcome, stop, stop_all, take_back,
 };

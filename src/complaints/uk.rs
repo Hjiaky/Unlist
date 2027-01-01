@@ -14,7 +14,8 @@ use serde_json::json;
 use super::{
     Ground, Stage, UK_MESSAGE_ID,
     facts::{CaseFile, Facts, since_drafted},
-    text::{IdDemand, Reader, answers},
+    parent,
+    text::{Reader, reminder_words, story},
 };
 use crate::{
     cases::{CaseError, EventKind, refuse},
@@ -82,7 +83,7 @@ impl UkLetter {
     }
 
     /// As `outgoing` takes it; it is in no table.
-    fn draft(&self, at: Timestamp) -> Draft {
+    pub(super) fn draft(&self, at: Timestamp) -> Draft {
         Draft {
             id: 0,
             kind: DraftKind::AccessRequest,
@@ -129,14 +130,15 @@ pub fn uk_letter(db: &Connection, data: &Path, case: &Case) -> Result<UkLetter, 
         "subject_name": file.subject.name,
         "subject_email": facts.sender(),
         "organization_name": file.organization.name,
+        "parent_name": parent(&file.subject, false),
         "original_kind": facts.request_kind().draft(),
         "original_date": facts.day_of(facts.request),
         "by_email": facts.request_draft().is_none_or(|draft| draft.channel == Channel::Email),
         "infringement": infringement(&facts),
         "remedy": match facts.ground {
             Some(Ground::Relisted) => {
-                "Please erase my personal data again, keep only the minimal suppression record, and tell me how my \
-                 data came to be listed again."
+                "Please erase my personal data again, keep only the minimal suppression record, and tell me how you \
+                 came to hold my data."
             }
             _ if access => "Please answer my access request in full.",
             _ => "Please erase my personal data as I requested and confirm this to me.",
@@ -157,40 +159,32 @@ pub fn uk_letter(db: &Connection, data: &Path, case: &Case) -> Result<UkLetter, 
 /// What went wrong, addressed to the Organization.
 fn infringement(facts: &Facts) -> String {
     match facts.ground {
-        Some(Ground::Refusal) => format!("{} I ask you to review it.", answers(facts, Reader::Organization).trim()),
-        Some(Ground::IdDemand) => {
-            let IdDemand { first, given_before, pushback, given_after, again } = IdDemand::of(facts);
-            format!(
-                "You asked for proof of identity or further details on {first}.{given_before} On {pushback} I \
-                 explained why I would rather not send a copy of an identity document, and offered other ways to \
-                 confirm my identity.{given_after} But on {again} you repeated the demand. Under Article 12(6) UK \
-                 GDPR you may ask for additional information only where you have reasonable doubts about my identity."
-            )
+        Some(Ground::Refusal) => {
+            format!("{} I ask you to review your answer.", story(facts, Reader::Organization).trim())
         }
+        Some(Ground::IdDemand) => format!(
+            "{} Under Article 12(6) UK GDPR you may ask for additional information only where you have reasonable \
+             doubts about my identity.",
+            story(facts, Reader::Organization).trim()
+        ),
         Some(Ground::Relisted) => {
-            let (removed, found) =
-                (facts.day_of(facts.suppression()), facts.day_of(facts.latest(EventKind::ListingFound)));
+            let found = facts.latest(|event| event.is(EventKind::ListingFound));
+            let (removed, found) = (facts.day_of(facts.suppression()), facts.day_of(found));
             let sent = facts.day_of(facts.request);
             format!(
-                "On {removed} you confirmed that you had erased my personal data and keep a minimal suppression record \
-                 so that you do not collect and list it again. Your answer of {found} to my new access request of \
-                 {sent} shows that you hold my data again."
+                "On {removed} I received your confirmation that you had erased my personal data and keep a suppression \
+                 record, which is a note meant to keep my data from being collected and listed again. I made a new \
+                 access request on {sent}, and the answer I received on {found} shows that you hold personal data \
+                 about me."
             )
         }
         Some(Ground::MissedDeadline) | None => {
             let request = if facts.request_kind() == Request::Access { "access request" } else { "erasure request" };
-            let due = facts.file.deadline.as_ref().and_then(|deadline| deadline.due_date);
-            let ended = due.map_or(String::new(), |due| format!(", which ended on {}", facts.day(due)));
-            let reminder = facts.sent(&[DraftKind::Reminder]).last().map_or(String::new(), |event| {
-                let day = facts.day(event.occurred_on);
-                if facts.replied_since(event) {
-                    format!(", and my reminder of {day} did not change that")
-                } else {
-                    format!(", and you did not answer my reminder of {day} either")
-                }
-            });
+            let ended = facts.due().map_or("has ended".to_owned(), |(_, due)| format!("ended on {due}"));
             format!(
-                "You did not answer my {request} within the period in Articles 12(3) and 12A UK GDPR{ended}{reminder}."
+                "I have not received an answer to my {request} itself. The period for it (Articles 12(3) and 12A UK \
+                 GDPR) {ended}.{}",
+                reminder_words(facts)
             )
         }
     }

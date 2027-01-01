@@ -23,6 +23,13 @@
 </section>
 {% else %}
 
+{% if checks %}
+<section class="card complaints-noprint">
+  <h2>{{ t("Check before sending") }}</h2>
+  <ul>{% for check in checks %}<li>{{ check }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
 {% if uk_letter %}
 <section class="card">
   <h2>{{ t("First step: a complaint to the Organization") }}</h2>

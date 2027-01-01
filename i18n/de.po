@@ -5523,3 +5523,21 @@ msgstr "Sicherungen, die noch Daten von {name} enthalten: {names}."
 
 msgid "{name} is deleted."
 msgstr "{name} ist gelöscht."
+
+msgid "Check before sending"
+msgstr "Vor dem Absenden prüfen"
+
+msgid "The name of the person with parental responsibility is not recorded. Put it where the square brackets are: in the first paragraph and the signature."
+msgstr "Der Name der sorgeberechtigten Person ist nicht gespeichert. Tragen Sie ihn dort ein, wo die eckigen Klammern stehen: im ersten Absatz und in der Unterschrift."
+
+msgid "The text says that no answer to the request came. But something else did: an automatic reply, a reply that was dismissed or kept without an outcome, a referral to a portal, or an answer to the complaint. If the Subject got the answer that way, record it on the Case first."
+msgstr "Im Text steht, dass keine Antwort auf den Antrag kam. Es kam aber etwas anderes: eine automatische Antwort, eine verworfene oder ohne Ergebnis behaltene Antwort, ein Verweis auf ein Portal oder eine Antwort auf die Beschwerde. Wenn die Person die Antwort auf diesem Weg erhalten hat, erfassen Sie das zuerst im Fall."
+
+msgid "An announced extension is recorded without reasons, so it does not count. Look at that message again: if it gives reasons, it may be too early for this Complaint."
+msgstr "Eine angekündigte Verlängerung ist ohne Begründung erfasst und zählt deshalb nicht. Sehen Sie diese Nachricht noch einmal an: Wenn sie Gründe nennt, ist es für diese Beschwerde vielleicht zu früh."
+
+msgid "The Organization Lists changed this Organization after the request was sent; the history of the Case says how. Check that the text names the one the Subject wrote to."
+msgstr "Die Organisationslisten haben diese Organisation geändert, nachdem der Antrag verschickt war; im Verlauf des Falls steht, wie. Prüfen Sie, ob der Text die nennt, an die die Person geschrieben hat."
+
+msgid "Of emails that the Subject sent from their own mail app, the evidence holds only the text. If the Supervisory Authority asks for the emails themselves, save them from the “Sent” folder."
+msgstr "Von E-Mails, die die Person aus ihrem eigenen Mailprogramm verschickt hat, enthalten die Belege nur den Text. Wenn die Aufsichtsbehörde die E-Mails selbst verlangt, speichern Sie sie aus dem Ordner „Gesendet“."

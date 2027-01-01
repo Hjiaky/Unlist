@@ -13,7 +13,7 @@ use crate::{
     deadlines::{Deadline, Jurisdiction},
     letters,
     lifecycle::{Action, DraftKind, Given, Request, State, transition},
-    model::{Attachment, Case, Draft, DraftStatus, Event, Organization, Record, Subject},
+    model::{Attachment, Case, Channel, Draft, DraftStatus, Event, Organization, Record, Subject},
     storage, text_enum,
 };
 
@@ -28,7 +28,7 @@ text_enum!(
 );
 
 /// Answers, whatever they said.
-const REPLIES: [EventKind; 7] = [
+pub(super) const REPLIES: [EventKind; 7] = [
     EventKind::NothingHeld,
     EventKind::ListingFound,
     EventKind::Removed,
@@ -119,6 +119,13 @@ impl CaseFile {
         self.events.iter().find(|event| event.id == id)
     }
 
+    /// Whether Unlist itself sent this draft, so that `outgoing::email` is what left. A step taken by hand
+    /// can be taken back, and its event says to what.
+    pub fn sent_by_unlist(&self, draft: &Draft) -> bool {
+        let about = |event: &&Event| event.is(EventKind::Sent) && event.details["draft"].as_i64() == Some(draft.id);
+        self.events.iter().find(about).is_some_and(|event| event.details["before"].is_null())
+    }
+
     pub fn draft(&self, sent: &Event) -> Option<&Draft> {
         let id = sent.details["draft"].as_i64()?;
         self.drafts.iter().find(|draft| draft.id == id)
@@ -151,6 +158,14 @@ fn ground(history: &[Event]) -> Option<Ground> {
     })
 }
 
+pub(super) fn law_name(law: Jurisdiction, de: bool) -> &'static str {
+    match law {
+        Jurisdiction::Uk => "UK GDPR",
+        Jurisdiction::Eu if de => "DSGVO",
+        Jurisdiction::Eu => "GDPR",
+    }
+}
+
 pub(super) struct Facts<'a> {
     pub file: &'a CaseFile,
     /// Written in German, else in English.
@@ -160,8 +175,9 @@ pub(super) struct Facts<'a> {
     pub ground: Option<Ground>,
     /// The request the Complaint is about.
     pub request: Option<&'a Event>,
-    /// The events since that request was sent.
-    pub current: &'a [Event],
+    /// The events since that request was sent, by the day; without the follow-ups that came back as
+    /// undeliverable.
+    pub current: Vec<&'a Event>,
     pub uk_sent: Option<&'a Event>,
     pub uk_answered: Option<&'a Event>,
 }
@@ -170,18 +186,18 @@ impl<'a> Facts<'a> {
     pub fn of(file: &'a CaseFile, de: bool) -> Self {
         let history = file.history();
         let requested = history.iter().rposition(|event| sent_kind(event).is_some_and(|kind| kind.request().is_some()));
+        let request = requested.and_then(|at| history.get(at));
+        let since = history.get(requested.unwrap_or_default()..).unwrap_or_default();
+        let arrived: Vec<i64> = cases::without_bounced(history).iter().map(|event| event.id).collect();
+        let came = |event: &&Event| arrived.contains(&event.id) || request.is_some_and(|sent| sent.id == event.id);
         let stage = |stage| file.since_drafted().iter().rfind(|event| Stage::of(event) == Some(stage));
         Self {
             file,
             de,
-            law: match file.law {
-                Jurisdiction::Uk => "UK GDPR",
-                Jurisdiction::Eu if de => "DSGVO",
-                Jurisdiction::Eu => "GDPR",
-            },
+            law: law_name(file.law, de),
             ground: ground(history),
-            request: requested.and_then(|at| history.get(at)),
-            current: history.get(requested.unwrap_or_default()..).unwrap_or_default(),
+            request,
+            current: since.iter().filter(came).collect(),
             uk_sent: stage(Stage::UkSent),
             uk_answered: stage(Stage::UkAnswered),
         }
@@ -212,23 +228,13 @@ impl<'a> Facts<'a> {
         self.request_draft().map_or(&self.file.sender, |draft| &draft.sender)
     }
 
-    /// What was sent of these kinds since the request, by the day.
-    pub fn sent(&self, kinds: &[DraftKind]) -> Vec<&'a Event> {
-        self.current.iter().filter(|event| sent_kind(event).is_some_and(|kind| kinds.contains(&kind))).collect()
+    /// What of these became known last since the request.
+    pub fn latest(&self, which: impl Fn(&Event) -> bool) -> Option<&'a Event> {
+        self.current.iter().copied().filter(|event| which(event)).max_by_key(|event| event.id)
     }
 
-    /// The events of this kind since the request, by the day.
-    pub fn all(&self, kind: EventKind) -> Vec<&'a Event> {
-        self.current.iter().filter(|event| event.is(kind)).collect()
-    }
-
-    /// The one that became known last.
-    pub fn latest(&self, kind: EventKind) -> Option<&'a Event> {
-        self.all(kind).into_iter().max_by_key(|event| event.id)
-    }
-
-    pub fn replies(&self) -> impl Iterator<Item = &'a Event> {
-        self.current.iter().filter(|event| REPLIES.iter().any(|kind| event.is(*kind)))
+    pub fn reminder(&self) -> Option<&'a Event> {
+        self.latest(|event| sent_kind(event) == Some(DraftKind::Reminder))
     }
 
     /// The latest removal with which the Organization confirmed a Suppression Record.
@@ -236,8 +242,28 @@ impl<'a> Facts<'a> {
         self.file.history().iter().rfind(|event| event.suppression_confirmed == Some(true))
     }
 
-    /// Whether the Organization said anything after `event`, by the day or by the order recorded.
-    pub fn replied_since(&self, event: &Event) -> bool {
-        self.replies().any(|later| later.id > event.id || later.occurred_on > event.occurred_on)
+    /// Whether the Complaint is about an answer that did not come: to the request, or to the question to
+    /// look at the answer again.
+    pub fn silent(&self) -> bool {
+        let asked_again = |event: &Event| sent_kind(event) == Some(DraftKind::Reconsider);
+        let last = self.latest(|event| answered(event) || asked_again(event));
+        match self.ground {
+            Some(Ground::MissedDeadline) | None => true,
+            Some(Ground::Refusal) => last.is_some_and(asked_again),
+            Some(Ground::IdDemand | Ground::Relisted) => false,
+        }
     }
+
+    /// The deadline, where its day can be told. For a letter nobody knows the day it arrived, and the
+    /// period starts there.
+    pub fn due(&self) -> Option<(&'a Deadline, String)> {
+        let posted = |event: &&Event| event.details["channel"] == Channel::Letter.as_str();
+        let deadline = self.file.deadline.as_ref().filter(|_| !self.current.iter().any(posted))?;
+        Some((deadline, self.day(deadline.due_date?)))
+    }
+}
+
+/// An answer to the request itself, good or bad, as far as a Complaint can follow it.
+pub(super) fn answered(event: &Event) -> bool {
+    event.is(EventKind::Refused) || event.is(EventKind::ListingFound)
 }

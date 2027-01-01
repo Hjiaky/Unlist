@@ -73,6 +73,19 @@ fn subject(country: &str) -> Subject {
     }
 }
 
+/// A letter with the sentences that were changed on purpose as Python has them.
+fn on_purpose(kind: &str, body: String) -> String {
+    match kind {
+        // The day of an answer is the one it arrived on.
+        "complaint" => body
+            .replace("For each answer, the date is the day I received it.\n\n", "")
+            .replace("Bei Antworten ist der Tag angegeben, an dem ich sie erhalten habe.\n\n", ""),
+        // A web form has no subject line that could hold the reference.
+        "uk_complaint_to_organization" => body.replace("My reference for it is ", "It had the reference "),
+        _ => body,
+    }
+}
+
 #[test]
 fn every_recorded_letter_is_the_same_to_the_byte() {
     let empty = tempfile::tempdir().expect("folder");
@@ -84,6 +97,7 @@ fn every_recorded_letter_is_the_same_to_the_byte() {
         let (kind, lang, context) = (text(&example[0]), text(&example[1]), &example[2]);
         let (subject, body) =
             render(empty.path(), &kind, &lang, context).unwrap_or_else(|error| panic!("{kind} {context}: {error}"));
+        let body = on_purpose(&kind, body);
         if hex::encode(&Sha256::digest(format!("{subject}\0{body}"))) != text(&example[3]) {
             differ.push(format!("{kind} {lang} {context}\n{subject}\n{body}"));
         }

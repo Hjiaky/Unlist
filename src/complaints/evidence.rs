@@ -13,12 +13,17 @@ use flate2::{Compression, write::DeflateEncoder};
 use rawzip::{CompressionMethod, ZipArchiveWriter, time::UtcDateTime};
 use rusqlite::Connection;
 
-use super::{build, facts::Facts, lodged, uk::UkLetter};
+use super::{
+    Stage, build,
+    facts::{Facts, REPLIES},
+    lodged,
+    uk::UkLetter,
+};
 use crate::{
-    cases::CaseError,
+    cases::{CaseError, EventKind},
     i18n::{Lang, local_date, now, tr, with_lang},
     lifecycle::DraftKind,
-    model::{Case, Channel, Draft, DraftStatus},
+    model::{Attachment, Case, Channel, Draft, DraftStatus, Event},
     outgoing, storage,
 };
 
@@ -69,6 +74,34 @@ fn draft_text(facts: &Facts, draft: &Draft, channel: &str) -> String {
     )
 }
 
+/// What is known of a stored file: what it was recorded with. The Operator can add any file to a Case.
+fn stored_words(facts: &Facts, attachment: &Attachment, event: Option<&Event>) -> String {
+    let day = facts.day(event.map_or_else(|| local_date(attachment.uploaded_at), |event| event.occurred_on));
+    let reply =
+        |event: &Event| REPLIES.iter().any(|kind| event.is(*kind)) || Stage::of(event) == Some(Stage::UkAnswered);
+    let [german, english] = match event {
+        Some(event) if reply(event) => [
+            format!("Datei zur Antwort des Verantwortlichen, eingegangen am {day}"),
+            format!("File belonging to the organisation's reply received on {day}"),
+        ],
+        Some(event) if event.is(EventKind::Bounce) => [
+            format!("Datei zu einer Nachricht, die am {day} als unzustellbar zurückkam"),
+            format!("File about a message that came back as undeliverable on {day}"),
+        ],
+        Some(_) if attachment.reply_id.is_some() => {
+            [format!("Datei, eingegangen am {day}"), format!("File received on {day}")]
+        }
+        _ => {
+            let day = facts.day(local_date(attachment.uploaded_at));
+            [
+                format!("Datei aus meinen Unterlagen, gespeichert am {day}"),
+                format!("File from my records, stored on {day}"),
+            ]
+        }
+    };
+    if facts.de { german } else { english }
+}
+
 /// The files that go with the Complaint, in the order they are listed: everything that was sent, the UK
 /// letter, and every stored file of the Case.
 pub(super) fn evidence(facts: &Facts) -> Vec<EvidenceItem> {
@@ -84,7 +117,7 @@ pub(super) fn evidence(facts: &Facts) -> Vec<EvidenceItem> {
     for draft in sent {
         let (words, kind) = (kind_word(draft.kind, de), draft.kind);
         let when = draft.sent_on.map_or(String::new(), |day| facts.day(day));
-        if draft.channel == Channel::Email {
+        if draft.channel == Channel::Email && file.sent_by_unlist(draft) {
             let description = if de {
                 format!(
                     "{words} vom {when}, wie gesendet, mit E-Mail-Kopfzeilen (Absender, Empfänger, Datum, Message-ID)"
@@ -96,34 +129,33 @@ pub(super) fn evidence(facts: &Facts) -> Vec<EvidenceItem> {
             add(format!("{reference}-{kind}.eml"), description, Content::Bytes(email));
         } else {
             let channel = channel_word(draft.channel, de);
-            let how = channel.to_lowercase();
             let description = if de {
-                format!("{words} vom {when}, Text wie gesendet ({how})")
+                format!("{words} vom {when}, nur der Text ({channel})")
             } else {
-                format!("{words} of {when}, the text as sent ({how})")
+                format!("{words} of {when}, text only ({})", channel.to_lowercase())
             };
             let text = draft_text(facts, draft, &channel);
             add(format!("{reference}-{kind}.txt"), description, Content::Bytes(text.into_bytes()));
         }
     }
     if let Some(event) = facts.uk_sent {
-        let when = facts.day(event.occurred_on);
+        let (when, mut letter) = (facts.day(event.occurred_on), UkLetter::recorded(event).draft(event.recorded_at));
+        letter.sent_on = Some(event.occurred_on);
+        let channel = channel_word(letter.channel, false);
         let description = format!(
-            "Complaint to the organisation under section 164A of the Data Protection Act 2018 of {when}, with its \
-             email headers"
+            "Complaint to the organisation under section 164A of the Data Protection Act 2018 of {when}, text only ({})",
+            channel.to_lowercase()
         );
-        let email = UkLetter::recorded(event).email(&file.subject.name, event.recorded_at);
-        add(format!("{reference}-uk-complaint-to-organization.eml"), description, Content::Bytes(email));
+        let text = draft_text(facts, &letter, &channel);
+        add(format!("{reference}-uk-complaint-to-organization.txt"), description, Content::Bytes(text.into_bytes()));
     }
     for (attachment, path) in &file.files {
         let event = attachment.event_id.and_then(|id| file.event(id));
-        let day = facts.day(event.map_or_else(|| local_date(attachment.uploaded_at), |event| event.occurred_on));
-        let description = if de {
-            format!("Schreiben des Verantwortlichen, eingegangen am {day}")
-        } else {
-            format!("Correspondence from the organisation, received on {day}")
-        };
-        add(storage::safe_name(&attachment.original_name), description, Content::File(path.clone()));
+        add(
+            storage::safe_name(&attachment.original_name),
+            stored_words(facts, attachment, event),
+            Content::File(path.clone()),
+        );
     }
     items
 }

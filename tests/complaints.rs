@@ -28,7 +28,7 @@ use unlist::{
     },
     db,
     deadlines::Jurisdiction,
-    i18n::{set_clock, today},
+    i18n::{Text, set_clock, today},
     lifecycle::{Action, State},
     model::{Case, Event, Organization, Record, Subject},
     organizations::loading::load_supervisory_authorities,
@@ -158,6 +158,10 @@ impl Home {
         case
     }
 
+    fn checks(&self, case: i64) -> Vec<String> {
+        complaints::checks(&self.db, self.data(), &self.case(case)).unwrap()
+    }
+
     fn event(&self, case: i64, kind: EventKind) -> Event {
         cases::events(&self.db, case).unwrap().into_iter().rfind(|event| event.is(kind)).unwrap()
     }
@@ -224,7 +228,7 @@ fn an_id_demand_is_pushed_back_on_first() {
     home.answer(case, Action::IdOrDetailsAsked, 12, "");
     let text = home.complain(case, 13);
     assert_eq!(home.complaint(case).ground, Some(Ground::IdDemand));
-    says(&text, &["On 15 March 2025 it repeated the demand.", "has been paused since this day"], &[]);
+    says(&text, &["On 15 March 2025 I was asked again for proof of identity"], &["paused"]);
 }
 
 // --- The authority --------------------------------------------------------------------------------
@@ -290,8 +294,7 @@ fn a_missed_deadline() {
         "Commission Nationale de l'Informatique", // plain text, not HTML
         "3 March 2025: Access request (Article 15 GDPR) sent from alex@example.org to privacy@acme.example.",
         "- 3 April 2025: End of the period for the answer (Article 12(3) GDPR).",
-        "I sent a reminder on 2 May 2025, giving it until 16 May 2025",
-        "It has not replied.",
+        "I have not received an answer to the request itself. My reminder of 2 May 2025 did not change that.",
     ];
     says(&text, &wanted, &["Unlist", "compensation", "damages", "legal action", "{", "undefined"]);
     let order = ["3 March 2025: Access", "3 April 2025: End", "2 May 2025: Reminder"].map(|line| text.find(line));
@@ -328,23 +331,26 @@ fn silence_is_only_claimed_where_there_was_silence() {
         (home, case)
     };
     // Answered again
-    for (country, again) in [("FR", "On 3 May 2025 it again refused"), ("AT", "erneut abgelehnt")] {
+    for (country, again) in
+        [("FR", "On 3 May 2025 I received its answer: it again refused"), ("AT", "erneut abgelehnt")]
+    {
         let (mut home, case) = reconsidered(country);
         home.silent_until(60);
         home.answer(case, Action::Refused, 61, "B");
-        says(&home.complain(case, 62), &[again], &["has not answered that", "keine weitere Antwort"]);
+        says(&home.complain(case, 62), &[again], &["a further answer", "weitere Antwort in der Sache"]);
     }
     // Silent after all: it is about the refusal, and not about a request that was never answered.
-    for (country, silent) in
-        [("FR", "look at its answer again. It has not answered that."), ("AT", "keine weitere Antwort")]
-    {
+    for (country, silent) in [
+        ("FR", "look at its answer again. I have not received a further answer"),
+        ("AT", "weitere Antwort in der Sache"),
+    ] {
         let (mut home, case) = reconsidered(country);
         home.silent_until(60);
         home.send(case, 60);
         home.silent_until(90);
         let text = home.complain(case, 90);
         assert_eq!(home.complaint(case).ground, Some(Ground::Refusal));
-        says(&text, &[silent], &["It has not answered my request", "innerhalb eines Monats"]);
+        says(&text, &[silent], &["had to answer within one month", "innerhalb eines Monats"]);
     }
     // A question is no silence either.
     let (mut home, case) = reconsidered("FR");
@@ -353,14 +359,18 @@ fn silence_is_only_claimed_where_there_was_silence() {
     home.silent_until(60);
     home.send(case, 60);
     home.silent_until(90);
-    says(&home.complain(case, 90), &["asked for proof of identity"], &["It has not answered that"]);
+    says(
+        &home.complain(case, 90),
+        &["asked for proof of identity", "a further answer to the request itself"],
+        &["not answered"],
+    );
 }
 
 #[test]
 fn a_reminder_answered_with_a_question() {
     // Under EU rules a question after the deadline moves nothing, so the Complaint may not say so either.
     for (country, wanted) in
-        [("FR", "by 3 April 2025. It wrote to me, but it has not answered my request."), ("AT", "nichts geändert")]
+        [("FR", "by 3 April 2025. I have not received an answer to the request itself."), ("AT", "nichts geändert")]
     {
         let mut home = Home::new(country);
         let case = home.sent(plain);
@@ -369,8 +379,7 @@ fn a_reminder_answered_with_a_question() {
         home.answer(case, Action::IdOrDetailsAsked, 45, "");
         home.write(case, Action::PushBack, 46);
         home.silent_until(100);
-        let never =
-            ["has not answered that either", "its questions to me", "ebenfalls keine Antwort", "has not replied"];
+        let never = ["has not answered that either", "its questions", "ebenfalls keine Antwort", "has not replied"];
         says(&home.complain(case, 100), &[wanted], &never);
     }
     // One in time did.
@@ -381,7 +390,7 @@ fn a_reminder_answered_with_a_question() {
     home.silent_until(60);
     home.send(case, 60);
     home.silent_until(100);
-    says(&home.complain(case, 100), &["With its questions to me, the period ended on"], &[]);
+    says(&home.complain(case, 100), &["Counting the time for its questions, the period ended on"], &[]);
 }
 
 #[test]
@@ -392,15 +401,16 @@ fn an_extension_is_not_hidden() {
     home.silent_until(120);
     home.send(case, 120);
     home.silent_until(140);
-    let wanted = ["With the extension of two months it announced, the period ended on 3 June 2025."];
+    let wanted = ["that the law allows for an extension, the period ended on 3 June 2025."];
     says(&home.complain(case, 140), &wanted, &["It has not replied"]);
 }
 
 #[test]
 fn what_the_subject_gave_is_said_once_and_in_order() {
-    for (country, given, explained) in
-        [("FR", "the details asked for", "explained why"), ("AT", "Angaben geschickt", "erklärt, warum")]
-    {
+    for (country, given, explained) in [
+        ("FR", "I answered its question", "I would rather not"),
+        ("AT", "Rückfrage beantwortet.", "keine Ausweiskopie"),
+    ] {
         let mut home = Home::new(country);
         let case = home.sent(plain);
         home.answer(case, Action::IdOrDetailsAsked, 2, "");
@@ -424,8 +434,8 @@ fn what_the_subject_gave_is_said_once_and_in_order() {
         home.answer(case, Action::IdOrDetailsAsked, day + 1, "");
     }
     let wanted = [
-        "On 8 March 2025 I sent proof of my identity. On 9 March 2025 it repeated",
-        "my proof of identity of 8 March 2025",
+        "On 8 March 2025 I sent a copy of my identity document. On 9 March 2025 I was asked again",
+        "the copy of my identity document of 8 March 2025",
     ];
     says(&home.complain(case, 7), &wanted, &[]);
 }
@@ -436,7 +446,7 @@ fn an_answer_is_called_incomplete_only_if_the_subject_asked_for_the_rest() {
     let case = home.sent(plain);
     home.answer(case, Action::ListingFound, 5, "");
     home.answer(case, Action::Refused, 8, "B");
-    says(&home.complain(case, 9), &["On 8 March 2025 it answered. On 11 March 2025 it refused"], &["not completely"]);
+    says(&home.complain(case, 9), &["On 8 March 2025 I received its answer. On 11 March 2025 I"], &["not complete"]);
 
     let mut home = Home::new("FR");
     let case = home.sent(plain);
@@ -448,8 +458,8 @@ fn an_answer_is_called_incomplete_only_if_the_subject_asked_for_the_rest() {
     home.send(case, 70);
     home.silent_until(100);
     let wanted = [
-        "On 23 March 2025 it answered, but in my view not completely.",
-        "It has not answered that. I ask you to examine whether the answer is complete.",
+        "On 23 March 2025 I received its answer, which in my view was not complete.",
+        "a further answer to the request itself. I ask you to examine whether the answer is complete.",
     ];
     says(&home.complain(case, 100), &wanted, &[]);
 }
@@ -467,7 +477,11 @@ fn listed_again_despite_a_suppression_record() {
     home.answer(case, Action::ListingFound, 130, "");
     let text = home.complain(case, 131);
     assert_eq!(home.complaint(case).ground, Some(Ground::Relisted));
-    says(&text, &["keeps a minimal suppression record", "erase my personal data again"], &[]);
+    says(
+        &text,
+        &["keeps a suppression record, which is a note", "erase my personal data again"],
+        &["holds my data again"],
+    );
 }
 
 #[test]
@@ -494,6 +508,276 @@ fn the_law_of_a_request_stays_when_the_case_moves() {
     says(&home.complain(case, 91), &["Article 77"], &["UK GDPR"]);
     assert_eq!(home.stage(case), Stage::Authority);
     assert_eq!(home.complaint(case).choice.authority.unwrap().slug, "frcnil");
+    // The lists leave such a note, and the text names an Organization the Subject never wrote to.
+    home.change(|db, _| Ok(cases::add_note(db, case, Text::new("Moved."), days(91), json!({"moved_to": "new"}))?))
+        .unwrap();
+    assert!(home.checks(case)[0].contains("Organization Lists changed this Organization"));
+}
+
+// --- Each of these sentences was untrue once ------------------------------------------------------
+
+fn file(complaint: &Complaint, at: usize) -> (&str, &str) {
+    (complaint.evidence[at].filename.split_once('.').unwrap().1, &complaint.evidence[at].description)
+}
+
+#[test]
+fn email_headers_only_where_unlist_sent_the_email() {
+    let mut home = Home::new("AT");
+    let case = home.missed_deadline(plain);
+    home.complain(case, 90);
+    assert_eq!(file(&home.complaint(case), 0), ("txt", "Auskunftsersuchen vom 3. März 2025, nur der Text (E-Mail)"));
+
+    let mut home = Home::new("FR");
+    home.db.execute("UPDATE subjects_mailbox SET mode = 'live'", []).unwrap();
+    let on = home.at(0);
+    let mut acme = Organization::blank("acme", "ACME Ltd");
+    (acme.email, acme.request_language) = ("privacy@acme.example".to_owned(), "en".to_owned());
+    acme.save(&home.db).unwrap();
+    let alex = home.alex;
+    let case = home.change(|db, data| cases::open_case(db, data, alex, acme.id, false, on)).unwrap().id;
+    let draft = cases::pending_draft(&home.db, case).unwrap().unwrap();
+    let seen = sending::fingerprint(&home.db, &draft).unwrap();
+    sending::approve(&mut home.db, draft.id, &seen, on, |_, _| sending::Delivery::Sent).unwrap();
+    home.answer(case, Action::Refused, 5, "");
+    home.complain(case, 6);
+    let complaint = home.complaint(case);
+    let (ending, words) = file(&complaint, 0);
+    assert!(ending == "eml" && words.contains("as sent, with its email headers"), "{words}");
+    assert!(home.checks(case).is_empty());
+}
+
+#[test]
+fn a_uk_letter_by_web_form_has_no_email_headers() {
+    let mut home = Home::new("GB");
+    let case = home.sent(|new| {
+        british(new);
+        (new.email, new.webform) = (String::new(), "https://acme.example/form".to_owned());
+    });
+    home.answer(case, Action::Refused, 5, "");
+    home.act(case, Action::DraftComplaint, 6).unwrap();
+    let letter = uk_letter(&home.db, home.data(), &home.case(case)).unwrap();
+    says(&letter.body, &["My reference for it is U-"], &["subject line", "sent from my email"]); // the form has none
+    home.change(|db, data| uk_letter_sent(db, data, case, days(6))).unwrap();
+    let complaint = home.complaint(case);
+    let (ending, words) = file(&complaint, 1);
+    assert!(ending == "txt" && words.ends_with("of 9 March 2025, text only (web form)"), "{words}");
+}
+
+#[test]
+fn a_referral_to_a_portal_is_no_silence() {
+    for (country, wanted) in [("FR", "referred me to its own portal"), ("AT", "auf sein eigenes Portal")] {
+        let mut home = Home::new(country);
+        let case = home.sent(plain);
+        home.silent_until(60);
+        home.send(case, 60);
+        home.change(|db, _| cases::hand_over_to_portal(db, case, "https://acme.example/privacy", days(60))).unwrap();
+        home.silent_until(90);
+        says(&home.complain(case, 90), &[wanted], &["has not replied", "either", "Es kam keine", "ebenfalls"]);
+        assert!(home.checks(case).iter().any(|check| check.contains("no answer to the request came")));
+    }
+}
+
+#[test]
+fn a_dismissed_reply_is_looked_at_again() {
+    let mut home = Home::new("FR");
+    let case = home.missed_deadline(plain);
+    says(&home.complain(case, 90), &[], &["has not replied"]);
+    let asks = |home: &Home| home.checks(case).iter().any(|check| check.contains("no answer to the request came"));
+    assert!(!asks(&home));
+    home.unread_reply(case);
+    home.db.execute("UPDATE cases_reply SET status = 'dismissed'", []).unwrap();
+    assert!(asks(&home));
+}
+
+#[test]
+fn a_file_is_called_what_it_is_known_to_be() {
+    let mut home = Home::new("FR");
+    let case = home.sent(plain);
+    home.answer(case, Action::Bounce, 1, "");
+    home.write(case, Action::FixContact, 2);
+    home.answer(case, Action::Refused, 5, "");
+    for event in [EventKind::Bounce, EventKind::Refused] {
+        let content = Content::Bytes { name: "a.eml", content_type: "", data: b"x" };
+        let event = home.event(case, event).id;
+        storage::store(&home.db, home.data(), &home.case(case), content, Some(event), None).unwrap();
+    }
+    home.at(6);
+    let content = Content::Bytes { name: "a.eml", content_type: "", data: b"x" };
+    storage::store(&home.db, home.data(), &home.case(case), content, None, None).unwrap();
+    home.complain(case, 6);
+    let complaint = home.complaint(case);
+    let words: Vec<&str> = (2..5).map(|at| file(&complaint, at).1).collect();
+    assert_eq!(
+        words,
+        [
+            "File about a message that came back as undeliverable on 4 March 2025",
+            "File belonging to the organisation's reply received on 8 March 2025",
+            "File from my records, stored on 9 March 2025",
+        ]
+    );
+}
+
+#[test]
+fn what_the_operator_left_empty_is_not_held_against_the_organization() {
+    for country in ["FR", "AT"] {
+        let mut home = Home::new(country);
+        let case = home.sent(plain);
+        let on = home.at(5);
+        let bare = |outcome| {
+            move |db: &rusqlite::Transaction, _: &Path| record_outcome(db, case, outcome, on, &Answer::default())
+        };
+        home.change(bare(Action::ExtensionAnnounced)).unwrap();
+        home.change(bare(Action::Refused)).unwrap();
+        says(&home.complain(case, 6), &["5."], &["without", "ohne einen", "ohne Angabe"]);
+    }
+    // An extension that does not count because of it is looked at again.
+    let mut home = Home::new("FR");
+    let case = home.sent(plain);
+    home.change(|db, _| record_outcome(db, case, Action::ExtensionAnnounced, days(0), &Answer::default())).unwrap();
+    home.silent_until(60);
+    home.send(case, 60);
+    home.silent_until(90);
+    home.complain(case, 90);
+    assert!(home.checks(case)[0].contains("extension is recorded without reasons"));
+}
+
+#[test]
+fn letters_that_crossed_stay_in_the_order_of_their_days() {
+    for (country, wanted) in [
+        ("FR", ["On 11 March 2025 I was asked again", "On 13 March 2025 I replied"]),
+        ("AT", ["Am 11. März 2025 wurde ich erneut", "Am 13. März 2025 habe ich geantwortet"]),
+    ] {
+        let mut home = Home::new(country);
+        let case = home.sent(plain);
+        home.answer(case, Action::IdOrDetailsAsked, 5, "");
+        home.write(case, Action::PushBack, 10);
+        home.at(12);
+        home.answer(case, Action::IdOrDetailsAsked, 8, ""); // arrived before the pushback left
+        let text = home.complain(case, 12);
+        says(&text, &wanted, &["repeated", "wiederholt"]);
+        assert!(text.find(wanted[0]) < text.find(wanted[1]), "{text}");
+    }
+}
+
+#[test]
+fn a_question_about_the_scope_was_not_answered_with_details() {
+    for (country, wanted, never) in [
+        ("FR", "I was asked which data my request is about. On 5 March 2025 I answered its question.", "details asked"),
+        ("AT", "Am 5. März 2025 habe ich die Rückfrage beantwortet.", "Angaben geschickt"),
+    ] {
+        let mut home = Home::new(country);
+        let case = home.sent(plain);
+        home.answer(case, Action::ClarificationAsked, 1, "");
+        home.change(|db, data| cases::send_details(db, data, case, &[], days(1))).unwrap();
+        home.send(case, 2);
+        home.answer(case, Action::IdOrDetailsAsked, 3, "");
+        home.write(case, Action::PushBack, 4);
+        home.answer(case, Action::IdOrDetailsAsked, 5, "");
+        says(&home.complain(case, 6), &[wanted], &[never]);
+    }
+}
+
+#[test]
+fn a_child_does_not_complain_on_their_own() {
+    for (country, more, wanted, never) in [
+        (
+            "DE",
+            plain as fn(&mut Organization),
+            "[Name der sorgeberechtigten Person], bin sorgeberechtigt",
+            "selbst ein",
+        ),
+        ("FR", plain, "[name of the person with parental responsibility], have", "myself"),
+        ("GB", british, "[name of the person with parental responsibility], have", "myself"),
+    ] {
+        let mut home = Home::new(country);
+        home.db.execute("UPDATE subjects_subject SET year_of_birth = 2020", []).unwrap();
+        let case = home.sent(more);
+        home.answer(case, Action::Refused, 5, "");
+        says(&home.complain(case, 6), &[wanted], &[never]);
+        assert!(home.checks(case)[0].contains("parental responsibility is not recorded"));
+        if country == "GB" {
+            home.db.execute("UPDATE subjects_subject SET parental_responsibility = 'Pat'", []).unwrap();
+            let letter = uk_letter(&home.db, home.data(), &home.case(case)).unwrap().body;
+            says(&letter, &["I, Pat, have parental responsibility for Alex Example", "Pat, for Alex Example"], &["["]);
+        }
+    }
+}
+
+#[test]
+fn what_came_back_was_no_contact() {
+    let mut home = Home::new("FR");
+    let case = home.sent(plain);
+    home.answer(case, Action::ListingFound, 2, "");
+    home.answer(case, Action::Refused, 5, "");
+    home.write(case, Action::AskReconsider, 6);
+    home.answer(case, Action::Bounce, 7, "");
+    home.answer(case, Action::Refused, 9, "");
+    let text = home.complain(case, 10);
+    let never = ["asked it to look", "my request to look at its answer", "did not receive", "not complete", "attached"];
+    says(
+        &text,
+        &["A message to the organisation came back as undeliverable.", "On 5 March 2025 I received its answer."],
+        &never,
+    );
+}
+
+#[test]
+fn an_answer_the_subject_did_not_object_to_is_not_called_incomplete() {
+    let mut home = Home::new("FR");
+    let case = home.sent(plain);
+    home.answer(case, Action::ListingFound, 2, "");
+    home.answer(case, Action::Refused, 5, "");
+    home.write(case, Action::AskReconsider, 6);
+    home.answer(case, Action::Refused, 9, "");
+    says(&home.complain(case, 10), &["On 5 March 2025 I received its answer."], &["not complete"]);
+}
+
+#[test]
+fn the_end_of_the_period_after_a_letter_by_post_is_not_known() {
+    for (country, never) in [("FR", "3 April 2025"), ("AT", "3. April 2025")] {
+        let mut home = Home::new(country);
+        let case = home.missed_deadline(|new| {
+            plain(new);
+            (new.email, new.address) = (String::new(), "1 Main Street".to_owned());
+        });
+        says(&home.complain(case, 90), &["12"], &[never, "End of the period", "Ende der Frist"]);
+    }
+}
+
+#[test]
+fn an_earlier_request_keeps_the_law_it_named() {
+    let mut home = Home::new("GB");
+    let case = home.sent(plain);
+    home.answer(case, Action::ListingFound, 5, "");
+    home.db.execute("UPDATE organizations_organization SET relevant_countries = '[\"gb\"]'", []).unwrap();
+    home.write(case, Action::RequestRemoval, 6);
+    home.answer(case, Action::Refused, 9, "");
+    says(
+        &home.complain(case, 10),
+        &["Access request (Article 15 GDPR) sent", "Article 17 UK GDPR"],
+        &["Article 15 UK"],
+    );
+}
+
+#[test]
+fn a_reminder_may_have_said_something_else() {
+    for country in ["FR", "AT"] {
+        let mut home = Home::new(country);
+        let case = home.sent(plain);
+        home.silent_until(60);
+        let draft = cases::pending_draft(&home.db, case).unwrap().unwrap();
+        home.change(|db, _| cases::edit_draft(db, draft.id, &draft.subject_line, "Any news?", days(60))).unwrap();
+        home.send(case, 60);
+        home.silent_until(90);
+        says(&home.complain(case, 90), &["2"], &["giving", "16 May", "16. Mai", "Tagen"]);
+    }
+}
+
+#[test]
+fn where_an_organization_is_relevant_is_not_where_it_sits() {
+    let mut home = Home::new("FR");
+    let case = home.missed_deadline(|new| new.relevant_countries = json!(["de", "at"]));
+    says(&home.complain(case, 90), &[], &["Country:", "DE, AT"]);
 }
 
 // --- The UK --------------------------------------------------------------------------------------
@@ -507,7 +791,7 @@ fn under_uk_law_the_organization_first_then_the_regulator() {
     let ready = |home: &Home| progress(&cases::events(&home.db, case).unwrap(), today()).authority_ready;
     assert_eq!((home.stage(case), ready(&home)), (Stage::UkOrganization, false));
     let letter = uk_letter(&home.db, home.data(), &home.case(case)).unwrap();
-    let wanted = ["section 164A of the Data Protection Act 2018", "You did not answer my access request", "2 May 2025"];
+    let wanted = ["section 164A of the Data Protection Act 2018", "an answer to my access request", "2 May 2025"];
     says(&letter.body, &wanted, &["Unlist"]);
     assert!(letter.subject_line.contains(&home.case(case).reference) && letter.message_id.ends_with("@example.org>"));
     refused(home.change(|db, data| mark_lodged(db, data, case, days(92))), "not offered yet");
@@ -535,13 +819,13 @@ fn under_uk_law_the_organization_first_then_the_regulator() {
     let complaint = home.complaint(case);
     let wanted = [
         "section 165 of the Data Protection Act 2018",
-        "It answered the section 164A complaint on 21 June 2025.",
+        "I received its answer to the section 164A complaint on 21 June 2025.",
         "Articles 12(3) and 12A UK GDPR",
     ];
     says(&complaint.body, &wanted, &["It has not replied", "Article 77"]);
     let files: Vec<&str> = complaint.evidence.iter().map(|item| &item.filename[..3]).collect();
     assert_eq!(files, ["01-", "02-", "03-", "04-"]);
-    assert!(complaint.evidence[2].filename.ends_with("-uk-complaint-to-organization.eml"));
+    assert!(complaint.evidence[2].filename.ends_with("-uk-complaint-to-organization.txt"));
     assert_eq!(complaint.evidence[3].filename, "04-No_.eml");
 
     home.change(|db, data| mark_lodged(db, data, case, days(111))).unwrap();
@@ -589,7 +873,7 @@ fn strangers_names_are_safe_in_the_evidence() {
     home.answer(case, Action::Refused, 5, "");
     home.act(case, Action::DraftComplaint, 6).unwrap();
     let zip = complaints::bundle(&home.db, home.data(), &home.case(case)).unwrap();
-    let request = format!("01-{}-access_request.eml", home.case(case).reference);
+    let request = format!("01-{}-access_request.txt", home.case(case).reference);
     let wanted = [
         "complaint.txt",
         &request,
