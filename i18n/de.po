@@ -224,3 +224,6 @@ msgstr "Geben Sie den Namen eines Servers ein, zum Beispiel imap.example.org."
 
 msgid "Enter a number from 1 to 65535."
 msgstr "Geben Sie eine Zahl von 1 bis 65535 ein."
+
+msgid "Prepared through an assistant (MCP)."
+msgstr "Über einen KI-Assistenten vorbereitet (MCP)."

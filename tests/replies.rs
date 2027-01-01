@@ -378,7 +378,7 @@ fn only_a_bounce_of_the_last_email_is_recorded() {
     change(&mut home.db, |db| act(db, data, case, Action::FixContact, days(8))).unwrap();
     let second = home.send(case, 8);
     dismiss(&mut home.db, home.folder.path(), forged.id).unwrap();
-    let late = bounce(&first.message_id, "x").replace("<b", "<late");
+    let late = bounce(&first.message_id, "x").replacen("<b", "<late", 1);
     assert_eq!(home.ingest(late).unwrap(), Ingested::NotForUs(Why::Superseded));
     assert_eq!(home.state(case), State::Waiting);
     home.reply(bounce(&second.message_id, "x"));

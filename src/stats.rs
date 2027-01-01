@@ -58,7 +58,7 @@ pub const EVIDENCE: [(&str, &str); 5] = [
     ("bulk", "Newsletter or other bulk mail"),
     ("none", "Unsorted"),
 ];
-const ACCOUNT_OR_BETTER: [&str; 3] = ["order_markup", "transaction", "account"];
+pub(crate) const ACCOUNT_OR_BETTER: [&str; 3] = ["order_markup", "transaction", "account"];
 
 /// What an Organization's first answer to a request can be (not a bounce, not an extension).
 const ANSWER_KINDS: [&str; 5] = ["nothing_held", "listing_found", "removed", "refused", "id_or_details_asked"];

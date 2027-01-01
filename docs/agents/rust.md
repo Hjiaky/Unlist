@@ -29,7 +29,7 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 
 ## Where things are
 
-`i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `mail/` imports, live scans and what they found · `background` the thread that wakes every minute · `window` the app's window.
+`i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `mail/` imports, live scans and what they found · `background` the thread that wakes every minute · `window` the app's window · `mcp/` the assistant connection (`unlist mcp`); what it may do is decided in `mcp/tools.rs`, and `tests/mcp.rs` lists every function it may use.
 
 ## Differences on purpose
 
@@ -47,3 +47,12 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Case pages: an answer and its file are recorded together or not at all; after a bounce, a new address is kept only if the email could be prepared again; one failing draft does not stop the others of a batch.
 - Replies: a message is taken in completely or not at all, and the live scan comes back to one that could not be stored. Files count for the suggestion from the start. Dismissing also removes the suggestion, because it quotes the text. A note is kept also without an outcome. Ordinary bounces are seen by the live scan, which the Python build missed.
 - Mail import: every import and scan runs on a thread, also in tests of the pages. What was interrupted is marked and cleaned up at the next start, not after a day. A reply that could not be stored is said, and fetched again. Scheduled re-scans each have a thread, so a slow server holds nothing up. A Message-ID of `<>` counts as none. A sender whose domain became a shared one, or stopped being one, no longer makes the import fail. Settings changed during a scan get no message numbers of the old mailbox.
+- Assistant connection: each call opens the database, works in one transaction (the reading tools cannot write at all), and closes it, so it can run beside the app, an update and a restore. It takes no lock, never makes or migrates a database, and says so when there is none or it is of another version. Capital umlauts in a Subject's name are the same letters. A search whose rows were cut always says that there are more. Characters that show nothing (variation selectors, fillers) are left out of names; Python kept them. Nesting deeper than 128, half a character pair (`\ud800`) and numbers beyond 64 bits are refused. Nothing in the library may print to standard output (a clippy rule in `lib.rs`), because the protocol runs there.
+
+## The assistant connection on Windows
+
+A release build there has no console (`windows_subsystem = "windows"`). By the documentation this does not matter for `unlist mcp`, but nobody has tried it on Windows yet:
+
+- The program that starts it hands over its pipes in [STARTUPINFO](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-startupinfow) (`STARTF_USESTDHANDLES`), whatever the subsystem.
+- [GetStdHandle](https://learn.microsoft.com/en-us/windows/console/getstdhandle) returns what was handed over. It is NULL only for a program that was given nothing, and the page names `/SUBSYSTEM:WINDOWS` programs that use standard handles.
+- Rust's standard library asks GetStdHandle at each use, reads and writes a pipe as a file, and treats a missing handle as empty input (`library/std/src/sys/stdio/windows.rs`).

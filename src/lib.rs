@@ -2,6 +2,8 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Unlist: one program, as an app with its own window or as a server for a household.
 
+#![warn(clippy::print_stdout)] // in `unlist mcp` it carries the protocol
+
 pub mod background;
 pub mod backup;
 pub mod breaches;
@@ -23,6 +25,7 @@ pub mod llm;
 pub mod mail;
 pub mod mail_out;
 pub mod mbox;
+pub mod mcp;
 pub mod message;
 pub mod model;
 pub mod organizations;

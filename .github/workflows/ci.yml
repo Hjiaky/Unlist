@@ -61,7 +61,7 @@ jobs:
           test -s key/unlist.key
           sudo test -s data/unlist.sqlite3   # sudo: the data folder is private to the container's user
           sudo test ! -e data/unlist.key
-      - name: An assistant can connect as the guide says
+      - name: An assistant can connect (the Python build)
         run: |
           printf '%s\n' \
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \

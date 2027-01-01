@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use std::{env, error::Error, fs::File, path::Path, process::ExitCode, sync::Arc};
+use std::{env, error::Error, fs::File, io, path::Path, process::ExitCode, sync::Arc};
 
 use jiff::Timestamp;
 use rusqlite::OptionalExtension;
@@ -11,6 +11,7 @@ use tokio::{net::TcpListener, runtime::Runtime};
 use unlist::{
     VERSION, background, backup, breaches, db, files,
     mail::runs,
+    mcp,
     organizations::loading,
     paths, secrets,
     web::{self, App, Mode, pages},
@@ -24,6 +25,7 @@ Unlist helps a household get its personal data removed from the organizations th
   unlist backup     write a backup into the data folder
   unlist restore <file>   restore a backup into an empty Unlist
   unlist password   set a new password for the server's login
+  unlist mcp        let an assistant read Cases and prepare drafts; its program starts this
   unlist --version
 
 UNLIST_DATA_DIR and UNLIST_KEY_FILE say where the data and the key are kept.
@@ -40,6 +42,7 @@ fn main() -> ExitCode {
         ["backup"] => write_backup(),
         ["restore", archive] => restore(Path::new(archive)),
         ["password"] => password(),
+        ["mcp"] => assistant(),
         ["--version"] => {
             println!("Unlist {VERSION}");
             Ok(())
@@ -127,6 +130,17 @@ fn password() -> Outcome {
     pages::set_operator(&db, &name, &password).map_err(|failure| format!("{failure:?}"))?;
     println!("Saved. Restart the server to log everybody out.");
     Ok(())
+}
+
+/// Runs beside the app or the server, so it takes no lock.
+///
+/// On Windows a release build has no console, but the pipes of the assistant's program should reach
+/// it all the same (docs/agents/rust.md says why; not tried). Started by hand there, it ends at once.
+fn assistant() -> Outcome {
+    match mcp::serve(&mut mcp::Server::new(paths::data_dir()), io::stdin().lock(), io::stdout().lock()) {
+        Err(error) if error.kind() != io::ErrorKind::BrokenPipe => Err(error.into()),
+        _ => Ok(()), // the assistant's program went away
+    }
 }
 
 fn serve() -> Outcome {
