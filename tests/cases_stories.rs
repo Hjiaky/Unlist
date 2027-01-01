@@ -297,8 +297,9 @@ fn tidy(db: &Connection, mut text: String) -> String {
         text = text.replace(&case.reference, &format!("U-case{}", case.id));
     }
     for draft in Draft::all(db, "WHERE message_id != ''", []).unwrap() {
-        let local = draft.message_id.split('@').next().unwrap();
-        text = text.replace(local, &format!("<draft{}", draft.id));
+        // Python puts a domain with umlauts into the Message-ID as it is; `outgoing` says "localhost" then.
+        let domain = draft.sender.rsplit('@').next().filter(|domain| !domain.is_empty()).unwrap_or("localhost");
+        text = text.replace(&draft.message_id, &format!("<draft{}@{domain}>", draft.id));
     }
     text
 }

@@ -15,8 +15,8 @@
   <p>{{ t("%(organization)s wrote on %(day)s.", organization=case.organization.name, day=unread.received_at|day) }}{% if unread.suggested_outcome %} {{ t("Unlist thinks it says: <strong>%(label)s</strong>.", label=unread.suggested_label) }}{% endif %} {{ t("Reminders and Complaints wait until you have read it.") }}</p>
   <p><a class="button primary" href="/cases/replies/#reply-{{ unread.id }}">{{ t("Read and confirm the reply") }}</a></p>
   {% else %}
-  <h2 id="h-state">{% if being_sent %}{{ t("Being sent") }}{% elif to_send.status == "approved" %}{{ t("Sending was interrupted") }}{% else %}{{ case.state_label }}{% endif %}</h2>
-  {% if not bounced_address and to_send.status != "approved" %}<p>{{ case.state_text }}</p>{% endif %}
+  <h2 id="h-state">{% if being_sent %}{{ t("Being sent") }}{% elif to_send and to_send.status == "approved" %}{{ t("Sending was interrupted") }}{% else %}{{ case.state_label }}{% endif %}</h2>
+  {% if not bounced_address and not (to_send and to_send.status == "approved") %}<p>{{ case.state_text }}</p>{% endif %}
   {% endif %}
   {% if to_send %}{% with draft=to_send, form=mark_sent_form %}{% include "cases/_handover.html" %}{% endwith %}{% endif %}
   {% if bounced_address %}
@@ -30,11 +30,11 @@
   {% endif %}
   <dl class="fields">
     {% if not unread and not to_send and not bounced_address %}<dt>{{ t("Who acts next") }}</dt><dd>{{ case.next_actor }}</dd>{% endif %}
-    {% if case.request %}<dt>{{ t("Asked for") }}</dt><dd>{{ case.request_label }}</dd>{% endif %}
-    {% if case.result %}<dt>{{ t("Result") }}</dt><dd>{{ case.result }}</dd>{% endif %}
+    {% if case.request %}<dt>{{ t("Asked for") }}</dt><dd>{{ request_label }}</dd>{% endif %}
+    {% if case.result %}<dt>{{ t("Result") }}</dt><dd>{{ case.result_label }}</dd>{% endif %}
     {% if case.recheck_on %}<dt>{{ t("Re-check") }}</dt><dd>{{ case.recheck_on|day }}</dd>{% endif %}
     {% if deadline_shown %}
-      {% if deadline.paused %}
+      {% if deadline.paused_since %}
       <dt>{{ t("Deadline") }}</dt><dd>{{ t("Paused since %(day)s, until %(name)s answers.", day=deadline.paused_since|day, name=case.subject.name) }}</dd>
       {% else %}
       <dt>{{ t("Deadline") }}</dt><dd>{{ deadline.due_date|weekday }}{% if deadline.extended %} {{ t("(extended)") }}{% endif %}</dd>
@@ -62,8 +62,8 @@
   <p>{{ t("%(name)s lives outside the EU, the EEA and the UK. Unlist's letters rest on the GDPR, which applies when the Organization is established in the EU or the EEA. Elsewhere, local data-protection law applies, and Unlist has no letters for it.", name=case.subject.name) }}</p>
 </section>
 {% endif %}
-{# CHECK recheck_panel case #}
-{# CHECK complaint_panel case #}
+{% include "cases/_recheck_panel.html" %}
+{% with shown=complaint, progress=complaint %}{% include "cases/_complaint_panel.html" %}{% endwith %}
 {% if asked %}
 <section class="card card-accent">
   {% if asked == "clarification" %}
@@ -99,7 +99,7 @@
     <div class="actions">
       <form method="post" action="/cases/drafts/{{ draft.id }}/approve/"><input type="hidden" name="seen" value="{{ item.seen }}"><button type="submit" class="primary">{{ item.approve_label }}</button></form>
       <a class="button" href="/cases/drafts/{{ draft.id }}/edit/">{{ t("Edit") }}</a>
-      {# CHECK llm_adapt_button draft #}
+      {% with shown=item.adapt_to, language=item.adapt_to %}{% include "llm/_adapt_button.html" %}{% endwith %}
       <form method="post" action="/cases/drafts/{{ draft.id }}/discard/"><button type="submit">{{ t("Discard") }}</button></form>
     </div>
     {% elif draft.is_pending %}
@@ -121,7 +121,7 @@
       <div class="muted">{{ reply.received_at|short }} · <span class="anywhere">{{ reply.from_address }}</span> · {{ reply.kind_label }} · {{ reply.status_label }}{% if reply.suggested_outcome and reply.status == "to_confirm" %} · {{ t("suggested: %(label)s", label=reply.suggested_label) }}{% endif %}</div>
     </header>
     {% if reply.status == "to_confirm" %}<p><a href="/cases/replies/#reply-{{ reply.id }}">{{ t("Review and confirm") }}</a></p>{% endif %}
-    {% if reply.raw_attachment %}<p><a href="/cases/attachments/{{ reply.raw_attachment.id }}/">{{ t("Download the .eml") }}</a></p>{% endif %}
+    {% if reply.raw_attachment_id %}<p><a href="/cases/attachments/{{ reply.raw_attachment_id }}/">{{ t("Download the .eml") }}</a></p>{% endif %}
   </article>
   {% else %}
   <p class="muted">{{ t("No replies taken in yet.") }}</p>
@@ -194,7 +194,7 @@
 {% if can_stop %}
 <details class="stop"><summary>{{ t("Stop pursuing this Organization") }}</summary>
   <p>{{ t("The Case closes and a waiting draft is discarded. Nothing is deleted, and you can reopen the Case later.") }}</p>
-  <form method="post" action="/cases/{{ case.id }}/action/{{ 'stop' }}/"><button type="submit">{{ t("Stop this Case") }}</button></form>
+  <form method="post" action="/cases/{{ case.id }}/action/stop/"><button type="submit">{{ t("Stop this Case") }}</button></form>
 </details>
 {% endif %}
 {% endblock %}

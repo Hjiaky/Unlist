@@ -32,6 +32,8 @@ pub enum Kind {
 
 pub struct Field {
     pub name: &'static str,
+    /// Put before the name, for a page with the same form more than once.
+    prefix: String,
     pub label: String,
     pub help: String,
     pub kind: Kind,
@@ -44,7 +46,7 @@ pub struct Field {
 impl Field {
     pub fn new(name: &'static str, kind: Kind, label: impl Into<String>) -> Self {
         let (label, help, value, error) = (label.into(), String::new(), String::new(), String::new());
-        Self { name, label, help, kind, value, required: true, error, max: 0 }
+        Self { name, prefix: String::new(), label, help, kind, value, required: true, error, max: 0 }
     }
 
     pub fn optional(mut self) -> Self {
@@ -67,8 +69,13 @@ impl Field {
         self
     }
 
+    /// The name in the page and in what the browser sends.
+    fn key(&self) -> String {
+        format!("{}{}", self.prefix, self.name)
+    }
+
     fn input(&self) -> String {
-        let (name, value) = (self.name, escape(&self.value));
+        let (name, value) = (self.key(), escape(&self.value));
         let mut more = format!(r#" name="{name}" id="id_{name}""#);
         if self.required && !matches!(self.kind, Kind::Password { new: false }) {
             more.push_str(" required");
@@ -111,20 +118,20 @@ impl Field {
     }
 
     fn label_tag(&self) -> String {
-        format!(r#"<label for="id_{}">{}:</label>"#, self.name, escape(self.label.trim_end_matches(':')))
+        format!(r#"<label for="id_{}">{}:</label>"#, self.key(), escape(self.label.trim_end_matches(':')))
     }
 
     fn errors(&self) -> String {
         if self.error.is_empty() {
             return String::new();
         }
-        format!(r#"<ul class="errorlist" id="id_{}_error"><li>{}</li></ul>"#, self.name, escape(&self.error))
+        format!(r#"<ul class="errorlist" id="id_{}_error"><li>{}</li></ul>"#, self.key(), escape(&self.error))
     }
 
     fn paragraph(&self) -> String {
         let help = match self.help.as_str() {
             "" => String::new(),
-            help => format!(r#" <span class="helptext" id="id_{}_helptext">{}</span>"#, self.name, escape(help)),
+            help => format!(r#" <span class="helptext" id="id_{}_helptext">{}</span>"#, self.key(), escape(help)),
         };
         format!("{}<p>{} {}{help}</p>\n", self.errors(), self.label_tag(), self.input())
     }
@@ -142,17 +149,23 @@ impl Fields {
         Self { fields, error: String::new() }
     }
 
+    pub fn prefix(mut self, prefix: &str) -> Self {
+        self.fields.iter_mut().for_each(|field| field.prefix = prefix.to_owned());
+        self
+    }
+
     /// Put in what was sent, and say what is missing or not one of the choices.
     pub fn fill(mut self, form: &Form) -> Self {
         for field in &mut self.fields {
+            let key = field.key();
             field.value = match field.kind {
-                Kind::Area { .. } => form.raw(field.name).replace("\r\n", "\n"),
-                Kind::Password { .. } => form.raw(field.name).to_owned(),
+                Kind::Area { .. } => form.raw(&key).replace("\r\n", "\n"),
+                Kind::Password { .. } => form.raw(&key).to_owned(),
                 Kind::File { .. } => {
-                    let given = form.files.iter().any(|(name, _)| name == field.name);
+                    let given = form.files.iter().any(|(name, _)| *name == key);
                     String::from(if given { "given" } else { "" })
                 }
-                _ => form.get(field.name).to_owned(),
+                _ => form.get(&key).to_owned(),
             };
             field.error = if field.value.trim().is_empty() {
                 if field.required { tr("This field is required.") } else { String::new() }
@@ -204,7 +217,7 @@ impl Fields {
             }
         };
         let all: Vec<Value> = self.fields.iter().map(one).collect();
-        let named: Value = self.fields.iter().map(|field| (field.name, one(field))).collect();
+        let named = Value::from_pairs(self.fields.iter().map(|field| (field.name, one(field))));
         let error = match self.error.as_str() {
             "" => String::new(),
             error => format!(r#"<ul class="errorlist"><li>{}</li></ul>"#, escape(error)),

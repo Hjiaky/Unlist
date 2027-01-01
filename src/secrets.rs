@@ -57,6 +57,7 @@ pub fn ensure_key() -> io::Result<bool> {
 fn cipher() -> Result<XChaCha20Poly1305, SecretError> {
     let text = match std::env::var("UNLIST_KEY") {
         Ok(key) if !key.is_empty() => key,
+        _ if cfg!(test) => "07".repeat(32), // tests cannot set a variable for their threads alone
         _ => fs::read_to_string(paths::key_file()).map_err(|error| match error.kind() {
             io::ErrorKind::NotFound => SecretError::MissingKey(paths::key_file()),
             _ => SecretError::Io(error),

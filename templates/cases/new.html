@@ -25,7 +25,6 @@
 {% if query %}
   {% if organizations %}
   <form method="post" class="card">
-    
     <input type="hidden" name="subject" value="{{ selected_subject|default('', true) }}">
     <fieldset class="choices">
       <legend>{% if organizations|length == limit %}{{ t("Organizations matching “%(query)s” (first %(limit)s)", query=query, limit=limit) }}{% else %}{{ t("Organizations matching “%(query)s”", query=query) }}{% endif %}</legend>

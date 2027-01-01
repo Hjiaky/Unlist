@@ -3,6 +3,11 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {% block title %}{{ t("Replies · Unlist") }}{% endblock %}
 {% block content %}
+{% if not_recorded %}
+<ul class="messages" role="status" tabindex="-1" autofocus>
+  <li class="error">{{ t("The reply from {organization} is not recorded. <a href=\"#reply-{pk}\">See why</a>.", organization=not_recorded.organization, pk=not_recorded.id) }}</li>
+</ul>
+{% endif %}
 <p class="breadcrumb"><a href="/">{{ t("Needs you") }}</a></p>
 <h1>{{ t("Replies") }}</h1>
 <p class="muted">{{ t("Replies Unlist matched to a Case, with a suggested outcome. Nothing changes until you confirm. Bounces and automatic replies are recorded on their own.") }}</p>
@@ -22,12 +27,12 @@
     <div class="reply-grid">
     <div>
     <pre class="text" tabindex="0" aria-label="{{ t("Text of the reply") }}">{{ reply.body|default(t("(no text)"), true) }}</pre>
-    <p>{% if reply.raw_attachment %}<a href="/cases/attachments/{{ reply.raw_attachment.id }}/">{{ t("Download the .eml") }}</a>{% endif %}
+    <p>{% if reply.raw_attachment_id %}<a href="/cases/attachments/{{ reply.raw_attachment_id }}/">{{ t("Download the .eml") }}</a>{% endif %}
       {% for file in item.files %} · <a href="/cases/attachments/{{ file.id }}/">{{ file.original_name }}</a> <span class="muted">{{ file.size|filesize }}</span>{% endfor %}</p>
     </div>
     <form method="post" action="/cases/replies/{{ reply.id }}/confirm/" class="reply-form outcome-form">
       {{ form.error }}
-      {% for field in form %}
+      {% for field in form.fields %}
       <div class="field f-{{ field.name }}">
         {% if field.is_checkbox %}<label class="check">{{ field.input }} {{ field.label }}</label>
         {% else %}{{ field.label_tag }} {{ field.input }}{% endif %}

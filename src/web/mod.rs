@@ -12,9 +12,11 @@
 pub mod about;
 pub mod backup;
 pub mod breaches;
+pub mod cases;
 pub mod fields;
 pub mod forms;
 pub mod guard;
+pub mod home;
 pub mod organizations;
 pub mod pages;
 pub mod routes;

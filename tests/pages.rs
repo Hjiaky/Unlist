@@ -20,21 +20,6 @@ use unlist::{
 
 /// Pages the Rust build does not have yet. One that reads like Python's has to leave this list.
 const NOT_BUILT: &[&str] = &[
-    "home", // only the empty start page so far
-    "subjects:detail",
-    "cases:list",
-    "cases:new",
-    "cases:detail",
-    "cases:outcome",
-    "cases:details",
-    "cases:send_id",
-    "cases:authority_letter",
-    "cases:authority_letter_show",
-    "cases:replies",
-    "cases:draft_edit",
-    "cases:draft_eml",
-    "cases:draft_letter",
-    "cases:attachment",
     "cases:complaint",
     "cases:complaint_uk_eml",
     "cases:complaint_evidence",
@@ -53,6 +38,7 @@ const NOT_BUILT: &[&str] = &[
 const DIFFERENT: &[&str] = &[
     "setup",           // a server's setup address holds a key; Python's page redirects
     "backup:overview", // Rust has no `python manage.py` commands to name
+    "cases:draft_eml", // the same email, written by `outgoing` (tests/outgoing.rs)
 ];
 
 /// Lines that differ on purpose, everywhere: (Python's, Rust's).
@@ -60,6 +46,10 @@ fn on_purpose(line: &str) -> String {
     line.replace("1.0.0b1", VERSION)
         // An override's value is shown as the field is, not as Python writes a list.
         .replace("domains = ['no-list.example']", "domains = no-list.example")
+        // Python's German pages show a Case's result in English, and call an email an address.
+        .replace("Abgeschlossen (Nothing held)", "Abgeschlossen (Nichts gespeichert)")
+        .replace("Ruht (Removed)", "Ruht (Gelöscht)")
+        .replace("E-Mail-Adresse an ", "E-Mail an ")
 }
 
 const GOLDEN: &str = include_str!("golden/pages.json");
@@ -88,7 +78,13 @@ impl Household {
         let folder = tempfile::tempdir().unwrap();
         let database = folder.path().join(db::FILE);
         fs::copy(Path::new("tests/golden/household.sqlite3"), &database).unwrap();
-        drop(db::open(&database).unwrap());
+        let db = db::open(&database).unwrap();
+        // The record has no folder of files: this is the one it knows.
+        let stored: String = db.query_row("SELECT stored_path FROM cases_attachment", [], |row| row.get(0)).unwrap();
+        let file = folder.path().join(stored);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, "%PDF-1.4").unwrap();
+        db.execute("INSERT INTO operator VALUES (1, 'operator', '')", []).unwrap();
         let app = Arc::new(App::new(Mode::Server { origin: None }, folder.path().to_owned()));
         Self { app, _folder: folder }
     }

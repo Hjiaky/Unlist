@@ -153,7 +153,7 @@ pub fn combine<'a>(parts: impl IntoIterator<Item = &'a Figures>) -> Figures {
 }
 
 /// Every Case with its events in order, in two queries however many Cases there are.
-fn cases(db: &Connection) -> rusqlite::Result<Vec<(Case, Vec<Event>)>> {
+pub fn cases(db: &Connection) -> rusqlite::Result<Vec<(Case, Vec<Event>)>> {
     let mut events: HashMap<i64, Vec<Event>> = HashMap::new();
     for event in Event::all(db, "ORDER BY case_id, occurred_on, id", [])? {
         events.entry(event.case_id).or_default().push(event);

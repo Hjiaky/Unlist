@@ -22,8 +22,8 @@ use crate::{
     hex,
     i18n::{Text, local_date, now, today},
     lifecycle::{Action, DraftKind, Given, State},
-    model::{Case, Channel, Draft, DraftStatus, Event, Record, Subject},
-    secrets,
+    model::{Case, Channel, Draft, DraftStatus, Event, Mailbox, Record, Subject},
+    outgoing::new_message_id,
     subjects::require_consent,
 };
 
@@ -54,27 +54,30 @@ pub enum Delivery {
 /// Whether Unlist sends this draft once it is approved. If not, the Subject does: from a mailbox that
 /// is not live, by web form or post, or with their ID attached, which Unlist never holds.
 pub fn will_send(db: &Connection, draft: &Draft) -> rusqlite::Result<bool> {
-    if draft.channel != Channel::Email || draft.kind == DraftKind::IdCopyReply {
-        return Ok(false);
-    }
     let subject = Subject::get(db, Case::get(db, draft.case_id)?.subject_id)?;
-    let mailboxes = subject.mailboxes(db)?;
-    let mailbox = mailboxes.iter().find(|mailbox| mailbox.email.eq_ignore_ascii_case(&draft.sender));
-    Ok(mailbox.is_some_and(|mailbox| mailbox.mode == "live"))
+    Ok(sends(draft, &subject.mailboxes(db)?))
+}
+
+/// The same for a page with many drafts, which has read the mailboxes of the draft's Subject.
+pub fn sends(draft: &Draft, mailboxes: &[Mailbox]) -> bool {
+    let by_email = draft.channel == Channel::Email && draft.kind != DraftKind::IdCopyReply;
+    by_email && mailbox_of(draft, mailboxes).is_some_and(|mailbox| mailbox.mode == "live")
+}
+
+/// The Subject's mailbox the draft is sent from.
+pub fn mailbox_of<'a>(draft: &Draft, mailboxes: &'a [Mailbox]) -> Option<&'a Mailbox> {
+    mailboxes.iter().find(|mailbox| mailbox.email.eq_ignore_ascii_case(&draft.sender))
 }
 
 /// A digest of exactly what an approval covers: who, to whom, how it leaves, and the text.
 pub fn fingerprint(db: &Connection, draft: &Draft) -> rusqlite::Result<String> {
-    let covered =
-        json!([draft.channel, draft.sender, draft.recipient, draft.subject_line, draft.body, will_send(db, draft)?]);
-    Ok(hex::encode(&Sha256::digest(covered.to_string())))
+    Ok(digest(draft, will_send(db, draft)?))
 }
 
-/// A fresh Message-ID on the sender's own domain, so replies can be matched (spec section 7).
-pub fn new_message_id(sender: &str) -> String {
-    let domain = sender.rsplit_once('@').map_or("", |(_, domain)| domain);
-    let domain = if domain.is_empty() { "localhost" } else { domain };
-    format!("<{}@{domain}>", hex::encode(&secrets::random::<16>()))
+/// `fingerprint`, when `will_send` is known.
+pub fn digest(draft: &Draft, will_send: bool) -> String {
+    let covered = json!([draft.channel, draft.sender, draft.recipient, draft.subject_line, draft.body, will_send]);
+    hex::encode(&Sha256::digest(covered.to_string()))
 }
 
 /// Approve a draft. `send` sends it if the mailbox is live; otherwise it is handed over to the Subject.

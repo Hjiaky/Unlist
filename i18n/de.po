@@ -188,3 +188,9 @@ msgstr "Mit der Adresse {address} kann Unlist keine E-Mail senden."
 
 msgid "No breach list is loaded. Update it below."
 msgstr "Es ist keine Liste der Datenlecks geladen. Aktualisieren Sie sie unten."
+
+msgid "Sending {reference} failed: {problem}"
+msgstr "{reference} konnte nicht gesendet werden: {problem}"
+
+msgid "Sending {reference} was interrupted, it may have been sent: {problem}"
+msgstr "Das Senden von {reference} wurde unterbrochen, die E-Mail ist vielleicht hinausgegangen: {problem}"

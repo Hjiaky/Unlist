@@ -9,7 +9,7 @@
 <p class="muted">{{ t("Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a>, %(name)s.", case_url=case_url, reference=case.reference, name=case.subject.name) }}</p>
 <form method="post" class="card">
   <p>{{ t("Unlist writes a new letter dated today, for %(organization)s and the reference %(reference)s only.", organization=case.organization.name, reference=case.reference) }}
-  {% if case.subject.is_child %}{{ t("%(name)s (or the person with parental responsibility) signs it.", name=case.subject.name) }}{% else %}{{ t("%(name)s signs it.", name=case.subject.name) }}{% endif %}
+  {% if is_child %}{{ t("%(name)s (or the person with parental responsibility) signs it.", name=case.subject.name) }}{% else %}{{ t("%(name)s signs it.", name=case.subject.name) }}{% endif %}
   {{ t("Never reuse it for another Organization: generate a new one there.") }}</p>
   <div class="field">
     {{ form.operator_name.label_tag }} {{ form.operator_name.input }}
