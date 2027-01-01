@@ -21,6 +21,6 @@
     <li><a href="/organizations/lists/"{% if nav_section == "lists" %} aria-current="page"{% endif %}>{{ t("Organization Lists") }}</a></li>
     <li><a href="/breaches/"{% if nav_section == "breaches" %} aria-current="page"{% endif %}>{{ t("Breach list") }}</a></li>
     <li><a href="/settings/"{% if nav_section == "settings" %} aria-current="page"{% endif %}>{{ t("Settings") }}</a></li>
-    <li><form method="post" action="/logout/"><button type="submit" class="nav-button">{{ t("Log out") }}</button></form></li>
+    {% if not window %}<li><form method="post" action="/logout/"><button type="submit" class="nav-button">{{ t("Log out") }}</button></form></li>{% endif %}
   </ul>
 </nav>

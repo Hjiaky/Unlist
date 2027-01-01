@@ -51,6 +51,12 @@ pub struct App {
     pub sessions: Sessions,
 }
 
+impl App {
+    pub fn is_window(&self) -> bool {
+        matches!(self.mode, Mode::App { .. })
+    }
+}
+
 /// Why a page could not be shown.
 #[derive(Debug)]
 pub enum Failure {

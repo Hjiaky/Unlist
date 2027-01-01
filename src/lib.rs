@@ -7,6 +7,7 @@ pub mod countries;
 pub mod db;
 pub mod files;
 pub mod hex;
+pub mod household;
 pub mod i18n;
 pub mod lifecycle;
 pub mod model;

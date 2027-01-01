@@ -10,11 +10,14 @@ use axum::{
     response::Response,
 };
 use jiff::{Timestamp, civil::Date};
-use minijinja::{Environment, Error, ErrorKind, UndefinedBehavior, Value, value::Kwargs};
+use minijinja::{
+    AutoEscape, Environment, Error, ErrorKind, UndefinedBehavior, Value,
+    value::{Kwargs, Serde},
+};
 
 use super::{Ctx, Failure};
 use crate::{
-    VERSION,
+    VERSION, household,
     i18n::{self, Style},
 };
 
@@ -25,7 +28,12 @@ static TEMPLATES: LazyLock<Environment<'static>> = LazyLock::new(|| {
     let mut env = Environment::new();
     minijinja_embed::load_templates!(&mut env);
     env.set_auto_escape_callback(|_| AutoEscape::Html); // always, whatever a template is called
-    env.set_undefined_behavior(UndefinedBehavior::SemiStrict); // a misspelt name is an error, not a gap
+    // A misspelt name is an error while Unlist is built and tested, and a gap for the people who use it.
+    env.set_undefined_behavior(if cfg!(debug_assertions) {
+        UndefinedBehavior::SemiStrict
+    } else {
+        UndefinedBehavior::Lenient
+    });
     env.add_global("version", VERSION);
     env.add_function("t", |text: &str, values: Kwargs| sentence(&i18n::tr(text), &values));
     env.add_function("tc", |context: &str, text: &str, values: Kwargs| sentence(&i18n::trc(context, text), &values));
@@ -137,12 +145,35 @@ fn fill(template: &str, context: Value) -> Result<String, Failure> {
     })
 }
 
-/// A page for somebody who is logged in, with the messages that wait for them.
+/// The sidebar's entry a page belongs to, and the Subject it is about, by its address.
+fn place(path: &str) -> (&'static str, Option<i64>) {
+    let parts: Vec<&str> = path.split('/').skip(1).collect();
+    let id = |at: usize| parts.get(at).and_then(|part| part.parse().ok());
+    match parts[..] {
+        ["subjects", _, ..] if id(1).is_some() => ("", id(1)),
+        ["mail" | "breaches", "subjects", _, ..] if id(2).is_some() => ("", id(2)),
+        ["" | "approve", ..] | ["cases", "replies", ..] => ("needs", None),
+        ["statistics", ..] => ("stats", None),
+        ["cases", ..] => ("cases", None),
+        ["organizations", "lists", ..] => ("lists", None),
+        ["organizations", ..] => ("organizations", None),
+        ["breaches", ..] => ("breaches", None),
+        ["settings" | "llm" | "backup", ..] => ("settings", None),
+        _ => ("", None),
+    }
+}
+
+/// A page, with the sidebar and the messages that wait, if somebody is logged in.
 pub fn page(ctx: &Ctx, template: &str, context: Value) -> Result<Response, Failure> {
-    let said = ctx.session.as_ref().map(|key| ctx.app.sessions.take_said(key)).unwrap_or_default();
-    let said: Vec<_> =
-        said.iter().map(|(kind, text)| minijinja::context!(class => kind.class(), text => text)).collect();
-    let common = minijinja::context!(messages => said, path => ctx.path.clone(), logged_in => ctx.session.is_some());
+    let mut common = minijinja::context!(logged_in => ctx.session.is_some(), window => ctx.app.is_window());
+    if let Some(key) = &ctx.session {
+        let said = ctx.app.sessions.take_said(key);
+        let messages: Vec<_> =
+            said.iter().map(|(kind, text)| minijinja::context!(class => kind.class(), text => text)).collect();
+        let (nav_section, current_subject_id) = place(&ctx.path);
+        let sidebar = Value::from(Serde(household::sidebar(&ctx.db)?));
+        common = minijinja::context!(messages, nav_section, current_subject_id, sidebar, ..common);
+    }
     Ok(html(fill(template, minijinja::context!(..context, ..common))?))
 }
 

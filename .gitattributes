@@ -1,0 +1,4 @@
+# The same bytes on every system: letters, translations and recorded examples are compiled in.
+* text=auto eol=lf
+*.png binary
+*.sqlite3 binary

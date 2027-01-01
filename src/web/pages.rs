@@ -173,5 +173,5 @@ pub fn set_up(ctx: &mut Ctx) -> Result<Response, Failure> {
 }
 
 pub fn home(ctx: &mut Ctx) -> Result<Response, Failure> {
-    view::page(ctx, "unlist/home.html", context!(empty => true, view => "table"))
+    view::page(ctx, "unlist/home.html", context!(empty => true, view => "table", toggle_query => ""))
 }
