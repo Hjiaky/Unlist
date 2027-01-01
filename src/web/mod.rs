@@ -9,6 +9,7 @@
 //!
 //! Pages are plain functions, each with its own database connection, on a thread that may block.
 
+pub mod backup;
 pub mod fields;
 pub mod forms;
 pub mod guard;
@@ -18,7 +19,11 @@ pub mod session;
 pub mod subjects;
 pub mod view;
 
-use std::{net::SocketAddr, path::PathBuf, sync::Arc};
+use std::{
+    net::SocketAddr,
+    path::PathBuf,
+    sync::{Arc, PoisonError, RwLock},
+};
 
 use axum::{
     Router,
@@ -50,9 +55,15 @@ pub struct App {
     pub mode: Mode,
     pub data: PathBuf,
     pub sessions: Sessions,
+    /// Every page holds it for reading while it uses the data; a restore needs it alone.
+    pub in_use: RwLock<()>,
 }
 
 impl App {
+    pub fn new(mode: Mode, data: PathBuf) -> Self {
+        Self { mode, data, sessions: Sessions::default(), in_use: RwLock::default() }
+    }
+
     pub fn is_window(&self) -> bool {
         matches!(self.mode, Mode::App { .. })
     }
@@ -187,6 +198,9 @@ async fn answer(app: Arc<App>, request: Request, lang: Lang) -> Result<Response,
     let cookies = parts.headers;
     let work = move || {
         with_lang(lang, || {
+            let app_kept = app.clone();
+            let _in_use =
+                (path != backup::RESTORE).then(|| app_kept.in_use.read().unwrap_or_else(PoisonError::into_inner));
             let db = db::connect(&app.data.join(db::FILE))?;
             page(&mut Ctx { app, db, path, params, query, form, cookies, address, session })
         })

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Unlist: one program, as an app with its own window or as a server for a household.
 
+pub mod backup;
 pub mod cases;
 pub mod countries;
 pub mod db;
@@ -14,6 +15,7 @@ pub mod lifecycle;
 pub mod model;
 pub mod paths;
 pub mod secrets;
+pub mod storage;
 pub mod subjects;
 pub mod text_enum;
 pub mod web;

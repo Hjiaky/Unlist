@@ -2,11 +2,15 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Every address and its page. `*` stands for one part of the address, given to the page in order.
 
-use super::{Page, pages, subjects};
+use super::{Page, backup, pages, subjects};
 
 /// (a change?, address, page)
 pub const ROUTES: &[(bool, &str, Page)] = &[
     (false, "/", pages::home),
+    (false, "/settings/", pages::settings),
+    (false, "/backup/", backup::overview),
+    (true, "/backup/download/", backup::download),
+    (true, backup::RESTORE, backup::restore),
     (true, "/logout/", pages::log_out),
     (false, "/subjects/", subjects::list),
     (false, "/subjects/add/", subjects::add),

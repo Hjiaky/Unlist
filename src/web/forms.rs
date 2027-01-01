@@ -20,7 +20,7 @@ use crate::{files, hex, secrets};
 const TEXT_MAX: usize = 1024 * 1024;
 const FIELDS_MAX: usize = 5000;
 const FILE_MAX: u64 = 50 * 1024 * 1024;
-/// A mailbox export. It is streamed to the disk, never held in memory.
+/// A mailbox export or a backup. It is streamed to the disk, never held in memory.
 const MAILBOX_MAX: u64 = 100 * 1024 * 1024 * 1024;
 pub const INCOMING: &str = "mail-import";
 
@@ -125,7 +125,8 @@ pub async fn read(data: &Path, path: &str, headers: &HeaderMap, body: Body, open
         if open {
             return Err(unreadable());
         }
-        let limit = if path.ends_with("/import/") { MAILBOX_MAX } else { FILE_MAX };
+        let large = path.ends_with("/import/") || path == super::backup::RESTORE;
+        let limit = if large { MAILBOX_MAX } else { FILE_MAX };
         return read_parts(&data.join(INCOMING), body, boundary, limit).await;
     }
     let bytes = Limited::new(body, TEXT_MAX)

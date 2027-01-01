@@ -2,12 +2,15 @@
 // Copyright (C) 2026 The Unlist contributors
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use std::{env, error::Error, process::ExitCode, sync::Arc};
+use std::{env, error::Error, fs::File, path::Path, process::ExitCode, sync::Arc};
+
+use jiff::Timestamp;
+use rusqlite::OptionalExtension;
 
 use tokio::{net::TcpListener, runtime::Runtime};
 use unlist::{
-    VERSION, db, files, paths, secrets,
-    web::{self, App, Mode, pages, session::Sessions},
+    VERSION, backup, db, files, paths, secrets,
+    web::{self, App, Mode, pages},
 };
 
 const HELP: &str = "\
@@ -15,6 +18,9 @@ Unlist helps a household get its personal data removed from the organizations th
 
   unlist            open Unlist in its own window
   unlist serve      run as a server for a household, on port 8000 (UNLIST_PORT)
+  unlist backup     write a backup into the data folder
+  unlist restore <file>   restore a backup into an empty Unlist
+  unlist password   set a new password for the server's login
   unlist --version
 
 UNLIST_DATA_DIR and UNLIST_KEY_FILE say where the data and the key are kept.
@@ -28,6 +34,9 @@ fn main() -> ExitCode {
         #[cfg(feature = "window")]
         [] => app(),
         ["serve"] => serve(),
+        ["backup"] => write_backup(),
+        ["restore", archive] => restore(Path::new(archive)),
+        ["password"] => password(),
         ["--version"] => {
             println!("Unlist {VERSION}");
             Ok(())
@@ -46,17 +55,24 @@ fn main() -> ExitCode {
     }
 }
 
-/// Folders, key and database, ready to use. The lock is held until the program ends.
-fn prepare(mode: Mode) -> Result<(Arc<App>, std::fs::File), Box<dyn Error>> {
-    let data = paths::data_dir();
-    files::private_dir(&data)?;
-    let lock = std::fs::File::create(data.join("unlist.lock"))?;
+/// Only one Unlist may use the data at a time.
+fn lock(data: &Path) -> Result<File, Box<dyn Error>> {
+    files::private_dir(data)?;
+    let lock = File::create(data.join("unlist.lock"))?;
     lock.try_lock().map_err(|_| "Unlist is already running with this data.")?;
+    Ok(lock)
+}
+
+/// Folders, key and database, ready to use. The lock is held until the program ends.
+fn prepare(mode: Mode) -> Result<(Arc<App>, File), Box<dyn Error>> {
+    let data = paths::data_dir();
+    let lock = lock(&data)?;
     if secrets::ensure_key()? {
         eprintln!("Unlist: made a new key at {}. It is not part of a backup.", paths::key_file().display());
     }
     drop(db::open(&data.join(db::FILE))?);
-    Ok((Arc::new(App { mode, data, sessions: Sessions::default() }), lock))
+    backup::clean_up_stale(&data, Timestamp::now(), true); // nothing else can be running
+    Ok((Arc::new(App::new(mode, data)), lock))
 }
 
 #[cfg(feature = "window")]
@@ -69,6 +85,40 @@ fn app() -> Outcome {
     let first = format!("/open/{}/", app.sessions.one_time_key());
     runtime.spawn(web::serve(listener, app));
     unlist::window::show(format!("http://{host}"), &first)
+}
+
+fn write_backup() -> Outcome {
+    let archive = backup::create(&paths::data_dir(), None, Timestamp::now())?;
+    println!("Backup written to {}. The encryption key is not inside it.", archive.display());
+    Ok(())
+}
+
+fn restore(archive: &Path) -> Outcome {
+    let data = paths::data_dir();
+    let _lock = lock(&data)?;
+    secrets::ensure_key()?;
+    let restored = backup::restore(&data, archive)?;
+    println!("Restored {} files.", restored.files);
+    for line in restored.problems.iter().chain(&restored.key_note) {
+        println!("{line}");
+    }
+    Ok(())
+}
+
+fn password() -> Outcome {
+    let db = db::connect(&paths::data_dir().join(db::FILE))?;
+    let name: Option<String> = db.query_row("SELECT username FROM operator", [], |row| row.get(0)).optional()?;
+    let name = name.ok_or("There is no account yet. Open the setup address in the server's log.")?;
+    let password = rpassword::prompt_password(format!("New password for {name}: "))?;
+    if let Some(problem) = pages::password_problem(&name, &password) {
+        return Err(problem.into());
+    }
+    if rpassword::prompt_password("Again: ")? != password {
+        return Err("The two passwords are not the same.".into());
+    }
+    pages::set_operator(&db, &name, &password).map_err(|failure| format!("{failure:?}"))?;
+    println!("Saved. Restart the server to log everybody out.");
+    Ok(())
 }
 
 fn serve() -> Outcome {

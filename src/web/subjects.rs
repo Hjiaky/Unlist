@@ -2,7 +2,10 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Pages about the people Unlist acts for.
 
+use std::path::Path;
+
 use axum::response::Response;
+use jiff::Timestamp;
 use minijinja::context;
 use rusqlite::{OptionalExtension, params};
 use serde_json::{Value as Json, json};
@@ -15,6 +18,7 @@ use super::{
     view::{page, value},
 };
 use crate::{
+    backup,
     countries::COUNTRIES,
     i18n::{today, tr, tr_fmt, trc},
     model::{Record, Subject},
@@ -213,13 +217,36 @@ pub fn mailbox_add_post(ctx: &mut Ctx) -> Result<Response, Failure> {
 
 pub fn delete(ctx: &mut Ctx) -> Result<Response, Failure> {
     let subject = subject(ctx, 0)?;
-    page(ctx, "subjects/delete.html", context!(subject => value(subject)))
+    let archives: Vec<_> = backup::archives_since(&ctx.app.data, subject.created_at)
+        .iter()
+        .map(|path| json!({"name": file_name(path)}))
+        .collect();
+    let unreadable = !backup::backups_readable(&ctx.app.data);
+    page(ctx, "subjects/delete.html", context!(subject => value(subject), archives => value(archives), unreadable))
+}
+
+fn file_name(path: &Path) -> String {
+    path.file_name().unwrap_or_default().to_string_lossy().into_owned()
 }
 
 pub fn delete_post(ctx: &mut Ctx) -> Result<Response, Failure> {
     let subject = subject(ctx, 0)?;
-    let problems = subjects::delete(&mut ctx.db, &ctx.app.data, &subject)?;
+    let archives = backup::archives_since(&ctx.app.data, subject.created_at); // these hold a copy of the Subject
+    let mut problems = subjects::delete(&mut ctx.db, &ctx.app.data, &subject)?;
+    backup::clean_up_stale(&ctx.app.data, Timestamp::now(), false);
+    let kept = if ctx.form.get("delete_backups") == "yes" {
+        let (kept, more) = backup::delete_archives(&archives);
+        problems.extend(more);
+        kept
+    } else {
+        archives
+    };
     ctx.say(Say::Success, tr_fmt("{name} is deleted.", &[("name", &subject.name)]));
+    if !kept.is_empty() {
+        let names = kept.iter().map(|path| file_name(path)).collect::<Vec<_>>().join(", ");
+        let text = "Backups that still contain {name}: {names}.";
+        ctx.say(Say::Warning, tr_fmt(text, &[("name", &subject.name), ("names", &names)]));
+    }
     for problem in problems {
         ctx.say(Say::Error, problem);
     }

@@ -13,13 +13,14 @@ use axum::{
 };
 use minijinja::context;
 use rusqlite::{Connection, OptionalExtension};
+use serde_json::json;
 
 use super::{
     Ctx, Failure, Mode,
-    fields::{Field, Fields, Kind},
+    fields::{Field, Fields, Kind, with},
     redirect, session, view,
 };
-use crate::i18n::tr;
+use crate::{i18n::tr, subjects};
 
 const PASSWORD_MIN: usize = 12;
 
@@ -184,4 +185,12 @@ pub fn log_out(ctx: &mut Ctx) -> Result<Response, Failure> {
     let mut response = redirect("/login/");
     response.headers_mut().insert(header::SET_COOKIE, session::set_cookie("", false));
     Ok(response)
+}
+
+pub fn settings(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subjects = subjects::all(&ctx.db)?
+        .iter()
+        .map(|subject| Ok(with(subject, json!({"mailboxes": subject.mailboxes(&ctx.db)?}))))
+        .collect::<Result<Vec<_>, Failure>>()?;
+    view::page(ctx, "unlist/settings.html", context!(subjects => view::value(subjects)))
 }

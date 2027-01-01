@@ -13,7 +13,7 @@ use axum::{
 use http_body_util::BodyExt;
 use unlist::{
     db,
-    web::{App, Mode, respond, session::Sessions},
+    web::{App, Mode, respond},
 };
 
 const HOST: &str = "127.0.0.1:4711";
@@ -27,7 +27,7 @@ impl Site {
     fn new(mode: Mode) -> Self {
         let folder = tempfile::tempdir().unwrap();
         db::open(&folder.path().join(db::FILE)).unwrap();
-        let app = App { mode, data: folder.path().to_owned(), sessions: Sessions::default() };
+        let app = App::new(mode, folder.path().to_owned());
         Self { app: Arc::new(app), _folder: folder }
     }
 
@@ -186,4 +186,33 @@ async fn a_subject_is_added_agrees_and_is_forgotten() {
     for table in ["subjects_subject", "subjects_mailbox", "subjects_consent", "subjects_identifyingdetail"] {
         assert_eq!(rows(&format!("SELECT count(*) FROM {table}")), 0, "{table}");
     }
+}
+
+#[tokio::test]
+async fn a_backup_goes_out_and_into_another_unlist() {
+    let site = Site::window();
+    let me = format!("unlist_session={}", site.app.sessions.start());
+    site.post("/subjects/add/", &me, "name=J%C3%A4na&country=DE&email=jana%40example.org").await;
+    let answer = site.post("/backup/download/", &me, "").await;
+    assert_eq!(answer.headers()[header::CONTENT_TYPE], "application/gzip");
+    let archive = answer.into_body().collect().await.unwrap().to_bytes();
+    assert!(text(site.get("/backup/", &me).await).await.contains("this one holds data"));
+
+    let other = Site::window();
+    let me = format!("unlist_session={}", other.app.sessions.start());
+    assert!(text(other.get("/backup/", &me).await).await.contains("name=\"archive\""));
+    let send = async |content: &[u8]| {
+        let start = b"--b\r\nContent-Disposition: form-data; name=\"archive\"; filename=\"b.tar.gz\"\r\n\r\n";
+        let body = [&start[..], content, b"\r\n--b--\r\n"].concat();
+        let request = Request::builder().method(Method::POST).uri("/backup/restore/").header(header::HOST, HOST);
+        let request = request.header("origin", format!("http://{HOST}")).header("cookie", &me);
+        let request = request.header("content-type", "multipart/form-data; boundary=b").body(Body::from(body)).unwrap();
+        respond(State(other.app.clone()), request).await
+    };
+    assert_eq!(send(b"not an archive").await.headers()[header::LOCATION], "/backup/");
+    assert!(text(other.get("/subjects/", &me).await).await.contains("No Subjects yet"));
+    assert_eq!(send(&archive).await.headers()[header::LOCATION], "/");
+    assert!(text(other.get("/subjects/", &me).await).await.contains("Jäna"));
+    let left = std::fs::read_dir(other.app.data.join(unlist::web::forms::INCOMING)).unwrap().count();
+    assert_eq!(left, 0, "an upload stayed behind");
 }
