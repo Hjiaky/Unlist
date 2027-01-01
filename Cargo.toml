@@ -24,12 +24,15 @@ minijinja-embed = "3"
 multer = "3"                  # uploads, streamed to a private file
 opener = "0.8"                # links and mail apps, outside the window
 rusqlite = { version = "0.44", features = ["bundled", "jiff", "serde_json"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] } # mail servers
+rustls-platform-verifier = "0.7" # the certificates the system trusts
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
 tao = { version = "0.38", optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "time"] }
 wry = { version = "0.58", optional = true }
+zeroize = "1"                 # mailbox passwords, wiped from memory
 
 [build-dependencies]
 minijinja-embed = "3"

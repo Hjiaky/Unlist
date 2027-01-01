@@ -81,3 +81,24 @@ msgstr "Benutzername"
 
 msgid "Forgot the password? Run <code>unlist password</code> on the computer that Unlist runs on."
 msgstr "Passwort vergessen? Führen Sie <code>unlist password</code> auf dem Rechner aus, auf dem Unlist läuft."
+
+msgid "The {what} server {host}:{port} sent more than Unlist accepts."
+msgstr "Der {what}-Server {host}:{port} hat mehr geschickt, als Unlist annimmt."
+
+msgid "The {what} server {host}:{port} sent an answer that Unlist does not understand."
+msgstr "Der {what}-Server {host}:{port} hat eine Antwort geschickt, die Unlist nicht versteht."
+
+msgid "the server closed the connection"
+msgstr "Der Server hat die Verbindung geschlossen"
+
+msgid "the server does not offer STARTTLS"
+msgstr "Der Server bietet kein STARTTLS an"
+
+msgid "it offers no login that Unlist knows"
+msgstr "Er bietet keine Anmeldung an, die Unlist kennt"
+
+msgid "it only accepts addresses in plain letters"
+msgstr "Er nimmt keine Adressen mit Umlauten oder anderen Sonderzeichen an"
+
+msgid "Unlist cannot send an email with the address {address}."
+msgstr "Mit der Adresse {address} kann Unlist keine E-Mail senden."
