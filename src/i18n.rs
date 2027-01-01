@@ -247,8 +247,32 @@ pub fn show_time(moment: Timestamp, style: Style) -> String {
     format!("{}{comma} {:02}:{:02}", show(local.date(), style), local.hour(), local.minute())
 }
 
+#[cfg(debug_assertions)]
+thread_local!(static CLOCK: Cell<Option<Timestamp>> = const { Cell::new(None) });
+
+/// For tests: what this thread takes for the present. A release build does not have it.
+#[cfg(debug_assertions)]
+pub fn set_clock(moment: Option<Timestamp>) {
+    CLOCK.set(moment);
+}
+
+/// This moment, to the second: times are stored as text, and must sort like one.
+pub fn now() -> Timestamp {
+    #[cfg(debug_assertions)]
+    if let Some(moment) = CLOCK.get() {
+        return moment;
+    }
+    let now = Timestamp::now();
+    Timestamp::from_second(now.as_second()).unwrap_or(now)
+}
+
+/// The day a moment lies in, where this computer is.
+pub fn local_date(moment: Timestamp) -> Date {
+    moment.to_zoned_datetime(TimeZone::system()).date()
+}
+
 pub fn today() -> Date {
-    jiff::ZonedDateTime::now().date()
+    local_date(now())
 }
 
 // --- Texts that are stored ---------------------------------------------------------------------
