@@ -3,6 +3,8 @@
 //! Unlist's own window. It shows the pages with the web view of the operating system (on Windows
 //! and macOS that one is not free software; see docs/adr/0002).
 
+use std::path::{Path, PathBuf};
+
 use tao::{
     dpi::LogicalSize,
     event::{Event, WindowEvent},
@@ -11,6 +13,8 @@ use tao::{
 };
 use wry::{NewWindowResponse, PermissionResponse, WebViewBuilder};
 
+use crate::paths;
+
 /// Outside links open in the browser, and `mailto:` in the mail app. Nothing else is opened.
 fn open_outside(url: &str) {
     if ["https://", "http://", "mailto:"].iter().any(|start| url.starts_with(start))
@@ -18,6 +22,15 @@ fn open_outside(url: &str) {
     {
         eprintln!("Unlist: could not open a link: {error}");
     }
+}
+
+/// A name in the Downloads folder that is not taken yet.
+fn download_path(asked: &Path) -> PathBuf {
+    let name = asked.file_name().map_or("unlist-download".into(), |name| name.to_string_lossy().into_owned());
+    let folder = paths::downloads();
+    let (stem, ending) = name.split_once('.').map_or((name.as_str(), String::new()), |(a, b)| (a, format!(".{b}")));
+    let numbered = (2..1000).map(|n| folder.join(format!("{stem}-{n}{ending}")));
+    std::iter::once(folder.join(&name)).chain(numbered).find(|path| !path.exists()).unwrap_or(folder.join(&name))
 }
 
 /// Show the window until it is closed. `origin` is Unlist's own address, `first` the page to open.
@@ -34,6 +47,18 @@ pub fn show(origin: String, first: &str) -> Result<(), Box<dyn std::error::Error
         .with_incognito(true) // the web view keeps no copy of a page
         .with_devtools(cfg!(debug_assertions))
         .with_permission_handler(|_| PermissionResponse::Deny)
+        .with_download_started_handler(|_, path| {
+            *path = download_path(path);
+            true
+        })
+        .with_download_completed_handler(|_, path, done| {
+            // Nothing in the window says where a file went, so show it in the file manager.
+            if let Some(path) = path.filter(|_| done)
+                && let Err(error) = opener::reveal(&path)
+            {
+                eprintln!("Unlist: saved {}, but could not show it: {error}", path.display());
+            }
+        })
         .with_navigation_handler(move |url| {
             let inside = url.starts_with(&own) || url == "about:blank";
             if !inside {

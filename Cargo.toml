@@ -24,7 +24,7 @@ jiff = { version = "1", features = ["serde"] } # dates and time zones
 minijinja = { version = "3", features = ["fuel", "json", "serde"] }
 minijinja-embed = "3"
 multer = "3"                  # uploads, streamed to a private file
-opener = "0.8"                # links and mail apps, outside the window
+opener = { version = "0.8", features = ["reveal"] }                # links and mail apps, outside the window
 rpassword = "7"               # typing a password without showing it
 rusqlite = { version = "0.44", features = ["backup", "bundled", "jiff", "serde_json"] }
 serde = { version = "1", features = ["derive"] }

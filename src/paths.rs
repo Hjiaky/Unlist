@@ -36,3 +36,18 @@ pub fn key_file() -> PathBuf {
         }
     })
 }
+
+/// Where a browser of this user would put a download.
+pub fn downloads() -> PathBuf {
+    // On Linux the folder has a name in the user's language, kept in this file.
+    let config = from_env("XDG_CONFIG_HOME").unwrap_or_else(|| home().join(".config")).join("user-dirs.dirs");
+    let named = std::fs::read_to_string(config).ok().and_then(|text| {
+        let line = text.lines().find_map(|line| line.trim().strip_prefix("XDG_DOWNLOAD_DIR="))?;
+        let path = line.trim_matches('"');
+        Some(path.strip_prefix("$HOME/").map_or_else(|| PathBuf::from(path), |rest| home().join(rest)))
+    });
+    named.filter(|path| path.is_dir()).unwrap_or_else(|| {
+        let usual = home().join("Downloads");
+        if usual.is_dir() { usual } else { home() }
+    })
+}
