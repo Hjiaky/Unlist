@@ -180,6 +180,13 @@ pub fn draft_view(draft: &Draft) -> Json {
     with(draft, more)
 }
 
+/// What the suggestion rests on, stored as the keyword rules wrote it: a quotation, or a sentence of
+/// ours. What the model wrote stays as it is.
+fn seen_by_the_rules(note: &str) -> String {
+    let quoted = note.strip_prefix('“').and_then(|note| note.strip_suffix('”'));
+    quoted.map_or_else(|| tr(note), |words| tr_fmt("“{line}”", &[("line", &words)]))
+}
+
 pub fn reply_view(reply: &Reply) -> Json {
     let label = |words: &[(&str, &str)], word: &str| {
         words.iter().find(|(key, _)| *key == word).map_or(String::new(), |(_, label)| tr(label))
@@ -204,6 +211,7 @@ pub fn reply_view(reply: &Reply) -> Json {
         "status_label": label(&states, &reply.status),
         "matched_by_label": label(&matches, &reply.matched_by),
         "suggested_label": suggested.map_or(String::new(), Action::label),
+        "suggestion_note": seen_by_the_rules(&reply.suggestion_note),
         "suggestion_source_label": label(&[("rules", "Keyword rules"), ("llm", "LLM")], &reply.suggestion_source),
     });
     with(reply, more)
@@ -481,4 +489,19 @@ pub fn board(lines: &[Line], found: &[Find], found_url: &str, cases_url: &str) -
         })
     };
     columns.iter().map(column).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n::{Lang, with_lang};
+
+    #[test]
+    fn what_the_rules_saw_is_said_in_the_readers_language() {
+        for (stored, german) in [("“nichts da”", "„nichts da“"), ("Files are attached", "Mit Dateianhang"), ("", "")]
+        {
+            assert_eq!(with_lang(Lang::De, || seen_by_the_rules(stored)), german);
+            assert_eq!(with_lang(Lang::En, || seen_by_the_rules(stored)), stored);
+        }
+    }
 }

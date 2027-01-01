@@ -73,7 +73,7 @@
       <td><a href="/organizations/o/{{ discovery.organization.slug }}/">{{ discovery.organization.name }}</a>{% with organization=discovery.organization %}{% include "unlist/_broker.html" %}{% endwith %}
         {% if discovery.organization.is_stub %}<span class="tag tag-quiet">{{ t("on no list") }}</span>{% endif %}
         {% if row.marker == "new" and not discovery.organization.contact_confirmed %}<span class="tag tag-quiet">{{ t("needs a contact") }}</span>{% endif %}
-        {% if discovery.strongest_subject %}<div class="muted anywhere">“{{ discovery.strongest_subject }}”</div>{% endif %}</td>
+        {% if discovery.strongest_subject %}<div class="muted anywhere">{{ t("“%(line)s”", line=discovery.strongest_subject) }}</div>{% endif %}</td>
       <td data-label="{{ t("Evidence") }}">{{ discovery.evidence_label }}</td>
       <td class="num" data-label="{{ t("Emails") }}">{{ discovery.email_count }}</td>
       <td class="nowrap" data-label="{{ t("Seen") }}">{% if discovery.first_seen %}{% if discovery.last_seen|month != discovery.first_seen|month %}{{ t("%(first)s to %(last)s", first=discovery.first_seen|month, last=discovery.last_seen|month) }}{% else %}{{ discovery.first_seen|month }}{% endif %}{% endif %}</td>

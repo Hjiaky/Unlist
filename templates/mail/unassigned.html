@@ -15,7 +15,7 @@
     <tr>
       <td>{% if sender.display_name %}{{ sender.display_name }} {% endif %}<code>{{ sender.domain }}</code>
         {% if sender.ambiguous %}<span class="tag tag-quiet">{{ t("shared domain") }}</span>{% endif %}
-        {% if sender.strongest_subject %}<div class="muted anywhere">“{{ sender.strongest_subject }}”</div>{% endif %}</td>
+        {% if sender.strongest_subject %}<div class="muted anywhere">{{ t("“%(line)s”", line=sender.strongest_subject) }}</div>{% endif %}</td>
       <td data-label="{{ t("Evidence") }}">{{ sender.evidence_label }}</td>
       <td class="num" data-label="{{ t("Emails") }}">{{ sender.email_count }}</td>
       <td class="nowrap" data-label="{{ t("Last seen") }}">{{ sender.last_seen|short }}</td>
