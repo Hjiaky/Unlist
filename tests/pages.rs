@@ -166,7 +166,7 @@ fn difference(wanted: &[String], got: &[String]) -> String {
 #[test]
 fn every_page_says_what_pythons_says() {
     let golden = golden();
-    i18n::set_now(format!("{}T12:00:00Z", golden["today"].as_str().unwrap()).parse().unwrap());
+    i18n::set_clock(Some(format!("{}T12:00:00Z", golden["today"].as_str().unwrap()).parse().unwrap()));
     let household = Household::new();
     let (mut equal, mut wrong) = (0, Vec::new());
     let pages = golden["pages"].as_object().unwrap();

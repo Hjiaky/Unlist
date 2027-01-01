@@ -247,24 +247,26 @@ pub fn show_time(moment: Timestamp, style: Style) -> String {
     format!("{}{comma} {:02}:{:02}", show(local.date(), style), local.hour(), local.minute())
 }
 
-#[cfg(any(test, debug_assertions))]
+#[cfg(debug_assertions)]
 thread_local!(static CLOCK: Cell<Option<Timestamp>> = const { Cell::new(None) });
 
-/// Tests stop this thread's clock, which then also stands in UTC.
-#[cfg(any(test, debug_assertions))]
-pub fn set_now(moment: Timestamp) {
-    CLOCK.set(Some(moment));
+/// For tests: what this thread takes for the present, in UTC. A release build does not have it.
+#[cfg(debug_assertions)]
+pub fn set_clock(moment: Option<Timestamp>) {
+    CLOCK.set(moment);
 }
 
 fn stopped() -> Option<Timestamp> {
-    #[cfg(any(test, debug_assertions))]
+    #[cfg(debug_assertions)]
     return CLOCK.get();
-    #[cfg(not(any(test, debug_assertions)))]
+    #[cfg(not(debug_assertions))]
     None
 }
 
+/// This moment, to the second: times are stored as text, and must sort like one.
 pub fn now() -> Timestamp {
-    stopped().unwrap_or_else(Timestamp::now)
+    let now = || Timestamp::from_second(Timestamp::now().as_second()).unwrap_or(Timestamp::UNIX_EPOCH);
+    stopped().unwrap_or_else(now)
 }
 
 /// The time zone days and times are shown in.
@@ -272,8 +274,13 @@ pub fn zone() -> TimeZone {
     if stopped().is_some() { TimeZone::UTC } else { TimeZone::system() }
 }
 
+/// The day a moment lies in, where this computer is.
+pub fn local_date(moment: Timestamp) -> Date {
+    moment.to_zoned_datetime(zone()).date()
+}
+
 pub fn today() -> Date {
-    now().to_zoned_datetime(zone()).date()
+    local_date(now())
 }
 
 // --- Texts that are stored ---------------------------------------------------------------------

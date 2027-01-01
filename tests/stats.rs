@@ -21,7 +21,7 @@ use unlist::{
 
 fn golden() -> Value {
     let golden: Value = serde_json::from_str(include_str!("golden/stats.json")).unwrap();
-    i18n::set_now(format!("{}T12:00:00Z", golden["today"].as_str().unwrap()).parse().unwrap());
+    i18n::set_clock(Some(format!("{}T12:00:00Z", golden["today"].as_str().unwrap()).parse().unwrap()));
     golden
 }
 
