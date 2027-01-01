@@ -9,10 +9,13 @@
 //!
 //! Pages are plain functions, each with its own database connection, on a thread that may block.
 
+pub mod about;
 pub mod backup;
+pub mod breaches;
 pub mod fields;
 pub mod forms;
 pub mod guard;
+pub mod organizations;
 pub mod pages;
 pub mod routes;
 pub mod session;

@@ -40,7 +40,7 @@
   <p>{{ t("These domains are also claimed by another Organization, so mail from them matches neither until you settle it with a local override of <code>domains</code>.") }}</p>
   <ul>
   {% for claim in domain_conflicts %}
-    <li><code>{{ claim.domain }}</code>: {% set claim_url = "/organizations/o/" ~ claim.organization.slug ~ "/" %}{{ t("also <a href=\"%(claim_url)s\">%(name)s</a>", claim_url=claim_url, name=claim.organization.name) }}{% if claim.source %} ({{ claim.source.name }}){% else %} ({{ t("local override") }}){% endif %}</li>
+    <li><code>{{ claim.domain }}</code>: {% set claim_url = "/organizations/o/" ~ claim.organization.slug ~ "/" %}{{ t("also <a href=\"%(claim_url)s\">%(name)s</a>", claim_url=claim_url, name=claim.organization.name) }}{% if claim.source %} ({{ claim.source }}){% else %} ({{ t("local override") }}){% endif %}</li>
   {% endfor %}
   </ul>
 </section>
@@ -75,7 +75,7 @@
   {% if overrides %}
   <ul class="plain-list">
     {% for override in overrides %}
-    <li><code>{{ override.field }}</code> = {{ override.value|default(t("(empty)")) }}{% if override.note %} <span class="muted">({{ override.shown_note }})</span>{% endif %}
+    <li><code>{{ override.field }}</code> = {% if override.value is none %}{{ t("(empty)") }}{% else %}{{ override.value }}{% endif %}{% if override.note %} <span class="muted">({{ override.shown_note }})</span>{% endif %}
       <form method="post" action="/organizations/o/{{ organization.slug }}/override/{{ override.id }}/delete/" class="inline"><button type="submit">{{ t("Remove") }}</button></form>
     </li>
     {% endfor %}
@@ -84,10 +84,8 @@
   {% else %}
   <p class="muted">{{ t("None. A local override beats every list.") }}</p>
   {% endif %}
-  {# CHECK llm_contact_link organization #}
   <h3>{{ t("Add or change an override") }}</h3>
   <form method="post" action="/organizations/o/{{ organization.slug }}/override/">
-    
     {{ form.as_p }}
     <button type="submit">{{ t("Save override") }}</button>
   </form>

@@ -99,6 +99,11 @@ fn decode(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// One part of an address as it was meant; `+` is only a plus there.
+pub fn decode_part(text: &str) -> String {
+    decode(&text.replace('+', "%2B"))
+}
+
 pub fn encode(text: &str) -> String {
     text.bytes().fold(String::with_capacity(text.len()), |mut out, byte| {
         if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {

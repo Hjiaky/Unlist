@@ -13,6 +13,7 @@ use crate::i18n::tr;
 pub enum Kind {
     Text,
     Email,
+    Url,
     Number,
     Password {
         new: bool,
@@ -85,6 +86,7 @@ impl Field {
         match &self.kind {
             Kind::Text => plain("text"),
             Kind::Email => plain("email"),
+            Kind::Url => plain("url"),
             Kind::Number => plain("number"),
             Kind::Date => plain("date"),
             Kind::Password { new } => {

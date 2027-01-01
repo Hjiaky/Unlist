@@ -9,7 +9,9 @@ use rusqlite::OptionalExtension;
 
 use tokio::{net::TcpListener, runtime::Runtime};
 use unlist::{
-    VERSION, backup, db, files, paths, secrets,
+    VERSION, backup, breaches, db, files,
+    organizations::loading,
+    paths, secrets,
     web::{self, App, Mode, pages},
 };
 
@@ -70,7 +72,10 @@ fn prepare(mode: Mode) -> Result<(Arc<App>, File), Box<dyn Error>> {
     if secrets::ensure_key()? {
         eprintln!("Unlist: made a new key at {}. It is not part of a backup.", paths::key_file().display());
     }
-    drop(db::open(&data.join(db::FILE))?);
+    let mut database = db::open(&data.join(db::FILE))?;
+    loading::load_bundled_lists(&mut database, false)?; // both do nothing when nothing changed
+    breaches::load_bundled(&mut database, false)?;
+    drop(database);
     backup::clean_up_stale(&data, Timestamp::now(), true); // nothing else can be running
     Ok((Arc::new(App::new(mode, data)), lock))
 }

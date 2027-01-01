@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Every address and its page. `*` stands for one part of the address, given to the page in order.
 
-use super::{Page, backup, pages, subjects};
+use super::{Page, about, backup, breaches, organizations, pages, subjects};
 
 /// (a change?, address, page)
 pub const ROUTES: &[(bool, &str, Page)] = &[
@@ -25,6 +25,26 @@ pub const ROUTES: &[(bool, &str, Page)] = &[
     (true, "/subjects/*/mailboxes/add/", subjects::mailbox_add_post),
     (false, "/subjects/*/delete/", subjects::delete),
     (true, "/subjects/*/delete/", subjects::delete_post),
+    (false, "/organizations/", organizations::index),
+    (false, "/organizations/o/*/", organizations::detail),
+    (true, "/organizations/o/*/override/", organizations::add_override),
+    (true, "/organizations/o/*/override/*/delete/", organizations::delete_override),
+    (false, "/organizations/o/*/export/", organizations::export),
+    (false, "/organizations/lists/", organizations::lists),
+    (true, "/organizations/lists/add/", organizations::add_list),
+    (true, "/organizations/lists/update/", organizations::update_lists),
+    (true, "/organizations/lists/*/remove/", organizations::remove_list),
+    (true, "/organizations/lists/*/move/", organizations::move_list),
+    (true, "/organizations/lists/*/toggle/", organizations::toggle_list),
+    (false, "/organizations/pending/", organizations::pending),
+    (true, "/organizations/pending/*/", organizations::decide),
+    (false, "/breaches/", breaches::index),
+    (true, "/breaches/update/", breaches::update),
+    (false, "/breaches/subjects/*/", breaches::subject),
+    (false, "/breaches/assign/", breaches::assign_list),
+    (false, "/breaches/assign/*/", breaches::assign),
+    (true, "/breaches/assign/*/", breaches::assign_post),
+    (true, "/breaches/assign/*/remove/", breaches::assign_remove),
 ];
 
 /// Pages that need no login.
@@ -34,6 +54,10 @@ pub const OPEN: &[(bool, &str, Page)] = &[
     (true, "/login/", pages::log_in),
     (false, "/setup/*/", pages::setup),
     (true, "/setup/*/", pages::set_up),
+    // The legal notices must always be reachable.
+    (false, "/about/", about::about),
+    (false, "/about/licence/", about::licence),
+    (false, "/about/notices/", about::notices),
 ];
 
 fn matches(pattern: &str, path: &str) -> Option<Vec<String>> {

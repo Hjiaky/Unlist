@@ -15,14 +15,11 @@ use minijinja::{
     value::{Kwargs, Serde},
 };
 
-use super::{Ctx, Failure};
+use super::{Ctx, Failure, about, forms};
 use crate::{
     VERSION, household,
     i18n::{self, Style},
 };
-
-/// Where the source of this program is, as the AGPL asks. Somebody who changes Unlist changes this.
-const SOURCE: &str = env!("CARGO_PKG_REPOSITORY");
 
 static TEMPLATES: LazyLock<Environment<'static>> = LazyLock::new(|| {
     let mut env = Environment::new();
@@ -65,7 +62,8 @@ static TEMPLATES: LazyLock<Environment<'static>> = LazyLock::new(|| {
             r#"<button type="button" class="small copy" data-copy="{id}" data-done="{done}" data-select="{select}">{label}</button>"#
         ))
     });
-    env.add_global("source_url", SOURCE);
+    env.add_global("source_url", about::source_url());
+    env.add_filter("urlencode", |text: &str| forms::encode(text));
     env.add_filter("lines", |text: &str| Value::from_safe_string(escape(text).replace('\n', "<br>")));
     env
 });
@@ -101,12 +99,12 @@ fn timestamp(value: &Value) -> Option<Timestamp> {
 }
 
 fn date(value: &Value) -> Option<Date> {
-    let moment = timestamp(value).map(|at| at.to_zoned_datetime(jiff::tz::TimeZone::system()).date());
+    let moment = timestamp(value).map(|at| at.to_zoned_datetime(i18n::zone()).date());
     moment.or_else(|| value.as_str()?.parse().ok())
 }
 
 fn local(value: &Value, format: &str) -> String {
-    let at = timestamp(value).map(|at| at.to_zoned_datetime(jiff::tz::TimeZone::system()));
+    let at = timestamp(value).map(|at| at.to_zoned_datetime(i18n::zone()));
     at.map(|at| at.strftime(format).to_string()).unwrap_or_default()
 }
 
@@ -124,6 +122,27 @@ fn filesize(size: u64) -> String {
 
 fn moment(value: &Value, style: Style) -> String {
     timestamp(value).map(|at| i18n::show_time(at, style)).unwrap_or_default()
+}
+
+/// One page of a long list, as Django numbers them: what is not a number is the first page, and a
+/// number out of range the last. `find` takes limit and offset and gives the rows and their number.
+pub fn paged<T: serde::Serialize>(
+    asked: &str,
+    size: i64,
+    find: impl Fn(i64, i64) -> rusqlite::Result<(Vec<T>, i64)>,
+) -> rusqlite::Result<Value> {
+    let asked: i64 = asked.parse().unwrap_or(1);
+    let (mut items, count) = find(size, asked.saturating_sub(1).max(0).saturating_mul(size))?;
+    let pages = (count.saturating_add(size - 1) / size).max(1);
+    let number = if (1..=pages).contains(&asked) { asked } else { pages };
+    if number != asked {
+        items = find(size, (number - 1) * size)?.0;
+    }
+    Ok(minijinja::context!(
+        items => value(items), number, paginator => minijinja::context!(count, num_pages => pages),
+        has_previous => number > 1, previous_page_number => number - 1,
+        has_next => number < pages, next_page_number => number + 1, has_other_pages => pages > 1,
+    ))
 }
 
 /// A row, or anything else that can be serialized, for a template.

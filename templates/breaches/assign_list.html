@@ -16,7 +16,7 @@
   <thead><tr><th>{{ t("Breach") }}</th><th>{{ t("Date") }}</th><th>{{ t("Assigned to") }}</th></tr></thead>
   <tbody>
   {% set unknown = t("unknown") %}
-  {% for breach in page %}
+  {% for breach in page["items"] %}
     <tr>
       <td><a href="/breaches/assign/{{ breach.name }}/">{{ breach.title }}</a>{% if breach.attribution %}<div class="muted" translate="no" lang="en">{{ breach.attribution }}</div>{% endif %}</td>
       <td>{{ breach.breach_date|iso|default(unknown, true) }}</td>

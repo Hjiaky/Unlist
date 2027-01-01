@@ -15,7 +15,7 @@
 <table class="table">
   <thead><tr><th>{{ t("Name") }}</th><th>{{ t("Domains") }}</th><th>{{ t("Contact") }}</th><th>{{ t("Quality") }}</th></tr></thead>
   <tbody>
-  {% for organization in page %}
+  {% for organization in page["items"] %}
     <tr>
       <td><a href="/organizations/o/{{ organization.slug }}/">{{ organization.name }}</a>{% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
       <td>{{ organization.domains|join(", ") }}</td>

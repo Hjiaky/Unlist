@@ -185,3 +185,6 @@ msgstr "Er nimmt keine Adressen mit Umlauten oder anderen Sonderzeichen an"
 
 msgid "Unlist cannot send an email with the address {address}."
 msgstr "Mit der Adresse {address} kann Unlist keine E-Mail senden."
+
+msgid "No breach list is loaded. Update it below."
+msgstr "Es ist keine Liste der Datenlecks geladen. Aktualisieren Sie sie unten."

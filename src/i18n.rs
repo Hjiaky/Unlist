@@ -242,13 +242,38 @@ pub fn show(day: Date, style: Style) -> String {
 
 /// A moment in local time; `style` is for its date.
 pub fn show_time(moment: Timestamp, style: Style) -> String {
-    let local = moment.to_zoned_datetime(TimeZone::system());
+    let local = moment.to_zoned_datetime(zone());
     let comma = if lang() == Lang::De { "," } else { "" };
     format!("{}{comma} {:02}:{:02}", show(local.date(), style), local.hour(), local.minute())
 }
 
+#[cfg(any(test, debug_assertions))]
+thread_local!(static CLOCK: Cell<Option<Timestamp>> = const { Cell::new(None) });
+
+/// Tests stop this thread's clock, which then also stands in UTC.
+#[cfg(any(test, debug_assertions))]
+pub fn set_now(moment: Timestamp) {
+    CLOCK.set(Some(moment));
+}
+
+fn stopped() -> Option<Timestamp> {
+    #[cfg(any(test, debug_assertions))]
+    return CLOCK.get();
+    #[cfg(not(any(test, debug_assertions)))]
+    None
+}
+
+pub fn now() -> Timestamp {
+    stopped().unwrap_or_else(Timestamp::now)
+}
+
+/// The time zone days and times are shown in.
+pub fn zone() -> TimeZone {
+    if stopped().is_some() { TimeZone::UTC } else { TimeZone::system() }
+}
+
 pub fn today() -> Date {
-    jiff::ZonedDateTime::now().date()
+    now().to_zoned_datetime(zone()).date()
 }
 
 // --- Texts that are stored ---------------------------------------------------------------------

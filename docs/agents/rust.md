@@ -23,6 +23,10 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Comments say why, in plain English, as in the Python code. Keep the legal sources next to the rules they explain.
 - `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` must pass.
 
+## Comparing whole pages
+
+`tests/pages.rs` opens the recorded household (`tests/golden/household.sqlite3`) and compares what a person sees on every page with the Python build, in English and German. When you build a page, take its name out of `NOT_BUILT` and run `cargo test --test pages -- --nocapture`. A difference on purpose goes into `DIFFERENT` or `on_purpose()` with its reason. After a change of `Cargo.lock`, run `tools/notices.sh`.
+
 ## Where things are
 
 `i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `window` the app's window.
@@ -36,3 +40,4 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Lists and the breach catalogue: addresses with control characters are refused, dates must be `YYYY-MM-DD`, and there are limits on the number and size of records. An impossible date in the breach catalogue leaves the date empty instead of failing.
 - Backups of the Python build are refused. It was never released.
 - Mail servers: headers are fetched by ranges of message numbers, and every line, answer, message and wait has a limit. The computer's name is no longer told to the mail server. After the text of an email was handed over, an answer that makes no sense counts as "nobody knows", never as "not sent".
+- The footer's source link names the version as Rust writes it (`v1.0.0-beta.1`), so the release tag must be called that.

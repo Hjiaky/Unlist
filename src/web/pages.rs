@@ -101,6 +101,9 @@ fn setup_form() -> Fields {
 
 pub fn login(ctx: &mut Ctx) -> Result<Response, Failure> {
     server_only(ctx)?;
+    if ctx.session.is_some() {
+        return Ok(redirect("/"));
+    }
     if !has_operator(&ctx.db)? {
         return view::page(ctx, "unlist/setup_first.html", context!());
     }

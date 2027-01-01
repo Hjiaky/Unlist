@@ -155,7 +155,8 @@ pub fn consent_withdraw(ctx: &mut Ctx) -> Result<Response, Failure> {
 // --- Details and addresses ----------------------------------------------------------------------
 
 fn detail_form() -> Fields {
-    let kinds = DETAIL_KINDS.iter().map(|(kind, label)| (String::from(*kind), tr(label))).collect();
+    let mut kinds = vec![(String::new(), String::from("---------"))]; // nobody sends a kind they did not choose
+    kinds.extend(DETAIL_KINDS.iter().map(|(kind, label)| (String::from(*kind), tr(label))));
     Fields::new(vec![
         Field::new("kind", Kind::Select(kinds), tr("Kind")),
         Field::new("value", Kind::Text, trc("detail", "Value")).max(500),

@@ -12,7 +12,7 @@
   <p>{% if catalogue.bundled %}{{ tn("%(n)s breach, bundled with this release, dated %(date)s.", "%(n)s breaches, bundled with this release, dated %(date)s.", catalogue.count, date=catalogue.fetched_at|iso) }}{% else %}{{ tn("%(n)s breach, fetched from Have I Been Pwned, dated %(date)s.", "%(n)s breaches, fetched from Have I Been Pwned, dated %(date)s.", catalogue.count, date=catalogue.fetched_at|iso) }}{% endif %}
   {{ tn("%(n)s hand assignment.", "%(n)s hand assignments.", assignments) }}</p>
   {% else %}
-  <p>{{ t("No breach list is loaded. Run <code>python manage.py load_breaches</code>, or update it below.") }}</p>
+  <p>{{ t("No breach list is loaded. Update it below.") }}</p>
   {% endif %}
   <form method="post" action="/breaches/update/">
     <button type="submit">{{ t("Update breach list") }}</button>
