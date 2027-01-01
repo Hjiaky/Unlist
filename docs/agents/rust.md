@@ -25,7 +25,7 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 
 ## Comparing whole pages
 
-`tests/pages.rs` opens the recorded household (`tests/golden/household.sqlite3`) and compares what a person sees on every page with the Python build, in English and German. When you build a page, take its name out of `NOT_BUILT` and run `cargo test --test pages -- --nocapture`. A difference on purpose goes into `DIFFERENT` or `on_purpose()` with its reason. After a change of `Cargo.lock`, run `tools/notices.sh`.
+`tests/pages.rs` opens the recorded household (`tests/golden/household.sqlite3`) and compares what a person sees on every page with the Python build, in English and German. A difference on purpose goes into `DIFFERENT` or `on_purpose()` with its reason. After a change of `Cargo.lock`, run `tools/notices.sh`.
 
 ## Where things are
 
@@ -47,3 +47,4 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Case pages: an answer and its file are recorded together or not at all; after a bounce, a new address is kept only if the email could be prepared again; one failing draft does not stop the others of a batch.
 - Replies: a message is taken in completely or not at all, and the live scan comes back to one that could not be stored. Files count for the suggestion from the start. Dismissing also removes the suggestion, because it quotes the text. A note is kept also without an outcome. Ordinary bounces are seen by the live scan, which the Python build missed.
 - Mail import: every import and scan runs on a thread, also in tests of the pages. What was interrupted is marked and cleaned up at the next start, not after a day. A reply that could not be stored is said, and fetched again. Scheduled re-scans each have a thread, so a slow server holds nothing up. A Message-ID of `<>` counts as none. A sender whose domain became a shared one, or stopped being one, no longer makes the import fail. Settings changed during a scan get no message numbers of the old mailbox.
+- Complaints: the letter to the Organization under UK law exists only while that step is offered (Python writes one for any Case, also for a request under EU law). Neither it nor the evidence can be downloaded while a reply waits to be read. A step of a Complaint cannot be dated before the Complaint was drafted. The evidence of a lodged Complaint stays as it was lodged. How a letter went ("Web form") is named in the Complaint's language, not the reader's.

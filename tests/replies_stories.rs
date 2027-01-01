@@ -262,7 +262,8 @@ fn files(data: &Path) -> Vec<Value> {
             if path.is_dir() {
                 folders.push(path);
             } else {
-                let mut file = place(path.strip_prefix(data).unwrap().to_str().unwrap());
+                let mut file =
+                    place(&path.strip_prefix(data).unwrap().to_str().unwrap().replace(std::path::MAIN_SEPARATOR, "/"));
                 file.as_array_mut().unwrap().push(json!(hex::encode(&Sha256::digest(fs::read(&path).unwrap()))));
                 found.push(file);
             }

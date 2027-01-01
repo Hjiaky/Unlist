@@ -251,3 +251,6 @@ msgstr "Es gibt keine neuere Version."
 
 msgid "Could not look for updates: {why}"
 msgstr "Die Suche nach Updates ist fehlgeschlagen: {why}"
+
+msgid "This cannot have happened before the Complaint was drafted."
+msgstr "Das kann nicht vor dem Entwurf der Beschwerde geschehen sein."

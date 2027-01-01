@@ -2,8 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Every GET page of the example household, in English and German, says what the Python build says.
 //!
-//! `tools/golden/pages.py` recorded the household and what a person sees of each page. A new page
-//! needs nothing here but its name removed from `NOT_BUILT`.
+//! `tools/golden/pages.py` recorded the household and what a person sees of each page.
 
 mod common;
 
@@ -18,15 +17,14 @@ use unlist::{
     web::{App, Ctx, Failure, Mode, forms::Form, routes},
 };
 
-/// Pages the Rust build does not have yet. One that reads like Python's has to leave this list.
-const NOT_BUILT: &[&str] = &["cases:complaint", "cases:complaint_uk_eml", "cases:complaint_evidence"];
-
 /// Pages that are built and read differently, and why. One that reads the same has to leave, too.
 const DIFFERENT: &[&str] = &[
-    "setup",           // a server's setup address holds a key; Python's page redirects
-    "backup:overview", // Rust has no `python manage.py` commands to name
-    "settings",        // "Look for updates" is new
-    "cases:draft_eml", // the same email, written by `outgoing` (tests/outgoing.rs)
+    "setup",                    // a server's setup address holds a key; Python's page redirects
+    "backup:overview",          // Rust has no `python manage.py` commands to name
+    "settings",                 // "Look for updates" is new
+    "cases:complaint_uk_eml",   // the recorded Case is under EU law: Python writes a letter about UK law all the same
+    "cases:complaint_evidence", // the bytes of a zip; tests/complaints.rs compares what is in it
+    "cases:draft_eml",          // the same email, written by `outgoing` (tests/outgoing.rs)
 ];
 
 /// Lines that differ on purpose, everywhere: (Python's, Rust's).
@@ -168,7 +166,7 @@ fn every_page_says_what_pythons_says() {
                 }
                 got
             });
-            let listed = NOT_BUILT.contains(&name.as_str()) || DIFFERENT.contains(&name.as_str());
+            let listed = DIFFERENT.contains(&name.as_str());
             match got {
                 Some(got) if got == wanted => {
                     equal += 1;
@@ -182,7 +180,7 @@ fn every_page_says_what_pythons_says() {
             }
         }
     }
-    for name in NOT_BUILT.iter().chain(DIFFERENT) {
+    for name in DIFFERENT {
         assert!(pages.contains_key(*name), "{name} is not a recorded page");
     }
     println!("{equal} of {} pages and languages are equal", 2 * pages.len());

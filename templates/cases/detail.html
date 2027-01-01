@@ -63,7 +63,7 @@
 </section>
 {% endif %}
 {% include "cases/_recheck_panel.html" %}
-{% with shown=complaint, progress=complaint %}{% include "cases/_complaint_panel.html" %}{% endwith %}
+{% with shown=complaint.shown, progress=complaint.progress %}{% include "cases/_complaint_panel.html" %}{% endwith %}
 {% if asked %}
 <section class="card card-accent">
   {% if asked == "clarification" %}

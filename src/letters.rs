@@ -579,7 +579,7 @@ fn run(name: &str, source: &str, context: &Value) -> Result<String, LetterError>
 }
 
 // What Python counts as white space: Unicode's, and the four separator controls.
-fn is_space(c: char) -> bool {
+pub(crate) fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
 }
 

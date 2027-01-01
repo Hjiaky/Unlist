@@ -46,14 +46,14 @@ fn sent_request(event: &Event) -> Option<Request> {
 }
 
 /// A request, or a reconsider reply, which asks for an answer within one month: a deadline starts.
-pub(super) fn starts_round(event: &Event) -> bool {
+pub(crate) fn starts_round(event: &Event) -> bool {
     sent_kind(event).is_some_and(|kind| kind.request().is_some() || kind == DraftKind::Reconsider)
 }
 
 /// The numbers of the events in the order they were recorded. `events` has them by the day they
 /// happened, which for an imported answer, a bounce or a missed deadline can lie before what was
 /// already known.
-fn recorded<'a>(events: impl IntoIterator<Item = &'a Event>) -> Vec<&'a Event> {
+pub(crate) fn recorded<'a>(events: impl IntoIterator<Item = &'a Event>) -> Vec<&'a Event> {
     let mut sorted: Vec<&Event> = events.into_iter().collect();
     sorted.sort_by_key(|event| event.id);
     sorted

@@ -13,6 +13,7 @@ use super::{
     record, refuse,
 };
 use crate::{
+    complaints,
     deadlines::{self, Deadline},
     i18n::{self, Style, Text, now, today},
     lifecycle::{Action, Given, Request, State, transition},
@@ -158,7 +159,7 @@ pub fn act(db: &Transaction, data: &Path, case: i64, action: Action, on: Date) -
             history::read_first(db, &Case::get(db, case)?)?;
             draft_step(db, case, action, on, &Letter { data, details: &[] })
         }
-        Action::DraftComplaint => draft_complaint(db, case, on),
+        Action::DraftComplaint => draft_complaint(db, data, case, on),
         Action::KeepListing | Action::AcceptRefusal => {
             step(db, case, action, on, Given::default(), json!({}), None).map(drop)
         }
@@ -173,13 +174,11 @@ pub fn act(db: &Transaction, data: &Path, case: i64, action: Action, on: Date) -
 
 /// Move to "Complaint draft": after overdue plus a reminder, after a refusal, after an ID demand
 /// repeated despite a pushback, or after a returned Listing (a Suppression Record was confirmed).
-fn draft_complaint(db: &Transaction, case: i64, on: Date) -> Result<(), CaseError> {
+fn draft_complaint(db: &Transaction, data: &Path, case: i64, on: Date) -> Result<(), CaseError> {
     history::read_first(db, &Case::get(db, case)?)?;
     consent_for(db, case)?;
-    let _event = step(db, case, Action::DraftComplaint, on, Given::default(), json!({}), None)?;
-    // COMPLAINT: it is prepared here, in this transaction; an error undoes the step
-    // (`complaints.on_complaint_drafted` in Python, which adds to the details of `_event`).
-    Ok(())
+    let event = step(db, case, Action::DraftComplaint, on, Given::default(), json!({}), None)?;
+    complaints::on_drafted(db, data, case, event)
 }
 
 /// The Subject lodged the Complaint. Returns the event's number.

@@ -46,6 +46,7 @@ fn names_are_safe_on_every_system() {
         ("console.log", "console.log"),
         ("report. . ", "report"),
         ("a:b", "a_b"),
+        ("Re_ [2].eml", "Re__2_.eml"),
         (".hidden", "hidden"),
     ] {
         assert_eq!(storage::safe_name(given), safe, "{given:?}");

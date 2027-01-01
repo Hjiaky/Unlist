@@ -278,7 +278,7 @@ pub fn load_bundled_lists(db: &mut Connection, force: bool) -> Result<bool, Erro
     Ok(changed)
 }
 
-fn load_supervisory_authorities(db: &Connection) -> Result<(), Error> {
+pub fn load_supervisory_authorities(db: &Connection) -> Result<(), Error> {
     let document = parse(AUTHORITIES.as_bytes())?;
     let mut seen = Vec::new();
     for record in document["records"].as_array().into_iter().flatten() {

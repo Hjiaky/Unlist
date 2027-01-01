@@ -14,14 +14,13 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use jiff::Timestamp;
 use rusqlite::{Connection, params};
 use sha2::{Digest, Sha256};
 
 use crate::{
     cases::CaseError,
     files, hex,
-    i18n::tr_fmt,
+    i18n::{now, tr_fmt},
     model::{Attachment, Case, Record},
     secrets,
     web::forms::Upload,
@@ -62,13 +61,14 @@ pub fn storable(name: &str) -> bool {
 /// A file name without folders or odd characters, never empty.
 pub fn safe_name(name: &str) -> String {
     let name = name.split(['/', '\\']).rfind(|part| !part.is_empty() && *part != ".").unwrap_or_default();
-    let mut safe = String::new();
+    let (mut safe, mut odd) = (String::new(), false);
     for c in name.chars() {
         if plain(c) {
             safe.push(c);
-        } else if !safe.ends_with('_') {
+        } else if !odd {
             safe.push('_');
         }
+        odd = !plain(c);
     }
     let edge = ['.', '_'];
     let safe = safe.trim_matches(edge);
@@ -202,7 +202,7 @@ pub fn store(
         .execute(
             "INSERT INTO cases_attachment (original_name, stored_path, sha256, size, content_type, uploaded_at, \
              case_id, event_id, reply_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-            params![original, relative, sha256, size as i64, content_type, Timestamp::now(), case.id, event, reply],
+            params![original, relative, sha256, size as i64, content_type, now(), case.id, event, reply],
         )
         .and_then(|_| Attachment::get(db, db.last_insert_rowid()));
     if row.is_err() {

@@ -266,6 +266,8 @@ mod tests {
         assert!(good.is_valid());
         let html = good.view().get_attr("as_p").unwrap().to_string();
         assert!(html.contains(r#"value="&quot;&gt;""#) && html.contains("A &amp; B"), "{html}");
+        let on = good.view().get_attr("on").unwrap().get_attr("label_tag").unwrap();
+        assert!(on.to_string().contains("On:"), "{on}");
         for bad in ["", "name=abcdef&email=a%40b.example&who=a", "name=a&email=ab&who=a", "name=a&email=a%40b.de&who=x"]
         {
             assert!(!fields().fill(&Form::parse(bad)).is_valid(), "{bad}");

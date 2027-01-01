@@ -7,6 +7,7 @@ pub mod backup;
 pub mod breaches;
 pub mod cases;
 pub mod chart;
+pub mod complaints;
 pub mod countries;
 pub mod db;
 pub mod deadlines;

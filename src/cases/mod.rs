@@ -31,6 +31,7 @@ pub use history::{
     case_state, demands, events, has_unread_reply, pending_draft, read_first, recheck_intervals, reminders_sent,
     sent_kind,
 };
+pub(crate) use history::{recorded, starts_round};
 pub use steps::{
     Answer, act, complaint_lodged, hand_over_to_portal, mark_overdue_if_due, record_outcome, stop, stop_all, take_back,
 };
@@ -99,7 +100,7 @@ impl std::fmt::Display for CaseError {
 impl std::error::Error for CaseError {}
 
 /// Refuse with a sentence for the Operator.
-fn refuse<T>(sentence: &str, values: &[(&str, &dyn std::fmt::Display)]) -> Result<T, CaseError> {
+pub(crate) fn refuse<T>(sentence: &str, values: &[(&str, &dyn std::fmt::Display)]) -> Result<T, CaseError> {
     Err(CaseError::Say(tr_fmt(sentence, values)))
 }
 
@@ -247,7 +248,7 @@ pub fn record(
 }
 
 /// Say more in an event that was just recorded, and keep what `more` adds to its details.
-fn add_to_event(db: &Transaction, event: i64, texts: &[Text], more: Value) -> rusqlite::Result<()> {
+pub(crate) fn add_to_event(db: &Transaction, event: i64, texts: &[Text], more: Value) -> rusqlite::Result<()> {
     let mut details = crate::model::Event::get(db, event)?.details;
     if let (Value::Object(details), Value::Object(more)) = (&mut details, more) {
         details.extend(more);

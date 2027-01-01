@@ -17,6 +17,7 @@ use serde_json::{Value as Json, json};
 use super::{
     Ctx, Failure,
     backup::FileBody,
+    complaints,
     fields::{Field, Fields, Kind, with},
     forms::encode,
     redirect,
@@ -357,7 +358,7 @@ pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
             Question::IdOrDetails => "id_or_details",
         })),
         persistent_demand => paused && pushed_back && asked == Some(Question::IdOrDetails),
-        complaint => value(complaint_progress(db, case)?),
+        complaint => complaints::panel(db, case)?,
     );
     let rest = context!(
         returned_listing => value(rechecks::returned_listing(db, case)?), suggestion => value(suggestion),
@@ -1064,12 +1065,6 @@ fn take_in(db: &mut Connection, data: &Path, case: &Case, raw: &[u8]) -> Result<
     let matcher = Matcher::new(db, subject.id)?;
     let suggest = |_: &str, body: &str, _: bool| llm::suggest(&settings, &redactor, body);
     replies::ingest(db, data, &matcher, &Message::read(raw), raw, Source::Upload { case: case.id }, &suggest)
-}
-
-/// TODO(join): `complaints::progress` for `_complaint_panel.html` (stage, authority_ready, sent_on,
-/// wait_until); None for a Case without a Complaint.
-fn complaint_progress(_: &Connection, _: &Case) -> Result<Option<Json>, Failure> {
-    Ok(None)
 }
 
 /// The language that the language model could put a draft into, because there is no template for it.
