@@ -5547,3 +5547,17 @@ msgstr "Die Organisationslisten haben diese Organisation geändert, nachdem der 
 
 msgid "Of emails that the Subject sent from their own mail app, the evidence holds only the text. If the Supervisory Authority asks for the emails themselves, save them from the “Sent” folder."
 msgstr "Von E-Mails, die die Person aus ihrem eigenen Mailprogramm verschickt hat, enthalten die Belege nur den Text. Wenn die Aufsichtsbehörde die E-Mails selbst verlangt, speichern Sie sie aus dem Ordner „Gesendet“."
+
+msgid "The letter is too long for this button on Windows: it fills in only the address and the subject. Copy the text from this page into the email."
+msgstr "Der Brief ist unter Windows zu lang für diesen Knopf: Er füllt nur Adresse und Betreff aus. Kopieren Sie den Text von dieser Seite in die E-Mail."
+
+msgid "Nothing left: the mailbox could not be used. The draft waits for approval again."
+msgstr "Nichts wurde verschickt: Das Postfach war nicht erreichbar. Der Entwurf wartet wieder auf Ihre Freigabe."
+
+msgid "{n} more email from {sender} was not tried. It still waits for your approval."
+msgid_plural "{n} more emails from {sender} were not tried. They still wait for your approval."
+msgstr[0] "{n} weitere E-Mail von {sender} wurde nicht versucht. Sie wartet weiter auf Ihre Freigabe."
+msgstr[1] "{n} weitere E-Mails von {sender} wurden nicht versucht. Sie warten weiter auf Ihre Freigabe."
+
+msgid "{problem} The next scan continues from there."
+msgstr "{problem} Der nächste Abruf macht dort weiter."

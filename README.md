@@ -38,7 +38,7 @@ The log shows the address where you create the first account. Then open it in a 
 
 ## Build it yourself
 
-You need Rust (1.98 or newer, from <https://rustup.rs>) and, on Linux, the WebKitGTK development files (Debian and Ubuntu: `sudo apt install libwebkit2gtk-4.1-dev`).
+You need Rust (from <https://rustup.rs>; it fetches the right version by itself) and, on Linux, the WebKitGTK development files (Debian and Ubuntu: `sudo apt install libwebkit2gtk-4.1-dev`).
 
 ```sh
 git clone https://github.com/Hjiaky/Unlist.git

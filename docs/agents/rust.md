@@ -64,7 +64,7 @@ To try the program without touching real data, set `UNLIST_DATA_DIR`, `UNLIST_KE
 
 `tests/golden/` holds what the earlier Python build answered, and the tests compare with it (`tests/golden/README.md`). `tests/pages.rs` compares every page of a recorded household, in both languages; a difference on purpose goes into `DIFFERENT` or `on_purpose()` with its reason.
 
-After a rule was changed on purpose, record again with `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages -- --nocapture`. Read what changed: it must be what the new rule is about.
+After a rule was changed on purpose, record again with `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages --test mcp -- --nocapture`. Read what changed: it must be what the new rule is about.
 
 ## Where behaviour differs from the Python build
 
@@ -92,13 +92,9 @@ Only what a later reader might take for a mistake in the recorded examples:
 - A stored app password opens only for the servers it was entered for.
 - A translation may not contain a placeholder that was not in the letter, and names of files show no invisible characters.
 
-## The assistant connection on Windows
+## Windows
 
-A release build there has no console (`windows_subsystem = "windows"`). By the documentation this does not matter for `unlist mcp`, but nobody has tried it on Windows yet:
-
-- The program that starts it hands over its pipes in [STARTUPINFO](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-startupinfow) (`STARTF_USESTDHANDLES`), whatever the subsystem.
-- [GetStdHandle](https://learn.microsoft.com/en-us/windows/console/getstdhandle) returns what was handed over. It is NULL only for a program that was given nothing, and the page names `/SUBSYSTEM:WINDOWS` programs that use standard handles.
-- Rust's standard library asks GetStdHandle at each use, reads and writes a pipe as a file, and treats a missing handle as empty input (`library/std/src/sys/stdio/windows.rs`).
+A program with a window has no console there, so `unlist.exe` can print nothing. The download also holds `unlist-cli.exe`, the same program for a terminal and for `unlist mcp` (`--features terminal`). `packaging/try-windows.ps1` tries both in CI. Windows cuts links to other programs off at 2083 characters, so `outgoing::mailto_link` leaves a long letter out there.
 
 ## Commits
 

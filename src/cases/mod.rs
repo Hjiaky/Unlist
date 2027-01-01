@@ -58,6 +58,8 @@ pub enum CaseError {
     /// The Subject has a Case at this Organization already. Its number, and a sentence that says so.
     Exists(i64, String),
     Consent(ConsentRequired),
+    /// The Subject's mailbox could not be used now, for no email at all. Nothing left.
+    Unreachable(String),
     Broken(rusqlite::Error),
     Files(std::io::Error),
 }
@@ -89,7 +91,7 @@ impl From<LetterError> for CaseError {
 impl std::fmt::Display for CaseError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Self::Say(text) | Self::Exists(_, text) => f.write_str(text),
+            Self::Say(text) | Self::Exists(_, text) | Self::Unreachable(text) => f.write_str(text),
             Self::Consent(error) => error.fmt(f),
             Self::Broken(error) => error.fmt(f),
             Self::Files(error) => error.fmt(f),
@@ -113,7 +115,7 @@ pub fn change<R>(db: &mut Connection, work: impl FnOnce(&Transaction) -> Result<
 }
 
 /// One line of text, whatever was pasted: it may become part of a mail header.
-fn one_line(text: &str) -> String {
+pub(crate) fn one_line(text: &str) -> String {
     let words = text.split(|c: char| c.is_whitespace() || c.is_control()).filter(|word| !word.is_empty());
     words.collect::<Vec<_>>().join(" ")
 }

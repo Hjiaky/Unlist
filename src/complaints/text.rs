@@ -12,17 +12,11 @@ use super::{
     facts::{Facts, answered, law_name},
 };
 use crate::{
-    cases::{EventKind, sent_kind},
+    cases::{EventKind, one_line, sent_kind},
     deadlines::Jurisdiction,
-    letters,
     lifecycle::{DraftKind, Request},
     model::{Channel, Event},
 };
-
-/// On one line, whatever was pasted.
-pub(super) fn one_line(text: &str) -> String {
-    text.split(letters::is_space).filter(|word| !word.is_empty()).collect::<Vec<_>>().join(" ")
-}
 
 fn request_words(facts: &Facts) -> String {
     let law = facts.law;

@@ -80,7 +80,8 @@ pub struct App {
 
 impl App {
     pub fn new(mode: Mode, data: PathBuf) -> Self {
-        Self { mode, data, sessions: Sessions::default(), proxy: None, in_use: RwLock::default() }
+        let sessions = Sessions::new(matches!(mode, Mode::App { .. }));
+        Self { mode, data, sessions, proxy: None, in_use: RwLock::default() }
     }
 
     /// Use the data for a moment on a background thread. Not for pages: they already hold `in_use`.
@@ -120,6 +121,7 @@ pub struct Ctx {
     pub params: Vec<String>,
     pub query: Form,
     pub form: Form,
+    /// All headers, the cookies among them.
     pub cookies: HeaderMap,
     pub address: String,
     /// The browser's session key, if it is logged in.
@@ -130,6 +132,14 @@ impl Ctx {
     /// The number in the address, such as a Case's.
     pub fn id(&self, index: usize) -> Result<i64, Failure> {
         self.params.get(index).and_then(|text| text.parse().ok()).ok_or(Failure::NotFound)
+    }
+
+    /// Whether the browser, or the app's window, runs on Windows.
+    pub fn on_windows(&self) -> bool {
+        self.cookies
+            .get(header::USER_AGENT)
+            .and_then(|name| name.to_str().ok())
+            .is_some_and(|name| name.contains("Windows"))
     }
 
     /// Say something on the next page that is shown.
@@ -224,6 +234,8 @@ async fn answer(app: Arc<App>, request: Request, lang: Lang) -> Result<Response,
     let address = guard::client_address(&app, peer, &parts.headers);
     let query = Form::parse(parts.uri.query().unwrap_or_default());
     let cookies = parts.headers;
+    let used = session.clone().filter(|_| !app.is_window());
+    let logins = app.clone();
     let work = move || {
         with_lang(lang, || {
             let app_kept = app.clone();
@@ -233,7 +245,12 @@ async fn answer(app: Arc<App>, request: Request, lang: Lang) -> Result<Response,
             page(&mut Ctx { app, db, path, params, query, form, cookies, address, session })
         })
     };
-    tokio::task::spawn_blocking(work).await.unwrap_or_else(|error| Err(error.into()))
+    let mut response = tokio::task::spawn_blocking(work).await.unwrap_or_else(|error| Err(error.into()))?;
+    // A browser that is used stays logged in.
+    if let Some(key) = used.filter(|key| logins.sessions.is_open(key)) {
+        response.headers_mut().append(header::SET_COOKIE, session::set_cookie(&key, &logins.mode));
+    }
+    Ok(response)
 }
 
 /// How long a browser may take for the headers of its next request.

@@ -7,3 +7,4 @@ target
 dist
 docs
 tests
+rust-toolchain.toml

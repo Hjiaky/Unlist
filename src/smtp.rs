@@ -30,7 +30,9 @@ const AUTH_FAILED: &str = "The provider refused the user name and app password f
 #[derive(Debug, PartialEq)]
 pub enum Outcome {
     Sent,
-    /// Certainly not: the login failed or the server said no. It can be handed over to the Subject.
+    /// Certainly not, nor would any other email now: no connection, or no login.
+    NoLogin(Text),
+    /// Certainly not: the server said no to this one. It can be handed over to the Subject.
     NotSent(Text),
     /// The connection broke while the message was being handed over: it may have been sent, so it
     /// must not be offered again until the Operator has looked.
@@ -48,7 +50,7 @@ pub fn send(connection: &Connection, password: &str, draft: &Draft, name: &str) 
     let message = outgoing::email(draft, name, false);
     let mut session = match log_in(connection, password) {
         Ok(session) => session,
-        Err(problem) => return Outcome::NotSent(problem),
+        Err(problem) => return Outcome::NoLogin(problem),
     };
     match session.deliver(&draft.sender, &draft.recipient, &message) {
         Ok(()) => Outcome::Sent,

@@ -54,11 +54,17 @@ pub fn email(draft: &Draft, name: &str, to_send: bool) -> Vec<u8> {
     out.into_bytes()
 }
 
-/// A `mailto:` link with the recipient, subject line and body filled in.
-pub fn mailto_link(draft: &Draft) -> String {
+/// Windows cuts a longer link off at 2083 characters without a word, and with it the letter.
+const LINK: usize = 2000;
+
+/// A `mailto:` link with the recipient, subject line and body filled in, and whether the body is in it:
+/// `on_windows`, a long one is left out.
+pub fn mailto_link(draft: &Draft, on_windows: bool) -> (String, bool) {
     let body = draft.body.replace("\r\n", "\n").replace('\n', "\r\n");
     let (to, subject) = (percent(&draft.recipient, b'@'), percent(&draft.subject_line, b'/'));
-    format!("mailto:{to}?subject={subject}&body={}", percent(&body, b'/'))
+    let link = format!("mailto:{to}?subject={subject}");
+    let whole = format!("{link}&body={}", percent(&body, b'/'));
+    if on_windows && whole.len() > LINK { (link, false) } else { (whole, true) }
 }
 
 fn percent(text: &str, safe: u8) -> String {

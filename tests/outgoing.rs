@@ -87,6 +87,7 @@ fn read(raw: &[u8]) -> (HashMap<String, String>, String) {
 fn every_recorded_email_says_the_same() {
     let examples: Vec<Value> = serde_json::from_str(include_str!("golden/outgoing.json")).expect("golden file");
     assert!(examples.len() >= 300);
+    let mut long = 0;
     for (number, example) in examples.iter().enumerate() {
         let (means, name) = (&example["means"], example["draft"]["name"].as_str().expect("name"));
         let draft = draft(&example["draft"]);
@@ -108,9 +109,15 @@ fn every_recorded_email_says_the_same() {
         assert_eq!(means["date"].as_str().and_then(|date| date.parse().ok()), Some(day), "{number}");
         assert_eq!(headers["Content-Type"], "text/plain; charset=\"utf-8\"");
         assert!(!headers.contains_key("X-Unsent"));
-        assert_eq!(example["mailto"], mailto_link(&draft), "{number}");
+        let (link, whole) = mailto_link(&draft, false);
+        assert!(whole && example["mailto"] == link, "{number}");
+        // On Windows a long link would be cut off somewhere in the letter.
+        let (short, whole) = mailto_link(&draft, true);
+        assert!(if whole { short == link } else { link.len() > 2000 && link.starts_with(&format!("{short}&body=")) });
+        long += usize::from(!whole);
         assert_eq!(raw, email(&draft, name, false));
     }
+    assert!(long > 0);
 }
 
 #[test]

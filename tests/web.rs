@@ -2,7 +2,11 @@
 // Copyright (C) 2026 The Unlist contributors
 //! What every request has to pass, through the same function the network calls.
 
-use std::sync::Arc;
+use std::{
+    io::{BufRead, BufReader},
+    process::{Command, Stdio},
+    sync::Arc,
+};
 
 use axum::{
     body::Body,
@@ -215,4 +219,39 @@ async fn a_backup_goes_out_and_into_another_unlist() {
     assert!(text(other.get("/subjects/", &me).await).await.contains("Jäna"));
     let left = std::fs::read_dir(other.app.data.join(unlist::web::forms::INCOMING)).unwrap().count();
     assert_eq!(left, 0, "an upload stayed behind");
+}
+
+#[tokio::test]
+async fn a_browser_that_is_used_stays_logged_in() {
+    let site = Site::server();
+    let key = format!("unlist_session={}", site.app.sessions.start());
+    let page = site.get("/subjects/", &key).await;
+    assert_eq!((page.status(), cookie(&page)), (StatusCode::OK, key.clone()));
+    let out = site.post("/logout/", &key, "").await;
+    assert_eq!((out.headers().get_all(header::SET_COOKIE).iter().count(), cookie(&out)), (1, "unlist_session=".into()));
+    // The window needs no new one: its login ends with the program.
+    let site = Site::window();
+    let page = site.get("/subjects/", &format!("unlist_session={}", site.app.sessions.start())).await;
+    assert!(page.status() == StatusCode::OK && !page.headers().contains_key(header::SET_COOKIE));
+}
+
+/// As after a first start on a full disk.
+#[test]
+fn an_empty_key_file_is_made_anew() {
+    let folder = tempfile::tempdir().unwrap();
+    let key = folder.path().join("unlist.key");
+    std::fs::write(&key, "").unwrap();
+    let mut server = Command::new(env!("CARGO_BIN_EXE_unlist"))
+        .arg("serve")
+        .envs([("UNLIST_DATA_DIR", folder.path().join("data")), ("UNLIST_KEY_FILE", key.clone())])
+        .env("UNLIST_PORT", "0")
+        .env_remove("UNLIST_KEY")
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut said = BufReader::new(server.stderr.take().unwrap()).lines().map_while(Result::ok);
+    let made = said.next().unwrap();
+    server.kill().unwrap();
+    server.wait().unwrap();
+    assert!(made.contains("made a new key") && std::fs::read(&key).unwrap().len() == 64, "{made}");
 }

@@ -284,6 +284,26 @@ fn a_connection_lost_while_fetching_replies_goes_on_there() {
 }
 
 #[test]
+fn a_connection_that_breaks_in_a_large_mailbox_loses_nothing_that_was_read() {
+    let messages: BTreeMap<_, _> =
+        (1..=2500).map(|uid| (uid, letter(uid, "a@bigshop.de", "News", OCTOBER, ""))).collect();
+    let mut live = Live::new(Fake { breaks: 2200, ..fake(messages.clone()) });
+    let run = live.scan();
+    let problem = i18n::kept(&run.failure);
+    assert!(problem.contains("closed the connection") && problem.ends_with("continues from there."), "{problem}");
+    // Messages are asked for in ranges, and only the first range is complete.
+    assert_eq!((run.total, live.place().2, live.world.emails("bigshop")), (2199, 2000, 2199));
+    live.becomes(fake(messages.clone()));
+    let run = live.scan();
+    assert_eq!((run.failure.as_str(), run.duplicates, live.asked()[0].as_str()), ("", 199, "2001:2500"));
+    assert_eq!((live.place().2, live.world.emails("bigshop")), (2500, 2500));
+    // Before the first message there is nothing to keep.
+    let mut live = Live::new(Fake { breaks: 1, ..fake(messages) });
+    let run = live.scan();
+    assert!(run.finished_at.is_none() && !run.failure.is_empty() && live.place().0.is_empty());
+}
+
+#[test]
 fn a_reply_nobody_can_read_is_counted_and_skipped() {
     let mut live = asked_bigshop(fake(answers()));
     let mut number = 0;

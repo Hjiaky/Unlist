@@ -41,9 +41,9 @@ Many programs take this form, with the path to your own copy of Unlist (on a Mac
 }
 ```
 
-On Windows, write the path with two backslashes each: `"C:\\Programs\\Unlist\\unlist.exe"`. Name the program itself, not a shortcut or a script that starts it.
+On Windows, write the path with two backslashes each: `"C:\\Programs\\Unlist\\unlist-cli.exe"`. Name the program itself, not a shortcut or a script that starts it.
 
-If you start the command by hand on Linux or macOS, it waits silently for a program to talk to it. Press Ctrl+C to leave. On Windows it ends at once, because it has no window to talk to.
+If you start the command by hand, it waits silently for a program to talk to it. Press Ctrl+C to leave.
 
 **If you keep the data in another folder**, tell the command too. Most programs let you add `"env": {"UNLIST_DATA_DIR": "/your/folder"}` below `args`.
 

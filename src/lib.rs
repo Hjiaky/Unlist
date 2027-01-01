@@ -33,6 +33,7 @@ pub mod model;
 pub mod organizations;
 pub mod outgoing;
 pub mod paths;
+pub mod program;
 pub mod providers;
 pub mod psl;
 pub mod replies;

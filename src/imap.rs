@@ -83,7 +83,14 @@ impl Mailbox {
     ///
     /// Ends after the first error; then only the messages before it were seen, in no certain order.
     pub fn headers_after(&mut self, uid: i64) -> Headers<'_> {
-        Headers { mailbox: self, next: uid.max(0).saturating_add(1), step: BATCH, range: None, seen: HashSet::new() }
+        Headers {
+            mailbox: self,
+            next: uid.max(0).saturating_add(1),
+            step: BATCH,
+            range: None,
+            seen: HashSet::new(),
+            complete: uid.max(0),
+        }
     }
 
     /// One message in full; `None` if it is no longer there.
@@ -113,6 +120,8 @@ pub struct Headers<'a> {
     step: u64,
     range: Option<(i64, i64)>, // what the server is sending now
     seen: HashSet<i64>,        // in this range
+    /// Every message up to this UID was given, also if the connection broke later.
+    pub complete: i64,
 }
 
 impl Headers<'_> {
@@ -148,6 +157,7 @@ impl Headers<'_> {
                     let found = self.seen.len() as u64;
                     self.step = self.step.saturating_mul(BATCH).div_ceil(found.max(BATCH / 10)).clamp(BATCH, 1 << 32);
                     self.next = high + 1;
+                    self.complete = high;
                     self.range = None;
                     self.seen.clear();
                     session.wire.allow(ANSWER);

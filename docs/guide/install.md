@@ -152,7 +152,7 @@ unlist serve
 
 It uses the [folders above](#where-your-data-is) of the user who runs it, prints the setup address, and runs until you press Ctrl+C. The app and a server cannot use the same data at the same time.
 
-The Windows download prints nothing in a terminal, so you would not see the setup address. Run the server on Linux or macOS, or in a container.
+On Windows, write `.\unlist-cli serve` in the folder with the download: `Unlist.exe` has a window and prints nothing in a terminal.
 
 ### From other devices
 

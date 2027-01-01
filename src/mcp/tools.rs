@@ -23,13 +23,13 @@ use std::{
     sync::LazyLock,
 };
 
-use regex::Regex;
 use rusqlite::{ErrorCode, Transaction};
 use serde_json::{Map, Value, json};
 
 use crate::{
     cases::{self, CaseError, EventKind, rechecks},
     db,
+    files::visible,
     household::{self, NamedCase, Names},
     i18n::{Text, local_date, today},
     lifecycle::{Action, Request, State},
@@ -486,13 +486,9 @@ fn shorten(why: CaseError, organization: &str) -> CaseError {
 
 /// One line of visible text. Invisible characters could hide instructions from the person watching.
 fn line(text: &str, longest: usize) -> String {
-    #[expect(clippy::unwrap_used, reason = "the tests run it")]
-    static HIDDEN: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"[\p{C}\p{Z}\p{Default_Ignorable_Code_Point}]+").unwrap());
-    let text = HIDDEN.replace_all(text, " ");
-    let text = text.trim();
+    let text = visible(text, " ").split_whitespace().collect::<Vec<_>>().join(" ");
     if text.chars().count() <= longest {
-        return text.to_owned();
+        return text;
     }
     text.chars().take(longest - 1).chain(['…']).collect()
 }

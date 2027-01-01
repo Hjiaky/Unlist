@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
 # The server, without the window.
-FROM rust:1-slim-trixie AS build
+FROM rust:1.100.1-slim-trixie AS build
 WORKDIR /src
 COPY . .
 RUN apt-get update && apt-get install -y --no-install-recommends cmake g++ make \

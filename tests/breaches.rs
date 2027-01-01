@@ -115,8 +115,13 @@ fn the_bundled_catalogue_is_matched_as_in_python_and_loaded_once() {
     assert_eq!(digest(&json!(rows)), golden["breaches"]["rows"]);
     let plain: BTreeMap<&str, String> = all.iter().map(|b| (b.name.as_str(), b.plain_description())).collect();
     assert_eq!(digest(&json!(plain)), golden["breaches"]["plain"]);
-    let owners: BTreeMap<&str, String> =
-        all.iter().filter_map(|b| Some((b.name.as_str(), breaches::organization_for(&db, b).unwrap()?.slug))).collect();
+    let organizations = Organization::all(&db, "", []).unwrap();
+    let ids: Vec<i64> = organizations.iter().map(|organization| organization.id).collect();
+    let found = breaches::breaches_for_organizations(&db, &ids).unwrap();
+    let owners: BTreeMap<&str, &str> = organizations
+        .iter()
+        .flat_map(|owner| found[&owner.id].iter().map(|breach| (breach.name.as_str(), owner.slug.as_str())))
+        .collect();
     assert_eq!(json!(owners), golden["breaches"]["owners"]);
 
     for case in golden["subjects"].as_array().unwrap() {
@@ -191,7 +196,9 @@ fn assigning_by_hand() {
     let list = [spam, record("NoDomain", ""), record("Schufa", "schufa.de")];
     breaches::store(&db, &list, "x", Timestamp::now(), true).unwrap();
     let get = |name: &str| Breach::first(&db, "WHERE name = ?1", [name]).unwrap().unwrap();
-    assert_eq!(breaches::organization_for(&db, &get("Spam")).unwrap(), None);
+    let schufa = Organization::by_slug(&db, "schufa").unwrap().unwrap().id;
+    let found = breaches::breaches_for_organizations(&db, &[schufa]).unwrap();
+    assert_eq!(found[&schufa].iter().map(|breach| breach.name.as_str()).collect::<Vec<_>>(), ["Schufa"]);
     assert!(said(breaches::assign(&db, &get("Spam"), "schufa")).starts_with("Spam lists"));
     assert_eq!(said(breaches::assign(&db, &get("NoDomain"), "nobody")), "Choose an Organization.");
     assert_eq!(breaches::without_domain(&db, "nodom", 50, 0).unwrap().1, 1);

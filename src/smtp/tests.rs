@@ -107,7 +107,7 @@ fn sent(other: Script) -> (Outcome, Vec<String>) {
 fn why(outcome: &Outcome) -> String {
     match outcome {
         Outcome::Sent => String::new(),
-        Outcome::NotSent(why) | Outcome::Unknown(why) => why.to_string(),
+        Outcome::NoLogin(why) | Outcome::NotSent(why) | Outcome::Unknown(why) => why.to_string(),
     }
 }
 
@@ -151,7 +151,7 @@ fn without_tls_the_password_is_never_sent() {
     ] {
         let server = server(tls, other);
         let outcome = send(&connection(server.port, security), PASSWORD, &draft(), "Alex");
-        assert!(matches!(outcome, Outcome::NotSent(_)), "{outcome:?}");
+        assert!(matches!(outcome, Outcome::NoLogin(_)), "{outcome:?}");
         assert!(why(&outcome).contains(wanted), "{outcome:?}");
         assert!(
             !server.said().iter().any(|line| line.contains("AUTH") || line.contains("MAIL")),
@@ -184,13 +184,17 @@ fn a_server_that_says_no_has_not_sent_it() {
         &[("AUTH", "...")],
     ] {
         let (outcome, _) = sent(other);
-        assert!(matches!(outcome, Outcome::NotSent(_)), "{other:?} {outcome:?}");
+        // What goes wrong before the login says nothing about this email.
+        let before = ["", "EHLO", "AUTH"].contains(&other[0].0);
+        let right =
+            if before { matches!(outcome, Outcome::NoLogin(_)) } else { matches!(outcome, Outcome::NotSent(_)) };
+        assert!(right, "{other:?} {outcome:?}");
     }
     let refused = why(&sent(&[("RCPT", "550 5.1.1 No such user.")]).0);
     assert!(refused.ends_with(" refused a command: 550 5.1.1 No such user."), "{refused}");
     let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let outcome = send(&connection(port.into(), "ssl"), PASSWORD, &draft(), "Alex");
-    assert!(matches!(outcome, Outcome::NotSent(_)) && why(&outcome).contains("Could not reach the SMTP server"));
+    assert!(matches!(outcome, Outcome::NoLogin(_)) && why(&outcome).contains("Could not reach the SMTP server"));
 }
 
 #[test]

@@ -53,9 +53,10 @@ pub fn random<const N: usize>() -> [u8; N] {
 /// Make the key on the first start. True if it was made now.
 pub fn ensure_key() -> io::Result<bool> {
     let file = paths::key_file();
-    if std::env::var_os("UNLIST_KEY").is_some() || file.exists() {
+    if std::env::var_os("UNLIST_KEY").is_some() || fs::metadata(&file).is_ok_and(|file| file.len() > 0) {
         return Ok(false);
     }
+    let _ = fs::remove_file(&file); // an empty one: the disk was full, or the power went, on the first start
     files::write_private(&file, hex::encode(&random::<32>()).as_bytes())?;
     Ok(true)
 }

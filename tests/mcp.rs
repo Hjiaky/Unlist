@@ -149,15 +149,22 @@ fn tidy(db: &Connection, answer: String) -> String {
 
 #[test]
 fn households() {
+    // Recorded again after a rule was changed on purpose, as in tests/common/record.rs.
+    let mut new = std::env::var_os("UNLIST_RECORD").map(|_| golden());
     for (number, household) in list(&golden()["households"]).iter().enumerate() {
         let (folder, db) = empty();
         set_clock(Some(text(&household["now"]).parse().unwrap()));
         insert(&db, &household["tables"]);
         let before = untouched(&db);
-        for example in list(&household["calls"]) {
+        for (at, example) in list(&household["calls"]).iter().enumerate() {
             let (name, arguments) = (text(&example[0]), &example[1]);
             let got = call(folder.path(), name, arguments.clone()).unwrap_or_else(|sentence| json!(sentence));
             let got: Value = serde_json::from_str(&tidy(&db, got.to_string())).unwrap();
+            if let Some(new) = new.as_mut().filter(|_| got != example[2]) {
+                println!("household {number}: {name} {arguments} changed\n  {}\n  {got}", example[2]);
+                new["households"][number]["calls"][at][2] = got;
+                continue;
+            }
             assert_eq!(got, example[2], "household {number}: {name} {arguments}");
         }
         let outcome = json!({
@@ -173,6 +180,9 @@ fn households() {
         }
         assert_eq!(untouched(&db), before, "household {number}");
     }
+    if let Some(new) = new {
+        fs::write("tests/golden/mcp.json", new.to_string() + "\n").unwrap();
+    }
 }
 
 // --- What an assistant can reach ------------------------------------------------------------------
@@ -181,7 +191,7 @@ fn households() {
 /// the tools name is on this list. What is added here must only read, or prepare a draft.
 #[test]
 fn the_tools_reach_only_what_reads_or_prepares() {
-    const USES: &str = "cases::{self, CaseError, EventKind, rechecks}, db, household::{self, NamedCase, Names}, \
+    const USES: &str = "cases::{self, CaseError, EventKind, rechecks}, db, files::visible, household::{self, NamedCase, Names}, \
         i18n::{Text, local_date, today}, lifecycle::{Action, Request, State}, model::{Discovery, Draft, DraftStatus, \
         Organization, Record, Reply, Subject}, organizations, stats, subjects,";
     const NAMES: &str = "Action::AskReconsider Action::PrepareRequest Action::PushBack Action::RequestRemoval \

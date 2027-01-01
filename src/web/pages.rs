@@ -46,9 +46,8 @@ pub fn asset(path: &str) -> Option<Response> {
 }
 
 fn logged_in(ctx: &Ctx, to: &str) -> Response {
-    let secure = matches!(ctx.app.mode, Mode::Server { origin: Some(_) });
     let mut response = redirect(to);
-    response.headers_mut().insert(header::SET_COOKIE, session::set_cookie(&ctx.app.sessions.start(), secure));
+    response.headers_mut().insert(header::SET_COOKIE, session::set_cookie(&ctx.app.sessions.start(), &ctx.app.mode));
     response
 }
 
@@ -193,7 +192,7 @@ pub fn log_out(ctx: &mut Ctx) -> Result<Response, Failure> {
         ctx.app.sessions.end(key);
     }
     let mut response = redirect("/login/");
-    response.headers_mut().insert(header::SET_COOKIE, session::set_cookie("", false));
+    response.headers_mut().insert(header::SET_COOKIE, session::set_cookie("", &ctx.app.mode));
     Ok(response)
 }
 

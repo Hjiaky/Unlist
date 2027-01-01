@@ -85,7 +85,7 @@
           <td class="nowrap" data-label="{{ tc("column", "Letter") }}">{{ draft.kind_label }}</td>
           <td data-label="{{ t("Subject") }}">{{ draft.case.subject.name }}</td>
           <td>{% if item.interrupted %}<span class="warn">{% set case_url = "/cases/" ~ draft.case.id ~ "/" %}{{ t("Unlist was interrupted while sending. <a href=\"%(case_url)s\">Check first</a> whether it went out.", case_url=case_url) }}</span>
-            {% elif draft.channel == "email" %}<a href="{{ item.mailto }}">{{ t("Open in the mail app") }}</a> · <a href="/cases/drafts/{{ draft.id }}/eml/">{{ t(".eml file") }}</a>
+            {% elif draft.channel == "email" %}<a href="{{ item.mailto }}">{{ t("Open in the mail app") }}</a>{% if not item.mailto_whole %} · <a href="/cases/{{ draft.case.id }}/">{{ t("text to paste") }}</a>{% endif %} · <a href="/cases/drafts/{{ draft.id }}/eml/">{{ t(".eml file") }}</a>
             {% elif draft.channel == "webform" %}<a href="{{ draft.recipient }}" rel="noopener noreferrer">{{ t("Open their web form") }}</a> · <a href="/cases/{{ draft.case.id }}/">{{ t("text to paste") }}</a>
             {% else %}<a href="/cases/drafts/{{ draft.id }}/letter/">{{ t("Print the letter") }}</a>{% endif %}</td>
         </tr>

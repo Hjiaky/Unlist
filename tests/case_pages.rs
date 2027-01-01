@@ -441,7 +441,8 @@ async fn the_board_is_remembered_by_the_browser() {
     let look = async |path: &str, view: &str| {
         let cookies = format!("{}; {view}", site.cookie);
         let answer = site.send(Method::GET, path, &[("cookie", &cookies)], "").await;
-        let set = answer.headers().get(header::SET_COOKIE).map(|cookie| cookie.to_str().unwrap().to_owned());
+        let mut set = answer.headers().get_all(header::SET_COOKIE).iter().map(|cookie| cookie.to_str().unwrap());
+        let set = set.find(|cookie| cookie.starts_with("unlist_view=")).map(str::to_owned);
         (see(answer).await.html.contains("class=\"board\""), set.unwrap_or_default())
     };
     assert_eq!(look("/", "").await, (false, String::new()));

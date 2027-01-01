@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Makes everything there is to download when a version is tagged (v1.0.0-beta.1, v1.0.0): the app for
-# Windows, macOS and Linux, checksums, and the container of the server. The release itself stays a
-# draft until somebody has looked at it and presses the button. The app never depends on GitHub.
+# Windows, macOS and Linux, and checksums. The release stays a draft until somebody has looked at it and
+# presses the button; only then container.yml makes the container. The app never depends on GitHub.
 name: Release
 
 on:
@@ -30,8 +30,8 @@ jobs:
         run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
       - if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
-      - run: rustup update stable --no-self-update
-      - run: cargo test --locked && cargo build --locked --release
+      - run: rustup toolchain install --no-self-update
+      - run: cargo test --locked && cargo build --locked --release --features terminal
       - if: runner.os == 'Linux'
         run: packaging/linux.sh && rm dist/SHA256SUMS
       - if: runner.os != 'Linux'
@@ -40,6 +40,7 @@ jobs:
           cp LICENSE THIRD-PARTY-NOTICES.txt folder/
           if [ "$RUNNER_OS" = Windows ]; then
             cp target/release/unlist.exe folder/Unlist.exe
+            cp target/release/unlist-cli.exe folder/
             cd folder && 7z a "../dist/unlist-${GITHUB_REF_NAME#v}-${{ matrix.name }}.zip" . > /dev/null
           else
             packaging/macos.sh folder
@@ -62,23 +63,3 @@ jobs:
           (cd dist && sha256sum -- * > SHA256SUMS)
           kind=$(case "$GITHUB_REF_NAME" in *-*) echo --prerelease ;; esac)
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft $kind --generate-notes dist/*
-
-  image:
-    needs: app
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-        with: { persist-credentials: false }
-      - env:
-          TOKEN: ${{ github.token }}
-        run: |
-          image="ghcr.io/$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')/unlist"
-          version=${GITHUB_REF_NAME#v}
-          docker build -t "$image:$version" .
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$image:$version"
-          # Only a final release moves "latest".
-          case "$version" in *-*) ;; *) docker tag "$image:$version" "$image:latest" && docker push "$image:latest" ;; esac

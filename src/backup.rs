@@ -36,8 +36,7 @@ const MAX_MANIFEST: u64 = 64 * 1024 * 1024;
 const MAX_NAME: u64 = 4096;
 const DAY: i64 = 24 * 60 * 60; // an unfinished archive this old was cut off by a crash or restart
 
-/// Tables whose rows every instance loads from files shipped with Unlist, or that say only who
-/// failed to log in. Anything else is the household's own, and makes an instance not empty.
+/// Tables whose rows every instance loads from files shipped with Unlist. Anything else is the household's own, and makes an instance not empty.
 const NOT_THE_HOUSEHOLDS: &[&str] = &[
     "organizations_organizationlist",
     "organizations_listrecord",
@@ -46,7 +45,6 @@ const NOT_THE_HOUSEHOLDS: &[&str] = &[
     "organizations_supervisoryauthority",
     "breaches_breach",
     "breaches_breachcatalogue",
-    "core_loginfailure",
 ];
 
 /// Why there is no backup, or why nothing was restored.
@@ -233,9 +231,8 @@ pub fn create_while(
     drop(files::create_private(&copy)?); // SQLite would make it readable for everybody
     let mut to = Connection::open(&copy)?;
     copy_database(&database, &mut to)?;
-    // One file without a write-ahead log. Nobody's failed logins; VACUUM, so that deleted rows,
-    // also earlier ones, leave no trace in free pages.
-    to.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA temp_store=MEMORY; DELETE FROM core_loginfailure; VACUUM;")?;
+    // One file without a write-ahead log. VACUUM, so that deleted rows leave no trace in free pages.
+    to.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA temp_store=MEMORY; VACUUM;")?;
     drop(to);
     snapshot(data, &staging.0)?;
 

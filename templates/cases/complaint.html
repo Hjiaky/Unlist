@@ -38,7 +38,8 @@
   <p class="complaints-subject-line" lang="en">{{ uk_letter.subject_line }}</p>
   <pre class="complaints-text" lang="en">{{ uk_letter.body }}</pre>
   <div class="actions complaints-noprint">
-    {% if uk_letter.channel == "email" %}<a class="button" href="/cases/{{ case.id }}/complaint/uk-complaint.eml">{{ t("Download the .eml") }}</a> <a class="button" href="{{ uk_mailto }}">{{ t("Open in the mail app (mailto)") }}</a>{% endif %}
+    {% if uk_letter.channel == "email" %}<a class="button" href="/cases/{{ case.id }}/complaint/uk-complaint.eml">{{ t("Download the .eml") }}</a> <a class="button" href="{{ uk_mailto }}">{{ t("Open in the mail app (mailto)") }}</a>
+    {% if not uk_mailto_whole %}<p class="muted">{{ t("The letter is too long for this button on Windows: it fills in only the address and the subject. Copy the text from this page into the email.") }}</p>{% endif %}{% endif %}
     <form method="post" action="/cases/{{ case.id }}/complaint/uk/{{ 'sent' }}/" class="inline">
       {{ day_form.on.label_tag }} {{ day_form.on.input }} <button type="submit" class="primary">{{ t("Mark sent") }}</button>
     </form>

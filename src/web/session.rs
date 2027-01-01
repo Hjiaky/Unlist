@@ -12,6 +12,7 @@ use std::{
 use axum::http::{HeaderMap, HeaderValue, header};
 use sha2::{Digest, Sha256};
 
+use super::Mode;
 use crate::{hex, secrets};
 
 const COOKIE: &str = "unlist_session";
@@ -52,7 +53,11 @@ struct Kept {
 }
 
 #[derive(Default)]
-pub struct Sessions(Mutex<Kept>);
+pub struct Sessions {
+    kept: Mutex<Kept>,
+    /// For the app's own window: a login lasts as long as the program, which may sleep for weeks.
+    lasting: bool,
+}
 
 /// Only digests are kept and compared, so the time a comparison takes says nothing about a key.
 fn digest(key: &str) -> [u8; 32] {
@@ -60,8 +65,12 @@ fn digest(key: &str) -> [u8; 32] {
 }
 
 impl Sessions {
+    pub fn new(lasting: bool) -> Self {
+        Self { lasting, ..Self::default() }
+    }
+
     fn kept(&self) -> MutexGuard<'_, Kept> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.kept.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// A new key that can be used once, by `use_once`.
@@ -95,7 +104,7 @@ impl Sessions {
 
     pub fn is_open(&self, key: &str) -> bool {
         match self.kept().open.get_mut(&digest(key)) {
-            Some(session) if session.last_seen.elapsed() < IDLE => {
+            Some(session) if self.lasting || session.last_seen.elapsed() < IDLE => {
                 session.last_seen = Instant::now();
                 true
             }
@@ -105,10 +114,6 @@ impl Sessions {
 
     pub fn end(&self, key: &str) {
         self.kept().open.remove(&digest(key));
-    }
-
-    pub fn end_all(&self) {
-        self.kept().open.clear();
     }
 
     pub fn say(&self, key: &str, kind: Say, text: String) {
@@ -158,10 +163,15 @@ pub fn named_cookie(headers: &HeaderMap, name: &str) -> Option<String> {
 }
 
 /// The header that gives a browser its key; an empty key takes it away.
-pub fn set_cookie(key: &str, secure: bool) -> HeaderValue {
-    let age = if key.is_empty() { 0 } else { IDLE.as_secs() };
-    let secure = if secure { "; Secure" } else { "" };
-    let text = format!("{COOKIE}={key}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict{secure}");
+pub fn set_cookie(key: &str, mode: &Mode) -> HeaderValue {
+    let (age, secure) = match mode {
+        _ if key.is_empty() => ("; Max-Age=0".to_owned(), ""),
+        Mode::App { .. } => (String::new(), ""), // gone with the window
+        Mode::Server { origin } => {
+            (format!("; Max-Age={}", IDLE.as_secs()), if origin.is_some() { "; Secure" } else { "" })
+        }
+    };
+    let text = format!("{COOKIE}={key}; Path=/{age}; HttpOnly; SameSite=Strict{secure}");
     HeaderValue::from_str(&text).unwrap_or(HeaderValue::from_static(""))
 }
 
@@ -187,6 +197,25 @@ mod tests {
         assert!(sessions.take_said(&mine).is_empty());
         sessions.end(&mine);
         assert!(!sessions.is_open(&mine) && sessions.is_open(&other));
+    }
+
+    #[test]
+    fn a_window_stays_logged_in_for_as_long_as_it_is_open() {
+        let app = set_cookie("k", &Mode::App { host: String::new() });
+        assert!(!app.to_str().unwrap().contains("Max-Age"));
+        let server = Mode::Server { origin: Some("https://unlist.example.org".into()) };
+        assert!(
+            set_cookie("k", &server).to_str().unwrap().contains("Max-Age=1209600; HttpOnly; SameSite=Strict; Secure")
+        );
+        assert!(set_cookie("", &server).to_str().unwrap().contains("Max-Age=0"));
+        // As if nobody had used it for a month.
+        for lasting in [true, false] {
+            let sessions = Sessions::new(lasting);
+            let key = sessions.start();
+            let Some(then) = Instant::now().checked_sub(IDLE * 2) else { return }; // this computer just started
+            sessions.kept().open.values_mut().for_each(|session| session.last_seen = then);
+            assert_eq!(sessions.is_open(&key), lasting);
+        }
     }
 
     #[test]

@@ -27,7 +27,6 @@ use crate::{
 };
 
 pub const ATTACHMENTS: &str = "attachments";
-pub const MAX_UPLOAD_BYTES: u64 = 50 * 1024 * 1024;
 
 /// What to keep: bytes Unlist holds, or a file a browser sent.
 pub enum Content<'a> {
@@ -196,7 +195,7 @@ pub fn store(
             }
         }
     };
-    let shown = files::visible(name);
+    let shown = files::visible(name, "");
     let original: String = if shown.is_empty() { "file" } else { &shown }.chars().take(255).collect();
     let content_type: String = content_type.chars().take(200).collect();
     let row = db

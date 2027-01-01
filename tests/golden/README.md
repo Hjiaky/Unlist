@@ -7,7 +7,7 @@ The scripts that made them, which some tests name (`tools/golden/cases.py` and o
 After a rule or a page was changed on purpose, record again and read what changed:
 
 ```bash
-UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages -- --nocapture
+UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages --test mcp -- --nocapture
 ```
 
 A step of a story is `[minutes since the step before, name, arguments, result, digest]`. A day is an offset from today. People, Organizations, Cases and drafts are the numbers they have in the database. The result is null, the number of a sentence in `sentences` (`#3`), or what the step returned. The digest covers everything the step could have changed; a failing test prints it in full.

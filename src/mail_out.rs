@@ -2,20 +2,20 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Handing an approved email to the mail server of the Subject's live mailbox.
 
-use rusqlite::Connection as Db;
+use rusqlite::{Connection as Db, params};
 
 use crate::{
     cases::sending::{Approved, Delivery, mailbox_of},
-    i18n::Text,
+    i18n::{Text, kept},
     mail::connections,
-    model::{Case, Connection, Record, Subject},
+    model::{Case, Connection, Draft, Record, Subject},
     smtp::{self, Outcome},
 };
 
 /// The sender for `cases::sending::approve`, which checks the approval and stores the result.
 ///
-/// A mailbox without a working connection did not send: the Subject gets the letter to send. What went
-/// wrong is kept on the connection, for its page.
+/// An email the server refuses is the Subject's to send. If there is no server or no login, no email
+/// leaves, and the drafts wait. What went wrong is kept on the connection, for its page.
 pub fn send(db: &mut Db, email: &Approved) -> Delivery {
     let draft = email.draft();
     let (case, subject, connection) = match read(db, email) {
@@ -28,10 +28,13 @@ pub fn send(db: &mut Db, email: &Approved) -> Delivery {
     };
     let outcome = match connections::password(&connection) {
         Ok(password) => smtp::send(&connection, &password, draft, &subject.name),
-        Err(problem) => Outcome::NotSent(problem),
+        Err(problem) => Outcome::NoLogin(problem),
     };
     let (delivery, sentence, problem) = match outcome {
         Outcome::Sent => return Delivery::Sent,
+        Outcome::NoLogin(problem) => {
+            (Delivery::NotNow(problem.to_string()), "Sending {reference} failed: {problem}", problem)
+        }
         Outcome::NotSent(problem) => (Delivery::NotSent, "Sending {reference} failed: {problem}", problem),
         Outcome::Unknown(problem) => {
             (Delivery::Unknown, "Sending {reference} was interrupted, it may have been sent: {problem}", problem)
@@ -42,6 +45,14 @@ pub fn send(db: &mut Db, email: &Approved) -> Delivery {
         crate::log!("could not keep the problem with a connection ({text}): {error}");
     }
     delivery
+}
+
+/// Why the server did not take a draft of this sender just now.
+pub fn last_problem(db: &Db, draft: &Draft) -> rusqlite::Result<String> {
+    let of_sender = "WHERE mailbox_id IN (SELECT m.id FROM subjects_mailbox m JOIN cases_case c \
+                     ON c.subject_id = m.subject_id WHERE c.id = ?1 AND lower(m.email) = lower(?2))";
+    let connection = Connection::first(db, of_sender, params![draft.case_id, draft.sender])?;
+    Ok(connection.map(|connection| kept(&connection.last_error)).unwrap_or_default())
 }
 
 fn read(db: &Db, email: &Approved) -> rusqlite::Result<Option<(Case, Subject, Connection)>> {
@@ -234,16 +245,43 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn without_a_password_that_can_be_read_the_subject_sends() {
-        let home = Home::new(&["a@one.example", "b@two.example"]);
-        let other = secrets::encrypt("app-password", "mailbox 1 at  and elsewhere").unwrap(); // stored for another server
-        home.db().execute("UPDATE mail_mailboxconnection SET password_encrypted = ?1", [other]).unwrap();
-        home.post("/approve/", &home.confirmation()).await;
-        assert_eq!(home.statuses(), ["handed_over"; 2]);
-        let problem: String =
-            home.db().query_row("SELECT last_error FROM mail_mailboxconnection", [], |row| row.get(0)).unwrap();
-        let problem = kept(&problem);
-        assert!(problem.contains("The stored app password cannot be read"), "{problem}");
-        assert!(home.server.said().is_empty());
+    async fn without_a_server_or_a_login_the_drafts_wait() {
+        let home = Home::new(&["a@one.example", "b@two.example", "c@three.example"]);
+        let (form, port) = (home.confirmation(), home.server.port);
+        let set = |what: &str| home.db().execute(&format!("UPDATE mail_mailboxconnection SET {what}"), []).unwrap();
+        let sealed = |place: &str| secrets::encrypt("app-password", place).unwrap();
+        let nobody = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        for (broken, mended, why) in [
+            (format!("smtp_port = {nobody}"), format!("smtp_port = {port}"), "Could not reach the SMTP server"),
+            (
+                format!("password_encrypted = '{}'", sealed("mailbox 1 at  and elsewhere")), // for another server
+                format!("password_encrypted = '{}'", sealed("mailbox 1 at  and localhost")),
+                "The stored app password cannot be read",
+            ),
+        ] {
+            set(&broken);
+            home.post("/approve/", &form).await;
+            assert_eq!(home.statuses(), ["awaiting_approval"; 3]);
+            let said = home.said();
+            assert!(
+                said.contains(why) && said.contains("2 more emails from alex@example.org were not tried"),
+                "{said}"
+            );
+            assert!(home.server.said().is_empty());
+            set(&mended);
+        }
+        // Approved again, each leaves once.
+        home.post("/approve/", &form).await;
+        assert_eq!((home.statuses(), home.taken().len()), (vec!["sent"; 3], 3));
+    }
+
+    #[tokio::test]
+    async fn a_refused_email_says_why() {
+        let home = Home::new(&["no@one.example"]);
+        let seen = sending::fingerprint(&home.db(), &Draft::get(&home.db(), 1).unwrap()).unwrap();
+        home.post("/cases/drafts/1/approve/", &format!("seen={seen}")).await;
+        assert_eq!(home.statuses(), ["handed_over"]);
+        let said = home.said();
+        assert!(said.contains("550 nobody here") && said.contains("Approved, but not sent yet."), "{said}");
     }
 }

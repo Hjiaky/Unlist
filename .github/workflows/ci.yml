@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with: { persist-credentials: false }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
-      - run: rustup update stable --no-self-update && rustup component add clippy rustfmt
+      - run: rustup toolchain install --no-self-update # the one in rust-toolchain.toml
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with: { persist-credentials: false }
-      - run: rustup update stable --no-self-update
+      - run: rustup toolchain install --no-self-update
       - run: cargo test --locked
       - if: runner.os == 'macOS'
         run: cargo build --locked --release && packaging/macos.sh app && app/Unlist.app/Contents/MacOS/unlist --version
@@ -44,10 +44,10 @@ jobs:
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with: { persist-credentials: false }
-      - run: rustup update stable --no-self-update
-      - run: cargo build --locked --release
+      - run: rustup toolchain install --no-self-update
+      - run: cargo build --locked --release --features terminal
       - shell: pwsh
-        run: packaging/try-windows.ps1 target/release/unlist.exe
+        run: packaging/try-windows.ps1 target/release/unlist.exe target/release/unlist-cli.exe
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         if: ${{ !cancelled() }}
         with:
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with: { persist-credentials: false }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
-      - run: rustup update stable --no-self-update
+      - run: rustup toolchain install --no-self-update
       - run: cargo build --locked --release
       - run: packaging/linux.sh && sudo apt-get install -y ./dist/*.deb && unlist --version
 

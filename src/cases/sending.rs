@@ -10,13 +10,13 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use jiff::{SignedDuration, civil::Date};
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use super::{
     CaseError, EventKind, add_note, change, history, rechecks, record, refuse,
-    steps::{refresh_deadline, step},
+    steps::{refresh_deadline, save, step},
 };
 use crate::{
     hex,
@@ -41,10 +41,12 @@ impl Approved {
 }
 
 /// What the mail server did with an email.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Delivery {
     /// The server took it.
     Sent,
+    /// The mailbox cannot be used now, and why: no server, no login. It can be approved again later.
+    NotNow(String),
     /// It certainly did not leave.
     NotSent,
     /// The connection was lost before the server answered: it may have left.
@@ -81,7 +83,8 @@ pub fn digest(draft: &Draft, will_send: bool) -> String {
 }
 
 /// Approve a draft. `send` sends it if the mailbox is live; otherwise it is handed over to the Subject.
-/// Returns the draft as it is then: sent, handed over, or still "approved" if nobody knows.
+/// Returns the draft as it is then: sent, handed over, or still "approved" if nobody knows. If the
+/// mailbox cannot be used at all, the draft waits for approval again (`CaseError::Unreachable`).
 ///
 /// `seen` is the `fingerprint` of what the Operator had on screen: if the draft was changed since,
 /// nothing is approved.
@@ -110,7 +113,9 @@ pub fn approve(
     let Approved(draft) = email;
     let deleted = match delivery {
         Delivery::Sent => "The Case was deleted while its email was being sent. The email had already left.",
-        Delivery::NotSent => "The Case was deleted while its email was being sent. The email was not sent.",
+        Delivery::NotSent | Delivery::NotNow(_) => {
+            "The Case was deleted while its email was being sent. The email was not sent."
+        }
         Delivery::Unknown => {
             crate::log!("the mail server's answer was lost while sending draft {}", draft.id);
             let Ok(now) = Draft::get(db, draft.id) else { return Ok(draft) };
@@ -121,7 +126,11 @@ pub fn approve(
         }
     };
     let stored = change(db, |db| {
-        if delivery == Delivery::Sent { sent_by_unlist(db, draft.id, on) } else { not_sent(db, draft.id) }?;
+        match delivery {
+            Delivery::Sent => sent_by_unlist(db, draft.id, on),
+            Delivery::NotNow(_) => wait_again(db, draft.id, on),
+            _ => not_sent(db, draft.id),
+        }?;
         Ok(Draft::get(db, draft.id)?)
     });
     match stored {
@@ -131,7 +140,10 @@ pub fn approve(
             crate::log!("could not store the result of sending draft {} ({delivery:?}): {error}", draft.id);
             Ok(draft)
         }
-        stored => stored,
+        stored => match delivery {
+            Delivery::NotNow(why) => stored.and(Err(CaseError::Unreachable(why))),
+            _ => stored,
+        },
     }
 }
 
@@ -242,6 +254,21 @@ pub fn being_sent(draft: &Draft) -> bool {
 /// An approved email that Unlist could not send: hand it over, with the same Message-ID.
 fn not_sent(db: &Transaction, draft: i64) -> Result<(), CaseError> {
     db.execute("UPDATE cases_draft SET status = 'handed_over' WHERE id = ?1 AND status = 'approved'", [draft])?;
+    Ok(())
+}
+
+/// The approval came to nothing: the draft waits for it again, as it was.
+fn wait_again(db: &Transaction, draft: i64, on: Date) -> Result<(), CaseError> {
+    let waits = "UPDATE cases_draft SET status = 'awaiting_approval', approved_at = NULL, message_id = '' \
+                 WHERE id = ?1 AND status = 'approved' RETURNING case_id";
+    let Some(case) = db.query_row(waits, [draft], |row| row.get::<_, i64>(0)).optional()? else {
+        return Ok(()); // dropped or settled meanwhile
+    };
+    let mut row = Case::get(db, case)?;
+    row.state = State::AwaitingApproval;
+    save(db, &row)?;
+    let text = Text::new("Nothing left: the mailbox could not be used. The draft waits for approval again.");
+    add_note(db, case, text, on, json!({"draft": draft}))?;
     Ok(())
 }
 

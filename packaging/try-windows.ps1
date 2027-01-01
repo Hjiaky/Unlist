@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Opens Unlist as somebody would who has just downloaded it, and takes a picture (window.png).
-# Fails if no window appears or something was logged.
-param([string]$Program)
+# Fails if no window appears or something was logged. Then tries the program for the terminal.
+param([string]$Program, [string]$Terminal)
 $ErrorActionPreference = "Stop"
 $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "local"
 $env:APPDATA = Join-Path $env:RUNNER_TEMP "roaming"
@@ -31,3 +31,17 @@ Get-ChildItem $env:TEMP -Filter unlist-error-* | Get-Content
 $unlist.CloseMainWindow() | Out-Null
 if (-not $unlist.WaitForExit(10000)) { throw "Unlist did not close" }
 "Closed with $($unlist.ExitCode)"
+
+# What the terminal prints, and that an assistant's program is answered over its pipes.
+$version = & $Terminal --version
+if ($version -notlike "Unlist *") { throw "unlist-cli --version printed '$version'" }
+$hello = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{}}}'
+$answer = $hello | & $Terminal mcp
+if ($answer -notlike '*"serverInfo"*') { throw "unlist-cli mcp answered '$answer'" }
+$env:UNLIST_PORT = "8123"
+$server = Start-Process $Terminal serve -PassThru -RedirectStandardError server.txt -RedirectStandardOutput nothing.txt
+Start-Sleep 5
+$said = Get-Content server.txt -Raw
+$server.Kill()
+if ($said -notlike "*/setup/*") { throw "unlist-cli serve did not name the address to set it up: $said" }
+"$version; the assistant and the server answer"

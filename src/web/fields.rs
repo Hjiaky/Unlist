@@ -233,7 +233,7 @@ pub fn is_address(text: &str) -> bool {
     let plain = text.chars().all(|char| !char.is_whitespace() && !char.is_control() && !"<>,;:\"()[]\\".contains(char));
     let Some((name, domain)) = text.split_once('@') else { return false };
     let parts_ok = domain.split('.').all(|part| !part.is_empty() && !part.starts_with('-') && !part.ends_with('-'));
-    let plain = plain && files::visible(text) == text;
+    let plain = plain && files::visible(text, "") == text;
     plain && !name.is_empty() && text.len() <= 254 && !domain.contains('@') && domain.contains('.') && parts_ok
 }
 

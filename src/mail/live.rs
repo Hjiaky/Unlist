@@ -63,9 +63,19 @@ pub(super) fn read_mailbox(run: &mut Run, mut take: impl TakeReply) -> Result<()
     let known = folder == connection.folder && validity.is_some() && validity == connection.uidvalidity;
     let mut handled = if known { connection.last_uid } else { 0 };
 
-    let mut answers = Vec::new();
-    for found in mailbox.headers_after(handled) {
-        let found = found?;
+    let (mut answers, mut problem) = (Vec::new(), None);
+    let mut headers = mailbox.headers_after(handled);
+    while let Some(found) = headers.next() {
+        let found = match found {
+            Ok(found) => found,
+            Err(broke) if run.row.total == 0 => return Err(broke.into()),
+            // A large mailbox over a poor line: what was read stays, and the next scan goes on there.
+            Err(broke) => {
+                handled = headers.complete;
+                problem = Some(Text::new("{problem} The next scan continues from there.").with("problem", broke));
+                break;
+            }
+        };
         let read = attempt(|| {
             let message = Message::read(&found.raw);
             (scanner::scan(&message, &findings.own), matcher.wants(&parse(&message)))
@@ -78,7 +88,6 @@ pub(super) fn read_mailbox(run: &mut Run, mut take: impl TakeReply) -> Result<()
     }
 
     answers.sort_unstable();
-    let mut problem = None;
     for uid in answers {
         run.app.with_db(|db| run.check(db))?;
         let answer = match mailbox.message(uid) {

@@ -2,7 +2,8 @@
 name = "unlist"
 version = "1.0.0-beta.1"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100"
+default-run = "unlist"
 license = "AGPL-3.0-or-later"
 description = "Helps a household get its personal data removed from the organizations that hold it."
 repository = "https://github.com/Hjiaky/Unlist"
@@ -11,6 +12,11 @@ publish = false
 [features]
 default = ["window"]
 window = ["dep:wry", "dep:tao"] # without it: the server only, for a container
+terminal = []                   # also builds `unlist-cli`, which Windows needs
+
+[[bin]]
+name = "unlist-cli"
+required-features = ["terminal"]
 
 [dependencies]
 argon2 = "0.6"                # the server's login

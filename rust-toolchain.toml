@@ -1,0 +1,5 @@
+# One version for everybody: a new one brings new warnings, and they fail the checks. Raise it on purpose,
+# here and in the Dockerfile.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]

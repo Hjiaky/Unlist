@@ -359,17 +359,6 @@ pub fn assigned_to(db: &Connection, breach: &str) -> rusqlite::Result<Option<Org
     )
 }
 
-/// The Organization a breach belongs to: a hand assignment, else its domain. None if neither.
-pub fn organization_for(db: &Connection, breach: &Breach) -> rusqlite::Result<Option<Organization>> {
-    if breach.excluded() {
-        return Ok(None);
-    }
-    match assigned_to(db, &breach.name)? {
-        Some(organization) => Ok(Some(organization)),
-        None => organizations::by_domain(db, &breach.domain),
-    }
-}
-
 fn assignments(db: &Connection) -> rusqlite::Result<HashMap<String, i64>> {
     db.prepare("SELECT breach_name, organization_id FROM breaches_breachassignment")?
         .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?

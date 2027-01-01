@@ -40,7 +40,9 @@ fn instance(data: &Path) -> Connection {
          INSERT INTO operator VALUES (1, 'jana', 'hash');
          INSERT INTO subjects_subject (name, country, parental_responsibility, created_at)
              VALUES ('Ada', 'DE', '', '2027-01-01T00:00:00Z'), ('Grace', 'DE', '', '2027-01-01T00:00:00Z');
-         INSERT INTO core_loginfailure (address, at) VALUES ('192.0.2.77', '2027-01-01T00:00:00Z');",
+         INSERT INTO subjects_subject (name, country, parental_responsibility, created_at)
+             VALUES ('Forgotten Example', 'DE', '', '2027-01-01T00:00:00Z');
+         DELETE FROM subjects_subject WHERE name = 'Forgotten Example';",
     )
     .unwrap();
     db
@@ -155,7 +157,7 @@ fn round_trip_gives_identical_rows_and_files() {
     assert_eq!(all.len(), 7); // manifest, database, three attachments, two templates
     let database = &all.iter().find(|(name, _)| name == db::FILE).unwrap().1;
     let holds = |text: &str| database.windows(text.len()).any(|at| at == text.as_bytes());
-    assert!(holds("Grace") && !holds("192.0.2.77"), "nothing about failed logins, also not in free pages");
+    assert!(holds("Grace") && !holds("Forgotten Example"), "what was deleted is not in free pages either");
 
     let restored = backup::restore(&target, &archive).unwrap();
     assert_eq!((restored.files, restored.problems.len()), (6, 0));
@@ -165,13 +167,7 @@ fn round_trip_gives_identical_rows_and_files() {
     }
     assert!(!target.join("attachments/.DS_Store").exists() && !target.join("mail_templates/notes.txt").exists());
     let db = Connection::open(target.join(db::FILE)).unwrap();
-    let kept: (String, i64) = db
-        .query_row("SELECT username, (SELECT count(*) FROM core_loginfailure) FROM operator", [], |row| {
-            Ok((row.get(0)?, row.get(1)?))
-        })
-        .unwrap();
-    assert_eq!(kept, ("jana".to_owned(), 0));
-    assert_eq!(live.query_row("SELECT count(*) FROM core_loginfailure", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    assert_eq!(db.query_row("SELECT username FROM operator", [], |row| row.get::<_, String>(0)).unwrap(), "jana");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -218,14 +214,13 @@ fn an_instance_with_anything_of_its_own_is_not_overwritten() {
     write(&target, "mail_templates/de/reminder.txt", b"x");
     assert!(backup::restore(&target, &archive).unwrap_err().to_string().contains("letter templates"));
 
-    // Bundled data, a snapshot of nothing and a failed login do not count; an override does.
+    // Bundled data, and a snapshot of nothing do not count; an override does.
     fs::remove_dir_all(target.join("mail_templates")).unwrap();
     let db = db::open(&target.join(db::FILE)).unwrap();
     db.execute_batch(
         "INSERT INTO breaches_breachcatalogue (source, fetched_at, count, bundled) VALUES ('x', 'now', 1, 1);
          INSERT INTO stats_monthlysnapshot (month, holding, removed, counts, updated_at)
-             VALUES ('2027-01-01', 0, 0, '{}', 'now');
-         INSERT INTO core_loginfailure (address, at) VALUES ('x', 'now');",
+             VALUES ('2027-01-01', 0, 0, '{}', 'now');",
     )
     .unwrap();
     assert_eq!(backup::instance_problems(&target).unwrap(), Vec::<String>::new());

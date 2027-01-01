@@ -3,7 +3,7 @@
 //! Files and folders that only this user may read.
 
 use std::{
-    fs::{DirBuilder, File, OpenOptions},
+    fs::{self, DirBuilder, File, OpenOptions},
     io::{self, Write},
     path::Path,
     sync::LazyLock,
@@ -19,12 +19,12 @@ pub fn private_dir(path: &Path) -> io::Result<()> {
     builder.create(path)
 }
 
-/// Without characters that show nothing or turn the direction of writing: with them, a name can look like
-/// another one, and a program like a PDF.
-pub fn visible(text: &str) -> String {
+/// With `instead` of characters that show nothing or turn the direction of writing: with them, a name can
+/// look like another one, and a program like a PDF.
+pub fn visible(text: &str, instead: &str) -> String {
     static HIDDEN: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"[\p{C}\p{Default_Ignorable_Code_Point}]+").expect("a valid pattern"));
-    HIDDEN.replace_all(text, "").into_owned()
+    HIDDEN.replace_all(text, instead).into_owned()
 }
 
 /// A new file; an error if it exists.
@@ -39,8 +39,13 @@ pub fn create_private(path: &Path) -> io::Result<File> {
     options.open(path)
 }
 
+/// A new file with this content, or none at all.
 pub fn write_private(path: &Path, content: &[u8]) -> io::Result<()> {
     let mut file = create_private(path)?;
-    file.write_all(content)?;
-    file.sync_all()
+    let written = file.write_all(content).and_then(|()| file.sync_all());
+    if written.is_err() {
+        drop(file);
+        let _ = fs::remove_file(path);
+    }
+    written
 }

@@ -21,6 +21,8 @@ A live connection uses an **app password** (see below) to talk to the Subject's 
 - Keeps the Message-ID and the full sent message as evidence on the Case.
 - Does **not** copy the message into the mailbox's Sent folder. The Case holds the copy (you can download it as `.eml`).
 
+**If sending fails.** When the mail server cannot be reached or refuses the login, nothing leaves: the draft waits for your approval again, and the others for the same mailbox are not tried. When the server refuses one email, that letter is handed to you to send by hand, and Unlist says why.
+
 **Contact.** Unlist talks to the mail servers only when you press a button on the connection page, when you approve a draft that it sends, or if you have switched scheduled re-scans on. Nothing else.
 
 The app password is stored **encrypted** with your [key](install.md#the-key).

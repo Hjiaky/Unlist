@@ -253,14 +253,17 @@ pub fn drafts_awaiting(db: &Connection, subject: Option<i64>) -> rusqlite::Resul
 }
 
 /// Approved drafts that still have to leave: the Subject sends them, or Unlist was interrupted sending.
-pub fn to_send(db: &Connection) -> rusqlite::Result<Vec<Json>> {
+pub fn to_send(db: &Connection, on_windows: bool) -> rusqlite::Result<Vec<Json>> {
     let which = "WHERE d.status IN ('handed_over', 'approved') ORDER BY s.name, c.subject_id, d.approved_at, d.id";
     let drafts = drafts(db, which, [])?;
     let view = |item: &NamedDraft| {
         let mut view = item.view();
         view["interrupted"] = json!(item.draft.status == DraftStatus::Approved);
         if item.draft.channel == Channel::Email {
-            view["mailto"] = json!(outgoing::mailto_link(&item.draft));
+            (view["mailto"], view["mailto_whole"]) = {
+                let (link, whole) = outgoing::mailto_link(&item.draft, on_windows);
+                (json!(link), json!(whole))
+            };
         }
         view
     };
@@ -362,7 +365,7 @@ pub fn finds(db: &Connection) -> rusqlite::Result<Vec<Json>> {
             (SELECT 1 FROM cases_case c WHERE c.subject_id = d.subject_id AND c.organization_id = d.organization_id) \
             GROUP BY d.subject_id) n ON n.subject_id = s.id \
          JOIN mail_importrun r ON r.id = (SELECT id FROM mail_importrun WHERE subject_id = s.id \
-            AND finished_at IS NOT NULL AND failure = '' ORDER BY started_at DESC, id DESC LIMIT 1) \
+            AND finished_at IS NOT NULL ORDER BY started_at DESC, id DESC LIMIT 1) \
          ORDER BY s.name, s.id",
     )?
     .query_map([], |row| {

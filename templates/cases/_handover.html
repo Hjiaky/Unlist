@@ -15,6 +15,7 @@
     {% if draft.channel == "email" %}
     <li><div><p>{{ t("Send it from <strong class=\"anywhere\">%(sender)s</strong> to <strong class=\"anywhere\" id=\"copy-to\">%(recipient)s</strong>.", sender=draft.sender, recipient=draft.recipient) }}</p>
       <div class="actions"><a class="button primary" href="{{ mailto }}">{{ t("Open in the mail app") }}</a> <a class="button" href="/cases/drafts/{{ draft.id }}/eml/">{{ t("Download the .eml") }}</a></div>
+      {% if not mailto_whole %}<p class="muted">{{ t("The letter is too long for this button on Windows: it fills in only the address and the subject. Copy the text from this page into the email.") }}</p>{% endif %}
       <div class="actions copies" hidden><span class="muted">{{ t("In a webmail page:") }}</span>{{ copy_button("copy-to", t("Copy the address")) }}{{ copy_button("copy-subject", t("Copy the subject")) }}{{ copy_button("copy-body", t("Copy the text")) }}</div></div></li>
     {% elif draft.channel == "webform" %}
     <li><div><p>{{ t("Copy the text below into the Organization's web form.") }}</p>

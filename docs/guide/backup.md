@@ -39,7 +39,7 @@ docker compose exec --user unlist unlist unlist backup
 
 It writes into the `backups` folder inside the [data folder](install.md#where-your-data-is) and prints the path. In a container that is `./data/backups/`, and you may need `sudo` to copy the file.
 
-The Windows download prints nothing in a terminal. Use the page in Unlist there.
+In a Windows terminal, write `.\unlist-cli` instead of `unlist`: `Unlist.exe` has a window and prints nothing.
 
 ## Keep backups safe
 

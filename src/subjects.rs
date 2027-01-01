@@ -9,7 +9,7 @@ use rusqlite::{Connection, params};
 
 use crate::{
     db,
-    i18n::{self, tr, tr_fmt, trc},
+    i18n::{self, tr, tr_fmt},
     model::{Consent, Detail, Mailbox, Record, Subject},
     organizations::overrides,
     web::forms::INCOMING,
@@ -215,9 +215,4 @@ pub fn mode_label(mode: &str) -> String {
 
 pub fn given_by_label(given_by: &str) -> String {
     if given_by == "parent" { tr("A parent (for a child)") } else { tr("The Subject") }
-}
-
-/// "All", "Open" and "Done" for Cases, which German says differently than for other things.
-pub fn cases_word(word: &str) -> String {
-    trc("Cases", word)
 }

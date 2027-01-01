@@ -109,8 +109,8 @@ impl UkLetter {
         outgoing::email(&self.draft(at), name, false)
     }
 
-    pub fn mailto(&self) -> String {
-        outgoing::mailto_link(&self.draft(Timestamp::UNIX_EPOCH))
+    pub fn mailto(&self, on_windows: bool) -> (String, bool) {
+        outgoing::mailto_link(&self.draft(Timestamp::UNIX_EPOCH), on_windows)
     }
 }
 

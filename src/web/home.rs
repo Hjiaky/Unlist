@@ -21,7 +21,7 @@ use super::{
 use crate::{
     cases::{CaseError, change, sending},
     household::{self, NamedCase, NamedDraft},
-    i18n::{today, tr, tr_fmt, trn},
+    i18n::{fill, today, tr, tr_fmt, trn},
     mail_out,
     model::{DraftStatus, Record, Subject},
 };
@@ -66,7 +66,7 @@ pub fn home(ctx: &mut Ctx) -> Result<Response, Failure> {
         let (to_confirm, unmatched): (Vec<_>, Vec<_>) =
             household::replies_to_confirm(db)?.into_iter().partition(|(_, case, _)| case.is_some());
         let replies: Vec<Json> = to_confirm.iter().chain(&unmatched).map(reply_row).collect();
-        let to_send = household::to_send(db)?;
+        let to_send = household::to_send(db, ctx.on_windows())?;
         let attention: Vec<Json> = household::attention(db)?.iter().map(NamedCase::view).collect();
         let decisions: Vec<Json> = household::decisions(db)?.iter().map(NamedCase::view).collect();
         let (contact_changes, finds) = (household::contact_changes(db)?, household::finds(db)?);
@@ -134,7 +134,12 @@ pub fn approve(ctx: &mut Ctx) -> Result<Response, Failure> {
         return page(ctx, "unlist/approve_summary.html", context!(items => value(items)));
     }
     let (mut sent, mut by_hand) = (0, 0);
-    for NamedDraft { draft, reference, names, .. } in drafts {
+    let mut unreachable: Vec<(String, i64)> = Vec::new(); // the address, and its emails not tried
+    for NamedDraft { draft, reference, names, sends, .. } in drafts {
+        if let Some((_, left)) = unreachable.iter_mut().find(|(sender, _)| sends && *sender == draft.sender) {
+            *left += 1; // each would wait for the same server
+            continue;
+        }
         let organization: &dyn std::fmt::Display = &names.organization;
         let seen = ctx.form.get(&format!("seen-{}", draft.id)).to_owned();
         match sending::approve(&mut ctx.db, draft.id, &seen, today(), mail_out::send) {
@@ -147,11 +152,22 @@ pub fn approve(ctx: &mut Ctx) -> Result<Response, Failure> {
                 }
             },
             Err(error) => {
+                if matches!(error, CaseError::Unreachable(_)) {
+                    unreachable.push((draft.sender.clone(), 0));
+                }
                 let text = "{organization} ({reference}): not approved. {error}";
                 let values = [("organization", organization), ("reference", &reference), ("error", &why(error))];
                 ctx.say(Say::Error, tr_fmt(text, &values));
             }
         }
+    }
+    for (sender, left) in unreachable.into_iter().filter(|(_, left)| *left > 0) {
+        let text = trn(
+            "{n} more email from {sender} was not tried. It still waits for your approval.",
+            "{n} more emails from {sender} were not tried. They still wait for your approval.",
+            left,
+        );
+        ctx.say(Say::Warning, fill(&text, &[("n", &left), ("sender", &sender)]));
     }
     if sent > 0 {
         ctx.say(Say::Success, trn("{n} email sent.", "{n} emails sent.", sent).replace("{n}", &sent.to_string()));

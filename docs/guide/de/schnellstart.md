@@ -49,7 +49,7 @@ Das Protokoll zeigt eine Zeile mit `create the account at http://localhost:8000/
 
 Die Verbindung ist **unverschlüsselt (HTTP)**. Das ist in einem vertrauenswürdigen Heimnetz vertretbar, aber nicht über das Internet. Leiten Sie Port 8000 nicht am Router weiter. Für HTTPS siehe [Reverse-Proxy (englisch)](../install.md#behind-your-own-https-proxy).
 
-Ohne Container geht es auf Linux und macOS mit `unlist serve`.
+Ohne Container geht es mit `unlist serve`. Unter Windows heißt der Befehl `.\unlist-cli serve`, ausgeführt im Ordner des Downloads.
 
 Passwort ändern:
 

@@ -378,7 +378,7 @@ fn complaint(db: &Connection, data: &Path, case: &Case) -> Result<Value, CaseErr
     if case.state == State::ComplaintDraft && progress.stage == complaints::Stage::UkOrganization {
         let letter = complaints::uk_letter(db, data, case)?;
         let mut all: Vec<Value> = json!(letter).as_object().unwrap().values().cloned().collect();
-        all.push(json!(letter.mailto()));
+        all.push(json!(letter.mailto(false).0));
         found["uk_letter"] = json!(all);
     }
     if case.state == State::ComplaintLodged {

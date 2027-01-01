@@ -109,12 +109,13 @@ pub fn show(ctx: &mut Ctx) -> Result<Response, Failure> {
         "subject": Subject::get(&ctx.db, case.subject_id)?,
         "organization": Organization::get(&ctx.db, case.organization_id)?,
     });
+    let (uk_mailto, uk_mailto_whole) = uk_letter.as_ref().map(|letter| letter.mailto(ctx.on_windows())).unzip();
     let context = context!(
         case => value(with(&case, about)),
         lodged_text => value(lodged.as_ref().map(|event| &event.details["complaint"])),
         lodged => value(&lodged),
         progress => value(progress),
-        uk_mailto => uk_letter.as_ref().map(complaints::UkLetter::mailto),
+        uk_mailto, uk_mailto_whole,
         uk_letter => value(&uk_letter),
         checks => value(&checks),
         complaint => complaint.as_ref().map(describe),

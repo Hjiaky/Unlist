@@ -333,7 +333,11 @@ pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
         Some(draft) if draft.status == DraftStatus::AwaitingApproval => (Some(draft), None),
         other => (None, other),
     };
-    let mailto = to_send.as_ref().filter(|draft| draft.channel == Channel::Email).map(outgoing::mailto_link);
+    let mailto = to_send
+        .as_ref()
+        .filter(|draft| draft.channel == Channel::Email)
+        .map(|draft| outgoing::mailto_link(draft, ctx.on_windows()));
+    let (mailto, mailto_whole) = mailto.unzip();
 
     let deadline = cases::case_deadline(db, case)?;
     let answered = rechecks::answered_recently(db, case, today())?;
@@ -347,7 +351,7 @@ pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
     let first = context!(
         case => value(row.view()), request_label => request, actions => value(actions), decide,
         bounced_address => bounced, unread => value(unread.map(reply_view)),
-        to_approve => value(to_approve), to_send => value(&to_send), mailto,
+        to_approve => value(to_approve), to_send => value(&to_send), mailto, mailto_whole,
         being_sent => to_send.as_ref().is_some_and(sending::being_sent),
         mark_sent_form => sent_form().view(),
         can_record_outcome => !cases::available_outcomes(db, case)?.is_empty(),
@@ -586,6 +590,7 @@ fn case_of(ctx: &Ctx, draft: &Draft) -> Result<NamedCase, Failure> {
 pub fn draft_approve(ctx: &mut Ctx) -> Result<Response, Failure> {
     let draft = draft(ctx)?;
     let seen = ctx.form.get("seen").to_owned();
+    let sends = sending::will_send(&ctx.db, &draft)?;
     let approved = sending::approve(&mut ctx.db, draft.id, &seen, today(), mail_out::send);
     match said(ctx, approved)?.map(|draft| draft.status) {
         Some(DraftStatus::Sent) => {
@@ -593,6 +598,9 @@ pub fn draft_approve(ctx: &mut Ctx) -> Result<Response, Failure> {
             ctx.say(Say::Success, text);
         }
         Some(DraftStatus::HandedOver) => {
+            if sends {
+                ctx.say(Say::Error, mail_out::last_problem(&ctx.db, &draft)?);
+            }
             ctx.say(Say::Success, tr("Approved, but not sent yet. Send it as shown here."));
         }
         _ => {} // the Case's page says that nobody knows whether it left

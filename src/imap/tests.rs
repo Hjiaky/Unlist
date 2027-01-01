@@ -59,8 +59,9 @@ pub struct Fake {
     pub user: String,
     pub password: String,
     pub can: &'static str,
-    pub next: bool, // says UIDNEXT
-    pub full: bool, // sends whole messages; else it hangs up when asked for one
+    pub next: bool,  // says UIDNEXT
+    pub full: bool,  // sends whole messages; else it hangs up when asked for one
+    pub breaks: i64, // hangs up before it sends the headers of this message
     pub folders: Vec<Folder>,
 }
 
@@ -73,6 +74,7 @@ impl Fake {
             can: "IMAP4rev1 AUTH=PLAIN SPECIAL-USE",
             next: true,
             full: true,
+            breaks: i64::MAX,
             folders: vec![Folder { name: "INBOX", flags: "\\HasNoChildren", validity: 7, messages }],
         }
     }
@@ -129,7 +131,9 @@ impl Fake {
                 }
                 "UID" if !self.full && command.ends_with("(UID BODY.PEEK[])") => return None,
                 "UID" => {
-                    self.fetch(peer, open?, command);
+                    if !self.fetch(peer, open?, command) {
+                        return None;
+                    }
                     format!("{tag} OK done\r\n")
                 }
                 "LOGOUT" => format!("* BYE bye\r\n{tag} OK done\r\n"),
@@ -147,7 +151,8 @@ impl Fake {
         }
     }
 
-    fn fetch(&self, peer: &mut Peer, folder: &Folder, command: &str) {
+    /// False if the connection breaks in the middle of it.
+    fn fetch(&self, peer: &mut Peer, folder: &Folder, command: &str) -> bool {
         let mut parts = command.splitn(4, ' ').skip(2);
         let range = parts.next().unwrap();
         let items = parts.next().unwrap();
@@ -155,6 +160,10 @@ impl Fake {
         let mut out = Vec::new();
         for (uid, raw) in folder.messages.range(low.parse::<i64>().unwrap()..=high.parse().unwrap()) {
             if items == HEADER_FETCH {
+                if *uid >= self.breaks {
+                    peer.say(out);
+                    return false;
+                }
                 let end = raw.windows(4).position(|four| four == b"\r\n\r\n").unwrap() + 4;
                 let section = HEADER_FETCH.split("BODY.PEEK[").nth(1).unwrap().strip_suffix(")").unwrap();
                 let start = format!(
@@ -168,6 +177,7 @@ impl Fake {
             }
         }
         peer.say(out);
+        true
     }
 }
 

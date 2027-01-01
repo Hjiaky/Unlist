@@ -118,11 +118,6 @@ CREATE TABLE "cases_reply" (
   "subject_id" bigint NOT NULL REFERENCES "subjects_subject" ("id") DEFERRABLE INITIALLY DEFERRED,
   CONSTRAINT "one_reply_per_message" UNIQUE ("subject_id", "dedup_key")
 );
-CREATE TABLE "core_loginfailure" (
-  "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
-  "address" char(39) NOT NULL,
-  "at" datetime NOT NULL
-);
 CREATE TABLE "llm_llmsettings" (
   "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
   "enabled" bool NOT NULL,
@@ -352,8 +347,6 @@ CREATE INDEX "cases_reply_case_id_a09e63c2" ON "cases_reply" ("case_id");
 CREATE INDEX "cases_reply_event_id_dc727968" ON "cases_reply" ("event_id");
 CREATE INDEX "cases_reply_raw_attachment_id_0ba885d9" ON "cases_reply" ("raw_attachment_id");
 CREATE INDEX "cases_reply_subject_id_ed484a2f" ON "cases_reply" ("subject_id");
-CREATE INDEX "core_loginf_address_ee0068_idx" ON "core_loginfailure" ("address", "at");
-CREATE INDEX "core_loginfailure_at_dc0c2a91" ON "core_loginfailure" ("at");
 CREATE INDEX "mail_discovery_organization_id_2b3e0bcf" ON "mail_discovery" ("organization_id");
 CREATE INDEX "mail_discovery_subject_id_1d412a3b" ON "mail_discovery" ("subject_id");
 CREATE INDEX "mail_importrun_mailbox_id_1f7b5b31" ON "mail_importrun" ("mailbox_id");
