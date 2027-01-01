@@ -560,7 +560,7 @@ pub fn record_outcome(ctx: &mut Ctx) -> Result<Response, Failure> {
     if let (Err(_), Some(path)) = (&recorded, stored)
         && let Err(error) = storage::delete_file(&data, &path)
     {
-        eprintln!("Unlist: could not delete {path}: {error}");
+        crate::log!("could not delete {path}: {error}");
     }
     let Some(case) = said(ctx, recorded)? else { return show_outcome(ctx, &row, &form) };
     let mut text = tr_fmt("Recorded. This Case is now: {state}.", &[("state", &case.state.label())]);

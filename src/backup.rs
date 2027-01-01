@@ -304,7 +304,7 @@ fn note_time(data: &Path, when: Timestamp) {
     let _ = fs::remove_file(&partial);
     let written = files::write_private(&partial, format!("{when}\n").as_bytes());
     if let Err(error) = written.and_then(|()| fs::rename(&partial, &marker)) {
-        eprintln!("Unlist: could not write {}: {error}", marker.display());
+        crate::log!("could not write {}: {error}", marker.display());
     }
 }
 
@@ -338,7 +338,7 @@ pub fn clean_up_stale(data: &Path, now: Timestamp, everything: bool) {
             let path = entry.path();
             let done = if path.is_dir() { fs::remove_dir_all(&path) } else { fs::remove_file(&path) };
             if let Err(error) = done {
-                eprintln!("Unlist: could not remove the unfinished backup {}: {error}", path.display());
+                crate::log!("could not remove the unfinished backup {}: {error}", path.display());
             }
         }
     }

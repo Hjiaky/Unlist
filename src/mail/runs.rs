@@ -192,7 +192,7 @@ impl Run {
             while let Err(error) =
                 self.app.with_db(|db| note_failure(db, &self.row, self.connection.as_ref(), &problem))
             {
-                eprintln!("Unlist: could not note down that an import ended: {error}");
+                crate::log!("could not note down that an import ended: {error}");
                 thread::sleep(AGAIN);
             }
         }
@@ -336,7 +336,7 @@ pub fn mark_interrupted(db: &Db) -> rusqlite::Result<()> {
 pub fn clean_up(db: &Db, data: &Path) -> rusqlite::Result<()> {
     for entry in fs::read_dir(data.join(INCOMING)).into_iter().flatten().flatten() {
         if let Err(error) = fs::remove_file(entry.path()) {
-            eprintln!("Unlist: could not remove the upload {}: {error}", entry.path().display());
+            crate::log!("could not remove the upload {}: {error}", entry.path().display());
         }
     }
     mark_interrupted(db)

@@ -36,6 +36,15 @@
   <p>{{ t("Download the household's data as one archive.") }}</p>
 </section>
 
+<section class="card" aria-labelledby="s-updates">
+  <h2 id="s-updates">{{ t("Updates") }}</h2>
+  {% if newer %}
+  <p><strong>{{ t("Version %(newer)s is out.", newer=newer) }}</strong> <a href="{{ newer_url }}">{{ t("What is new, and the download") }}</a></p>
+  {% endif %}
+  <p>{{ t("Unlist never looks for updates on its own. The button asks GitHub, a nonfree service, which learns this computer's internet address and nothing else. Nothing is installed.") }}</p>
+  <form method="post" action="/settings/updates/"><button type="submit">{{ t("Look for updates") }}</button></form>
+</section>
+
 <section class="card" aria-labelledby="s-about">
   <h2 id="s-about"><a href="/about/">{{ t("About and source") }}</a></h2>
   <p>{{ t("Version, licence (AGPL-3.0-or-later), the source code of this running version, and third-party notices.") }}</p>

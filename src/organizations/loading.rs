@@ -261,7 +261,7 @@ pub fn load_bundled_lists(db: &mut Connection, force: bool) -> Result<bool, Erro
                 Ok(_) => changed = true,
                 Err(Error::Said(error)) => {
                     set_last_error(&db, list, "%Y-%m-%d", &error)?;
-                    eprintln!("Unlist: bundled list {file} not loaded: {error}");
+                    crate::log!("bundled list {file} not loaded: {error}");
                 }
                 Err(error) => return Err(error),
             }

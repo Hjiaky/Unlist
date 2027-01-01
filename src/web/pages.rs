@@ -18,9 +18,14 @@ use serde_json::json;
 use super::{
     Ctx, Failure, Mode,
     fields::{Field, Fields, Kind, with},
-    redirect, session, view,
+    redirect,
+    session::{self, Say},
+    view,
 };
-use crate::{i18n::tr, subjects};
+use crate::{
+    i18n::{tr, tr_fmt},
+    subjects, updates,
+};
 
 const PASSWORD_MIN: usize = 12;
 
@@ -188,9 +193,34 @@ pub fn log_out(ctx: &mut Ctx) -> Result<Response, Failure> {
 }
 
 pub fn settings(ctx: &mut Ctx) -> Result<Response, Failure> {
+    show_settings(ctx, None)
+}
+
+pub fn look_for_updates(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let newer = match updates::look() {
+        Ok(Some(version)) => Some(version),
+        Ok(None) => {
+            ctx.say(Say::Success, tr("No newer version is out."));
+            None
+        }
+        Err(why) => {
+            ctx.say(Say::Error, tr_fmt("Could not look for updates: {why}", &[("why", &why)]));
+            None
+        }
+    };
+    show_settings(ctx, newer)
+}
+
+fn show_settings(ctx: &mut Ctx, newer: Option<String>) -> Result<Response, Failure> {
     let subjects = subjects::all(&ctx.db)?
         .iter()
         .map(|subject| Ok(with(subject, json!({"mailboxes": subject.mailboxes(&ctx.db)?}))))
         .collect::<Result<Vec<_>, Failure>>()?;
-    view::page(ctx, "unlist/settings.html", context!(subjects => view::value(subjects)))
+    view::page(
+        ctx,
+        "unlist/settings.html",
+        context!(
+            subjects => view::value(subjects), newer_url => newer.as_deref().map(updates::page_of), newer,
+        ),
+    )
 }

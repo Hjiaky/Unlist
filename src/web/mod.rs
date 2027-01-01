@@ -157,7 +157,7 @@ fn failed(failure: Failure) -> Response {
         Failure::NotFound => (StatusCode::NOT_FOUND, tr("This page does not exist.")),
         Failure::Refused(status, text) => (status, tr(text)),
         Failure::Broken(error) => {
-            eprintln!("Unlist: a page failed: {error}");
+            crate::log!("a page failed: {error}");
             (StatusCode::INTERNAL_SERVER_ERROR, tr("Something went wrong. Nothing was sent."))
         }
     };

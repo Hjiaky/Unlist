@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <!-- A list that one line has left. Made into unlist.ico and unlist.rgba by packaging/icon.js. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#2f6f5e"/>
+  <g stroke-width="6" stroke-linecap="round" fill="none">
+    <path stroke="#fff" d="M17 19h30M17 45h30"/>
+    <path stroke="#8fc0af" d="M17 32h7M33 32h.01M42 32h.01"/>
+  </g>
+</svg>

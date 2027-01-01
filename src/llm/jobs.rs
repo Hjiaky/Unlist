@@ -66,7 +66,7 @@ fn reason(found: &Value) -> String {
 }
 
 fn failed(job: &str, why: &dyn std::fmt::Display) {
-    eprintln!("Unlist: {job} with the LLM failed: {why}");
+    crate::log!("{job} with the LLM failed: {why}");
 }
 
 fn ask(settings: &LlmSettings, job: &str, sent: &Value) -> Option<Value> {

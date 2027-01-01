@@ -227,3 +227,27 @@ msgstr "Geben Sie eine Zahl von 1 bis 65535 ein."
 
 msgid "“{line}”"
 msgstr "„{line}“"
+
+msgid "Unlist is already running with this data."
+msgstr "Unlist läuft schon mit diesen Daten. Vielleicht liegt das Fenster hinter einem anderen."
+
+msgid "Updates"
+msgstr "Updates"
+
+msgid "Version %(newer)s is out."
+msgstr "Version %(newer)s ist erschienen."
+
+msgid "What is new, and the download"
+msgstr "Was neu ist, und der Download"
+
+msgid "Unlist never looks for updates on its own. The button asks GitHub, a nonfree service, which learns this computer's internet address and nothing else. Nothing is installed."
+msgstr "Unlist sucht nie von selbst nach Updates. Der Knopf fragt GitHub, einen unfreien Dienst, der dabei die Internetadresse dieses Rechners erfährt und sonst nichts. Installiert wird nichts."
+
+msgid "Look for updates"
+msgstr "Nach Updates suchen"
+
+msgid "No newer version is out."
+msgstr "Es gibt keine neuere Version."
+
+msgid "Could not look for updates: {why}"
+msgstr "Die Suche nach Updates ist fehlgeschlagen: {why}"

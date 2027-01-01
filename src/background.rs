@@ -58,8 +58,8 @@ fn work(app: &Arc<App>, jobs: &[Job], every: Duration, ended: &Receiver<()>) {
         for (name, job) in jobs {
             match catch_unwind(AssertUnwindSafe(|| job(app))) {
                 Ok(Ok(())) => {}
-                Ok(Err(error)) => eprintln!("Unlist: {name} failed: {error}"),
-                Err(_) => eprintln!("Unlist: {name} failed"), // the panic is in the log already
+                Ok(Err(error)) => crate::log!("{name} failed: {error}"),
+                Err(_) => crate::log!("{name} failed"), // the panic is in the log already
             }
         }
         if ended.recv_timeout(every) != Err(RecvTimeoutError::Timeout) {

@@ -79,5 +79,5 @@ pub fn prepare_due_rechecks(db: &mut Connection, data: &Path, today: Date) -> ru
 }
 
 fn failed(case: &Case, error: &CaseError) {
-    eprintln!("Unlist: the next step of Case {} could not be prepared: {error}", case.reference);
+    crate::log!("the next step of Case {} could not be prepared: {error}", case.reference);
 }

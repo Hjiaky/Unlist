@@ -112,7 +112,7 @@ pub fn approve(
         Delivery::Sent => "The Case was deleted while its email was being sent. The email had already left.",
         Delivery::NotSent => "The Case was deleted while its email was being sent. The email was not sent.",
         Delivery::Unknown => {
-            eprintln!("Unlist: the mail server's answer was lost while sending draft {}", draft.id);
+            crate::log!("the mail server's answer was lost while sending draft {}", draft.id);
             return Ok(Draft::get(db, draft.id).unwrap_or(draft));
         }
     };
@@ -124,7 +124,7 @@ pub fn approve(
         Err(CaseError::Broken(rusqlite::Error::QueryReturnedNoRows)) => refuse(deleted, &[]),
         // An error page would say that nothing was sent. The draft is still "approved", to be checked.
         Err(error) => {
-            eprintln!("Unlist: could not store the result of sending draft {} ({delivery:?}): {error}", draft.id);
+            crate::log!("could not store the result of sending draft {} ({delivery:?}): {error}", draft.id);
             Ok(draft)
         }
         stored => stored,

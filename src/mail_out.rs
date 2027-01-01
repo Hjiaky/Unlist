@@ -22,7 +22,7 @@ pub fn send(db: &mut Db, email: &Approved) -> Delivery {
         Ok(Some(found)) => found,
         Ok(None) => return Delivery::NotSent,
         Err(error) => {
-            eprintln!("Unlist: could not read the connection for draft {}: {error}", draft.id);
+            crate::log!("could not read the connection for draft {}: {error}", draft.id);
             return Delivery::NotSent;
         }
     };
@@ -39,7 +39,7 @@ pub fn send(db: &mut Db, email: &Approved) -> Delivery {
     };
     let text = Text::new(sentence).with("reference", case.reference).with("problem", problem);
     if let Err(error) = connections::record_problem(db, connection.id, Some(&text)) {
-        eprintln!("Unlist: could not keep the problem with a connection ({text}): {error}");
+        crate::log!("could not keep the problem with a connection ({text}): {error}");
     }
     delivery
 }

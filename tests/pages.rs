@@ -25,6 +25,7 @@ const NOT_BUILT: &[&str] = &["cases:complaint", "cases:complaint_uk_eml", "cases
 const DIFFERENT: &[&str] = &[
     "setup",           // a server's setup address holds a key; Python's page redirects
     "backup:overview", // Rust has no `python manage.py` commands to name
+    "settings",        // "Look for updates" is new
     "cases:draft_eml", // the same email, written by `outgoing` (tests/outgoing.rs)
 ];
 

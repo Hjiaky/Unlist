@@ -10,6 +10,7 @@ pub const ROUTES: &[(bool, &str, Page)] = &[
     (true, "/approve/", home::approve),
     (true, "/sent/", home::mark_sent),
     (false, "/settings/", pages::settings),
+    (true, "/settings/updates/", pages::look_for_updates),
     (false, "/statistics/", stats::index),
     (false, "/backup/", backup::overview),
     (true, "/backup/download/", backup::download),

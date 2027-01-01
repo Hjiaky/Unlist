@@ -112,7 +112,7 @@ fn selected(ctx: &Ctx) -> Result<Vec<NamedDraft>, Failure> {
 /// Why one of several was left out. An error is logged, and does not stop the others.
 fn why(error: CaseError) -> String {
     sentence(error).unwrap_or_else(|failure| {
-        eprintln!("Unlist: one of several drafts failed: {failure:?}");
+        crate::log!("one of several drafts failed: {failure:?}");
         tr("Something went wrong. Nothing was sent.")
     })
 }

@@ -3,3 +3,5 @@
 *.png binary
 *.sqlite3 binary
 *.der binary
+*.ico binary
+*.rgba binary

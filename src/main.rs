@@ -9,7 +9,7 @@ use rusqlite::OptionalExtension;
 
 use tokio::{net::TcpListener, runtime::Runtime};
 use unlist::{
-    VERSION, background, backup, breaches, db, files,
+    VERSION, background, backup, breaches, db, files, log,
     mail::runs,
     organizations::loading,
     paths, secrets,
@@ -35,7 +35,7 @@ fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
     let outcome = match arguments.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         #[cfg(feature = "window")]
-        [] => app(),
+        [] => app().inspect_err(|error| unlist::window::could_not_open(&error.to_string())),
         ["serve"] => serve(),
         ["backup"] => write_backup(),
         ["restore", archive] => restore(Path::new(archive)),
@@ -89,10 +89,12 @@ fn app() -> Outcome {
     let listener = runtime.block_on(TcpListener::bind(("127.0.0.1", 0)))?;
     let host = listener.local_addr()?.to_string();
     let (app, _lock) = prepare(Mode::App { host: host.clone() })?;
+    log::to_file(&app.data)?;
     let first = format!("/open/{}/", app.sessions.one_time_key());
     let _background = background::start(app.clone())?;
+    let data = app.data.clone();
     runtime.spawn(web::serve(listener, app));
-    unlist::window::show(format!("http://{host}"), &first)
+    unlist::window::show(format!("http://{host}"), &first, &data)
 }
 
 fn write_backup() -> Outcome {

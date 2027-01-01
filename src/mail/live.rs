@@ -85,7 +85,7 @@ pub(super) fn read_mailbox(run: &mut Run, mut take: impl TakeReply) -> Result<()
             Ok(Some(answer)) => answer,
             Ok(None) => continue, // deleted since
             Err(error) => {
-                eprintln!("Unlist: the connection failed while fetching replies: {error}");
+                crate::log!("the connection failed while fetching replies: {error}");
                 let broke = "The connection failed while fetching replies; the next scan continues from there.";
                 problem.get_or_insert(Text::new(broke));
                 handled = handled.min(uid - 1);

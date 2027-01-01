@@ -353,7 +353,7 @@ pub fn mark_overdue_if_due(db: &Transaction, case: i64, today: Date) -> Result<b
 pub fn take_back(db: &mut Connection, data: &Path, case: i64) -> Result<(), CaseError> {
     for path in change(db, |db| undo(db, case))? {
         if let Err(error) = storage::delete_file(data, &path) {
-            eprintln!("Unlist: could not delete {path}: {error}");
+            crate::log!("could not delete {path}: {error}");
         }
     }
     Ok(())

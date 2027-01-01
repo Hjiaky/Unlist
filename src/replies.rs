@@ -366,7 +366,7 @@ fn store<R>(
 fn delete_files(data: &Path, paths: &[String]) {
     for path in paths {
         if let Err(error) = storage::delete_file(data, path) {
-            eprintln!("Unlist: could not delete {path}: {error}");
+            crate::log!("could not delete {path}: {error}");
         }
     }
 }

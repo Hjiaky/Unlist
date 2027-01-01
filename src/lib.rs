@@ -20,6 +20,7 @@ pub mod imap;
 pub mod letters;
 pub mod lifecycle;
 pub mod llm;
+pub mod log;
 pub mod mail;
 pub mod mail_out;
 pub mod mbox;
@@ -39,6 +40,7 @@ pub mod stats;
 pub mod storage;
 pub mod subjects;
 pub mod text_enum;
+pub mod updates;
 pub mod web;
 #[cfg(feature = "window")]
 pub mod window;

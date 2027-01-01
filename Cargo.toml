@@ -46,6 +46,9 @@ zeroize = "1"                 # mailbox passwords, wiped from memory
 [build-dependencies]
 minijinja-embed = "3"
 
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"           # the icon of the program
+
 [lints.rust]
 unsafe_code = "forbid"
 unused_must_use = "deny"
