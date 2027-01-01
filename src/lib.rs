@@ -3,6 +3,7 @@
 //! Unlist: one program, as an app with its own window or as a server for a household.
 
 pub mod db;
+pub mod deadlines;
 pub mod files;
 pub mod hex;
 pub mod i18n;
