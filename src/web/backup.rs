@@ -17,6 +17,7 @@ use crate::{
     backup::{self, BackupError},
     db,
     i18n::{tr, trn},
+    mail::runs,
 };
 
 pub const RESTORE: &str = "/backup/restore/";
@@ -77,6 +78,7 @@ pub fn restore(ctx: &mut Ctx) -> Result<Response, Failure> {
     ctx.db = db::connect(&app.data.join(db::FILE))?;
     match outcome {
         Ok(restored) => {
+            runs::mark_interrupted(&ctx.db)?; // those of the time the backup was made
             let count = restored.files as i64;
             let text = trn("The backup is restored: {n} file.", "The backup is restored: {n} files.", count);
             ctx.say(Say::Success, text.replace("{n}", &count.to_string()));

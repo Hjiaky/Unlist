@@ -356,6 +356,11 @@ impl Text {
         json!([self.sentence, values])
     }
 
+    /// For a column that holds one sentence, such as the last problem of a mailbox; `kept` shows it.
+    pub fn keep(&self) -> String {
+        self.stored().to_string()
+    }
+
     fn read(data: &Value) -> Option<Self> {
         let values = data.get(1)?.as_object()?.iter().filter_map(|(name, value)| {
             let value = match value {
@@ -395,6 +400,12 @@ impl Display for Text {
 
 fn join(texts: impl IntoIterator<Item = String>) -> String {
     texts.into_iter().filter(|text| !text.is_empty()).collect::<Vec<_>>().join(" ")
+}
+
+/// What `Text::keep` stored, in the reader's language. Plain words are shown as they are.
+pub fn kept(column: &str) -> String {
+    let text = serde_json::from_str(column).ok().and_then(|data| Text::read(&data));
+    text.map_or_else(|| tr(column), |text| text.to_string())
 }
 
 /// Add sentences to an event's details: for people under `said`, and in English as plain `text`.
@@ -462,5 +473,9 @@ mod tests {
         let stored: Map<String, Value> = serde_json::from_str(&Value::Object(details).to_string()).unwrap();
         assert!(read_said(&stored).contains("Wednesday 4 March 2026"));
         assert!(with_lang(Lang::De, || read_said(&stored)).ends_with("Verschickt: Auskunftsantrag."));
+        let column = Text::new("{draft} sent.").with("draft", Text::new("Access Request")).keep();
+        assert_eq!(kept(&column), "Access Request sent.");
+        assert_eq!(with_lang(Lang::De, || kept(&column)), "Verschickt: Auskunftsantrag.");
+        assert_eq!(kept("{not} [json"), "{not} [json");
     }
 }

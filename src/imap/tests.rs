@@ -10,7 +10,7 @@ use super::*;
 use crate::wire::fake::{Peer, Server, trust_the_system};
 
 const USER: &str = "alex@example.org";
-const PASSWORD: &str = "app-password";
+pub const PASSWORD: &str = "app-password";
 
 fn connection(port: i64) -> Connection {
     Connection {
@@ -46,36 +46,38 @@ fn headers(number: i64) -> String {
 }
 
 #[derive(Clone)]
-struct Folder {
-    name: &'static str,
-    flags: &'static str,
-    validity: u32,
-    messages: BTreeMap<i64, Vec<u8>>,
+pub struct Folder {
+    pub name: &'static str,
+    pub flags: &'static str,
+    pub validity: u32,
+    pub messages: BTreeMap<i64, Vec<u8>>,
 }
 
 /// An honest server.
 #[derive(Clone)]
-struct Fake {
-    user: String,
-    password: String,
-    can: &'static str,
-    next: bool, // says UIDNEXT
-    folders: Vec<Folder>,
+pub struct Fake {
+    pub user: String,
+    pub password: String,
+    pub can: &'static str,
+    pub next: bool, // says UIDNEXT
+    pub full: bool, // sends whole messages; else it hangs up when asked for one
+    pub folders: Vec<Folder>,
 }
 
 impl Fake {
-    fn new(uids: impl IntoIterator<Item = i64>) -> Self {
+    pub fn new(uids: impl IntoIterator<Item = i64>) -> Self {
         let messages = uids.into_iter().map(|uid| (uid, mail(uid))).collect();
         Self {
             user: USER.into(),
             password: PASSWORD.into(),
             can: "IMAP4rev1 AUTH=PLAIN SPECIAL-USE",
             next: true,
+            full: true,
             folders: vec![Folder { name: "INBOX", flags: "\\HasNoChildren", validity: 7, messages }],
         }
     }
 
-    fn start(self) -> Server {
+    pub fn start(self) -> Server {
         Server::with_tls(move |peer| {
             peer.say("* OK Fake IMAP ready\r\n");
             self.talk(peer);
@@ -125,6 +127,7 @@ impl Fake {
                         }
                     }
                 }
+                "UID" if !self.full && command.ends_with("(UID BODY.PEEK[])") => return None,
                 "UID" => {
                     self.fetch(peer, open?, command);
                     format!("{tag} OK done\r\n")

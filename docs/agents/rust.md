@@ -29,7 +29,7 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 
 ## Where things are
 
-`i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `window` the app's window.
+`i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `mail/` imports, live scans and what they found · `background` the thread that wakes every minute · `window` the app's window.
 
 ## Differences on purpose
 
@@ -46,3 +46,4 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Language model: a remote one needs https; the stored API key is never sent to another address than the one it was entered for; "Find privacy contact" connects only to the public address it checked, and uses no proxy; names are also found when their umlauts are written in two parts.
 - Case pages: an answer and its file are recorded together or not at all; after a bounce, a new address is kept only if the email could be prepared again; one failing draft does not stop the others of a batch.
 - Replies: a message is taken in completely or not at all, and the live scan comes back to one that could not be stored. Files count for the suggestion from the start. Dismissing also removes the suggestion, because it quotes the text. A note is kept also without an outcome. Ordinary bounces are seen by the live scan, which the Python build missed.
+- Mail import: every import and scan runs on a thread, also in tests of the pages. What was interrupted is marked and cleaned up at the next start, not after a day. A reply that could not be stored is said, and fetched again. Scheduled re-scans each have a thread, so a slow server holds nothing up. A Message-ID of `<>` counts as none. A sender whose domain became a shared one, or stopped being one, no longer makes the import fail. Settings changed during a scan get no message numbers of the old mailbox.

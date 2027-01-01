@@ -9,7 +9,8 @@ use rusqlite::OptionalExtension;
 
 use tokio::{net::TcpListener, runtime::Runtime};
 use unlist::{
-    VERSION, backup, breaches, db, files,
+    VERSION, background, backup, breaches, db, files,
+    mail::runs,
     organizations::loading,
     paths, secrets,
     web::{self, App, Mode, pages},
@@ -75,8 +76,9 @@ fn prepare(mode: Mode) -> Result<(Arc<App>, File), Box<dyn Error>> {
     let mut database = db::open(&data.join(db::FILE))?;
     loading::load_bundled_lists(&mut database, false)?; // both do nothing when nothing changed
     breaches::load_bundled(&mut database, false)?;
+    runs::clean_up(&database, &data)?; // this and the next: nothing else can be running
     drop(database);
-    backup::clean_up_stale(&data, Timestamp::now(), true); // nothing else can be running
+    backup::clean_up_stale(&data, Timestamp::now(), true);
     Ok((Arc::new(App::new(mode, data)), lock))
 }
 
@@ -88,6 +90,7 @@ fn app() -> Outcome {
     let host = listener.local_addr()?.to_string();
     let (app, _lock) = prepare(Mode::App { host: host.clone() })?;
     let first = format!("/open/{}/", app.sessions.one_time_key());
+    let _background = background::start(app.clone())?;
     runtime.spawn(web::serve(listener, app));
     unlist::window::show(format!("http://{host}"), &first)
 }
@@ -138,6 +141,7 @@ fn serve() -> Outcome {
         let address = origin.unwrap_or_else(|| format!("http://localhost:{port}"));
         eprintln!("Unlist: create the account at {address}/setup/{}/", app.sessions.one_time_key());
     }
+    let _background = background::start(app.clone())?;
     Runtime::new()?.block_on(async {
         let listener = TcpListener::bind(("0.0.0.0", port)).await?;
         eprintln!("Unlist {VERSION} listens on port {port}.");

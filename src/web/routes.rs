@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Every address and its page. `*` stands for one part of the address, given to the page in order.
 
-use super::{Page, about, backup, breaches, cases, home, llm, organizations, pages, stats, subjects};
+use super::{Page, about, backup, breaches, cases, home, llm, mail, organizations, pages, stats, subjects};
 
 /// (a change?, address, page)
 pub const ROUTES: &[(bool, &str, Page)] = &[
@@ -62,6 +62,26 @@ pub const ROUTES: &[(bool, &str, Page)] = &[
     (true, "/cases/*/portal/", cases::portal),
     (false, "/cases/*/authority-letter/", cases::authority),
     (true, "/cases/*/authority-letter/", cases::write_authority),
+    (false, "/mail/subjects/*/import/", mail::upload),
+    (true, "/mail/subjects/*/import/", mail::upload_post),
+    (false, "/mail/subjects/*/discoveries/", mail::discoveries),
+    (true, "/mail/subjects/*/discoveries/decide/", mail::decide),
+    (true, "/mail/subjects/*/discoveries/pursue-all/", mail::pursue_all),
+    (true, "/mail/subjects/*/discoveries/*/pursue/", mail::pursue),
+    (true, "/mail/subjects/*/discoveries/*/ignore/", mail::ignore),
+    (false, "/mail/subjects/*/unassigned/", mail::unassigned),
+    (false, "/mail/subjects/*/unassigned/*/assign/", mail::assign),
+    (true, "/mail/subjects/*/unassigned/*/assign/", mail::assign_post),
+    (true, "/mail/subjects/*/unassigned/*/ignore/", mail::ignore_sender),
+    (true, "/mail/subjects/*/unassigned/*/unignore/", mail::unignore_sender),
+    (false, "/mail/subjects/*/connections/", mail::connections),
+    (false, "/mail/subjects/*/mailboxes/*/connect/", mail::connect),
+    (true, "/mail/subjects/*/mailboxes/*/connect/", mail::connect_post),
+    (false, "/mail/subjects/*/mailboxes/*/connection/", mail::connection),
+    (true, "/mail/subjects/*/mailboxes/*/connection/test/", mail::test_connection),
+    (true, "/mail/subjects/*/mailboxes/*/connection/scan/", mail::scan_now),
+    (true, "/mail/subjects/*/mailboxes/*/connection/rescans/", mail::scheduled_rescans),
+    (true, "/mail/subjects/*/mailboxes/*/connection/disconnect/", mail::disconnect),
     (false, "/organizations/", organizations::index),
     (false, "/organizations/o/*/", organizations::detail),
     (true, "/organizations/o/*/override/", organizations::add_override),

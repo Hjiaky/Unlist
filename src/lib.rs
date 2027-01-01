@@ -2,6 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Unlist: one program, as an app with its own window or as a server for a household.
 
+pub mod background;
 pub mod backup;
 pub mod breaches;
 pub mod cases;
@@ -19,6 +20,7 @@ pub mod imap;
 pub mod letters;
 pub mod lifecycle;
 pub mod llm;
+pub mod mail;
 pub mod mail_out;
 pub mod mbox;
 pub mod message;

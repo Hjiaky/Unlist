@@ -19,18 +19,7 @@ use unlist::{
 };
 
 /// Pages the Rust build does not have yet. One that reads like Python's has to leave this list.
-const NOT_BUILT: &[&str] = &[
-    "cases:complaint",
-    "cases:complaint_uk_eml",
-    "cases:complaint_evidence",
-    "mail:upload",
-    "mail:discoveries",
-    "mail:unassigned",
-    "mail:assign",
-    "mail:connections",
-    "mail:connect",
-    "mail:connection",
-];
+const NOT_BUILT: &[&str] = &["cases:complaint", "cases:complaint_uk_eml", "cases:complaint_evidence"];
 
 /// Pages that are built and read differently, and why. One that reads the same has to leave, too.
 const DIFFERENT: &[&str] = &[

@@ -537,4 +537,4 @@ fn fetched(words: Vec<Word>, part: &str) -> Option<Fetched> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

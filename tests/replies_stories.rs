@@ -149,7 +149,8 @@ fn take(db: &mut Connection, data: &Path, step: &[Value], lines: &[String]) -> R
             for message in step[2].as_array().unwrap() {
                 let raw = bytes(message, lines);
                 let ask: replies::Suggest = &|subject_line, body, _| model(subject_line, body);
-                assert!(replies::ingest_imported(db, data, &matcher, &Message::read(&raw), &raw, ask));
+                let stored = replies::ingest(db, data, &matcher, &Message::read(&raw), &raw, Source::Mbox, ask);
+                assert!(stored.is_ok());
             }
             Ok(Value::Null)
         }

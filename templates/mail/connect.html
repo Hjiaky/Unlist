@@ -15,7 +15,7 @@
 <section class="card">
   <h2>{{ t("Provider") }}</h2>
   <p class="actions tight">
-    {% for item in presets %}<a class="button small{% if preset.key == item.key %} primary{% endif %}"{% if preset.key == item.key %} aria-current="true"{% endif %} href="?provider={{ item.key }}">{{ item.name }}</a>{% endfor %}
+    {% for item in presets %}<a class="button small{% if preset and preset.key == item.key %} primary{% endif %}"{% if preset and preset.key == item.key %} aria-current="true"{% endif %} href="?provider={{ item.key }}">{{ item.name }}</a>{% endfor %}
   </p>
   <p class="muted">{{ t("Choosing a provider fills in its servers. For another provider, enter the values from its help pages.") }}</p>
   {% if preset %}
@@ -26,9 +26,9 @@
 
 {% if results %}
 <ul class="messages">
-  {% for what, ok, message in results %}<li class="{% if ok %}success{% else %}error{% endif %}">{{ message.text }}</li>{% endfor %}
+  {% for result in results %}<li class="{% if result.ok %}success{% else %}error{% endif %}">{{ result.text }}</li>{% endfor %}
 </ul>
-{% if not form.has_password %}<p class="muted">{{ t("Enter the app password again to save.") }}</p>{% endif %}
+{% if not has_password %}<p class="muted">{{ t("Enter the app password again to save.") }}</p>{% endif %}
 {% endif %}
 
 <form method="post" class="card">
@@ -41,5 +41,5 @@
 </form>
 
 <p class="muted">{{ t("If the provider refuses the app password, or has none, use <a href=\"%(upload_url)s\">file import</a>: it finds the same Organizations, and requests are handed over for %(name)s to send.", upload_url=upload_url, name=subject.name) }}</p>
-{% if connection %}<p><a href="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/">{{ t("Back to the connection") }}</a></p>{% endif %}
+{% if connected %}<p><a href="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/">{{ t("Back to the connection") }}</a></p>{% endif %}
 {% endblock %}

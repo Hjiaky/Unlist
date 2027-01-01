@@ -244,7 +244,9 @@ fn a_message_is_taken_in_once() {
         let mut other = db::connect(&path).unwrap();
         let matcher = Matcher::new(&other, alex).unwrap();
         let message = Message::read(raw.as_bytes());
-        assert!(replies::ingest_imported(&mut other, &data, &matcher, &message, raw.as_bytes(), &|_, _, _| None));
+        let stored =
+            replies::ingest(&mut other, &data, &matcher, &message, raw.as_bytes(), Source::Mbox, &|_, _, _| None);
+        assert!(stored.is_ok());
         None
     });
     assert_eq!(done.unwrap(), Ingested::NotForUs(Why::Duplicate));
@@ -291,7 +293,7 @@ fn a_reply_in_an_mbox_file_finds_its_case() {
     for raw in mbox::messages(file.as_bytes()) {
         let raw = raw.unwrap().unwrap();
         let (message, ask): (_, replies::Suggest) = (raw.read(), &|_, _, _| None);
-        done.push(replies::ingest_imported(&mut home.db, data, &matcher, &message, &raw.bytes, ask));
+        done.push(replies::ingest(&mut home.db, data, &matcher, &message, &raw.bytes, Source::Mbox, ask).is_ok());
     }
     assert_eq!(done, [false, true, true]); // one that fails does not stop the import
     let replies = Reply::all(&home.db, "", []).unwrap();

@@ -16,7 +16,7 @@
     <dt>{{ t("Last scan") }}</dt><dd>{% if connection.last_scan_at %}{{ connection.last_scan_at|time }}{% else %}<span class="muted">{{ t("never") }}</span>{% endif %}</dd>
   </dl>
   {% if connection.last_error %}
-  <p class="warn">{{ t("Last problem:") }} <span{% if problem.english %} translate="no" lang="en"{% endif %}>{{ problem.text }}</span></p>
+  <p class="warn">{{ t("Last problem:") }} {{ connection.last_error }}</p>
   {% endif %}
   {% if running %}<p>{{ t("A scan is running (%(total)s messages so far). Reload to see it finish.", total=run.total) }}</p>
   {% elif run and run.finished_at %}<p class="muted">{{ tn("The last scan read %(total)s new message: %(authenticated)s authenticated, %(duplicates)s already counted before.", "The last scan read %(total)s new messages: %(authenticated)s authenticated, %(duplicates)s already counted before.", run.total, total=run.total, authenticated=run.authenticated, duplicates=run.duplicates) }}

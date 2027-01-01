@@ -22,7 +22,7 @@
       <td><div class="actions tight">
         <a href="/mail/subjects/{{ subject.id }}/unassigned/{{ sender.id }}/assign/">{{ t("Assign<span class=\"visually-hidden\"> %(domain)s</span> to an Organization", domain=sender.domain) }}</a>
         <form method="post" action="/mail/subjects/{{ subject.id }}/unassigned/{{ sender.id }}/ignore/"><button type="submit" class="small">{{ t("Ignore<span class=\"visually-hidden\"> %(domain)s</span>", domain=sender.domain) }}</button></form>
-        {# CHECK llm_sort_button "sender" sender #}
+        {% with kind="sender", item=sender, shown=llm_usable and sender.evidence == "none" %}{% include "llm/_sort_button.html" %}{% endwith %}
       </div></td>
     </tr>
   {% else %}

@@ -12,7 +12,7 @@ A live connection uses an **app password** (see below) to talk to the Subject's 
 - Opens the folder **read-only**. It never changes, moves, deletes or flags anything, and it **never marks mail as read**.
 - Fetches **only the headers** of mail for discovery: who sent it, when, the subject line and the provider's authentication results. Message bodies are not fetched for discovery.
 - Remembers where it stopped, so the next scan reads only new mail.
-- For replies, it makes one exception: a message that looks like an answer to one of your Cases (it refers to a request Unlist sent, names a Case reference, or comes from an Organization with an open Case) is fetched **in full** and attached to that Case as evidence.
+- For replies, it makes one exception: a message that looks like an answer to one of your Cases (it refers to a request Unlist sent, names a Case reference, or comes from an Organization with a Case) is fetched **in full** and attached to that Case as evidence. So is a notice that an email could not be delivered, because only its text says which email came back; if it was not one of Unlist's, nothing of it is kept.
 - Which folder: if the provider has an "all mail" folder, only that one is scanned (Gmail's All Mail, for example, which leaves out Spam and Trash). Otherwise the Inbox.
 
 **Sending (SMTP).**

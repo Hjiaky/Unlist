@@ -2,14 +2,13 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Handing an approved email to the mail server of the Subject's live mailbox.
 
-use rusqlite::{Connection as Db, params};
-use zeroize::Zeroizing;
+use rusqlite::Connection as Db;
 
 use crate::{
     cases::sending::{Approved, Delivery, mailbox_of},
-    i18n::{Lang, Text, with_lang},
+    i18n::Text,
+    mail::connections,
     model::{Case, Connection, Record, Subject},
-    secrets,
     smtp::{self, Outcome},
 };
 
@@ -27,7 +26,7 @@ pub fn send(db: &mut Db, email: &Approved) -> Delivery {
             return Delivery::NotSent;
         }
     };
-    let outcome = match password(&connection) {
+    let outcome = match connections::password(&connection) {
         Ok(password) => smtp::send(&connection, &password, draft, &subject.name),
         Err(problem) => Outcome::NotSent(problem),
     };
@@ -39,7 +38,7 @@ pub fn send(db: &mut Db, email: &Approved) -> Delivery {
         }
     };
     let text = Text::new(sentence).with("reference", case.reference).with("problem", problem);
-    if let Err(error) = keep_problem(db, connection.id, &text) {
+    if let Err(error) = connections::record_problem(db, connection.id, Some(&text)) {
         eprintln!("Unlist: could not keep the problem with a connection ({text}): {error}");
     }
     delivery
@@ -56,28 +55,6 @@ fn read(db: &Db, email: &Approved) -> rusqlite::Result<Option<(Case, Subject, Co
     Ok(Connection::first(db, usable, [mailbox.id])?.map(|connection| (case, subject, connection)))
 }
 
-/// What a stored password is bound to. TODO(join): `mail::connections::place`, which says the same.
-fn place(mailbox: i64) -> String {
-    format!("mailbox {mailbox}")
-}
-
-/// TODO(join): `mail::connections::password`.
-fn password(connection: &Connection) -> Result<Zeroizing<String>, Text> {
-    secrets::decrypt(&connection.password_encrypted, &place(connection.mailbox_id)).map(Zeroizing::new).map_err(
-        |error| {
-            let error = with_lang(Lang::En, || error.to_string());
-            Text::new("The stored app password cannot be read ({error}) Enter it again.").with("error", error)
-        },
-    )
-}
-
-/// TODO(join): `mail::connections::record_problem`, which keeps it for readers of both languages.
-fn keep_problem(db: &Db, connection: i64, problem: &Text) -> rusqlite::Result<()> {
-    let problem: String = with_lang(Lang::En, || problem.to_string()).chars().take(2000).collect();
-    db.execute("UPDATE mail_mailboxconnection SET last_error = ?2 WHERE id = ?1", params![connection, problem])?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use std::{sync::Arc, thread, time::Duration};
@@ -92,7 +69,7 @@ mod tests {
     use crate::{
         cases::{change, open_case, sending},
         db,
-        i18n::today,
+        i18n::{kept, today},
         model::{Draft, Organization, Record, Subject},
         secrets, subjects,
         web::{App, Mode, respond},
@@ -252,6 +229,7 @@ mod tests {
         }
         let problem: String =
             home.db().query_row("SELECT last_error FROM mail_mailboxconnection", [], |row| row.get(0)).unwrap();
+        let problem = kept(&problem);
         assert!(problem.starts_with("Sending U-") && problem.contains("it may have been sent"), "{problem}");
     }
 
@@ -264,6 +242,7 @@ mod tests {
         assert_eq!(home.statuses(), ["handed_over"; 2]);
         let problem: String =
             home.db().query_row("SELECT last_error FROM mail_mailboxconnection", [], |row| row.get(0)).unwrap();
+        let problem = kept(&problem);
         assert!(problem.contains("The stored app password cannot be read"), "{problem}");
         assert!(home.server.said().is_empty());
     }

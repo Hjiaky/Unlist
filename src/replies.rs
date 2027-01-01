@@ -339,23 +339,6 @@ pub fn ingest(
     })
 }
 
-/// For an import from a file, which goes on whatever happens: false if a reply could not be stored. The
-/// Operator has to import the file again then.
-pub fn ingest_imported(
-    db: &mut Connection,
-    data: &Path,
-    matcher: &Matcher,
-    message: &Message,
-    raw: &[u8],
-    suggest: Suggest,
-) -> bool {
-    let done = ingest(db, data, matcher, message, raw, Source::Mbox, suggest);
-    if let Err(error) = &done {
-        eprintln!("Unlist: could not take in a reply during an import: {error}");
-    }
-    done.is_ok()
-}
-
 fn is_known(db: &Connection, subject: i64, key: &str) -> rusqlite::Result<bool> {
     let query = "SELECT EXISTS (SELECT 1 FROM cases_reply WHERE subject_id = ?1 AND dedup_key = ?2)";
     db.prepare_cached(query)?.query_row(params![subject, key], |row| row.get(0))

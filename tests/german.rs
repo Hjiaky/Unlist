@@ -8,7 +8,7 @@ use regex::Regex;
 use unlist::i18n::catalogue;
 
 /// Shown to nobody, or the same in both languages.
-const SAME: &[&str] = &["SSL/TLS", "STARTTLS", "Unlist", "Status"];
+const SAME: &[&str] = &["SSL/TLS", "STARTTLS", "Unlist", "Status", "{error}", "{first} {second}"];
 
 fn files(folder: &Path, ending: &str, found: &mut Vec<(String, String)>) {
     for entry in fs::read_dir(folder).unwrap().flatten() {

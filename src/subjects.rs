@@ -11,6 +11,7 @@ use crate::{
     db,
     i18n::{self, tr, tr_fmt, trc},
     model::{Consent, Detail, Mailbox, Record, Subject},
+    organizations::overrides,
     web::forms::INCOMING,
 };
 
@@ -136,12 +137,18 @@ pub fn record_consent(db: &mut Connection, subject: &Subject, given_by: &str) ->
     change.commit()
 }
 
-/// Withdraw consent and stop every Case of the Subject, together or not at all.
+/// Withdraw consent, stop every Case of the Subject and scan their mailboxes no more, together or not
+/// at all.
 pub fn withdraw_consent(db: &mut Connection, subject: &Subject) -> Result<(), crate::cases::CaseError> {
     let change = db::write(db)?;
     change.execute(
         "UPDATE subjects_consent SET withdrawn_at = ?1 WHERE subject_id = ?2 AND withdrawn_at IS NULL",
         params![Timestamp::now(), subject.id],
+    )?;
+    change.execute(
+        "UPDATE mail_mailboxconnection SET scheduled_rescans = 0 \
+         WHERE mailbox_id IN (SELECT id FROM subjects_mailbox WHERE subject_id = ?1)",
+        [subject.id],
     )?;
     crate::cases::stop_all(&change, subject.id, "consent withdrawn")?;
     change.commit()?;
@@ -176,6 +183,7 @@ pub fn delete(db: &mut Connection, data: &Path, subject: &Subject) -> rusqlite::
     ] {
         change.execute(statement, [id])?;
     }
+    overrides::remove_unused_stubs(&change)?; // Organizations known only from this Subject's mail
     change.commit()?; // files only now: the delete might still have failed
     let mut problems = Vec::new();
     remove(&data.join("attachments").join(id.to_string()), &mut problems);

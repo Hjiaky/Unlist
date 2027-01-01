@@ -203,3 +203,24 @@ msgstr "Das Senden von {reference} wurde unterbrochen, die E-Mail ist vielleicht
 
 msgid "Reply from {sender} attached ({subject})."
 msgstr "Antwort von {sender} abgelegt ({subject})."
+
+msgid "Reading the mail stopped: {error}"
+msgstr "Das Lesen der E-Mails ist abgebrochen: {error}"
+
+msgid "a fault in Unlist"
+msgstr "ein Fehler in Unlist"
+
+msgid "Some replies could not be stored ({error}). Import the file again: nothing is counted twice."
+msgstr "Einige Antworten ließen sich nicht speichern ({error}). Importieren Sie die Datei noch einmal: Nichts wird doppelt gezählt."
+
+msgid "Some replies could not be stored ({error}). The next scan tries again."
+msgstr "Einige Antworten ließen sich nicht speichern ({error}). Der nächste Scan versucht es noch einmal."
+
+msgid "The scan was interrupted (Unlist restarted). Scan the mailbox again."
+msgstr "Der Scan wurde unterbrochen (Unlist wurde neu gestartet). Scannen Sie das Postfach noch einmal."
+
+msgid "Enter the name of a server, such as imap.example.org."
+msgstr "Geben Sie den Namen eines Servers ein, zum Beispiel imap.example.org."
+
+msgid "Enter a number from 1 to 65535."
+msgstr "Geben Sie eine Zahl von 1 bis 65535 ein."

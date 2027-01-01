@@ -10,7 +10,7 @@ use chacha20poly1305::{
     aead::{Aead, Payload},
 };
 
-use crate::{files, hex, i18n::tr_fmt, paths};
+use crate::{files, hex, i18n::Text, paths};
 
 const NONCE: usize = 24;
 
@@ -21,17 +21,23 @@ pub enum SecretError {
     Io(io::Error),
 }
 
-impl std::fmt::Display for SecretError {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+impl SecretError {
+    pub fn text(&self) -> Text {
         match self {
-            Self::MissingKey(file) => f.write_str(&tr_fmt(
+            Self::MissingKey(file) => Text::new(
                 "No encryption key: set UNLIST_KEY or provide {file}. Mailbox and LLM credentials must be entered \
                  again once a key is set.",
-                &[("file", &file.display())],
-            )),
-            Self::WrongKey => f.write_str(&crate::i18n::tr("This secret was stored with a different encryption key.")),
-            Self::Io(error) => error.fmt(f),
+            )
+            .with("file", file.display().to_string()),
+            Self::WrongKey => Text::new("This secret was stored with a different encryption key."),
+            Self::Io(error) => Text::new("{error}").with("error", error.to_string()),
         }
+    }
+}
+
+impl std::fmt::Display for SecretError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        self.text().fmt(f)
     }
 }
 
@@ -56,8 +62,8 @@ pub fn ensure_key() -> io::Result<bool> {
 
 fn cipher() -> Result<XChaCha20Poly1305, SecretError> {
     let text = match std::env::var("UNLIST_KEY") {
-        Ok(key) if !key.is_empty() => key,
         _ if cfg!(test) => "07".repeat(32), // tests cannot set a variable for their threads alone
+        Ok(key) if !key.is_empty() => key,
         _ => fs::read_to_string(paths::key_file()).map_err(|error| match error.kind() {
             io::ErrorKind::NotFound => SecretError::MissingKey(paths::key_file()),
             _ => SecretError::Io(error),

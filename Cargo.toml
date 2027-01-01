@@ -58,6 +58,7 @@ unwrap_used = "warn"
 debug = "line-tables-only"
 
 [profile.dev.package."*"]
+opt-level = 1 # the tests use the database a lot
 debug = false
 
 [profile.release]

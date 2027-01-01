@@ -18,6 +18,7 @@ pub mod forms;
 pub mod guard;
 pub mod home;
 pub mod llm;
+pub mod mail;
 pub mod organizations;
 pub mod pages;
 pub mod routes;
@@ -69,6 +70,15 @@ pub struct App {
 impl App {
     pub fn new(mode: Mode, data: PathBuf) -> Self {
         Self { mode, data, sessions: Sessions::default(), in_use: RwLock::default() }
+    }
+
+    /// Use the data for a moment on a background thread. Not for pages: they already hold `in_use`.
+    pub fn with_db<T, E: From<rusqlite::Error>>(
+        &self,
+        work: impl FnOnce(&mut Connection) -> Result<T, E>,
+    ) -> Result<T, E> {
+        let _in_use = self.in_use.read().unwrap_or_else(PoisonError::into_inner);
+        work(&mut db::connect(&self.data.join(db::FILE))?)
     }
 
     pub fn is_window(&self) -> bool {

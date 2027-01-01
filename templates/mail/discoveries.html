@@ -13,7 +13,7 @@
 {% if run %}
 <section class="card">
   {% if run.failure %}
-  <p class="warn"{% if failure.english %} translate="no" lang="en"{% endif %}>{{ failure.text }}</p>
+  <p class="warn">{{ run.failure }}</p>
   {% elif run.running %}
   <p>{{ t("An import started %(started)s is running: %(total)s messages read so far. This page updates itself.", started=run.started_at|time, total=run.total) }}</p>
   {% elif run.total == 0 %}
@@ -77,7 +77,7 @@
       <td data-label="{{ t("Evidence") }}">{{ discovery.evidence_label }}</td>
       <td class="num" data-label="{{ t("Emails") }}">{{ discovery.email_count }}</td>
       <td class="nowrap" data-label="{{ t("Seen") }}">{% if discovery.first_seen %}{% if discovery.last_seen|month != discovery.first_seen|month %}{{ t("%(first)s to %(last)s", first=discovery.first_seen|month, last=discovery.last_seen|month) }}{% else %}{{ discovery.first_seen|month }}{% endif %}{% endif %}</td>
-      <td>{% if row.marker == "case" %}<span class="pill pill-quiet">{{ t("already a Case") }}</span>{% elif row.marker == "ignored" %}<span class="muted">{{ t("ignored") }}</span>{% else %}<span class="pill">{{ t("new") }}</span> {# CHECK llm_sort_button "discovery" discovery #}{% endif %}</td>
+      <td>{% if row.marker == "case" %}<span class="pill pill-quiet">{{ t("already a Case") }}</span>{% elif row.marker == "ignored" %}<span class="muted">{{ t("ignored") }}</span>{% else %}<span class="pill">{{ t("new") }}</span> {% with kind="discovery", item=discovery, shown=llm_usable and discovery.evidence == "none" %}{% include "llm/_sort_button.html" %}{% endwith %}{% endif %}</td>
     </tr>
   {% endwith %}{% else %}
     <tr><td colspan="6">{% if filtered %}{{ t("No Organization matches.") }}{% else %}{{ t("No Organizations found yet.") }}{% endif %}</td></tr>
