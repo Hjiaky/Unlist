@@ -17,7 +17,7 @@ use std::{
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use jiff::{Timestamp, civil::DateTime, tz::TimeZone};
 use rusqlite::{Connection, OpenFlags};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::IgnoredAny};
 
 use crate::{
     VERSION, db, files, hex,
@@ -417,8 +417,8 @@ pub struct Restored {
     pub files: usize,
     /// Stored files that the database mentions but that are missing or changed.
     pub problems: Vec<String>,
-    /// Set if stored passwords cannot be read with the key here.
-    pub key_note: Option<String>,
+    /// What has to be done again here: a key that does not fit, and what is switched off.
+    pub notes: Vec<String>,
 }
 
 /// Why this instance is not empty. Empty means: no account, no row that is the household's, no
@@ -479,11 +479,15 @@ fn check_name(name: &str) -> Result<(), BackupError> {
 
 fn read_manifest(text: &[u8]) -> Result<Manifest, BackupError> {
     let unreadable = || say("The backup's manifest.json is unreadable.");
-    let value: serde_json::Value = serde_json::from_slice(text).map_err(|_| unreadable())?;
-    if value.get("migrations").is_some() {
+    #[derive(Deserialize)]
+    struct Python {
+        migrations: Option<IgnoredAny>,
+    }
+    let python: Python = serde_json::from_slice(text).map_err(|_| unreadable())?;
+    if python.migrations.is_some() {
         return Err(python_backup());
     }
-    serde_json::from_value(value).map_err(|_| unreadable())
+    serde_json::from_slice(text).map_err(|_| unreadable())
 }
 
 fn python_backup() -> BackupError {
@@ -584,30 +588,24 @@ fn unpack(archive: &Path, staging: &Path) -> Result<Manifest, BackupError> {
     Ok(manifest)
 }
 
-fn columns(db: &Connection) -> rusqlite::Result<HashSet<(String, String)>> {
-    db.prepare("SELECT m.name, p.name FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type = 'table'")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+/// Everything a database is made of, as SQLite keeps it.
+fn schema(db: &Connection) -> rusqlite::Result<HashSet<[Option<String>; 4]>> {
+    db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master")?
+        .query_map([], |row| Ok([row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?]))?
         .collect()
 }
 
-/// The database of an archive, checked and brought up to this version. `ours` is what a database of
-/// this version has.
-fn staged_database(path: &Path, ours: &HashSet<(String, String)>) -> Result<Connection, BackupError> {
+/// The database of an archive, checked and brought up to this version. `ours` is the schema of this
+/// version: whatever else is in there was made by somebody else, and a trigger would run with Unlist.
+fn staged_database(path: &Path, ours: &HashSet<[Option<String>; 4]>) -> Result<Connection, BackupError> {
     let broken = || say("The database in this backup is damaged or is not an Unlist database.");
     let look = || -> rusqlite::Result<(u32, bool, bool)> {
         let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         db.execute_batch("PRAGMA trusted_schema=OFF")?;
         let version = db.pragma_query_value(None, "user_version", |row| row.get(0))?;
         let python = db.table_exists(None, "django_migrations")?;
-        // Unlist's database has no code of its own; one that has was made by somebody else.
-        let code: bool = db.query_row(
-            "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type IN ('trigger', 'view') \
-             OR sql LIKE 'CREATE VIRTUAL%')",
-            [],
-            |row| row.get(0),
-        )?;
         let sound = db.query_row("PRAGMA quick_check(1)", [], |row| row.get::<_, String>(0))? == "ok";
-        Ok((version, python, sound && !code))
+        Ok((version, python, sound))
     };
     match look().map_err(|_| broken())? {
         (0, true, _) => return Err(python_backup()),
@@ -618,7 +616,7 @@ fn staged_database(path: &Path, ours: &HashSet<(String, String)>) -> Result<Conn
         db::OpenError::Newer(_) => say("This backup was made by a newer Unlist. Update Unlist, then restore it."),
         db::OpenError::Sqlite(_) => broken(),
     })?;
-    if !ours.is_subset(&columns(&db).map_err(|_| broken())?) {
+    if schema(&db).map_err(|_| broken())? != *ours {
         return Err(broken());
     }
     Ok(db)
@@ -643,7 +641,7 @@ pub fn restore(data: &Path, archive: &Path) -> Result<Restored, BackupError> {
     let staging = Staging::new(data, ".restore-")?;
     let manifest = unpack(archive, &staging.0)?;
     let mut live = db::open(&data.join(db::FILE)).map_err(|error| BackupError::Say(error.to_string()))?;
-    let staged = staged_database(&staging.0.join(db::FILE), &columns(&live)?)?;
+    let staged = staged_database(&staging.0.join(db::FILE), &schema(&live)?)?;
 
     // Files first: they mean nothing until the database that names them is in place.
     let mut placed = Vec::new();
@@ -676,8 +674,20 @@ pub fn restore(data: &Path, archive: &Path) -> Result<Restored, BackupError> {
         // Restored by now: a row that cannot even be read is something to report, not a failure.
         problems: storage::integrity_check(&live, data)
             .unwrap_or_else(|error| vec![tr_fmt("the database cannot be read ({error})", &[("error", &error)])]),
-        key_note: key_note(&live, manifest.key_check.as_deref())?,
+        notes: key_note(&live, manifest.key_check.as_deref())?.into_iter().chain(switch_off(&live)?).collect(),
     })
+}
+
+/// An archive may come from somebody else, or from another time: nobody here has agreed to what it says
+/// about contacting others.
+fn switch_off(db: &Connection) -> rusqlite::Result<Option<String>> {
+    let model = db.execute("UPDATE llm_llmsettings SET enabled = 0 WHERE enabled", [])?;
+    db.execute("UPDATE llm_llmsettings SET remote_notice_accepted_at = NULL", [])?;
+    let scans = db.execute("UPDATE mail_mailboxconnection SET scheduled_rescans = 0 WHERE scheduled_rescans", [])?;
+    Ok((model + scans > 0).then(|| {
+        tr("The language model and scheduled re-scans were on in this backup. They are off now: check their \
+            addresses in the settings, then switch them on again.")
+    }))
 }
 
 fn key_note(db: &Connection, check: Option<&str>) -> rusqlite::Result<Option<String>> {

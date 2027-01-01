@@ -57,14 +57,17 @@ pub fn of_mailbox(db: &Db, mailbox: i64) -> rusqlite::Result<Option<Connection>>
     Connection::first(db, "WHERE mailbox_id = ?1", [mailbox])
 }
 
-/// What a stored password is bound to.
-fn place(mailbox: i64) -> String {
-    format!("mailbox {mailbox}")
+/// What a stored password is bound to: it opens for no other server.
+fn place(mailbox: i64, imap_host: &str, smtp_host: &str) -> String {
+    format!("mailbox {mailbox} at {imap_host} and {smtp_host}")
 }
 
 /// The stored app password. The error is for the Operator.
 pub fn password(connection: &Connection) -> Result<Zeroizing<String>, Text> {
-    match secrets::decrypt(&connection.password_encrypted, &place(connection.mailbox_id)) {
+    match secrets::decrypt(
+        &connection.password_encrypted,
+        &place(connection.mailbox_id, &connection.imap_host, &connection.smtp_host),
+    ) {
         Ok(password) => Ok(Zeroizing::new(password)),
         Err(error) => {
             let unreadable = Text::new("The stored app password cannot be read ({error}) Enter it again.");
@@ -74,13 +77,21 @@ pub fn password(connection: &Connection) -> Result<Zeroizing<String>, Text> {
 }
 
 /// Create or change the mailbox's connection, and use the mailbox live. `password` may be empty
-/// when one is stored already. Expects the caller's `db::write` transaction.
+/// when one is stored already for these servers. Expects the caller's `db::write` transaction.
 pub fn save(db: &Db, mailbox: i64, settings: &Settings, password: &str) -> Result<(), Error> {
     let Settings { imap_host, imap_port, smtp_host, smtp_port, username } = settings;
     let sealed = match password {
         "" => None,
-        password => Some(secrets::encrypt(password, &place(mailbox)).map_err(|error| Error::Said(error.to_string()))?),
+        password => Some(
+            secrets::encrypt(password, &place(mailbox, imap_host, smtp_host))
+                .map_err(|error| Error::Said(error.to_string()))?,
+        ),
     };
+    db.execute(
+        "UPDATE mail_mailboxconnection SET password_encrypted = '' \
+         WHERE mailbox_id = ?1 AND (imap_host, smtp_host) != (?2, ?3)",
+        params![mailbox, imap_host, smtp_host],
+    )?;
     // Another server or user name means another mailbox: its message numbers mean nothing here.
     db.execute(
         "UPDATE mail_mailboxconnection SET folder = '', uidvalidity = NULL, last_uid = 0 \

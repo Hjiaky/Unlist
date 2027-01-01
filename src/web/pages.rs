@@ -2,6 +2,8 @@
 // Copyright (C) 2026 The Unlist contributors
 //! The first pages: opening the window, logging in to a server, and its first setup.
 
+use std::sync::{Mutex, PoisonError};
+
 use argon2::{
     Argon2,
     password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
@@ -130,6 +132,9 @@ pub fn log_in(ctx: &mut Ctx) -> Result<Response, Failure> {
         .db
         .query_row("SELECT username, password_hash FROM operator", [], |row| Ok((row.get(0)?, row.get(1)?)))
         .optional()?;
+    // One at a time: each check takes 19 MB of memory, and anybody may ask for one.
+    static ONE: Mutex<()> = Mutex::new(());
+    let alone = ONE.lock().unwrap_or_else(PoisonError::into_inner);
     let right = known.is_some_and(|(name, stored)| {
         // The password is always checked, so the answer takes as long for an unknown name.
         let password = ctx.form.raw("password").as_bytes();
@@ -137,6 +142,7 @@ pub fn log_in(ctx: &mut Ctx) -> Result<Response, Failure> {
             PasswordHash::new(&stored).is_ok_and(|stored| Argon2::default().verify_password(password, &stored).is_ok());
         same & (name == username)
     });
+    drop(alone);
     if right {
         ctx.app.sessions.forget_tries(&ctx.address);
         return Ok(logged_in(ctx, "/"));

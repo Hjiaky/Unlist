@@ -486,7 +486,7 @@ fn key_step(step: &str, folder: &Path) {
         }
         return;
     }
-    let note = backup::restore(&folder.join(step), &archive).unwrap().key_note;
+    let note = backup::restore(&folder.join(step), &archive).unwrap().notes.pop();
     match step {
         "same" => assert_eq!(note, None),
         "other" => assert!(note.unwrap().contains("does not match")),

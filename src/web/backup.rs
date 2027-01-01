@@ -82,7 +82,7 @@ pub fn restore(ctx: &mut Ctx) -> Result<Response, Failure> {
             let count = restored.files as i64;
             let text = trn("The backup is restored: {n} file.", "The backup is restored: {n} files.", count);
             ctx.say(Say::Success, text.replace("{n}", &count.to_string()));
-            for line in restored.problems.into_iter().chain(restored.key_note) {
+            for line in restored.problems.into_iter().chain(restored.notes) {
                 ctx.say(Say::Warning, line);
             }
             Ok(redirect("/"))

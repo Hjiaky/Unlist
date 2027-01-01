@@ -14,7 +14,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
       - run: rustup update stable --no-self-update && rustup component add clippy rustfmt
       - run: cargo fmt --check
@@ -30,7 +31,8 @@ jobs:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
       - run: rustup update stable --no-self-update
       - run: cargo test --locked
       - if: runner.os == 'macOS'
@@ -38,13 +40,15 @@ jobs:
 
   windows-window:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
       - run: rustup update stable --no-self-update
       - run: cargo build --locked --release
       - shell: pwsh
         run: packaging/try-windows.ps1 target/release/unlist.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         if: ${{ !cancelled() }}
         with:
           name: window
@@ -53,7 +57,8 @@ jobs:
   linux-packages:
     runs-on: ubuntu-22.04 # the oldest system the packages should run on
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
       - run: rustup update stable --no-self-update
       - run: cargo build --locked --release
@@ -62,7 +67,8 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
       - run: docker build -t unlist .
       - name: Start it as compose.yaml does, twice
         run: |

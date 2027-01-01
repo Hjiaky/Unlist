@@ -494,8 +494,12 @@ pub fn connect_post(ctx: &mut Ctx) -> Result<Response, Failure> {
         form.wrong("imap_port", tr("Enter a number from 1 to 65535."));
     }
     let password = ctx.form.raw("password").to_owned();
+    let servers = [form.get("imap_host").to_ascii_lowercase(), form.get("smtp_host").to_ascii_lowercase()];
+    let moved = place.connection.as_ref().is_some_and(|old| [&old.imap_host, &old.smtp_host] != servers.each_ref());
     if password.is_empty() && !has_password(&place) {
         form.wrong("password", tr("Enter the app password."));
+    } else if password.is_empty() && moved {
+        form.wrong("password", tr("Enter the app password again: the stored one is for another server."));
     }
     if !form.is_valid() {
         return show_connect(ctx, &place, form, preset, &[]);

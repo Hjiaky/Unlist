@@ -64,6 +64,17 @@ Changed after the comparison, because the rule was wrong in Python too:
 - Only its headers make a message an automatic reply, not a word like "holiday" in the subject line.
 - The names of Belgian and Swiss holidays have their bracket in the right place.
 
+## Security
+
+`tests/security.rs` holds the attacks of the review of 2027-01-01; none of them may work again. What they led to:
+
+- A restored database must have exactly the schema of this version, and the language model and scheduled re-scans are off after a restore.
+- `X-Forwarded-For` is believed only from this machine or from `UNLIST_PROXY`. With `UNLIST_PUBLIC_ORIGIN` and no `UNLIST_PROXY`, the server listens on 127.0.0.1 only. IPv6 addresses are counted by /64.
+- The server runs on hyper directly, because axum sets no limits: 20 seconds for the headers, 30 for each piece of a form, 400 connections, 50 from one address. One password is checked at a time.
+- A list may redirect only to a public server, never from https to http, and a redirected Organization with another contact waits for review.
+- A stored app password opens only for the servers it was entered for.
+- A translation may not contain a placeholder that was not in the letter, and names of files show no invisible characters.
+
 ## The assistant connection on Windows
 
 A release build there has no console (`windows_subsystem = "windows"`). By the documentation this does not matter for `unlist mcp`, but nobody has tried it on Windows yet:

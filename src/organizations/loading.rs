@@ -631,10 +631,7 @@ fn follow_moves(db: &Connection, result: &Merge) -> rusqlite::Result<()> {
         if !used.contains(&old.id) {
             continue;
         }
-        // The same Organization under another slug, not a redirect.
-        if !result.obsolete.iter().any(|entry| entry.slug == from)
-            && let Some(merged) = result.get(to)
-        {
+        if let Some(merged) = result.get(to) {
             hold_contact(db, &old, &mut new, merged)?;
         }
         move_cases(db, &old, &new)?;

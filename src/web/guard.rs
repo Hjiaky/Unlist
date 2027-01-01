@@ -2,11 +2,11 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Who may talk to Unlist at all, judged by the headers.
 
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv6Addr};
 
 use axum::http::{HeaderMap, StatusCode, header};
 
-use super::{Failure, Mode};
+use super::{App, Failure, Mode};
 
 fn text<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
     headers.get(name).and_then(|value| value.to_str().ok()).unwrap_or_default()
@@ -55,25 +55,29 @@ pub fn own_page(mode: &Mode, headers: &HeaderMap) -> Result<(), Failure> {
     own.then_some(()).ok_or(Failure::Refused(StatusCode::FORBIDDEN, "This did not come from one of Unlist's pages."))
 }
 
+/// Whether connections from `peer` come for others: this machine, or the one in UNLIST_PROXY.
+pub fn is_proxy(proxy: Option<IpAddr>, peer: IpAddr) -> bool {
+    peer.to_canonical().is_loopback() || proxy.is_some_and(|proxy| proxy.to_canonical() == peer.to_canonical())
+}
+
 /// The client's address, for counting failed logins. Behind the Operator's proxy, the last hop it
-/// added; the header is believed only from a peer on this machine or a private network.
-pub fn client_address(mode: &Mode, peer: Option<IpAddr>, headers: &HeaderMap) -> String {
-    let Some(peer) = peer.map(|peer| peer.to_canonical()) else { return String::new() };
-    let near = match peer {
-        IpAddr::V4(ip) => ip.is_loopback() || ip.is_private(),
-        IpAddr::V6(ip) => ip.is_loopback() || ip.is_unique_local(),
-    };
-    if near && matches!(mode, Mode::Server { origin: Some(_) }) {
+/// added; from anybody else the header is only a claim. Whoever has an IPv6 address has a whole /64.
+pub fn client_address(app: &App, peer: Option<IpAddr>, headers: &HeaderMap) -> String {
+    let Some(mut ip) = peer else { return String::new() };
+    if is_proxy(app.proxy, ip) && matches!(app.mode, Mode::Server { origin: Some(_) }) {
         let last = text(headers, "x-forwarded-for").rsplit(',').next().unwrap_or_default().trim();
-        if let Ok(ip) = last.parse::<IpAddr>() {
-            return ip.to_string();
-        }
+        ip = last.parse().unwrap_or(ip);
     }
-    peer.to_string()
+    match ip.to_canonical() {
+        IpAddr::V4(ip) => ip.to_string(),
+        IpAddr::V6(ip) => format!("{}/64", Ipv6Addr::from_bits(ip.to_bits() >> 64 << 64)),
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
 
     fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
@@ -128,11 +132,24 @@ mod tests {
 
     #[test]
     fn only_the_own_proxy_is_believed() {
-        let public = Mode::Server { origin: Some("https://unlist.example.org".into()) };
+        let server = |origin: Option<&str>, proxy: Option<&str>| {
+            let mut app = App::new(Mode::Server { origin: origin.map(str::to_owned) }, PathBuf::new());
+            app.proxy = proxy.map(|ip| ip.parse().unwrap());
+            app
+        };
+        let public = Some("https://unlist.example.org");
         let forwarded = headers(&[("x-forwarded-for", "6.6.6.6, 203.0.113.9")]);
-        let near = Some("172.17.0.1".parse().unwrap());
-        assert_eq!(client_address(&public, near, &forwarded), "203.0.113.9");
-        assert_eq!(client_address(&public, Some("198.51.100.1".parse().unwrap()), &forwarded), "198.51.100.1");
-        assert_eq!(client_address(&Mode::Server { origin: None }, near, &forwarded), "172.17.0.1");
+        let long = headers(&[("x-forwarded-for", "2001:db8:1:2:3:4:5:6")]);
+        for (app, peer, headers, address) in [
+            (server(public, None), "127.0.0.1", &forwarded, "203.0.113.9"),
+            (server(public, None), "::ffff:127.0.0.1", &forwarded, "203.0.113.9"),
+            (server(public, None), "127.0.0.1", &long, "2001:db8:1:2::/64"),
+            (server(public, None), "172.17.0.1", &forwarded, "172.17.0.1"),
+            (server(public, Some("172.17.0.1")), "172.17.0.1", &forwarded, "203.0.113.9"),
+            (server(public, Some("172.17.0.1")), "172.17.0.2", &forwarded, "172.17.0.2"),
+            (server(None, None), "127.0.0.1", &forwarded, "127.0.0.1"),
+        ] {
+            assert_eq!(client_address(&app, Some(peer.parse().unwrap()), headers), address);
+        }
     }
 }

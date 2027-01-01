@@ -22,14 +22,38 @@ use ureq::{
 };
 
 /// http and https only, no cookies, at most 5 redirects, and no more than `limit` bytes.
+///
+/// The address is the Operator's choice and may be in their own network. Where its server redirects to
+/// is not: another server has to be a public one, and nothing falls back from https to http.
 pub fn get(url: &str, user_agent: &str, limit: u64, timeout: Duration) -> Result<Vec<u8>, Error> {
-    let scheme = url.split_once(':').map_or("", |(scheme, _)| scheme);
-    if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
-        return Err(Error::Failed("only http and https addresses can be fetched".to_owned()));
-    }
-    let agent = Agent::new_with_config(config(user_agent, timeout).max_redirects(5).build());
     let failed = |error: &dyn std::fmt::Display| Error::Failed(error.to_string());
-    let response = agent.get(url).header("Accept", "application/json").call().map_err(|e| failed(&e))?;
+    let first = address(url).ok_or_else(|| failed(&"only http and https addresses can be fetched"))?;
+    let (mut at, mut hops) = (first.clone(), 0);
+    let response = loop {
+        let config = config(user_agent, timeout).max_redirects(0).max_redirects_will_error(false);
+        let agent = if at.authority() == first.authority() {
+            Agent::new_with_config(config.build())
+        } else {
+            agent(config.proxy(None).build(), public()) // a proxy would look the name up unchecked
+        };
+        let response = agent.get(at.clone()).header("Accept", "application/json").call().map_err(|e| failed(&e))?;
+        if !response.status().is_redirection() {
+            break response;
+        }
+        let to = response.headers().get(header::LOCATION).and_then(|to| to.to_str().ok()).unwrap_or_default();
+        let next = match to.strip_prefix('/') {
+            Some(rest) if !rest.starts_with('/') => {
+                let authority = at.authority().map_or("", |authority| authority.as_str());
+                address(&format!("{}://{authority}{to}", at.scheme_str().unwrap_or("https")))
+            }
+            _ => address(to),
+        };
+        hops += 1;
+        at = match next {
+            Some(next) if hops <= 5 && (at.scheme_str() == Some("http") || next.scheme_str() == Some("https")) => next,
+            _ => return Err(failed(&format!("a redirect was not followed: {to}"))),
+        };
+    };
     let mut body = Vec::new();
     response.into_body().into_reader().take(limit + 1).read_to_end(&mut body).map_err(|e| failed(&e))?;
     if body.len() as u64 > limit {

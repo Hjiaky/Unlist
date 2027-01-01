@@ -162,7 +162,7 @@ impl Instance {
             session: Some(self.app.sessions.start()),
         };
         let response = page(&mut ctx).unwrap();
-        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap();
         let body = runtime.block_on(response.into_body().collect()).unwrap().to_bytes();
         String::from_utf8(body.to_vec()).unwrap()
     }

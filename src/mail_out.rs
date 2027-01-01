@@ -125,7 +125,7 @@ mod tests {
                 "INSERT INTO mail_mailboxconnection (imap_host, imap_port, smtp_host, smtp_port, smtp_security, \
                  username, password_encrypted, scheduled_rescans, folder, last_uid, last_error, created_at, mailbox_id) \
                  VALUES ('', 993, 'localhost', ?1, 'ssl', 'alex', ?2, 0, '', 0, '', '2027-01-01T12:00:00Z', 1)",
-                (server.port, secrets::encrypt("app-password", "mailbox 1").unwrap()),
+                (server.port, secrets::encrypt("app-password", "mailbox 1 at  and localhost").unwrap()),
             )
             .unwrap();
             for (number, address) in addresses.iter().enumerate() {
@@ -236,7 +236,7 @@ mod tests {
     #[tokio::test]
     async fn without_a_password_that_can_be_read_the_subject_sends() {
         let home = Home::new(&["a@one.example", "b@two.example"]);
-        let other = secrets::encrypt("app-password", "mailbox 2").unwrap(); // moved from another mailbox
+        let other = secrets::encrypt("app-password", "mailbox 1 at  and elsewhere").unwrap(); // stored for another server
         home.db().execute("UPDATE mail_mailboxconnection SET password_encrypted = ?1", [other]).unwrap();
         home.post("/approve/", &home.confirmation()).await;
         assert_eq!(home.statuses(), ["handed_over"; 2]);

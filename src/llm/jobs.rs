@@ -295,6 +295,12 @@ pub fn read_translation(redactor: &Redactor, sent: &str, answer: &str) -> Option
         failed("adapting a draft", &format!("the translation lost placeholders {lost:?}"));
         return None;
     }
+    // Filled in, it would tell the Organization something that nobody wrote into the letter.
+    let added = redactor.missing_in(&format!("{line}\n{body}"), sent);
+    if !added.is_empty() {
+        failed("adapting a draft", &format!("the translation added placeholders {added:?}"));
+        return None;
+    }
     Some((redactor.restore(&line), redactor.restore(&body)))
 }
 

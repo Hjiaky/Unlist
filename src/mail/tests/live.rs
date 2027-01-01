@@ -390,7 +390,7 @@ fn another_server_or_user_name_starts_from_the_beginning() {
     let same = Settings {
         imap_host: "localhost".into(),
         imap_port: connection.imap_port,
-        smtp_host: "smtp.example.org".into(),
+        smtp_host: connection.smtp_host.clone(),
         smtp_port: 587,
         username: "alex@example.org".into(),
     };

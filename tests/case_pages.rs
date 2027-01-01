@@ -1129,7 +1129,7 @@ fn count(site: &Site, address: &str) -> (String, usize) {
     let started = Instant::now();
     let response = page(&mut ctx).unwrap();
     println!("{address}: {} ms", started.elapsed().as_millis());
-    let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap();
     let html = runtime.block_on(response.into_body().collect()).unwrap().to_bytes();
     (String::from_utf8_lossy(&html).into_owned(), statements.load(Ordering::Relaxed))
 }

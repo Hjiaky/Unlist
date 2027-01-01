@@ -6,7 +6,10 @@ use std::{
     fs::{DirBuilder, File, OpenOptions},
     io::{self, Write},
     path::Path,
+    sync::LazyLock,
 };
+
+use regex::Regex;
 
 pub fn private_dir(path: &Path) -> io::Result<()> {
     let mut builder = DirBuilder::new();
@@ -14,6 +17,14 @@ pub fn private_dir(path: &Path) -> io::Result<()> {
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder.create(path)
+}
+
+/// Without characters that show nothing or turn the direction of writing: with them, a name can look like
+/// another one, and a program like a PDF.
+pub fn visible(text: &str) -> String {
+    static HIDDEN: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"[\p{C}\p{Default_Ignorable_Code_Point}]+").expect("a valid pattern"));
+    HIDDEN.replace_all(text, "").into_owned()
 }
 
 /// A new file; an error if it exists.

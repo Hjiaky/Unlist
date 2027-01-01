@@ -20,6 +20,8 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 getrandom = "0.4"
 http-body = "1"
 http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "server"] } # with the limits that axum does not set
+hyper-util = { version = "0.1", features = ["server-graceful", "tokio"] }
 icu_normalizer = "2"          # umlauts written in two ways
 idna = "1"                    # host names with umlauts
 jiff = { version = "1", features = ["serde"] } # dates and time zones

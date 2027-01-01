@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use std::{env, error::Error, fs::File, io, path::Path, process::ExitCode, sync::Arc};
+use std::{env, error::Error, fs::File, io, net::IpAddr, path::Path, process::ExitCode, sync::Arc};
 
 use jiff::Timestamp;
 use rusqlite::OptionalExtension;
@@ -69,6 +69,15 @@ fn lock(data: &Path) -> Result<File, Box<dyn Error>> {
     Ok(lock)
 }
 
+/// Where the Operator's proxy is, if it is not on this machine.
+fn proxy() -> Result<Option<IpAddr>, Box<dyn Error>> {
+    let address = env::var("UNLIST_PROXY").unwrap_or_default();
+    if address.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(address.parse().map_err(|_| "UNLIST_PROXY must be the IP address of your proxy, such as 172.20.0.2")?))
+}
+
 /// Folders, key and database, ready to use. The lock is held until the program ends.
 fn prepare(mode: Mode) -> Result<(Arc<App>, File), Box<dyn Error>> {
     let data = paths::data_dir();
@@ -82,7 +91,9 @@ fn prepare(mode: Mode) -> Result<(Arc<App>, File), Box<dyn Error>> {
     runs::clean_up(&database, &data)?; // this and the next: nothing else can be running
     drop(database);
     backup::clean_up_stale(&data, Timestamp::now(), true);
-    Ok((Arc::new(App::new(mode, data)), lock))
+    let mut app = App::new(mode, data);
+    app.proxy = proxy()?;
+    Ok((Arc::new(app), lock))
 }
 
 #[cfg(feature = "window")]
@@ -112,7 +123,7 @@ fn restore(archive: &Path) -> Outcome {
     secrets::ensure_key()?;
     let restored = backup::restore(&data, archive)?;
     println!("Restored {} files.", restored.files);
-    for line in restored.problems.iter().chain(&restored.key_note) {
+    for line in restored.problems.iter().chain(&restored.notes) {
         println!("{line}");
     }
     Ok(())
@@ -158,9 +169,17 @@ fn serve() -> Outcome {
         eprintln!("Unlist: create the account at {address}/setup/{}/", app.sessions.one_time_key());
     }
     let _background = background::start(app.clone())?;
+    // Behind a proxy on this machine, nobody else needs to reach the port.
+    let only_here = matches!(app.mode, Mode::Server { origin: Some(_) }) && app.proxy.is_none();
     Runtime::new()?.block_on(async {
-        let listener = TcpListener::bind(("0.0.0.0", port)).await?;
+        let listener = TcpListener::bind((if only_here { "127.0.0.1" } else { "0.0.0.0" }, port)).await?;
         eprintln!("Unlist {VERSION} listens on port {port}.");
+        if only_here {
+            eprintln!(
+                "Unlist: only a proxy on this machine can reach it. If yours is on another one, or in another \
+                 container, set UNLIST_PROXY to its IP address."
+            );
+        }
         web::serve(listener, app).await
     })?;
     Ok(())

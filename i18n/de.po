@@ -5523,3 +5523,9 @@ msgstr "Sicherungen, die noch Daten von {name} enthalten: {names}."
 
 msgid "{name} is deleted."
 msgstr "{name} ist gelöscht."
+
+msgid "Enter the app password again: the stored one is for another server."
+msgstr "Geben Sie das App-Passwort noch einmal ein: Das gespeicherte gehört zu einem anderen Server."
+
+msgid "The language model and scheduled re-scans were on in this backup. They are off now: check their addresses in the settings, then switch them on again."
+msgstr "Das Sprachmodell oder das geplante Abrufen von Postfächern war in dieser Sicherung eingeschaltet. Beides ist jetzt aus: Prüfen Sie die Adressen in den Einstellungen und schalten Sie ein, was Sie nutzen."

@@ -587,7 +587,7 @@ async fn a_suggestion_is_shown_escaped_and_applied_only_on_a_click() {
     let (address, seen) = server(vec![
         says(r#"{"evidence": "account", "reason": "<script>x</script>"}"#),
         says(
-            "Subject: Demande {{REFERENCE}}\n\nBonjour <b>\n{{NAME}} {{NAME_2}} {{NAME_3}} {{EMAIL}} {{EMAIL_2}} {{DETAIL}} {{DETAIL_2}} {{REFERENCE}}",
+            "Subject: Demande {{REFERENCE}}\n\nBonjour <b>\n{{NAME}} {{EMAIL}} {{EMAIL_2}} {{DETAIL}} {{DETAIL_2}} {{REFERENCE}}",
         ),
     ]);
     let site = Site::new();

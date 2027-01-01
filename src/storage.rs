@@ -196,7 +196,8 @@ pub fn store(
             }
         }
     };
-    let original: String = if name.is_empty() { "file" } else { name }.chars().take(255).collect();
+    let shown = files::visible(name);
+    let original: String = if shown.is_empty() { "file" } else { &shown }.chars().take(255).collect();
     let content_type: String = content_type.chars().take(200).collect();
     let row = db
         .execute(

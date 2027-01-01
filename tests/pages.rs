@@ -121,7 +121,7 @@ impl Household {
         let header = |name: &str| response.headers().get(name).and_then(|value| value.to_str().ok()).unwrap_or("");
         let kind = header("content-type").split(';').next().unwrap_or_default().to_owned();
         let disposition = header("content-disposition").to_owned();
-        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap();
         let body = runtime.block_on(response.into_body().collect()).unwrap().to_bytes();
         let body = String::from_utf8_lossy(&body);
         if kind == "text/html" {

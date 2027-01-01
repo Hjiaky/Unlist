@@ -618,7 +618,7 @@ impl Site {
     fn new(home: &Home) -> Self {
         let app = Arc::new(App::new(Mode::Server { origin: None }, home.data().to_owned()));
         let cookie = format!("unlist_session={}", app.sessions.start());
-        Self { app, cookie, runtime: tokio::runtime::Builder::new_current_thread().build().unwrap() }
+        Self { app, cookie, runtime: tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap() }
     }
 
     fn send(&self, method: Method, path: &str, body: &str) -> Response {

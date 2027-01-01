@@ -6,6 +6,7 @@ use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
+    time::Duration,
 };
 
 use axum::{
@@ -134,22 +135,26 @@ pub async fn read(data: &Path, path: &str, headers: &HeaderMap, body: Body, open
         let limit = if large { MAILBOX_MAX } else { FILE_MAX };
         return read_parts(&data.join(INCOMING), body, boundary, limit).await;
     }
-    let bytes = Limited::new(body, TEXT_MAX)
-        .collect()
-        .await
+    let bytes = in_time(Limited::new(body, TEXT_MAX).collect())
+        .await?
         .map_err(|error| if error.is::<LengthLimitError>() { too_large() } else { unreadable() })?;
     Ok(Form::parse(std::str::from_utf8(&bytes.to_bytes()).map_err(|_| unreadable())?))
+}
+
+/// Wait for the next piece of a form, or the whole of a small one, but not for ever.
+async fn in_time<T>(piece: impl Future<Output = T>) -> Result<T, Failure> {
+    tokio::time::timeout(Duration::from_secs(30), piece).await.map_err(|_| unreadable())
 }
 
 async fn read_parts(folder: &Path, body: Body, boundary: String, limit: u64) -> Result<Form, Failure> {
     let mut parts = multer::Multipart::new(body.into_data_stream(), boundary);
     let mut form = Form::default();
     let mut text = 0;
-    while let Some(mut part) = parts.next_field().await.map_err(|_| unreadable())? {
+    while let Some(mut part) = in_time(parts.next_field()).await?.map_err(|_| unreadable())? {
         let name = part.name().unwrap_or_default().to_owned();
         let Some(file_name) = part.file_name().map(str::to_owned) else {
             let mut value = Vec::new();
-            while let Some(chunk) = part.chunk().await.map_err(|_| unreadable())? {
+            while let Some(chunk) = in_time(part.chunk()).await?.map_err(|_| unreadable())? {
                 text += chunk.len();
                 if text > TEXT_MAX || form.fields.len() >= FIELDS_MAX {
                     return Err(too_large());
@@ -166,7 +171,7 @@ async fn read_parts(folder: &Path, body: Body, boundary: String, limit: u64) -> 
         let path = folder.join(format!("{}.upload", hex::encode(&secrets::random::<12>())));
         let mut file = files::create_private(&path)?;
         let mut upload = Upload { name: file_name, content_type, size: 0, path };
-        while let Some(chunk) = part.chunk().await.map_err(|_| unreadable())? {
+        while let Some(chunk) = in_time(part.chunk()).await?.map_err(|_| unreadable())? {
             upload.size += chunk.len() as u64;
             if upload.size > limit {
                 return Err(too_large());

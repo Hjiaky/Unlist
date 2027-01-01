@@ -10,8 +10,8 @@ and SQLite (public domain, https://sqlite.org), which libsqlite3-sys builds in.
 
 The Public Suffix List, https://publicsuffix.org/list/. Licence: Mozilla Public
 License 2.0 (https://mozilla.org/MPL/2.0/). Shipped byte for byte unmodified as
-unlist/mail/data/public_suffix_list.dat with its header, next to a copy of the
-MPL-2.0 text (unlist/mail/data/LICENSE.MPL-2.0). Snapshot: commit
+assets/public_suffix_list.dat with its header, next to a copy of the
+MPL-2.0 text (assets/LICENSE.MPL-2.0). Snapshot: commit
 88b076a1fb2ae58cd2a6959d570f075e04d21867 of https://github.com/publicsuffix/list,
 dated 2026-11-26. It is only updated with Unlist releases. The source of the
 file is the file itself.
