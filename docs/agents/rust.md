@@ -1,0 +1,34 @@
+# Moving Unlist from Python to Rust
+
+Why: `docs/adr/0002-rust-app.md`. The Python code in `unlist/` is the reference for what Unlist does. The Rust code in `src/` must do the same, unless a difference is listed below.
+
+## How to move a module
+
+1. Read the Python module, its tests, and who calls it.
+2. Write recorded examples: a small Python script `tools/golden/<module>.py` that calls the Python code with many inputs and writes `tests/golden/<module>.json` (input and output). Take the inputs from the Python tests, and add random ones with a fixed seed. Aim for what could go wrong: empty, leap days, umlauts, broken mail. Keep the file under 2 MB.
+3. Write the Rust module and `tests/<module>.rs`, which runs every recorded example.
+4. Port the Python tests that say something the examples do not (rules about the database, errors, hostile input). Do not port tests that only repeat an example.
+
+Run Python with a virtual environment of your own that has `requirements.txt`, and `UNLIST_TESTING=1 UNLIST_DATA_DIR=<temporary folder> UNLIST_KEY_FILE=<temporary file> PYTHONDONTWRITEBYTECODE=1`.
+
+## Rules
+
+- **Less code.** Leave out what nothing uses. No traits with one implementation, no options, no wrappers. Plain functions and the structs of `src/model.rs`.
+- **Texts:** the English sentence exactly as in Python, because it is the key to the German in the `.po` files: `tr("…")`, `tr_fmt("… {name} …", &[("name", &value)])`, `trc(context, …)` for `pgettext`, `trn` for `ngettext`, `Text::new("… {day} …").with("day", day)` for what is stored in a Case's history. A new sentence needs its German in the `.po` file of its area.
+- **Dates:** `jiff::civil::Date` for days, `jiff::Timestamp` for moments, `i18n::today()`, `i18n::show`.
+- **Database:** `model::Record` to read, plain SQL to write. Whatever reads and then writes runs inside `db::write`, which holds the lock. Functions take `&Connection` (a transaction is one too). Never talk to the network, a language model or a slow file inside a transaction.
+- **Errors:** what the reader can act on is a sentence from `tr`; everything else is an error that is logged. No `unwrap` outside tests, no `unsafe`, no panic on input from outside. Slicing text from outside by bytes can panic: use `get`, `chars` or `split`.
+- **Input from strangers** (mail, lists, web pages, model answers) has a limit in size and in nesting, and no step that takes quadratic time.
+- **Dependencies:** only what is in `Cargo.toml`. If you need another one, say why in your report; it needs a licence that `deny.toml` allows.
+- Comments say why, in plain English, as in the Python code. Keep the legal sources next to the rules they explain.
+- `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` must pass.
+
+## Where things are
+
+`i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `window` the app's window.
+
+## Differences on purpose
+
+- Times are stored as `2027-01-01T12:00:00Z`; Python wrote `2027-01-01 12:00:00`.
+- Logins are in memory. The server's first account needs the key from its log.
+- From the last review of the Python code: a reply that could not be stored is fetched again at the next scan; the language model is asked once and never inside a transaction; message numbers are asked for in ranges, so very large mailboxes work; there is one process, so an import cannot be left behind by a dead one; every text of a Case's history is stored with its values.

@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 The Unlist contributors
+//! The first pages: opening the window, logging in to a server, and its first setup.
+
+use argon2::{
+    Argon2,
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
+};
+use axum::{
+    body::Body,
+    http::{HeaderValue, StatusCode, header},
+    response::Response,
+};
+use minijinja::context;
+use rusqlite::{Connection, OptionalExtension};
+
+use super::{Ctx, Failure, Mode, redirect, session, view};
+use crate::i18n::tr;
+
+const PASSWORD_MIN: usize = 12;
+
+/// The few files a page loads. All come from inside the program.
+pub fn asset(path: &str) -> Option<Response> {
+    let (kind, content) = match path {
+        "/static/unlist.css" => ("text/css; charset=utf-8", include_str!("../../unlist/core/static/unlist/unlist.css")),
+        "/static/copy.js" => {
+            ("text/javascript; charset=utf-8", include_str!("../../unlist/core/static/unlist/copy.js"))
+        }
+        _ => return None,
+    };
+    let mut response = Response::new(Body::from(content));
+    response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
+    Some(response)
+}
+
+fn logged_in(ctx: &Ctx, to: &str) -> Response {
+    let secure = matches!(ctx.app.mode, Mode::Server { origin: Some(_) });
+    let mut response = redirect(to);
+    response.headers_mut().insert(header::SET_COOKIE, session::set_cookie(&ctx.app.sessions.start(), secure));
+    response
+}
+
+/// The window's first address. It works once, so a copy of it opens nothing.
+pub fn open(ctx: &mut Ctx) -> Result<Response, Failure> {
+    if matches!(ctx.app.mode, Mode::App { .. }) && ctx.app.sessions.use_once(&ctx.params[0]) {
+        return Ok(logged_in(ctx, "/"));
+    }
+    Err(Failure::Refused(StatusCode::FORBIDDEN, "Open Unlist from its own window."))
+}
+
+fn hash(password: &str) -> Result<String, Failure> {
+    Ok(Argon2::default().hash_password(password.as_bytes())?.to_string())
+}
+
+/// Create the Operator, or change their password.
+pub fn set_operator(db: &Connection, username: &str, password: &str) -> Result<(), Failure> {
+    db.execute(
+        "INSERT INTO operator VALUES (1, ?1, ?2) ON CONFLICT (id) DO UPDATE SET username = ?1, password_hash = ?2",
+        (username, hash(password)?),
+    )?;
+    Ok(())
+}
+
+pub fn has_operator(db: &Connection) -> rusqlite::Result<bool> {
+    db.query_row("SELECT EXISTS (SELECT 1 FROM operator)", [], |row| row.get(0))
+}
+
+/// Why this password cannot be used; None if it can.
+pub fn password_problem(username: &str, password: &str) -> Option<String> {
+    let simple = password.to_lowercase();
+    let few = password.chars().collect::<std::collections::HashSet<_>>().len() < 5;
+    if password.chars().count() < PASSWORD_MIN {
+        Some(tr("Use at least 12 characters."))
+    } else if few || (username.len() > 2 && simple.contains(&username.to_lowercase())) {
+        Some(tr("This password is too easy to guess."))
+    } else {
+        None
+    }
+}
+
+pub fn login(ctx: &mut Ctx) -> Result<Response, Failure> {
+    server_only(ctx)?;
+    if !has_operator(&ctx.db)? {
+        return view::page(ctx, "setup_first.html", context!());
+    }
+    view::page(ctx, "login.html", context!(username => "", problem => ""))
+}
+
+fn server_only(ctx: &Ctx) -> Result<(), Failure> {
+    if matches!(ctx.app.mode, Mode::App { .. }) { Err(Failure::NotFound) } else { Ok(()) }
+}
+
+pub fn log_in(ctx: &mut Ctx) -> Result<Response, Failure> {
+    server_only(ctx)?;
+    if !ctx.app.sessions.may_try(&ctx.address) {
+        let text = "Too many failed logins. Wait 15 minutes, then try again.";
+        return Err(Failure::Refused(StatusCode::TOO_MANY_REQUESTS, text));
+    }
+    let username = ctx.form.get("username").to_owned();
+    let known: Option<(String, String)> = ctx
+        .db
+        .query_row("SELECT username, password_hash FROM operator", [], |row| Ok((row.get(0)?, row.get(1)?)))
+        .optional()?;
+    let right = known.is_some_and(|(name, stored)| {
+        // The password is always checked, so the answer takes as long for an unknown name.
+        let password = ctx.form.raw("password").as_bytes();
+        let same =
+            PasswordHash::new(&stored).is_ok_and(|stored| Argon2::default().verify_password(password, &stored).is_ok());
+        same & (name == username)
+    });
+    if right {
+        ctx.app.sessions.forget_tries(&ctx.address);
+        return Ok(logged_in(ctx, "/"));
+    }
+    view::page(ctx, "login.html", context!(username, problem => tr("The user name or the password is wrong.")))
+}
+
+/// A server's first page. Its address holds a key from the server's log, so nobody else in the
+/// network can take the instance first.
+pub fn setup(ctx: &mut Ctx) -> Result<Response, Failure> {
+    setup_allowed(ctx)?;
+    view::page(ctx, "setup.html", context!(username => "", problem => ""))
+}
+
+fn setup_allowed(ctx: &Ctx) -> Result<(), Failure> {
+    server_only(ctx)?;
+    if has_operator(&ctx.db)? || !ctx.app.sessions.is_once(&ctx.params[0]) {
+        return Err(Failure::NotFound);
+    }
+    Ok(())
+}
+
+pub fn set_up(ctx: &mut Ctx) -> Result<Response, Failure> {
+    setup_allowed(ctx)?;
+    let username = ctx.form.get("username").to_owned();
+    let password = ctx.form.raw("password").to_owned();
+    let problem = if username.is_empty() {
+        Some(tr("Enter a user name."))
+    } else if password != ctx.form.raw("again") {
+        Some(tr("The two passwords are not the same."))
+    } else {
+        password_problem(&username, &password)
+    };
+    if let Some(problem) = problem {
+        return view::page(ctx, "setup.html", context!(username, problem));
+    }
+    if !ctx.app.sessions.use_once(&ctx.params[0]) {
+        return Err(Failure::NotFound); // somebody used it meanwhile
+    }
+    set_operator(&ctx.db, &username, &password)?;
+    Ok(logged_in(ctx, "/"))
+}
+
+pub fn home(ctx: &mut Ctx) -> Result<Response, Failure> {
+    view::page(ctx, "home.html", context!())
+}

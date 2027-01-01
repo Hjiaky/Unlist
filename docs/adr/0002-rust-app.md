@@ -1,0 +1,32 @@
+# 2. An app in Rust, with a server mode
+
+Date: 2027-01-01
+Status: Accepted (by the human). Replaces [ADR 0001](0001-python-django-sqlite.md).
+
+## Context
+
+The Python build is complete, but it runs in Docker. Docker is the biggest hurdle for the people Unlist is for: a household, not an administrator. Unlist suits a desktop app well. It does not have to run all the time, because deadlines and re-checks can be caught up when it is opened, and it already hands letters to the Subject's own mail app.
+
+The human chose: rewrite in Rust, harden it, an app first with a server mode in the same program, its own window, and no release of the Python build.
+
+## Decision
+
+- **One program in Rust.** Started without arguments it opens its own window; `unlist serve` runs it as a server.
+- **The pages stay web pages**, served by the program to its own window over `127.0.0.1`, on a free port, with a key that only the window has. So the app and the server share every page.
+- **The window uses the web view of the operating system** (`wry` and `tao`). On Windows (WebView2) and macOS (WebKit) that part is **not free software**. It comes with those systems and sends nothing to anybody for Unlist; on Linux it is WebKitGTK, which is free. The documentation says so, and server mode with a free browser avoids it.
+- **SQLite stays**, with the tables of the Python build. Both builds can open the same file, which lets tests compare whole pages.
+- **The Python build is the reference.** Deadlines, letters, Complaints, list merging and mail scanning must give the same results, checked with recorded examples. Once they do, the Python code is removed.
+
+## Consequences
+
+- No Docker and no Python for most people. The container stays as one way to run the server.
+- Mail parsing, IMAP, SMTP and TLS now come from libraries instead of a standard library, so there are more dependencies. `cargo deny` checks their licences and known holes on every push.
+- Without a paid signature, Windows and macOS warn when the app is first opened. To be decided before the release.
+- Unlist only works while it is open. Whoever wants replies fetched at night, or wants to use it from a phone, runs the server.
+
+## Hardening that comes with it (decided by agent)
+
+- App: reachable from this computer only, no login page, a one-time key for the window.
+- Server: the first account needs a key from the server's log; unknown host names are refused; changes are accepted only from Unlist's own pages; the password is stored with Argon2.
+- Logins are kept in memory, so no copy of the data holds one.
+- No `unsafe` code in Unlist itself. Uploads go to private files with a size limit. Nothing talks to the network while it holds the database.

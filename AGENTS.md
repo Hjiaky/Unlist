@@ -20,7 +20,7 @@ These rank above convenience and features. Principled, not hardcore. Decided in 
 
 The RC is the core loop: import mail, discover Organizations, send requests, track, re-check. An extra ships only if it adds no new service, dependency or setting. Check every build ticket against these:
 
-1. One container, one database file, no extra services to run.
+1. One program, one database file, no extra services to run. It is an app to double-click first, and a server second.
 2. Works with no configuration beyond adding a Subject and importing mail. A setting exists only if a sensible default cannot.
 3. Data stays inspectable: plain files for lists and templates, one SQLite file for state.
 4. The instance contacts nobody unless the Operator turned that on.
@@ -36,6 +36,7 @@ Ask the human only high-value decisions: hard to reverse, changing scope, touchi
 
 ## Planning and building
 
+- Unlist is being rebuilt in Rust as an app (`docs/adr/0002-rust-app.md`, `docs/agents/rust.md`). The Python code in `unlist/` is the reference until the Rust code does the same, then it goes. It is not released.
 - The spec is `docs/spec/v1.0.0-rc1.md`. Each section links the decision behind it on the (closed) wayfinder map, https://github.com/Hjiaky/Unlist/issues/1.
 - The build backlog is https://github.com/Hjiaky/Unlist/issues/37 and its sub-issues. Take a ticket whose `Blocked by:` issues are all closed.
 - Research findings live in `docs/research/`, prototypes in `docs/prototypes/`, and architecture decisions in `docs/adr/`.

@@ -1,7 +1,7 @@
 # 1. Python, Django and SQLite in one container
 
 Date: 2026-11-26
-Status: Accepted
+Status: Replaced by [ADR 0002](0002-rust-app.md)
 Decided in: https://github.com/Hjiaky/Unlist/issues/3
 
 ## Context

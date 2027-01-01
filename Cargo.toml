@@ -1,0 +1,50 @@
+[package]
+name = "unlist"
+version = "1.0.0-beta.1"
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-or-later"
+description = "Helps a household get its personal data removed from the organizations that hold it."
+repository = "https://github.com/Hjiaky/Unlist"
+publish = false
+
+[features]
+default = ["window"]
+window = ["dep:wry", "dep:tao"] # without it: the server only, for a container
+
+[dependencies]
+argon2 = "0.6"                # the server's login
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+chacha20poly1305 = "0.11"     # stored mailbox passwords
+getrandom = "0.4"
+http-body-util = "0.1"
+jiff = "1"                    # dates and time zones
+minijinja = { version = "3", features = ["json"] }
+minijinja-embed = "3"
+multer = "3"                  # uploads, streamed to a private file
+opener = "0.8"                # links and mail apps, outside the window
+rusqlite = { version = "0.44", features = ["bundled", "jiff", "serde_json"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+tao = { version = "0.38", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "time"] }
+wry = { version = "0.58", optional = true }
+
+[build-dependencies]
+minijinja-embed = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "unwind" # a page that fails must not take the window down
+overflow-checks = true
+
+[dev-dependencies]
+tempfile = "3"
