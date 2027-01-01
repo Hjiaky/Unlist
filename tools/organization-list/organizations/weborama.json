@@ -2,5 +2,6 @@
   "broker": true,
   "recognises-by": [
     "cookie"
-  ]
+  ],
+  "last-checked": "2027-01-01"
 }

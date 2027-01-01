@@ -1,5 +1,9 @@
 {
   "recognises-by": [
-    "cookie"
-  ]
+    "cookie",
+    "advertising-id"
+  ],
+  "email": "ob-privacy@teads.com",
+  "webform": "https://my.outbrain.com/recommendations-settings/home",
+  "last-checked": "2027-01-01"
 }

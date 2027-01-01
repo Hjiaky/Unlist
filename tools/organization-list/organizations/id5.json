@@ -4,5 +4,7 @@
     "email",
     "advertising-id",
     "cookie"
-  ]
+  ],
+  "webform": "https://id5-sync.com/privacy",
+  "last-checked": "2027-01-01"
 }

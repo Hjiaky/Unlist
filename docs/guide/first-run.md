@@ -26,7 +26,7 @@ In the sidebar choose "Add a Subject" (the page is at `/subjects/add/`). Enter:
 - **Year of birth** (optional). Needed only to recognise children.
 - **Who holds parental responsibility** (for a child).
 
-On the Subject's page you can then add **identifying details** that Organizations often ask for: customer numbers (with the Organization's name), previous addresses, a date of birth. Unlist puts into a request only the details that Organization is known to ask for. It never stores ID documents.
+On the Subject's page you can then add **identifying details** that Organizations often ask for: customer numbers (with the Organization's name), the postal address, previous addresses, a date of birth. Unlist puts into a request only the details that Organization is known to ask for. It never stores ID documents.
 
 ## Record consent
 

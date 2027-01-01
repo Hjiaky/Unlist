@@ -11,15 +11,15 @@
   "sources": [
     "https://privacy.ogury.com/"
   ],
-  "quality": "scraped",
+  "quality": "verified",
   "broker": true,
   "recognises-by": [
     "advertising-id"
   ],
-  "notes": [
-    "Contact to be confirmed: how it recognises people comes from search excerpts, its own page was not read."
-  ],
   "domains": [
     "ogury.com"
-  ]
+  ],
+  "email": "dpo@ogury.co",
+  "webform": "https://ogury.com/user-choice-portal/",
+  "last-checked": "2027-01-01"
 }

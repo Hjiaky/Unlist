@@ -1,6 +1,11 @@
 {
   "recognises-by": [
-    "email",
-    "cookie"
+    "cookie",
+    "advertising-id"
+  ],
+  "web": "https://policies.taboola.com/privacy-policy/",
+  "last-checked": "2027-01-01",
+  "domains": [
+    "taboola.com"
   ]
 }

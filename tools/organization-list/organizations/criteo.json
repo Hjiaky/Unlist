@@ -3,5 +3,7 @@
     "email",
     "cookie",
     "advertising-id"
-  ]
+  ],
+  "webform": "https://www.criteo.com/privacy/your-rights/",
+  "last-checked": "2027-01-01"
 }

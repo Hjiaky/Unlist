@@ -6,6 +6,7 @@ Datenhändler handeln mit Daten über Menschen. Sie schreiben Ihnen nie, darum z
 
 Das sind Adresshändler, Auskunfteien und Verkäufer von Werbeprofilen. Kreuzen Sie an, wer wahrscheinlich ist, und klicken Sie auf **Bei den angekreuzten Fälle eröffnen**. Unlist entwirft für jeden einen Auskunftsantrag: Was haben Sie über mich, woher, und wer hat es bekommen? Die Entwürfe geben Sie wie immer frei. Nach der Antwort verlangen Sie die Löschung.
 
+- **Tragen Sie zuerst die Anschrift ein** (auf der Seite der Person, unter den Angaben). Die meisten dieser Firmen suchen danach und fragen sonst zurück. Unlist nennt sie nur den Firmen, die danach fragen.
 - Ob ein Händler Sie kennt, weiß vorher niemand. Jeder Brief nennt ihm Ihren Namen und Ihre E-Mail-Adresse.
 - **Auskunfteien** dürfen richtige Einträge meist behalten. Die Antwort lohnt sich trotzdem: Falsche Einträge lassen sich berichtigen.
 - **Folgen Sie der Spur.** Nennt eine Antwort eine Quelle oder einen Empfänger, öffnen Sie den Fall und wählen Sie **Die Antwort nennt andere Firmen?** Der neue Fall hält fest, wer die Firma genannt hat. Eine Firma, die auf keiner Liste steht, tragen Sie dort mit Name, Website und Datenschutz-Adresse ein.
@@ -22,7 +23,7 @@ Standorthändler und Werbefirmen speichern meist keinen Namen. Sie kennen eine N
 
 Fragt eine Firma, der Sie geschrieben haben, nach der Nummer, kann Unlist sie nach einer Warnung in diese eine Antwort setzen. Bei der Person wird sie nicht gespeichert.
 
-**Die meisten Angaben, woran eine Firma Menschen erkennt, sind nicht auf deren eigenen Seiten geprüft.** Wenn Sie es besser wissen, ändern Sie das Feld `recognises-by` auf der Seite der Organisation: pro Zeile `name`, `email`, `advertising-id`, `cookie` oder `device`. Steht `name` oder `email` darin, schreibt Unlist Briefe.
+Woran eine Firma Menschen erkennt, steht meist so auf ihrer eigenen Seite. Wenn Sie es besser wissen, ändern Sie das Feld `recognises-by` auf der Seite der Organisation: pro Zeile `name`, `email`, `advertising-id`, `cookie` oder `device`. Steht `name` oder `email` darin, schreibt Unlist Briefe.
 
 ## An der Quelle stoppen
 

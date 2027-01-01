@@ -141,6 +141,9 @@ fn recorded_drafting_examples() {
         for record in records {
             new["bundled"][text(&record["slug"])] = facts(&organization(record), countries);
         }
+        for made in new["made"].as_array_mut().expect("made") {
+            made[1] = facts(&organization(&made[0]), countries);
+        }
         fs::write("tests/golden/letters.json", new.to_string() + "\n").expect("written");
         return;
     }

@@ -1,6 +1,7 @@
 {
-  "broker": true,
+  "broker": false,
   "notes": [
-    "Probably the same group as dud-de (Dun & Bradstreet Deutschland) after a takeover; unconfirmed."
+    "Probably the same group as dud-de (Dun & Bradstreet Deutschland) after a takeover; unconfirmed.",
+    "www.bisnode.de leads to the site of Dun & Bradstreet (seen 2027-01-01). Write to dud-de instead."
   ]
 }

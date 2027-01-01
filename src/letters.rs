@@ -188,6 +188,7 @@ pub fn format_date(day: Option<Date>, lang: &str) -> String {
 pub fn detail_label(kind: &str, lang: &str) -> Option<&'static str> {
     let [en, de] = match kind {
         "customer_number" => ["Customer number", "Kundennummer"],
+        "address" => ["Address", "Anschrift"],
         "previous_address" => ["Previous address", "Frühere Anschrift"],
         "date_of_birth" => ["Date of birth", "Geburtsdatum"],
         _ => return None,
@@ -243,9 +244,8 @@ fn asks_previous_address(desc: &str) -> bool {
 
 /// Which identifying-detail kinds the Organization's required identification fields ask for.
 ///
-/// Name and email are always in the request already. A plain "address" asks for the current
-/// address, which Unlist does not store, so only an address field that says "previous" (or
-/// similar) matches previous addresses. Free-text fields match customer numbers by their words.
+/// Name and email are always in the request already. An address field asks for the current address,
+/// unless it says "previous" (or similar). Free-text fields match customer numbers by their words.
 pub fn asked_detail_kinds(required_elements: &Json) -> Vec<&'static str> {
     let mut kinds = Vec::new();
     for element in required_elements.as_array().into_iter().flatten() {
@@ -254,6 +254,7 @@ pub fn asked_detail_kinds(required_elements: &Json) -> Vec<&'static str> {
         let found = match field {
             "birthdate" => "date_of_birth",
             "address" if asks_previous_address(&desc) => "previous_address",
+            "address" => "address",
             "input" | "textarea" if asks_customer_number(&desc) => "customer_number",
             _ => continue,
         };
@@ -267,7 +268,7 @@ pub fn asked_detail_kinds(required_elements: &Json) -> Vec<&'static str> {
 /// `identifying_details` for a request: only what the Organization asks for, nothing else.
 ///
 /// Customer numbers are per Organization: only those whose label names this Organization (its
-/// name, slug, a brand or a domain) are used. Dates of birth and previous addresses belong to the
+/// name, slug, a brand or a domain) are used. Dates of birth and addresses belong to the
 /// Subject and are used whenever asked for.
 pub fn identifying_lines(organization: &Organization, details: &[Detail], lang: &str) -> Vec<String> {
     let normal = |name: &str| strip(name).to_lowercase();

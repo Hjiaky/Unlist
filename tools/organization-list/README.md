@@ -31,7 +31,7 @@ The checkouts are read as data only: JSON is parsed, nothing in them runs, and t
 
 It prints a report and exits with status 1, listing every error, when the result is not publishable. Unlist bundles the output in `assets/` (`organizations.json`, `jdm-domains.json`, `ambiguous-domains.json`, `schema.json`, `supervisory-authorities.json`).
 
-The current snapshot (version 2027.1.1.1; its `jdm-domains.json` did not change and is still the one of 2026.11.26.1) was built from `datenanfragen/data` at `4f6385518492d0c15dddf0ac3e487098ccdc922a` (2026-11-26) and `jdm-contrib/jdm` at `b75bc1463f85993fd87f7215907d61fe243e25bd` (2026-11-24).
+The current snapshot (version 2027.1.1.2; its `jdm-domains.json` did not change and is still the one of 2026.11.26.1) was built from `datenanfragen/data` at `4f6385518492d0c15dddf0ac3e487098ccdc922a` (2026-11-26) and `jdm-contrib/jdm` at `b75bc1463f85993fd87f7215907d61fe243e25bd` (2026-11-24).
 
 ## Rules the build applies
 
@@ -49,8 +49,8 @@ The current snapshot (version 2027.1.1.1; its `jdm-domains.json` did not change 
 - **49 upstream records flagged** `broker: true`: the 54 the research found upstream, minus the five borderline ones below.
 - **17 Unlist-only Broker records added**: the 21 new rows minus 2 ceased (Caloga, Experian Nederland) and 2 borderline (Stichting BKR, GeoPostcodes).
 - **No search-excerpt (`[S]`) email is published.** Those records (192.com, Cognism, Creditsafe Nederland) carry a postal address or web page only and a note "Contact to be confirmed". Every `[S]` contact must be confirmed on the Broker's own page before it is added. Records whose source names no contact at all (Solocal Marketing Services, Tagadamedia, Irish Credit Bureau, the Belgian firms from the EDPB study, Lifecycle Marketing, Locatefamily) say so in a note and are marked `scraped`.
-- **Advertising and location companies** (version 2027.1.1.1, from `docs/research/data-broker-identifiers.md`): 10 more upstream records flagged, 4 added (Azira, Eskimi, Mobilewalla, Ogury, without an email), and `recognises-by` set on 30 upstream records and these 4. It rests mostly on search excerpts and on what another project was told. Confirm it on the companies' pages; a wrong entry keeps Unlist from writing a letter.
-- `last-checked` is set only where the role mailbox was read on a primary register (ICO entries, 2026-11-26).
+- **Advertising and location companies** (since version 2027.1.1.1, from `docs/research/data-broker-identifiers.md`): 10 more upstream records flagged, 4 added (Azira, Eskimi, Mobilewalla, Ogury, without an email), and `recognises-by` set on 30 upstream records and these 4. In version 2027.1.1.2 most of it, and the contacts of the German Brokers, were read on the companies' own pages; section 7 there lists what is confirmed. A wrong entry keeps Unlist from writing a letter.
+- `last-checked` is set only where the role mailbox was read on a primary register (ICO entries, 2026-11-26) or on the company's own page (2027-01-01).
 - No non-commercially licensed list (Big Ass Data Broker Opt-Out List, Optery, Privacy Rights Clearinghouse) was consulted or copied.
 
 ### Awaiting a human decision

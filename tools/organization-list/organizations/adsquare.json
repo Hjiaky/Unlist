@@ -2,5 +2,6 @@
   "broker": true,
   "recognises-by": [
     "advertising-id"
-  ]
+  ],
+  "last-checked": "2027-01-01"
 }

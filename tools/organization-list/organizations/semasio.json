@@ -2,5 +2,7 @@
   "broker": true,
   "recognises-by": [
     "cookie"
-  ]
+  ],
+  "webform": "https://www.semasio.com/legal/privacy-choices",
+  "last-checked": "2027-01-01"
 }

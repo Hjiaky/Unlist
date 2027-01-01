@@ -2,5 +2,14 @@
   "recognises-by": [
     "cookie",
     "advertising-id"
-  ]
+  ],
+  "name": "Magnite (formerly The Rubicon Project Ltd.)",
+  "email": "privacy@magnite.com",
+  "web": "https://www.magnite.com/",
+  "webform": "https://www.magnite.com/legal/user-choice-portal/",
+  "domains": [
+    "magnite.com",
+    "rubiconproject.com"
+  ],
+  "last-checked": "2027-01-01"
 }

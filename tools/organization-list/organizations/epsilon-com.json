@@ -1,3 +1,5 @@
 {
-  "broker": true
+  "broker": true,
+  "webform": "https://legal.epsilon.com/dsr",
+  "last-checked": "2027-01-01"
 }

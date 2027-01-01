@@ -1,5 +1,12 @@
 {
   "recognises-by": [
     "device"
-  ]
+  ],
+  "web": "https://samba.com/",
+  "webform": "https://samba.com/privacy-center/consumer-privacy-center",
+  "domains": [
+    "samba.com",
+    "samba.tv"
+  ],
+  "last-checked": "2027-01-01"
 }

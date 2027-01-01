@@ -11,15 +11,15 @@
   "sources": [
     "https://www.mobilewalla.com/gdpr-privacy-notice-2023"
   ],
-  "quality": "scraped",
+  "quality": "verified",
   "broker": true,
   "recognises-by": [
     "advertising-id"
   ],
-  "notes": [
-    "Contact to be confirmed: how it recognises people comes from search excerpts, its own page was not read."
-  ],
   "domains": [
     "mobilewalla.com"
-  ]
+  ],
+  "email": "privacy@mobilewalla.com",
+  "webform": "https://www.mobilewalla.com/global-opt-out-request",
+  "last-checked": "2027-01-01"
 }

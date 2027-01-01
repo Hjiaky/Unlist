@@ -1,5 +1,8 @@
 {
   "recognises-by": [
     "device"
-  ]
+  ],
+  "email": "privacy@alphonso.tv",
+  "webform": "https://alphonso.tv/privacy/user-opt-out/",
+  "last-checked": "2027-01-01"
 }

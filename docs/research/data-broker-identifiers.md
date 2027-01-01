@@ -316,6 +316,38 @@ How to read: *Knows people by* is the key that works in a request. "**in**" = re
 
 **The industry's own register**, the TCF Global Vendor List, could not be opened. It names the vendors and links their privacy pages, but gives no email address `[read]` in the specification. It would be the right source to complete this table.
 
+### Checked on the companies' own pages (added 2027-01-01, after this research)
+
+Pages opened in a browser. "By" is what the company needs to find a record when somebody asks, not everything it stores.
+
+| Company | By | What its page says | Contact |
+|---|---|---|---|
+| [Adsquare](https://adsquare.com/privacy) | advertising ID | "we only require your Mobile Advertising ID and an email address to communicate with you" | privacy@adsquare.com |
+| [Azira](https://www.azira.com/privacy-policy) | advertising ID | requests without an advertising ID found nothing and were asked to send it | privacy@azira.com |
+| [Mobilewalla](https://www.mobilewalla.com/global-opt-out-request) | advertising ID | "we cannot process your request without a valid MAID". It also gets hashed email addresses | privacy@mobilewalla.com |
+| [Unacast](https://www.unacast.com/request-your-information) (Gravy Analytics, Inc.) | advertising ID | "do not send your name, phone number, or any other personal information". It also gets hashed email addresses, IP addresses and TV identifiers | privacy@unacast.com |
+| [Venntel](https://www.venntel.com/privacy-policy) | advertising ID | the same wording as Unacast | privacy@venntel.com |
+| [Cuebiq](https://cuebiq.com/privacy-request/) | advertising ID | must check "ownership of the mobile advertising ID" | privacy@cuebiq.com |
+| [Eskimi](https://www.eskimi.com/privacy-policy) | advertising ID, cookie | both are its "User ID" | dpo@eskimi.com |
+| [Ogury](https://privacy.ogury.com/) | advertising ID | rights through its User Choice Portal (not opened). It also gets hashed email addresses | dpo@ogury.co |
+| [Semasio](https://www.semasio.com/legal/privacy-policies) | cookie | "we cannot act on your request if you do not use this privacy center or supply us with an active cookie ID" | privacy@semasio.com |
+| [OpenX](https://www.openx.com/legal/ad-exchange-privacy-policy/) | device ID, cookie | requests "require your device ID because OpenX does not collect directly identifying information like your name or email address" | dpo@openx.com |
+| [Magnite](https://www.magnite.com/legal/user-choice-portal/) (was Rubicon Project) | cookie, advertising ID | needs "your Digital Identifiers", such as a screenshot of them | privacy@magnite.com |
+| [Index Exchange](https://www.indexexchange.com/privacy/rights-exercising-rights/) | cookie, advertising ID | a form that works in the browser concerned; otherwise an email with the advertising ID | privacy@indexexchange.com |
+| [Taboola](https://policies.taboola.com/privacy-policy/) | cookie, advertising ID | "we do not know or process your name, email address, or other identifiable data" | privacy@taboola.com, dpo@taboola.com |
+| [Outbrain](https://www.outbrain.com/privacy/de/) | cookie, advertising ID | does not process name, email address or postal address | ob-privacy@teads.com |
+| [Criteo](https://www.criteo.com/privacy/your-rights/) | cookie, advertising ID, hashed email | rights by email | dpo@criteo.com |
+| [NextRoll](https://www.nextroll.com/privacy) | cookie, hashed email | hashes of addresses typed on its customers' sites | dpo@nextroll.com |
+| [emetriq](https://www.emetriq.com/datenschutz/) | cookie, advertising ID | an ID stored in the browser | datenschutz@emetriq.com |
+
+Contacts read on their own pages without more about how they recognise people: Adform, Alphonso, Epsilon, Foursquare, ID5, InMobi, Quantcast, Samba TV, Teads, Utiq, Weborama.
+
+**A company may hold hashed email addresses and still be marked as knowing only devices here**, when it says that it finds records by the device. A letter would give it the plain address that belongs to the hash, and with it a name for the location trail.
+
+**German Brokers that are written to:** the contact was read on the own page of ABIS, Acxiom, adpublisher, AZ Direct, Capaneo, Creditreform, CRIF, CS Connect, eGENTIC, EURO-PRO, Intrum, Kaspr, MIS, Nexiga, Österreichische Post, panadress, QUADRESS, Regis24 and SCHUFA. ABIS answers only with name and postal address; CRIF also asks for proof of identity. `www.bisnode.de` leads to Dun & Bradstreet.
+
+**Still not confirmed**, because the page refused automated reading, showed nothing or did not answer: Das Telefonbuch, Deutsche Post Adress, Deutsche Post Direkt, Dun & Bradstreet, IHD, infoscore (Experian), LiveRamp, Locatefamily, PubMatic, Sales.Rocks, Xandr and zeotap; The Trade Desk's page names no email address. Brokers for other countries were not looked at.
+
 ## 8. What it means for Unlist
 
 ### How Unlist stands today `[read]` in this repository

@@ -1193,10 +1193,20 @@ async fn brokers_that_never_wrote_can_be_ticked() {
         assert_eq!(page.matches(absent).count(), count, "{absent}");
     }
 
+    // Who looks people up by their address gets it, once it is stored, and nobody else does.
+    has(&page, &["Add the postal address"]);
+    site.post("/subjects/1/details/add/", "kind=address&value=Long+Road+1%2C+12345+Town").await;
+    assert!(!site.get("/subjects/1/brokers/").await.contains("Add the postal address"));
+    site.run(&format!(
+        "UPDATE organizations_organization SET required_elements = '[{{\"desc\": \"Adresse\", \"type\": \"address\"}}]' \
+         WHERE id = {one}"
+    ));
+
     // A letter to who knows only cookies would find nothing and give the name away.
     let home = site.follow("/subjects/1/brokers/", &format!("organization={one}&organization={cookies}")).await;
     has(&home, &["Cookie Trader knows people only by: cookie in the browser.", "1 Case opened."]);
     assert_eq!(site.one("SELECT group_concat(organization_id) FROM cases_case"), one.to_string());
+    has(&site.pending(1).unwrap().body, &["- Address: Long Road 1, 12345 Town"]);
     assert!(!site.get("/subjects/1/brokers/").await.contains("Address One"));
     // Unless it wrote to the Subject.
     site.run(&format!(
@@ -1204,7 +1214,8 @@ async fn brokers_that_never_wrote_can_be_ticked() {
          updated_at, organization_id, subject_id) VALUES (1, NULL, NULL, 'bulk', '', 'new', '2027-01-01T00:00:00Z', \
          {cookies}, 1)"
     ));
-    site.open(1, cookies, false);
+    let other = site.open(1, cookies, false);
+    has_not(&site.pending(other).unwrap().body, "Long Road");
 
     // Without consent it is said once, and nothing is opened.
     site.run("UPDATE subjects_consent SET withdrawn_at = '2027-01-01T00:00:00Z'");

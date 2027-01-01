@@ -184,6 +184,7 @@ pub fn brokers(ctx: &mut Ctx) -> Result<Response, Failure> {
         subject => value(describe(ctx, &subject)?),
         named => value(named.iter().map(show).collect::<Vec<_>>()),
         devices => value(devices.iter().map(show).collect::<Vec<_>>()),
+        has_address => subject.details(&ctx.db)?.iter().any(|detail| detail.kind == "address"),
     );
     page(ctx, "subjects/brokers.html", context)
 }

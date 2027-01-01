@@ -74,7 +74,8 @@ impl Consent {
     }
 }
 
-pub const DETAIL_KINDS: [(&str, &str); 4] = [
+pub const DETAIL_KINDS: [(&str, &str); 5] = [
+    ("address", "Postal address"),
     ("customer_number", "Customer number"),
     ("previous_address", "Previous address"),
     ("date_of_birth", "Date of birth"),
