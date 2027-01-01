@@ -110,6 +110,7 @@ Applies to English and German unless a row says otherwise. German citations foll
 |---|---|
 | Complaint to the controller under DPA 2018 s.164A | §6 "UK", Step 1 |
 | Acknowledgement within 30 days of receipt; outcome without undue delay; s.164A(3) and (4) | §6 "UK" (s.164A quoted; SI 2026/82 regs. 3(a), 7) |
+| A person with parental responsibility writes for a child | As for `authority_letter` |
 | Not a precondition; no regulator mentioned in the text | §6 "UK" ("Is step 1 legally mandatory? No."); Tao rule 5 |
 
 ## `complaint`
@@ -120,6 +121,10 @@ Applies to English and German unless a row says otherwise. German citations foll
 | UK: DPA 2018 s.165 (UK GDPR Art. 77 omitted) | §6 "UK", Step 2 |
 | The Subject lodges it personally | §6 "EU" (right belongs to the data subject; the Operator is not an Art. 80 body); Implications, "Complaints" |
 | Contents: Subject's details, Organization's identity and contacts, chronological facts, infringement, remedy, prior contact, attachments | §6 "EU" (EDPB complaint form); Reg. 2025/2518 Art. 4 (name and contact, identification of the controller, description of the infringement); Implications, "Complaints" |
+
+| The day the period ended is left out where a letter went by post | §2 (one month from receipt, which Unlist does not know) |
+| "With the two further months that the law allows for an extension" | §2 (Art. 12(3); UK GDPR Art. 12A) |
+| The infringement is the Subject's view ("I believe", "aus meiner Sicht"), and no pause of the period is claimed | The authority decides; a pause is EDPB interpretation (para. 159) |
 
 ## Statements not settled by the research
 

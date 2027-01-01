@@ -63,6 +63,7 @@ Changed after the comparison, because the rule was wrong in Python too:
 - An email that left after all no longer changes an old "Stopped" event.
 - Only its headers make a message an automatic reply, not a word like "holiday" in the subject line.
 - The names of Belgian and Swiss holidays have their bracket in the right place.
+- A Complaint and the UK letter claim nothing that the history does not show (`tests/complaints.rs`, "Each of these sentences was untrue once"). Left out: that the Organization "has not replied", gave no legal reason or gave no reasons for an extension; that its answers are attached; how many days a reminder gave and what a pushback offered (the Operator can edit both); where the Organization sits (the lists only know where it is relevant); that the period is paused; the day it ended, if a letter went by post. Said otherwise: email headers only for what Unlist sent itself; a stored file by what it was recorded with; an answer by the day it arrived; letters that crossed in the order of their days; infringements as the Subject's view. New: a referral to a portal is in the timeline, a child's parent is named in both letters (or a place is left for the name), and the page lists what to check before sending (`complaints::checks`).
 
 ## Security
 

@@ -18,6 +18,8 @@ Name: {{ organization_name }}
 
 3. Ablauf
 
+Bei Antworten ist der Tag angegeben, an dem ich sie erhalten habe.
+
 {% for item in timeline %}
 - {{ item }}
 {% endfor %}

@@ -92,7 +92,7 @@ pub fn show(ctx: &mut Ctx) -> Result<Response, Failure> {
     let data = &ctx.app.data;
     let lodged = complaints::lodged(&ctx.db, &case)?;
     let progress = complaints::progress(&cases::events(&ctx.db, case.id)?, today());
-    let (mut uk_letter, mut complaint) = (None, None);
+    let (mut uk_letter, mut complaint, mut checks) = (None, None, None);
     // While a reply waits to be read, the text would say what the reply may contradict.
     if lodged.is_none() && told(ctx, read_first(&ctx.db, &case))?.is_some() {
         if progress.stage == Stage::UkOrganization {
@@ -100,6 +100,9 @@ pub fn show(ctx: &mut Ctx) -> Result<Response, Failure> {
         }
         if progress.authority_ready {
             complaint = told(ctx, complaints::build(&ctx.db, data, &case))?;
+        }
+        if uk_letter.is_some() || complaint.is_some() {
+            checks = told(ctx, complaints::checks(&ctx.db, data, &case))?;
         }
     }
     let about = json!({
@@ -113,6 +116,7 @@ pub fn show(ctx: &mut Ctx) -> Result<Response, Failure> {
         progress => value(progress),
         uk_mailto => uk_letter.as_ref().map(complaints::UkLetter::mailto),
         uk_letter => value(&uk_letter),
+        checks => value(&checks),
         complaint => complaint.as_ref().map(describe),
         day_form => day_form().view(),
         answer_form => answer_form().view(),

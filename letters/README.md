@@ -85,14 +85,14 @@ Set by the renderer (a caller may override them, but need not):
 | `reconsider` | `cited_exception` | str | no | What the Organization relied on, in its own words or as recorded on the Case. |
 | `authority_letter` | `operator_name` | str | yes | The Operator's name. |
 | `authority_letter` | `letter_date` | str (date) | yes | The date of the letter. |
-| `authority_letter`, `complaint` | `parent_name` | str | no | For a child Subject: the person with parental responsibility who signs instead. |
-| `uk_complaint_to_organization`, `complaint` | `infringement` | str | yes | What went wrong, in plain words, for example "You did not answer my access request within one month." |
+| `authority_letter`, `complaint`, `uk_complaint_to_organization` | `parent_name` | str | no | For a child Subject: the person with parental responsibility who signs instead. In the last two, a place in square brackets if the name is not recorded. |
+| `uk_complaint_to_organization`, `complaint` | `infringement` | str | yes | What went wrong, in plain words, for example "I have not received an answer to the request itself." |
 | `uk_complaint_to_organization`, `complaint` | `remedy` | str | yes | What would put it right, in plain words, for example "Please answer my request in full." |
 | `complaint` | `supervisory_authority_name` | str | yes | The Subject's own Supervisory Authority, which the Complaint is addressed to. |
-| `complaint` | `organization_contacts` | list of str | yes | The Organization's contacts and identity details, one per line, such as `Privacy contact: privacy@example.com`, `Address: ...`, `Country: ...`, `Registration number: ...`. |
+| `complaint` | `organization_contacts` | list of str | yes | The Organization's contacts and identity details, one per line, such as `Privacy contact: privacy@example.com`, `Address: ...`. |
 | `complaint` | `timeline` | list of str | yes | Dated lines from the Case history, oldest first, for example `2 October 2026: access request sent from alex@example.org to privacy@example.com`. |
 | `complaint` | `prior_contact` | str | yes | Whether and how the Organization was contacted before the Complaint (request, reminder, a UK s.164A complaint), in plain words. |
-| `complaint` | `attachments` | list of str | yes | What is attached: the sent request with headers, the reminder, the replies, for a UK Complaint the s.164A complaint. |
+| `complaint` | `attachments` | list of str | yes | What is attached: what was sent (with its email headers only if Unlist sent it), the stored files, for a UK Complaint the s.164A complaint. |
 
 `required` in `src/letters.rs` holds the required names per template; `render` checks them.
 

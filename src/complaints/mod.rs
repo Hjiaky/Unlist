@@ -36,11 +36,12 @@ pub use steps::{choose_authority, mark_lodged, on_drafted, skip_uk_step, uk_lett
 pub use uk::{Progress, UkLetter, progress, uk_letter};
 
 use crate::{
-    cases::CaseError,
+    cases::{CaseError, EventKind},
     deadlines::Jurisdiction,
+    i18n::tr,
     letters,
     lifecycle::State,
-    model::{Case, Event},
+    model::{self, Case, Channel, DraftStatus, Event, Subject},
     text_enum,
 };
 use facts::{CaseFile, Facts};
@@ -83,6 +84,72 @@ pub struct Complaint {
     pub evidence: Vec<EvidenceItem>,
 }
 
+/// Who writes for a child. A name that is not recorded is left for the Operator to fill in: a child does
+/// not complain on their own. Who holds parental responsibility is only asked "for a child", so a name
+/// counts also without a year of birth.
+fn parent(subject: &Subject, de: bool) -> &str {
+    match subject.parental_responsibility.as_str() {
+        "" if subject.is_child() && de => "[Name der sorgeberechtigten Person]",
+        "" if subject.is_child() => "[name of the person with parental responsibility]",
+        name if subject.is_child() || subject.year_of_birth.is_none() => name,
+        _ => "",
+    }
+}
+
+/// What the Operator has to look at before the text is sent, because the Case's history cannot tell.
+pub fn checks(db: &Connection, data: &Path, case: &Case) -> Result<Vec<String>, CaseError> {
+    let file = CaseFile::read(db, data, case)?;
+    let facts = Facts::of(&file, false);
+    let requested = facts.request.map_or(0, |request| request.id);
+    let unclear = || -> rusqlite::Result<bool> {
+        // Kept without an outcome, or dismissed.
+        let other = "SELECT EXISTS (SELECT 1 FROM cases_reply r LEFT JOIN cases_caseevent e ON e.id = r.event_id \
+                     WHERE r.case_id = ?1 AND r.received_at >= ?2 AND r.kind != 'bounce' \
+                     AND (r.status = 'dismissed' OR e.kind = 'note'))";
+        let since = facts.request.map(|request| request.occurred_on);
+        db.query_row(other, rusqlite::params![case.id, since], |row| row.get(0))
+    };
+    let portal = facts.current.iter().any(|event| event.is(EventKind::PortalHandedOver));
+    let no_reasons = |event: &&Event| event.is(EventKind::ExtensionAnnounced) && event.details["with_reasons"] != true;
+    let moved = |event: &Event| event.id > requested && event.details["moved_to"] == file.organization.slug.as_str();
+    let by_hand = |draft: &model::Draft| {
+        (draft.status, draft.channel) == (DraftStatus::Sent, Channel::Email) && !file.sent_by_unlist(draft)
+    };
+    let mut checks = Vec::new();
+    if parent(&file.subject, false).starts_with('[') {
+        checks.push(tr(
+            "The name of the person with parental responsibility is not recorded. Put it where the square brackets \
+             are: in the first paragraph and the signature.",
+        ));
+    }
+    if facts.silent() && (portal || facts.uk_answered.is_some() || unclear()?) {
+        checks.push(tr(
+            "The text says that no answer to the request came. But something else did: an automatic reply, a reply \
+             that was dismissed or kept without an outcome, a referral to a portal, or an answer to the complaint. If \
+             the Subject got the answer that way, record it on the Case first.",
+        ));
+    }
+    if facts.ground == Some(Ground::MissedDeadline) && facts.current.iter().any(no_reasons) {
+        checks.push(tr(
+            "An announced extension is recorded without reasons, so it does not count. Look at that message again: if \
+             it gives reasons, it may be too early for this Complaint.",
+        ));
+    }
+    if file.history().iter().chain(file.since_drafted()).any(moved) {
+        checks.push(tr(
+            "The Organization Lists changed this Organization after the request was sent; the history of the Case says \
+             how. Check that the text names the one the Subject wrote to.",
+        ));
+    }
+    if file.drafts.iter().any(by_hand) {
+        checks.push(tr(
+            "Of emails that the Subject sent from their own mail app, the evidence holds only the text. If the \
+             Supervisory Authority asks for the emails themselves, save them from the “Sent” folder.",
+        ));
+    }
+    Ok(checks)
+}
+
 /// The Complaint and its evidence, from the Case's history. Refuses unless allowed (gentle first).
 pub fn build(db: &Connection, data: &Path, case: &Case) -> Result<Complaint, CaseError> {
     check_allowed(db, case)?;
@@ -103,7 +170,7 @@ pub fn build(db: &Connection, data: &Path, case: &Case) -> Result<Complaint, Cas
         "subject_email": facts.sender(),
         "organization_name": organization.name,
         "supervisory_authority_name": choice.authority.as_ref().map_or(missing, authority_name),
-        "parent_name": if subject.is_child() { subject.parental_responsibility.as_str() } else { "" },
+        "parent_name": parent(subject, facts.de),
         "organization_contacts": text::organization_contacts(&facts),
         "timeline": timeline,
         "infringement": text::infringement(&facts),
