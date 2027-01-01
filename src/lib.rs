@@ -5,6 +5,7 @@
 pub mod backup;
 pub mod breaches;
 pub mod cases;
+pub mod chart;
 pub mod countries;
 pub mod db;
 pub mod deadlines;
@@ -29,6 +30,7 @@ pub mod reply_text;
 pub mod scanner;
 pub mod secrets;
 pub mod smtp;
+pub mod stats;
 pub mod storage;
 pub mod subjects;
 pub mod text_enum;
