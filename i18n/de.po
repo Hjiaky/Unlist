@@ -188,3 +188,6 @@ msgstr "Mit der Adresse {address} kann Unlist keine E-Mail senden."
 
 msgid "No breach list is loaded. Update it below."
 msgstr "Es ist keine Liste der Datenlecks geladen. Aktualisieren Sie sie unten."
+
+msgid "Reply from {sender} attached ({subject})."
+msgstr "Antwort von {sender} abgelegt ({subject})."
