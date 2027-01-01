@@ -14,7 +14,7 @@
     <thead><tr><th>{{ t("Field") }}</th><th>{{ t("In use now") }}</th><th>{{ t("From the update") }}</th></tr></thead>
     <tbody>
     {% for field, old, new in change.rows %}
-      <tr{% if old != new %} class="changed"{% endif %}><th scope="row">{{ field.input }}</th><td>{{ old|lines }}</td><td>{{ new|lines }}</td></tr>
+      <tr{% if old != new %} class="changed"{% endif %}><th scope="row">{{ field }}</th><td>{{ old|lines }}</td><td>{{ new|lines }}</td></tr>
     {% endfor %}
     </tbody>
   </table>

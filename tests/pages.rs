@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 The Unlist contributors
+//! Every GET page of the example household, in English and German, says what the Python build says.
+//!
+//! `tools/golden/pages.py` recorded the household and what a person sees of each page. A new page
+//! needs nothing here but its name removed from `NOT_BUILT`.
+
+mod common;
+
+use std::{fs, path::Path, sync::Arc};
+
+use axum::response::Response;
+use http_body_util::BodyExt;
+use serde_json::Value;
+use unlist::{
+    VERSION, db,
+    i18n::{self, Lang, with_lang},
+    web::{App, Ctx, Failure, Mode, forms::Form, routes},
+};
+
+/// Pages the Rust build does not have yet. One that reads like Python's has to leave this list.
+const NOT_BUILT: &[&str] = &[
+    "home", // only the empty start page so far
+    "subjects:detail",
+    "cases:list",
+    "cases:new",
+    "cases:detail",
+    "cases:outcome",
+    "cases:details",
+    "cases:send_id",
+    "cases:authority_letter",
+    "cases:authority_letter_show",
+    "cases:replies",
+    "cases:draft_edit",
+    "cases:draft_eml",
+    "cases:draft_letter",
+    "cases:attachment",
+    "cases:complaint",
+    "cases:complaint_uk_eml",
+    "cases:complaint_evidence",
+    "mail:upload",
+    "mail:discoveries",
+    "mail:unassigned",
+    "mail:assign",
+    "mail:connections",
+    "mail:connect",
+    "mail:connection",
+    "stats:index",
+    "llm:settings",
+    "llm:find_contact",
+];
+
+/// Pages that are built and read differently, and why. One that reads the same has to leave, too.
+const DIFFERENT: &[&str] = &[
+    "setup",               // a server's setup address holds a key; Python's page redirects
+    "login",               // Python sends somebody logged in away; the Rust page shows the form
+    "subjects:detail_add", // Python offers an empty choice "---------" first
+    "backup:overview",     // Rust has no `python manage.py` commands to name
+];
+
+/// Lines that differ on purpose, everywhere: (Python's, Rust's).
+fn on_purpose(line: &str) -> String {
+    line.replace("1.0.0b1", VERSION)
+        // An override's value is shown as the field is, not as Python writes a list.
+        .replace("domains = ['no-list.example']", "domains = no-list.example")
+}
+
+const GOLDEN: &str = include_str!("golden/pages.json");
+
+fn golden() -> Value {
+    serde_json::from_str(GOLDEN).unwrap()
+}
+
+#[test]
+fn both_reductions_read_the_same_html_alike() {
+    for sample in golden()["samples"].as_array().unwrap() {
+        let html = sample[0].as_str().unwrap();
+        let wanted: Vec<&str> = sample[1].as_array().unwrap().iter().map(|line| line.as_str().unwrap()).collect();
+        assert_eq!(common::seen(html), wanted, "{html}");
+    }
+}
+
+struct Household {
+    app: Arc<App>,
+    _folder: tempfile::TempDir,
+}
+
+impl Household {
+    /// A copy, as a server with somebody logged in: Python's pages show the log-out button.
+    fn new() -> Self {
+        let folder = tempfile::tempdir().unwrap();
+        let database = folder.path().join(db::FILE);
+        fs::copy(Path::new("tests/golden/household.sqlite3"), &database).unwrap();
+        drop(db::open(&database).unwrap());
+        let app = Arc::new(App::new(Mode::Server { origin: None }, folder.path().to_owned()));
+        Self { app, _folder: folder }
+    }
+
+    /// The page itself, on this thread, where the clock stands still.
+    fn get(&self, address: &str, session: &str) -> Option<Response> {
+        let (path, query) = address.split_once('?').unwrap_or((address, ""));
+        let (page, params, _) = routes::find(false, path)?;
+        let mut ctx = Ctx {
+            app: self.app.clone(),
+            db: db::connect(&self.app.data.join(db::FILE)).unwrap(),
+            path: path.to_owned(),
+            params,
+            query: Form::parse(query),
+            form: Form::default(),
+            cookies: Default::default(),
+            address: String::new(),
+            session: Some(session.to_owned()),
+        };
+        Some(match page(&mut ctx) {
+            Ok(response) => response,
+            Err(Failure::NotFound) => {
+                let mut response = Response::new(Default::default());
+                *response.status_mut() = axum::http::StatusCode::NOT_FOUND;
+                response
+            }
+            Err(failure) => panic!("{address}: {failure:?}"),
+        })
+    }
+
+    fn seen(&self, address: &str, follow: bool) -> Option<Vec<String>> {
+        let session = self.app.sessions.start();
+        let mut response = self.get(address, &session)?;
+        let mut lines = Vec::new();
+        if response.status().is_redirection() {
+            let to = response.headers()["location"].to_str().unwrap().to_owned();
+            lines.push(format!("redirect {to}"));
+            if !follow {
+                return Some(lines);
+            }
+            response = self.get(&to, &session)?;
+        }
+        if !response.status().is_success() {
+            lines.push(format!("status {}", response.status().as_u16()));
+            return Some(lines);
+        }
+        let header = |name: &str| response.headers().get(name).and_then(|value| value.to_str().ok()).unwrap_or("");
+        let kind = header("content-type").split(';').next().unwrap_or_default().to_owned();
+        let disposition = header("content-disposition").to_owned();
+        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        let body = runtime.block_on(response.into_body().collect()).unwrap().to_bytes();
+        let body = String::from_utf8_lossy(&body);
+        if kind == "text/html" {
+            lines.extend(common::seen(&body));
+        } else {
+            lines.extend([format!("type {kind}"), format!("disposition {disposition}")]);
+            lines.extend(body.lines().map(str::to_owned));
+        }
+        Some(lines)
+    }
+}
+
+/// The part of two lists of lines that is not the same.
+fn difference(wanted: &[String], got: &[String]) -> String {
+    let start = wanted.iter().zip(got).take_while(|(a, b)| a == b).count();
+    let (a, b) = (&wanted[start..], &got[start..]);
+    let end = a.iter().rev().zip(b.iter().rev()).take_while(|(a, b)| a == b).count();
+    let part = |sign: char, lines: &[String]| {
+        lines[..lines.len() - end].iter().take(12).map(|line| format!("  {sign} {line}\n")).collect::<String>()
+    };
+    let before: String = wanted[start.saturating_sub(2)..start].iter().map(|line| format!("    {line}\n")).collect();
+    format!("from line {}:\n{before}{}{}", start + 1, part('-', a), part('+', b))
+}
+
+#[test]
+fn every_page_says_what_pythons_says() {
+    let golden = golden();
+    i18n::set_now(format!("{}T12:00:00Z", golden["today"].as_str().unwrap()).parse().unwrap());
+    let household = Household::new();
+    let (mut equal, mut wrong) = (0, Vec::new());
+    let pages = golden["pages"].as_object().unwrap();
+    for (name, page) in pages {
+        let address = page["address"].as_str().unwrap();
+        for (lang, code) in [(Lang::En, "en"), (Lang::De, "de")] {
+            let wanted: Vec<String> =
+                page[code].as_array().unwrap().iter().map(|line| on_purpose(line.as_str().unwrap())).collect();
+            // Python's record goes past a redirect only for pages about Organizations.
+            let follow = wanted.len() > 1 && wanted[0].starts_with("redirect ");
+            // The Rust build has notices of its own, so only their kind is compared.
+            let got = with_lang(lang, || household.seen(address, follow)).map(|mut got| {
+                if name == "legal:notices" {
+                    got.truncate(wanted.len());
+                }
+                got
+            });
+            let listed = NOT_BUILT.contains(&name.as_str()) || DIFFERENT.contains(&name.as_str());
+            match got {
+                Some(got) if got == wanted => {
+                    equal += 1;
+                    if listed {
+                        wrong.push(format!("{name} ({code}) reads the same: remove it from its list"));
+                    }
+                }
+                _ if listed => {}
+                Some(got) => wrong.push(format!("{name} ({code}) {address} {}", difference(&wanted, &got))),
+                None => wrong.push(format!("{name} ({code}) {address}: no such page")),
+            }
+        }
+    }
+    for name in NOT_BUILT.iter().chain(DIFFERENT) {
+        assert!(pages.contains_key(*name), "{name} is not a recorded page");
+    }
+    println!("{equal} of {} pages and languages are equal", 2 * pages.len());
+    assert!(wrong.is_empty(), "{} differ:\n{}", wrong.len(), wrong.join("\n"));
+}

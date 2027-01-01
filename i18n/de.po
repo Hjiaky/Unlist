@@ -143,3 +143,6 @@ msgid "The backup is restored: {n} file."
 msgid_plural "The backup is restored: {n} files."
 msgstr[0] "Die Sicherung ist wiederhergestellt: {n} Datei."
 msgstr[1] "Die Sicherung ist wiederhergestellt: {n} Dateien."
+
+msgid "No breach list is loaded. Update it below."
+msgstr "Es ist keine Liste der Datenlecks geladen. Aktualisieren Sie sie unten."

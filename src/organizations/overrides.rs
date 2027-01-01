@@ -315,14 +315,18 @@ pub fn field_rows(organization: &Organization) -> Vec<FieldRow> {
     rows
 }
 
-/// (domain, the other Organization that claims it)
-pub fn domain_conflicts(db: &Connection, organization: &Organization) -> rusqlite::Result<Vec<(String, Organization)>> {
+/// (domain, the other Organization that claims it, the list that says so; None for a local override)
+pub fn domain_conflicts(
+    db: &Connection,
+    organization: &Organization,
+) -> rusqlite::Result<Vec<(String, Organization, Option<String>)>> {
     let mut claims = db.prepare(
-        "SELECT domain, organization_id FROM organizations_domain WHERE organization_id != ?1 \
-         AND domain IN (SELECT value FROM json_each(?2)) ORDER BY domain",
+        "SELECT d.domain, d.organization_id, l.name FROM organizations_domain d \
+         LEFT JOIN organizations_organizationlist l ON l.id = d.source_id \
+         WHERE d.organization_id != ?1 AND d.domain IN (SELECT value FROM json_each(?2)) ORDER BY d.domain, d.id",
     )?;
     let claims = claims.query_map(params![organization.id, organization.domains], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get(2)?))
     })?;
-    claims.map(|claim| claim.and_then(|(domain, id)| Ok((domain, Organization::get(db, id)?)))).collect()
+    claims.map(|claim| claim.and_then(|(domain, id, list)| Ok((domain, Organization::get(db, id)?, list)))).collect()
 }
