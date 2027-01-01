@@ -2,7 +2,7 @@
 name = "unlist"
 version = "1.0.0-beta.1"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.98"
 license = "AGPL-3.0-or-later"
 description = "Helps a household get its personal data removed from the organizations that hold it."
 repository = "https://github.com/Hjiaky/Unlist"
@@ -18,11 +18,14 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 chacha20poly1305 = "0.11"     # stored mailbox passwords
 getrandom = "0.4"
 http-body-util = "0.1"
+idna = "1"                    # host names with umlauts
 jiff = "1"                    # dates and time zones
+mail-parser = { version = "1", features = ["full_encoding"] } # parts, encodings and charsets of a mail
 minijinja = { version = "3", features = ["json"] }
 minijinja-embed = "3"
 multer = "3"                  # uploads, streamed to a private file
 opener = "0.8"                # links and mail apps, outside the window
+regex = "1"                   # linear time, also on hostile mail
 rusqlite = { version = "0.44", features = ["bundled", "jiff", "serde_json"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
