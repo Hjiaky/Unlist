@@ -988,6 +988,49 @@ async fn replies_to_confirm_the_nearest_deadline_first() {
 }
 
 #[tokio::test]
+async fn a_reply_is_taken_in_and_dealt_with() {
+    let site = Site::new();
+    let case = site.acme_sent();
+    let reference = site.case(case).reference;
+    let email = |id: &str, from: &str, body: &str| {
+        format!(
+            "From: {from}\r\nTo: alex@example.org\r\nSubject: Re: [Ref {reference}]\r\nMessage-ID: <{id}@acme.example>\r\n\
+             Date: Mon, 10 Mar 2025 12:00:00 +0000\r\n\r\n{body}\r\n"
+        )
+    };
+    let take_in = async |file: String| {
+        let sent = site.upload("/cases/1/reply-upload/", &[], ("eml", "reply.eml", file.as_bytes())).await;
+        assert_eq!(sent.status, StatusCode::SEE_OTHER);
+        site.get("/cases/1/").await
+    };
+    let first = email("1", "ACME <privacy@acme.example>", "We do not hold any data about you.");
+    has(&take_in(first.clone()).await, &["Reply taken in. Confirm what it says under Replies."]);
+    has(&take_in(first).await, &["Not taken in: this message was taken in before."]);
+    has(&take_in(email("2", "alex@example.org", "x")).await, &["it was sent from the Subject's own address"]);
+    let page = site.get("/cases/replies/").await;
+    has(&page, &["We do not hold any data about you.", "value=\"nothing_held\" selected"]);
+    let form = "next=case&r1-outcome=nothing_held&r1-occurred_on=2025-03-10&r1-note=by+mail";
+    has(&site.follow("/cases/replies/1/confirm/", form).await, &["ACME Ltd: recorded. "]);
+    assert!(["resting", "closed"].contains(&site.state(case)), "{}", site.state(case));
+    assert_eq!(site.files().len(), 1);
+
+    take_in(email("3", "ACME <privacy@acme.example>", "PS: our summer sale")).await;
+    assert_eq!(site.files().len(), 2);
+    has(&site.follow("/cases/replies/2/dismiss/", "").await, &["Its text and files were deleted."]);
+    assert_eq!(site.files().len(), 1);
+
+    // One that came without a Case is put on one.
+    site.run(
+        "INSERT INTO cases_reply SELECT 9, kind, source, '<9@x.example>', 'nine', from_address, from_name, \
+         sender_domain, authenticated, received_at, 'A question', 'Who are you?', '', '', '', '', '', '', '', NULL, \
+         NULL, 'to_confirm', created_at, NULL, NULL, NULL, NULL, subject_id FROM cases_reply WHERE id = 1",
+    );
+    has(&site.get("/cases/replies/").await, &["Not matched", "Who are you?"]);
+    has(&site.follow("/cases/replies/9/assign/", "r9-case=1").await, &["Reply assigned to Case "]);
+    assert_eq!(site.one("SELECT case_id FROM cases_reply WHERE id = 9"), "1");
+}
+
+#[tokio::test]
 async fn a_confirmation_that_fails_keeps_what_was_typed() {
     let site = Site::household();
     let future = (today() + 9.days()).to_string();

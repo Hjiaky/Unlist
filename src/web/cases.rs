@@ -9,7 +9,7 @@ use axum::{
     http::{HeaderValue, StatusCode, header},
     response::Response,
 };
-use jiff::civil::Date;
+
 use minijinja::context;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value as Json, json};
@@ -30,11 +30,14 @@ use crate::{
     i18n::{local_date, read_said, today, tr, tr_fmt},
     letters,
     lifecycle::{Action, Given, Question, Request, State, transition},
-    llm, mail_out,
+    llm::{self, redaction::Redactor},
+    mail_out,
     message::Message,
     model::{Attachment, Case, Channel, Draft, DraftStatus, Event, Organization, Record, Reply, Subject},
     organizations::{self, overrides},
-    outgoing, stats,
+    outgoing,
+    replies::{self, Ingested, Matcher, Source, Why},
+    stats,
     storage::{self, Content},
     subjects,
 };
@@ -825,7 +828,8 @@ pub fn reply_confirm(ctx: &mut Ctx) -> Result<Response, Failure> {
         return show_replies(ctx, Some((&reply, form)));
     };
     let outcome = Action::parse(form.get("outcome"));
-    if let Err(error) = confirm(&mut ctx.db, &reply, outcome, on, &answer(&form, Some(reply.id))) {
+    let given = answer(&form, Some(reply.id));
+    if let Err(error) = change(&mut ctx.db, |db| replies::confirm(db, reply.id, outcome, on, &given)) {
         form.error = sentence(error)?;
         return show_replies(ctx, Some((&reply, form)));
     }
@@ -840,7 +844,7 @@ pub fn reply_confirm(ctx: &mut Ctx) -> Result<Response, Failure> {
 pub fn reply_dismiss(ctx: &mut Ctx) -> Result<Response, Failure> {
     let reply = reply(ctx)?;
     let data = ctx.app.data.clone();
-    let done = dismiss(&mut ctx.db, &data, &reply);
+    let done = replies::dismiss(&mut ctx.db, &data, reply.id);
     say_done(ctx, said(ctx, done)?, "Reply dismissed. Its text and files were deleted.");
     Ok(after_reply(ctx, reply.case_id))
 }
@@ -855,7 +859,7 @@ pub fn reply_assign(ctx: &mut Ctx) -> Result<Response, Failure> {
         return Ok(redirect(REPLIES));
     };
     let data = ctx.app.data.clone();
-    let done = assign(&mut ctx.db, &data, &reply, &row.case);
+    let done = replies::assign(&mut ctx.db, &data, reply.id, row.case.id);
     if said(ctx, done)?.is_none() {
         return Ok(redirect(REPLIES));
     }
@@ -880,27 +884,33 @@ pub fn reply_upload(ctx: &mut Ctx) -> Result<Response, Failure> {
     }
     let data = ctx.app.data.clone();
     let taken = take_in(&mut ctx.db, &data, &row.case, &raw);
-    match said(ctx, taken)? {
-        None => {}
-        Some(Ok(reply)) if reply.status == "auto_recorded" => {
-            let kind = reply_view(&reply)["kind_label"].as_str().unwrap_or_default().to_owned();
-            ctx.say(Say::Success, tr_fmt("Reply taken in and recorded: {kind}.", &[("kind", &kind)]));
+    let why = match said(ctx, taken)? {
+        None => return Ok(back),
+        Some(Ingested::Stored(id)) => {
+            let reply = Reply::get(&ctx.db, id)?;
+            ctx.say(
+                Say::Success,
+                if reply.status == "auto_recorded" {
+                    let kind = reply_view(&reply)["kind_label"].as_str().unwrap_or_default().to_owned();
+                    tr_fmt("Reply taken in and recorded: {kind}.", &[("kind", &kind)])
+                } else {
+                    tr("Reply taken in. Confirm what it says under Replies.")
+                },
+            );
+            return Ok(back);
         }
-        Some(Ok(_)) => ctx.say(Say::Success, tr("Reply taken in. Confirm what it says under Replies.")),
-        Some(Err(reason)) => ctx.say(
-            Say::Error,
-            match reason {
-                "own" => tr("Not taken in: it was sent from the Subject's own address. Only the Organization's \
-                             replies are kept."),
-                "duplicate" => tr("Not taken in: this message was taken in before."),
-                "no_consent" => tr("Not taken in: the Subject has no active consent. Record it on the Subject's \
-                                    page first."),
-                "superseded" => tr("Not taken in: this bounce is about an earlier email. The one sent after it is \
-                                    what counts."),
-                other => tr_fmt("Not taken in ({reason}).", &[("reason", &other)]),
-            },
-        ),
-    }
+        Some(Ingested::NotForUs(why)) => why,
+    };
+    let text = match why {
+        Why::Own => {
+            "Not taken in: it was sent from the Subject's own address. Only the Organization's replies are kept."
+        }
+        Why::Duplicate => "Not taken in: this message was taken in before.",
+        Why::NoConsent => "Not taken in: the Subject has no active consent. Record it on the Subject's page first.",
+        Why::Superseded => "Not taken in: this bounce is about an earlier email. The one sent after it is what counts.",
+        Why::Unrelated => "Not taken in: it does not belong to this Case.", // never for an upload to a Case
+    };
+    ctx.say(Say::Error, tr(text));
     Ok(back)
 }
 
@@ -1047,26 +1057,13 @@ pub fn authority_letter(ctx: &mut Ctx) -> Result<Response, Failure> {
 
 // --- What others build ---------------------------------------------------------------------------
 
-/// TODO(join): `replies::confirm`. Record the outcome the Operator chose for a reply, or with None only
-/// keep the reply on its Case.
-fn confirm(_: &mut Connection, _: &Reply, _outcome: Option<Action>, _on: Date, _: &Answer) -> Result<(), CaseError> {
-    Err(CaseError::Say(tr("Not possible now.")))
-}
-
-/// TODO(join): `replies::assign`. Put a reply without a Case on one of its Subject's.
-fn assign(_: &mut Connection, _data: &Path, _: &Reply, _: &Case) -> Result<(), CaseError> {
-    Err(CaseError::Say(tr("Not possible now.")))
-}
-
-/// TODO(join): `replies::dismiss`. Delete a reply's text and files.
-fn dismiss(_: &mut Connection, _data: &Path, _: &Reply) -> Result<(), CaseError> {
-    Err(CaseError::Say(tr("Not possible now.")))
-}
-
-/// TODO(join): `replies::ingest` with the Case the Operator chose: the stored reply, or why it was not
-/// taken in ("own", "duplicate", "no_consent", "superseded").
-fn take_in(_: &mut Connection, _data: &Path, _: &Case, _raw: &[u8]) -> Result<Result<Reply, &'static str>, CaseError> {
-    Err(CaseError::Say(tr("Not possible now.")))
+/// Take in an email for a Case. The language model is asked before anything is written, if it is on.
+fn take_in(db: &mut Connection, data: &Path, case: &Case, raw: &[u8]) -> Result<Ingested, CaseError> {
+    let (settings, subject) = (llm::settings(db)?, Subject::get(db, case.subject_id)?);
+    let redactor = Redactor::for_subject(db, &subject, &[], "")?;
+    let matcher = Matcher::new(db, subject.id)?;
+    let suggest = |_: &str, body: &str, _: bool| llm::suggest(&settings, &redactor, body);
+    replies::ingest(db, data, &matcher, &Message::read(raw), raw, Source::Upload { case: case.id }, &suggest)
 }
 
 /// TODO(join): `complaints::progress` for `_complaint_panel.html` (stage, authority_ready, sent_on,

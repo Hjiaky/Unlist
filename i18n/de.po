@@ -200,3 +200,6 @@ msgstr "{reference} konnte nicht gesendet werden: {problem}"
 
 msgid "Sending {reference} was interrupted, it may have been sent: {problem}"
 msgstr "Das Senden von {reference} wurde unterbrochen, die E-Mail ist vielleicht hinausgegangen: {problem}"
+
+msgid "Reply from {sender} attached ({subject})."
+msgstr "Antwort von {sender} abgelegt ({subject})."
