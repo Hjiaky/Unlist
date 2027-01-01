@@ -27,6 +27,7 @@ minijinja = { version = "3", features = ["fuel", "json", "serde"] }
 minijinja-embed = "3"
 multer = "3"                  # uploads, streamed to a private file
 opener = { version = "0.8", features = ["reveal"] }                # links and mail apps, outside the window
+rawzip = "0.5"                # the evidence of a Complaint, as a zip
 regex = "1"                   # linear time, also on hostile mail
 rpassword = "7"               # typing a password without showing it
 rusqlite = { version = "0.44", features = ["backup", "bundled", "jiff", "serde_json"] }

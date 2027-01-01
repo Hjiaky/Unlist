@@ -28,6 +28,9 @@ const PASSWORD_MIN: usize = 12;
 pub fn asset(path: &str) -> Option<Response> {
     let (kind, content) = match path {
         "/static/unlist.css" => ("text/css; charset=utf-8", include_str!("../../unlist/core/static/unlist/unlist.css")),
+        "/static/complaints.css" => {
+            ("text/css; charset=utf-8", include_str!("../../unlist/cases/static/cases/complaints.css"))
+        }
         "/static/stats.css" => ("text/css; charset=utf-8", include_str!("../../unlist/stats/static/stats/stats.css")),
         "/static/copy.js" => {
             ("text/javascript; charset=utf-8", include_str!("../../unlist/core/static/unlist/copy.js"))

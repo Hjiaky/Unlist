@@ -12,6 +12,7 @@
 pub mod about;
 pub mod backup;
 pub mod breaches;
+pub mod complaints;
 pub mod fields;
 pub mod forms;
 pub mod guard;

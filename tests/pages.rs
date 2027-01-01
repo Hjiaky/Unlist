@@ -35,9 +35,6 @@ const NOT_BUILT: &[&str] = &[
     "cases:draft_eml",
     "cases:draft_letter",
     "cases:attachment",
-    "cases:complaint",
-    "cases:complaint_uk_eml",
-    "cases:complaint_evidence",
     "mail:upload",
     "mail:discoveries",
     "mail:unassigned",
@@ -51,8 +48,10 @@ const NOT_BUILT: &[&str] = &[
 
 /// Pages that are built and read differently, and why. One that reads the same has to leave, too.
 const DIFFERENT: &[&str] = &[
-    "setup",           // a server's setup address holds a key; Python's page redirects
-    "backup:overview", // Rust has no `python manage.py` commands to name
+    "cases:complaint_uk_eml", // the recorded Case is under EU law: Python writes a letter about UK law all the same
+    "cases:complaint_evidence", // the bytes of a zip; tests/cases_stories.rs compares what is in it
+    "setup",                  // a server's setup address holds a key; Python's page redirects
+    "backup:overview",        // Rust has no `python manage.py` commands to name
 ];
 
 /// Lines that differ on purpose, everywhere: (Python's, Rust's).

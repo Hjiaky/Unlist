@@ -13,16 +13,23 @@ to two years. A step is [minutes since the step before, name, arguments, result,
   the numbers they have in the database;
 - the result is null, the number of a sentence in "sentences" (a refusal), or what the step returned;
 - the digest covers every row of the Cases, their events and drafts and the state of their replies,
-  and, if the step was about one Case, everything ``history`` says about it (``asks``).
+  and, if the step was about one Case, everything ``history`` says about it (``asks``) and its whole
+  Complaint (``complaint``): the text, the files in its zip, the authorities, the UK letter.
 
 References and Message-IDs are random, so the state has "U-case3" and "<draft5@...>" in their place.
+complaints.py plays more stories, made to end in Complaints.
 """
 
+import email
+import email.policy
 import hashlib
+import io
 import json
 import os
 import random
 import sys
+import zipfile
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -52,17 +59,17 @@ from django.core.management import call_command  # noqa: E402
 from django.db import connection, transaction  # noqa: E402
 from django.utils.translation import override  # noqa: E402
 
-from unlist.cases import jobs, rechecks, sending, services  # noqa: E402
+from unlist.cases import complaints, jobs, rechecks, sending, services, storage  # noqa: E402
 from unlist.cases.lifecycle import ASKED_CLARIFICATION, OUTCOMES, Action, State  # noqa: E402
-from unlist.cases.models import Case, Draft, Reply  # noqa: E402
+from unlist.cases.models import Case, CaseEvent, Draft, Reply  # noqa: E402
 from unlist.mail.models import Discovery  # noqa: E402
+from unlist.organizations.loading import load_supervisory_authorities  # noqa: E402
 from unlist.organizations.models import Organization  # noqa: E402
 from unlist.subjects.consent import ConsentRequired, record_consent, withdraw_consent  # noqa: E402
 from unlist.subjects.models import IdentifyingDetail, Mailbox, Subject  # noqa: E402
 
 STORIES, STEPS = 320, 60
 logging.disable(logging.CRITICAL)
-services.complaint_drafters.clear()  # Complaints are moved on their own
 
 
 def in_the_letters_language(detail, lang, line=services.detail_line):
@@ -72,6 +79,22 @@ def in_the_letters_language(detail, lang, line=services.detail_line):
 
 
 services.detail_line = in_the_letters_language
+
+
+def in_the_complaints_language(case, facts, events, evidence=complaints.evidence):
+    """The same for the way a letter went ("Web form"). And a file Python fails to write is None."""
+    with override(facts.lang):
+        items = evidence(case, facts, events)
+        for item in items:
+            try:
+                content = item.content()
+            except ValueError:  # an address that is no email address, or has other letters
+                content = None
+            item.content = lambda content=content: content
+    return items
+
+
+complaints.evidence = in_the_complaints_language
 
 # --- The households ------------------------------------------------------------------------------
 
@@ -267,6 +290,32 @@ class Play:
     def lodged(self, case, on):
         services.complaint_lodged(case_of(case), on=day(on))
 
+    def send(self, case, on):
+        """Approved and sent by hand in one step."""
+        draft = case_of(case).pending_draft
+        services.approve(draft, on=day(on), seen=sending.fingerprint(draft))
+        services.mark_sent(draft_of(draft.pk), on=day(on))
+
+    def choose(self, case, slug):
+        complaints.choose_authority(case_of(case), slug)
+
+    def uk(self, case, step, on):
+        if step == "skip":
+            complaints.skip_uk_step(case_of(case))
+        elif step == "sent":
+            complaints.uk_letter_sent(case_of(case), on=day(on))
+        else:
+            complaints.uk_letter_answered(case_of(case), on=day(on))
+
+    def lodge(self, case, on):
+        complaints.mark_lodged(case_of(case), on=day(on))
+
+    def attach(self, case, name, text, linked):
+        """A file; ``linked`` to the latest event, as an answer's file is."""
+        case = case_of(case)
+        event = case.events.order_by("-id").first() if linked else None
+        storage.store_attachment(case, name, text.encode(), event=event)
+
     def portal(self, case, url, on):
         services.hand_over_to_portal(case_of(case), url, on=day(on))
 
@@ -391,26 +440,89 @@ def asks(case):
     }
 
 
+def read(data):
+    """A file as text, and an email Unlist wrote as what it says, whatever bytes it says it with."""
+    if not data.startswith(b"From: "):
+        return data.decode()
+    message = email.message_from_bytes(data, policy=email.policy.default)
+    if "@" not in str(message["To"]):
+        return None  # Python makes nonsense of a postal address
+    (sender,) = message["From"].addresses
+    return {
+        "from": [sender.display_name, sender.addr_spec],
+        "to": str(message["To"]),
+        "subject": str(message["Subject"]),
+        "date": int(message["Date"].datetime.timestamp()),
+        "message_id": str(message["Message-ID"] or ""),
+        "body": message.get_content().replace("\r\n", "\n"),
+    }
+
+
+def complaint(case):
+    progress = complaints.progress(case)
+    found = {"progress": [progress.stage, progress.sent_on, progress.wait_until, progress.authority_ready]}
+    if (case.state, progress.stage) == (State.COMPLAINT_DRAFT, complaints.Stage.UK_ORGANIZATION):
+        letter = complaints.uk_letter(case)
+        found["uk_letter"] = [*letter.__dict__.values(), complaints.uk_letter_mailto(letter)]
+    if case.state == State.COMPLAINT_LODGED:
+        return found  # the text is in the event
+    try:
+        complaint = complaints.build_complaint(case)
+    except services.CaseError as error:
+        return found | {"refused": str(error)}
+    archive = zipfile.ZipFile(io.BytesIO(complaints.evidence_zip(complaint)))
+    there = archive.namelist()
+    choice = complaint.choice
+    COMPLAINTS[complaint.subject_line + complaint.body] = (complaint.ground, complaint.jurisdiction, complaint.lang)
+    return found | {
+        "ground": complaint.ground,
+        "lang": complaint.lang,
+        "law": complaint.jurisdiction,
+        "authority": choice.authority and choice.authority.slug,
+        "rule": choice.rule,
+        "options": choice.options,
+        "subject_line": complaint.subject_line,
+        "body": complaint.body,
+        "timeline": complaint.timeline,
+        "evidence": [[item.filename, item.description] for item in complaint.evidence],
+        "zip": [
+            [name, read(archive.read(name)) if name in there else None]
+            for name in ["complaint.txt", *(item.filename for item in complaint.evidence)]
+        ],
+    }
+
+
+COMPLAINTS = {}  # every text so far, with what it is about
+
+
 def tidy(text):
     """Without what is random."""
     for number, reference in Case.objects.values_list("pk", "reference"):
         text = text.replace(reference, f"U-case{number}")
     for number, message_id in Draft.objects.exclude(message_id="").values_list("pk", "message_id"):
         text = text.replace(message_id.split("@")[0], f"<draft{number}")
+    for event in CaseEvent.objects.filter(kind="complaint_drafted"):
+        if message_id := event.details.get("uk_message_id"):
+            text = text.replace(message_id.split("@")[0], f"<uk{event.pk}")
     return text
 
 
-def state(case):
-    """Everything there is, as text with sorted keys."""
+def state(case, whole=True):
+    """Everything there is, as text with sorted keys; or only this Case's events and its Complaint."""
     sending.live_senders[:] = [lambda draft: True]
     case = Case.objects.filter(pk=case).first() if case else None
     everything = {
-        "cases": list(rows("SELECT * FROM cases_case ORDER BY id")),
-        "events": list(rows("SELECT * FROM cases_caseevent ORDER BY id")),
-        "drafts": list(rows("SELECT * FROM cases_draft ORDER BY id")),
-        "replies": list(rows("SELECT id, status, event_id, decided_at FROM cases_reply ORDER BY id")),
-        "asks": asks(case) if case else None,
+        "events": list(rows(f"SELECT * FROM cases_caseevent WHERE case_id = {case.pk if case else 0} ORDER BY id")),
+        "complaint": complaint(case) if case else None,
     }
+    if whole:
+        everything |= {
+            "cases": list(rows("SELECT * FROM cases_case ORDER BY id")),
+            "events": list(rows("SELECT * FROM cases_caseevent ORDER BY id")),
+            "drafts": list(rows("SELECT * FROM cases_draft ORDER BY id")),
+            "replies": list(rows("SELECT id, status, event_id, decided_at FROM cases_reply ORDER BY id")),
+            "asks": asks(case) if case else None,
+        }
     for event in everything["events"]:
         if event["suppression_confirmed"] is not None:
             event["suppression_confirmed"] = bool(event["suppression_confirmed"])
@@ -425,6 +537,9 @@ SEVERAL = ["sent"] * 6 + ["not_sent", "not_sent", "unknown", "unknown"]
 
 
 class Household:
+    advance, jobs = ADVANCE, ["overdue_job", "recheck_job"]
+    whole_state = True
+
     def __init__(self, seed):
         self.rng = random.Random(f"case stories {seed}")
         self.home = household(self.rng)
@@ -568,23 +683,22 @@ def case_touched(step):
     return None if step[0] in about_none else step[1]
 
 
-def play(seed, show=None):
-    """One story, and the sentences in it. With ``show``: print the state after that step."""
-    story = Household(seed)
+def play(story, length, show=None):
+    """The steps of one story. With ``show``: print the state after that step."""
     steps, last = [], START
     Clock.now = START
     with transaction.atomic(), override(story.home["lang"]):
         move_in(story.home)
         waiting = []
-        while len(steps) < STEPS:
+        while len(steps) < length:
             if not waiting and story.rng.random() < 0.55:
-                Clock.now += timedelta(minutes=story.rng.choice(ADVANCE))
-                waiting = [["overdue_job"], ["recheck_job"]] if story.rng.random() < 0.25 else []
+                Clock.now += timedelta(minutes=story.rng.choice(story.advance))
+                waiting = [[job] for job in story.jobs] if story.rng.random() < 0.25 else []
             step = waiting.pop(0) if waiting else story.next()
             if step is None:
                 break
             result = json.loads(tidy(json.dumps(run(step), ensure_ascii=False)))
-            text = state(case_touched(step))
+            text = state(case_touched(step), story.whole_state)
             digest = hashlib.sha256(text.encode()).hexdigest()[:12]
             steps.append([int((Clock.now - last).total_seconds()) // 60, *step, result, digest])
             last = Clock.now
@@ -595,13 +709,14 @@ def play(seed, show=None):
     return {**story.home, "steps": steps}
 
 
-def main():
+def main(household, count, length, target):
     call_command("migrate", verbosity=0)
+    load_supervisory_authorities()
     Organization.objects.all().delete()
     with connection.cursor() as cursor:
         cursor.execute("DELETE FROM sqlite_sequence")
     if "--show" in sys.argv:
-        play(int(sys.argv[-2]), int(sys.argv[-1]))
+        play(household(int(sys.argv[-2])), length, int(sys.argv[-1]))
         return
     sentences = {}
 
@@ -611,17 +726,20 @@ def main():
         return f"#{sentences.setdefault(result, len(sentences))}" if isinstance(result, str) else result
 
     stories = []
-    for seed in range(STORIES):
-        story = play(seed)
+    for seed in range(count):
+        story = play(household(seed), length)
         for step in story["steps"]:
             step[-2] = short(step[-2])
         stories.append(story)
     lines = ",\n".join(json.dumps(story, ensure_ascii=False, separators=(",", ":")) for story in stories)
     words = json.dumps(list(sentences), ensure_ascii=False, indent=0)
-    target = ROOT / "tests/golden/cases.json"
+    target = ROOT / "tests/golden" / target
     target.write_text(f'{{"sentences":{words},\n"stories":[\n{lines}\n]}}\n', encoding="utf-8")
     print(f"{len(stories)} stories, {sum(len(s['steps']) for s in stories)} steps, {target.stat().st_size} bytes")
+    print(len(COMPLAINTS), "different Complaints:")
+    for about, number in sorted(Counter(COMPLAINTS.values()).items(), key=str):
+        print(" ", *about, number)
 
 
 if __name__ == "__main__":
-    main()
+    main(Household, STORIES, STEPS, "cases.json")

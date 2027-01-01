@@ -61,7 +61,7 @@
     <label for="complaints-authority">{{ t("Supervisory Authority") }}</label>
     <select name="authority" id="complaints-authority">
       {% if not complaint.authority %}<option value="">{{ t("Choose…") }}</option>{% endif %}
-      {% for slug, name in complaint.choice.options %}<option value="{{ slug }}"{% if slug == complaint.authority.slug %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      {% for slug, name in complaint.choice.options %}<option value="{{ slug }}"{% if complaint.authority and slug == complaint.authority.slug %} selected{% endif %}>{{ name }}</option>{% endfor %}
     </select>
     <button type="submit">{{ t("Use this authority") }}</button>
   </form>
