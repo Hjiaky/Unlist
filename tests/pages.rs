@@ -45,7 +45,6 @@ const NOT_BUILT: &[&str] = &[
     "mail:connections",
     "mail:connect",
     "mail:connection",
-    "stats:index",
     "llm:settings",
     "llm:find_contact",
 ];

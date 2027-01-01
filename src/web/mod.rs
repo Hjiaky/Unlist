@@ -19,6 +19,7 @@ pub mod organizations;
 pub mod pages;
 pub mod routes;
 pub mod session;
+pub mod stats;
 pub mod subjects;
 pub mod view;
 
