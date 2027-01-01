@@ -3,10 +3,13 @@
 //! Unlist: one program, as an app with its own window or as a server for a household.
 
 pub mod backup;
+pub mod breaches;
 pub mod cases;
 pub mod countries;
 pub mod db;
 pub mod deadlines;
+pub mod domains;
+pub mod fetch;
 pub mod files;
 pub mod hex;
 pub mod household;
@@ -14,7 +17,9 @@ pub mod i18n;
 pub mod letters;
 pub mod lifecycle;
 pub mod model;
+pub mod organizations;
 pub mod paths;
+pub mod psl;
 pub mod secrets;
 pub mod storage;
 pub mod subjects;

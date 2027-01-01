@@ -33,3 +33,5 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Logins are in memory. The server's first account needs the key from its log.
 - From the last review of the Python code: a reply that could not be stored is fetched again at the next scan; the language model is asked once and never inside a transaction; message numbers are asked for in ranges, so very large mailboxes work; there is one process, so an import cannot be left behind by a dead one; every text of a Case's history is stored with its values.
 - Letters: a missing value is an error the Operator sees, never a letter with a gap. An Operator's own version of a letter may use only `if`, `for` and comments, and has a size limit (`letters/README.md`).
+- Lists and the breach catalogue: addresses with control characters are refused, dates must be `YYYY-MM-DD`, and there are limits on the number and size of records. An impossible date in the breach catalogue leaves the date empty instead of failing.
+- Backups of the Python build are refused. It was never released.
