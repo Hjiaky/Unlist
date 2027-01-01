@@ -6,6 +6,7 @@ pub mod backup;
 pub mod cases;
 pub mod countries;
 pub mod db;
+pub mod deadlines;
 pub mod files;
 pub mod hex;
 pub mod household;
