@@ -84,6 +84,7 @@
   {% else %}
   <p class="muted">{{ t("None. A local override beats every list.") }}</p>
   {% endif %}
+  {% include "llm/_contact_link.html" %}
   <h3>{{ t("Add or change an override") }}</h3>
   <form method="post" action="/organizations/o/{{ organization.slug }}/override/">
     {{ form.as_p }}

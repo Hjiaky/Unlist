@@ -188,3 +188,9 @@ msgstr "Mit der Adresse {address} kann Unlist keine E-Mail senden."
 
 msgid "No breach list is loaded. Update it below."
 msgstr "Es ist keine Liste der Datenlecks geladen. Aktualisieren Sie sie unten."
+
+msgid "A remote service must be reached over https://. Plain http:// is only for a model on your own machine or network."
+msgstr "Einen externen Dienst müssen Sie über https:// ansprechen. Unverschlüsseltes http:// ist nur für ein Modell auf Ihrem eigenen Rechner oder in Ihrem eigenen Netzwerk."
+
+msgid "The address changed, so the stored API key was forgotten. Enter it again if the new one needs it."
+msgstr "Die Adresse hat sich geändert, deshalb wurde der gespeicherte API-Schlüssel gelöscht. Geben Sie ihn erneut ein, falls die neue Adresse ihn braucht."

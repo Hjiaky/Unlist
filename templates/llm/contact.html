@@ -14,6 +14,7 @@
     <span class="muted">({{ proposal.reason }})</span>{% endif %} {{ t("Check it against the page, correct it, and confirm: it is saved as a local override, which also confirms the contact. Empty fields are left as they are.") }}</p>
   <form method="post" action="/llm/organizations/{{ organization.slug }}/contact/confirm/">
     {{ proposal_form.as_p }}
+    <input type="hidden" name="url" value="{{ proposal.url }}">
     <div class="actions">
       <button type="submit" class="primary">{{ t("Confirm and save as local override") }}</button>
       <a href="/organizations/o/{{ organization.slug }}/">{{ t("Back without saving") }}</a>

@@ -21,6 +21,7 @@ use super::{
 use crate::{
     db,
     i18n::{tr, tr_fmt},
+    llm,
     model::{LocalOverride, Organization, OrganizationList, PendingContactChange, Record},
     organizations::{self, Error, loading, merge, overrides},
 };
@@ -131,6 +132,7 @@ pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
     let context = context!(
         organization => value(seen), rows => value(rows), domain_conflicts => value(domain_conflicts),
         overrides => value(shown), form => override_form().view(), pending, cases,
+        shown => llm::usable(&ctx.db)?,
     );
     page(ctx, "organizations/detail.html", context)
 }

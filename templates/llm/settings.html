@@ -32,12 +32,15 @@
     {% if settings.remote %}{{ t("<strong>remote, nonfree service</strong> at %(host)s", host=settings.host) }}{% else %}{{ t("local") }}{% endif %}
     {% if settings.is_remote is none %}<span class="muted">{{ t("(detected from the address)") }}</span>{% else %}<span class="muted">{{ t("(as you set it)") }}</span>{% endif %}.
     {{ t("Suggestions are marked “%(label)s”.", label=settings.source_label) }}</p>
-  {% if settings.needs_notice %}
+  {% if settings.unprotected %}
+  <p class="warn">{{ t("A remote service must be reached over https://. Plain http:// is only for a model on your own machine or network.") }}</p>
+  {% elif settings.needs_notice %}
   <div class="card card-warn">
     <p>{{ t("<strong>%(host)s is a remote service.</strong> Unlist will send it, from then on and without asking again:", host=settings.host) }}</p>
     <ul>{% for job, sent in sends %}<li><strong>{{ job }}:</strong> {{ sent }}</li>{% endfor %}</ul>
     <p>{{ t("Its operator can read and keep what it receives, under its own terms. If you run this model yourself, choose “Local” below instead.") }}</p>
     <form method="post" action="/llm/accept-notice/">
+      <input type="hidden" name="host" value="{{ settings.host }}">
       <button type="submit" class="primary">{{ t("I accept: send this to %(host)s", host=settings.host) }}</button>
     </form>
   </div>
@@ -51,6 +54,11 @@
   <h2>{{ t("Settings") }}</h2>
   <form method="post">
     {{ form.as_p }}
+    <fieldset>
+      <legend>{{ t("Local or remote") }}:</legend>
+      {% for value, label in locations %}<p><label><input type="radio" name="location" value="{{ value }}"{% if value == location %} checked{% endif %}> {{ label }}</label></p>
+      {% endfor %}
+    </fieldset>
     {% if settings.has_api_key %}<p class="muted">{{ t("An API key is stored.") }}</p>{% endif %}
     <button type="submit" class="primary">{{ t("Save") }}</button>
   </form>
