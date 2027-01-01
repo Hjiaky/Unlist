@@ -3023,27 +3023,3 @@ msgstr "Freigeben, dann unter {recipient} einreichen"
 #: unlist/cases/views.py
 msgid "Approve, then post it to {address}"
 msgstr "Freigeben, dann per Post an {address} schicken"
-
-#: src/organizations/loading.rs
-msgid "The Organization Lists say that {old} ({old_slug}) moved to {new} ({new_slug})."
-msgstr "Laut den Organisationslisten ist {old} ({old_slug}) zu {new} ({new_slug}) übergegangen."
-
-#: src/organizations/loading.rs
-msgid "This Case stays here, because {subject} already has Case {case} there."
-msgstr "Dieser Fall bleibt hier, weil {subject} dort bereits den Fall {case} hat."
-
-#: src/organizations/loading.rs
-msgid "Case {case} there stays separate."
-msgstr "Der Fall {case} dort bleibt getrennt."
-
-#: src/organizations/loading.rs
-msgid "The Organization Lists now have this Organization as {new} ({new_slug})."
-msgstr "Die Organisationslisten führen diese Organisation jetzt als {new} ({new_slug})."
-
-#: src/organizations/loading.rs
-msgid "The Organization Lists now have this Organization as {new} ({new_slug}), formerly {old}."
-msgstr "Die Organisationslisten führen diese Organisation jetzt als {new} ({new_slug}), vormals {old}."
-
-#: src/organizations/loading.rs
-msgid "The Case moved with its history and deadline. A new draft goes to the contact listed there."
-msgstr "Der Fall ist mit seinem Verlauf und seiner Frist mitgezogen. Ein neuer Entwurf geht an den dort angegebenen Kontakt."

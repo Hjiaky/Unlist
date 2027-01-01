@@ -14,7 +14,7 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 ## Rules
 
 - **Less code.** Leave out what nothing uses. No traits with one implementation, no options, no wrappers. Plain functions and the structs of `src/model.rs`.
-- **Texts:** the English sentence exactly as in Python, because it is the key to the German in the `.po` files: `tr("…")`, `tr_fmt("… {name} …", &[("name", &value)])`, `trc(context, …)` for `pgettext`, `trn` for `ngettext`, `Text::new("… {day} …").with("day", day)` for what is stored in a Case's history. A new sentence needs its German in the `.po` file of its area.
+- **Texts:** the English sentence exactly as in Python, because it is the key to the German in the `.po` files: `tr("…")`, `tr_fmt("… {name} …", &[("name", &value)])`, `trc(context, …)` for `pgettext`, `trn` for `ngettext`, `Text::new("… {day} …").with("day", day)` for what is stored in a Case's history. A new sentence needs its German in `i18n/de.po`; the `.po` files in `unlist/` belong to the Python build and stay as they are.
 - **Dates:** `jiff::civil::Date` for days, `jiff::Timestamp` for moments, `i18n::today()`, `i18n::show`.
 - **Database:** `model::Record` to read, plain SQL to write. Whatever reads and then writes runs inside `db::write`, which holds the lock. Functions take `&Connection` (a transaction is one too). Never talk to the network, a language model or a slow file inside a transaction.
 - **Errors:** what the reader can act on is a sentence from `tr`; everything else is an error that is logged. No `unwrap` outside tests, no `unsafe`, no panic on input from outside. Slicing text from outside by bytes can panic: use `get`, `chars` or `split`.

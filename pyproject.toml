@@ -8,6 +8,7 @@ readme = "AGENTS.md"
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["tools/golden"]  # they record examples for the Rust build and go with this one
 target-version = "py312"
 
 [tool.ruff.lint]
