@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Unlist contributors
-"""Recorded examples of build_message and mailto_link (unlist/cases/sending.py) for tests/message.rs.
+"""Recorded examples of build_message and mailto_link (unlist/cases/sending.py) for tests/outgoing.rs.
 
     UNLIST_TESTING=1 UNLIST_DATA_DIR=$(mktemp -d) UNLIST_KEY_FILE=$(mktemp -u) \
     PYTHONDONTWRITEBYTECODE=1 python tools/golden/outgoing.py
 
 An example is the draft and what Python reads in the email it makes of it. With a folder as its
 argument, the script instead reads emails the Rust build wrote there (`<number>.eml`, see
-tests/message.rs) and says where they differ.
+tests/outgoing.rs) and says where they differ.
 """
 
 import email

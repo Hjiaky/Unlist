@@ -441,6 +441,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 - adler2 2.0.1 (0BSD OR MIT OR Apache-2.0)
 - aead 0.6.1 (MIT OR Apache-2.0)
+- aho-corasick 1.1.5 (Unlicense OR MIT)
 - android_system_properties 0.1.7 (MIT OR Apache-2.0)
 - argon2 0.6.0 (MIT OR Apache-2.0)
 - async-broadcast 0.7.2 (MIT OR Apache-2.0)
@@ -515,6 +516,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 - dtoa 1.0.11 (MIT OR Apache-2.0)
 - dtoa-short 0.3.5 (MPL-2.0)
 - dunce 1.0.5 (CC0-1.0 OR MIT-0 OR Apache-2.0)
+- encodify 1.0.4 (Apache-2.0 OR MIT)
 - encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
 - endi 1.1.1 (MIT)
 - enumflags2 0.7.12 (MIT OR Apache-2.0)
@@ -559,6 +561,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 - gtk-sys 0.19.0 (MIT)
 - gtk3-macros 0.19.0 (MIT)
 - hashbrown 0.17.2 (MIT OR Apache-2.0)
+- hashify 0.3.3 (Apache-2.0 OR MIT)
 - hashlink 0.12.3 (MIT OR Apache-2.0)
 - heck 0.5.0 (MIT OR Apache-2.0)
 - hermit-abi 0.5.3 (MIT OR Apache-2.0)
@@ -607,6 +610,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 - litemap 0.8.3 (Unicode-3.0)
 - lock_api 0.4.14 (MIT OR Apache-2.0)
 - log 0.4.35 (MIT OR Apache-2.0)
+- mail-parser 1.1.2 (Apache-2.0 OR MIT)
 - markup5ever 0.40.0 (MIT OR Apache-2.0)
 - matchit 0.8.4 (MIT AND BSD-3-Clause)
 - memchr 2.8.4 (Unlicense OR MIT)
@@ -680,7 +684,9 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 - raw-window-handle 0.6.2 (MIT OR Apache-2.0 OR Zlib)
 - redox_syscall 0.5.18 (MIT)
 - redox_users 0.5.3 (MIT)
+- regex 1.13.2 (MIT OR Apache-2.0)
 - regex-automata 0.4.19 (MIT OR Apache-2.0)
+- regex-syntax 0.8.12 (MIT OR Apache-2.0)
 - ring 0.17.14 (Apache-2.0 AND ISC)
 - rpassword 7.5.5 (Apache-2.0)
 - rsqlite-vfs 0.2.0 (MIT)
@@ -1423,6 +1429,94 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------
+aho-corasick 1.1.5: COPYING
+jiff 1.2.0: COPYING
+jiff-core 1.1.2: COPYING
+jiff-static 1.2.0: COPYING
+jiff-tzdb 1.0.1: COPYING
+jiff-tzdb-platform 1.0.0: COPYING
+memchr 2.8.4: COPYING
+same-file 1.0.6: COPYING
+walkdir 2.5.1: COPYING
+winapi-util 0.1.11: COPYING
+----------------------------------------------------------------------
+
+This project is dual-licensed under the Unlicense and MIT licenses.
+
+You may use this code under the terms of either license.
+
+----------------------------------------------------------------------
+aho-corasick 1.1.5: LICENSE-MIT
+jiff 1.2.0: LICENSE-MIT
+jiff-core 1.1.2: LICENSE-MIT
+jiff-static 1.2.0: LICENSE-MIT
+jiff-tzdb 1.0.1: LICENSE-MIT
+jiff-tzdb-platform 1.0.0: LICENSE-MIT
+memchr 2.8.4: LICENSE-MIT
+walkdir 2.5.1: LICENSE-MIT
+----------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Andrew Gallant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+----------------------------------------------------------------------
+aho-corasick 1.1.5: UNLICENSE
+jiff 1.2.0: UNLICENSE
+jiff-core 1.1.2: UNLICENSE
+jiff-static 1.2.0: UNLICENSE
+jiff-tzdb 1.0.1: UNLICENSE
+jiff-tzdb-platform 1.0.0: UNLICENSE
+memchr 2.8.4: UNLICENSE
+same-file 1.0.6: UNLICENSE
+walkdir 2.5.1: UNLICENSE
+winapi-util 0.1.11: UNLICENSE
+----------------------------------------------------------------------
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org/>
+
+----------------------------------------------------------------------
 android_system_properties 0.1.7: LICENSE-APACHE
 ----------------------------------------------------------------------
 
@@ -1781,7 +1875,9 @@ percent-encoding 2.3.2: LICENSE-APACHE
 piper 0.2.5: LICENSE-APACHE
 pkg-config 0.3.34: LICENSE-APACHE
 polling 3.12.0: LICENSE-APACHE
+regex 1.13.2: LICENSE-APACHE
 regex-automata 0.4.19: LICENSE-APACHE
+regex-syntax 0.8.12: LICENSE-APACHE
 rustc_version 0.4.1: LICENSE-APACHE
 rustix 1.1.7: LICENSE-APACHE
 rustls 0.23.49: LICENSE-APACHE
@@ -3267,7 +3363,9 @@ DEALINGS IN THE SOFTWARE.
 ----------------------------------------------------------------------
 bitflags 2.13.4: LICENSE-MIT
 log 0.4.35: LICENSE-MIT
+regex 1.13.2: LICENSE-MIT
 regex-automata 0.4.19: LICENSE-MIT
+regex-syntax 0.8.12: LICENSE-MIT
 ----------------------------------------------------------------------
 
 Copyright (c) 2014 The Rust Project Developers
@@ -7335,6 +7433,27 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ----------------------------------------------------------------------
+encodify 1.0.4: standard text of its licence
+----------------------------------------------------------------------
+
+encodify 1.0.4 ships no licence file. Copyright (c) Stalwart Labs <hello@stalw.art>, https://github.com/stalwartlabs/encodify
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
 encoding_rs 0.8.44: COPYRIGHT
 ----------------------------------------------------------------------
 
@@ -8589,6 +8708,27 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------
+hashify 0.3.3: standard text of its licence
+----------------------------------------------------------------------
+
+hashify 0.3.3 ships no licence file. Copyright (c) Stalwart Labs <hello@stalw.art>, https://github.com/stalwartlabs/hashify
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
 hashlink 0.12.3: LICENSE-MIT
 ----------------------------------------------------------------------
 
@@ -9523,91 +9663,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----------------------------------------------------------------------
-jiff 1.2.0: COPYING
-jiff-core 1.1.2: COPYING
-jiff-static 1.2.0: COPYING
-jiff-tzdb 1.0.1: COPYING
-jiff-tzdb-platform 1.0.0: COPYING
-memchr 2.8.4: COPYING
-same-file 1.0.6: COPYING
-walkdir 2.5.1: COPYING
-winapi-util 0.1.11: COPYING
-----------------------------------------------------------------------
-
-This project is dual-licensed under the Unlicense and MIT licenses.
-
-You may use this code under the terms of either license.
-
-----------------------------------------------------------------------
-jiff 1.2.0: LICENSE-MIT
-jiff-core 1.1.2: LICENSE-MIT
-jiff-static 1.2.0: LICENSE-MIT
-jiff-tzdb 1.0.1: LICENSE-MIT
-jiff-tzdb-platform 1.0.0: LICENSE-MIT
-memchr 2.8.4: LICENSE-MIT
-walkdir 2.5.1: LICENSE-MIT
-----------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) 2015 Andrew Gallant
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-----------------------------------------------------------------------
-jiff 1.2.0: UNLICENSE
-jiff-core 1.1.2: UNLICENSE
-jiff-static 1.2.0: UNLICENSE
-jiff-tzdb 1.0.1: UNLICENSE
-jiff-tzdb-platform 1.0.0: UNLICENSE
-memchr 2.8.4: UNLICENSE
-same-file 1.0.6: UNLICENSE
-walkdir 2.5.1: UNLICENSE
-winapi-util 0.1.11: UNLICENSE
-----------------------------------------------------------------------
-
-This is free and unencumbered software released into the public domain.
-
-Anyone is free to copy, modify, publish, use, compile, sell, or
-distribute this software, either in source code form or as a compiled
-binary, for any purpose, commercial or non-commercial, and by any
-means.
-
-In jurisdictions that recognize copyright laws, the author or authors
-of this software dedicate any and all copyright interest in the
-software to the public domain. We make this dedication for the benefit
-of the public at large and to the detriment of our heirs and
-successors. We intend this dedication to be an overt act of
-relinquishment in perpetuity of all present and future rights to this
-software under copyright law.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
-
-For more information, please refer to <http://unlicense.org/>
-
-----------------------------------------------------------------------
 jni 0.21.1: LICENSE-MIT
 ----------------------------------------------------------------------
 
@@ -10094,6 +10149,27 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
+mail-parser 1.1.2: standard text of its licence
+----------------------------------------------------------------------
+
+mail-parser 1.1.2 ships no licence file. Copyright (c) Stalwart Labs <hello@stalw.art>, https://github.com/stalwartlabs/mail-parser
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------
 matchit 0.8.4: LICENSE

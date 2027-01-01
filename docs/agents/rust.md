@@ -41,3 +41,4 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Backups of the Python build are refused. It was never released.
 - Mail servers: headers are fetched by ranges of message numbers, and every line, answer, message and wait has a limit. The computer's name is no longer told to the mail server. After the text of an email was handed over, an answer that makes no sense counts as "nobody knows", never as "not sent".
 - The footer's source link names the version as Rust writes it (`v1.0.0-beta.1`), so the release tag must be called that.
+- Reading mail: letters without a stated charset are UTF-8, else Latin-1, also in names; charset names mean what browsers mean by them; damaged parts are read as far as possible; attached messages keep their original bytes. Whether a sender is real is never judged more trusting than before. `FilePart.name` is what the sender wrote: clean it with `storage::safe_name` before it becomes a file.
