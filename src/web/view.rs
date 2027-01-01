@@ -126,6 +126,11 @@ fn moment(value: &Value, style: Style) -> String {
     timestamp(value).map(|at| i18n::show_time(at, style)).unwrap_or_default()
 }
 
+/// A row, or anything else that can be serialized, for a template.
+pub fn value(data: impl serde::Serialize) -> Value {
+    Value::from(Serde(data))
+}
+
 pub fn html(text: String) -> Response {
     let mut response = Response::new(Body::from(text));
     response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8"));
@@ -171,7 +176,7 @@ pub fn page(ctx: &Ctx, template: &str, context: Value) -> Result<Response, Failu
         let messages: Vec<_> =
             said.iter().map(|(kind, text)| minijinja::context!(class => kind.class(), text => text)).collect();
         let (nav_section, current_subject_id) = place(&ctx.path);
-        let sidebar = Value::from(Serde(household::sidebar(&ctx.db)?));
+        let sidebar = value(household::sidebar(&ctx.db)?);
         common = minijinja::context!(messages, nav_section, current_subject_id, sidebar, ..common);
     }
     Ok(html(fill(template, minijinja::context!(..context, ..common))?))

@@ -145,3 +145,45 @@ async fn nobody_outside_can_fill_the_disk() {
     let long = "a".repeat(2 * 1024 * 1024);
     assert_eq!(site.post("/login/", "", &long).await.status(), StatusCode::PAYLOAD_TOO_LARGE);
 }
+
+#[tokio::test]
+async fn a_subject_is_added_agrees_and_is_forgotten() {
+    let site = Site::window();
+    let me = format!("unlist_session={}", site.app.sessions.start());
+    let rows = |query: &str| -> i64 {
+        db::connect(&site.app.data.join(db::FILE)).unwrap().query_row(query, [], |row| row.get(0)).unwrap()
+    };
+    assert!(text(site.get("/subjects/add/", &me).await).await.contains("Add your first Subject"));
+    let wrong = "name=%3Cb%3EJana&country=XX&email=jana&year_of_birth=1800";
+    let answer = text(site.post("/subjects/add/", &me, wrong).await).await;
+    assert_eq!(answer.matches("errorlist").count(), 3);
+    assert!(answer.contains("&lt;b&gt;Jana") && !answer.contains("<b>Jana"));
+    let right = "name=Jana&country=DE&email=jana%40example.org&year_of_birth=&parental_responsibility=";
+    let answer = site.post("/subjects/add/", &me, right).await;
+    assert_eq!(answer.headers()[header::LOCATION], "/subjects/1/consent/");
+    assert!(text(site.get("/subjects/1/consent/", &me).await).await.contains("Jana knows this and agrees"));
+    assert!(text(site.post("/subjects/1/consent/", &me, "given_by=subject").await).await.contains("errorlist"));
+    for _ in 0..2 {
+        let answer = site.post("/subjects/1/consent/", &me, "given_by=subject&confirm=on").await;
+        assert_eq!(answer.headers()[header::LOCATION], "/mail/subjects/1/import/");
+    }
+    assert_eq!(rows("SELECT count(*) FROM subjects_consent"), 1);
+    assert!(
+        text(site.post("/subjects/1/mailboxes/add/", &me, "email=JANA%40example.org").await).await.contains("already")
+    );
+    site.post("/subjects/1/details/add/", &me, "kind=customer_number&value=4711").await;
+    assert_eq!(site.post("/subjects/9/details/1/remove/", &me, "").await.status(), StatusCode::NOT_FOUND);
+    assert!(text(site.get("/subjects/", &me).await).await.contains("consent recorded"));
+    site.post("/subjects/1/consent/withdraw/", &me, "").await;
+    assert!(text(site.get("/subjects/", &me).await).await.contains("no consent"));
+
+    let files = site.app.data.join("attachments/1/7");
+    std::fs::create_dir_all(&files).unwrap();
+    std::fs::write(files.join("reply.eml"), "secret").unwrap();
+    assert_eq!(site.post("/subjects/1/delete/", &me, "").await.headers()[header::LOCATION], "/subjects/");
+    assert!(text(site.get("/subjects/", &me).await).await.contains("Jana is deleted."));
+    assert!(!site.app.data.join("attachments/1").exists());
+    for table in ["subjects_subject", "subjects_mailbox", "subjects_consent", "subjects_identifyingdetail"] {
+        assert_eq!(rows(&format!("SELECT count(*) FROM {table}")), 0, "{table}");
+    }
+}

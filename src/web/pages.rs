@@ -175,3 +175,13 @@ pub fn set_up(ctx: &mut Ctx) -> Result<Response, Failure> {
 pub fn home(ctx: &mut Ctx) -> Result<Response, Failure> {
     view::page(ctx, "unlist/home.html", context!(empty => true, view => "table", toggle_query => ""))
 }
+
+pub fn log_out(ctx: &mut Ctx) -> Result<Response, Failure> {
+    server_only(ctx)?;
+    if let Some(key) = &ctx.session {
+        ctx.app.sessions.end(key);
+    }
+    let mut response = redirect("/login/");
+    response.headers_mut().insert(header::SET_COOKIE, session::set_cookie("", false));
+    Ok(response)
+}

@@ -1,0 +1,227 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 The Unlist contributors
+//! Pages about the people Unlist acts for.
+
+use axum::response::Response;
+use minijinja::context;
+use rusqlite::{OptionalExtension, params};
+use serde_json::{Value as Json, json};
+
+use super::{
+    Ctx, Failure,
+    fields::{Field, Fields, Kind, with},
+    redirect,
+    session::Say,
+    view::{page, value},
+};
+use crate::{
+    countries::COUNTRIES,
+    i18n::{today, tr, tr_fmt, trc},
+    model::{Record, Subject},
+    subjects::{self, DETAIL_KINDS},
+};
+
+pub fn subject(ctx: &Ctx, index: usize) -> Result<Subject, Failure> {
+    Subject::get(&ctx.db, ctx.id(index)?).optional()?.ok_or(Failure::NotFound)
+}
+
+fn describe(ctx: &Ctx, subject: &Subject) -> Result<Json, Failure> {
+    Ok(with(
+        subject,
+        json!({
+            "is_child": subject.is_child(),
+            "needs_own_involvement": subject.needs_own_involvement(),
+            "has_active_consent": subject.has_active_consent(&ctx.db)?,
+        }),
+    ))
+}
+
+pub fn list(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let all = subjects::all(&ctx.db)?;
+    let subjects = all.iter().map(|subject| describe(ctx, subject)).collect::<Result<Vec<_>, _>>()?;
+    page(ctx, "subjects/list.html", context!(subjects => value(subjects)))
+}
+
+/// Letters without their accents, so that Ägypten comes before Albanien.
+fn plain(name: &str) -> String {
+    let base = |char| match char {
+        'Ä' | 'Å' | 'ä' | 'å' | 'á' | 'ã' => 'a',
+        'Ç' | 'ç' => 'c',
+        'é' | 'è' => 'e',
+        'í' => 'i',
+        'Ö' | 'ö' | 'ô' | 'ó' | 'õ' => 'o',
+        'Ü' | 'ü' => 'u',
+        other => other,
+    };
+    name.chars().map(base).collect::<String>().to_lowercase()
+}
+
+fn subject_form() -> Fields {
+    let mut countries: Vec<_> = COUNTRIES.iter().map(|(code, name)| (String::from(*code), tr(name))).collect();
+    countries.sort_by_cached_key(|(_, name)| plain(name));
+    countries.insert(0, (String::new(), tr("Choose a country")));
+    Fields::new(vec![
+        Field::new("name", Kind::Text, tr("Name")).max(200),
+        Field::new("country", Kind::Select(countries), tr("Country")),
+        Field::new("email", Kind::Email, tr("Email address")).max(254),
+        Field::new("year_of_birth", Kind::Number, tr("Year of birth (optional)")).optional(),
+        Field::new("parental_responsibility", Kind::Text, tr("Parental responsibility"))
+            .optional()
+            .max(200)
+            .help(tr("Who holds parental responsibility, for a child.")),
+    ])
+}
+
+pub fn add(ctx: &mut Ctx) -> Result<Response, Failure> {
+    show_add(ctx, subject_form())
+}
+
+fn show_add(ctx: &Ctx, form: Fields) -> Result<Response, Failure> {
+    let first = subjects::all(&ctx.db)?.is_empty();
+    page(ctx, "subjects/add.html", context!(form => form.view(), first))
+}
+
+pub fn add_post(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let mut form = subject_form().fill(&ctx.form);
+    let born = form.get("year_of_birth").parse::<i64>().ok();
+    if born.is_some_and(|year| !(1900..=i64::from(today().year())).contains(&year)) {
+        form.wrong("year_of_birth", tr("Enter a plausible year of birth."));
+    }
+    if !form.is_valid() {
+        return show_add(ctx, form);
+    }
+    let (name, country, email) = (form.get("name"), form.get("country"), form.get("email"));
+    let id = subjects::add(&mut ctx.db, name, country, email, born, form.get("parental_responsibility"))?;
+    Ok(redirect(&format!("/subjects/{id}/consent/"))) // the next step of the first run
+}
+
+// --- Consent -----------------------------------------------------------------------------------
+
+fn consent_form(subject: &Subject) -> Fields {
+    let (who, name) = match subject.is_child() {
+        true => ("parent", &subject.parental_responsibility),
+        false => ("subject", &subject.name),
+    };
+    let confirm = if name.is_empty() {
+        tr("A parent knows this and agrees")
+    } else {
+        tr_fmt("{name} knows this and agrees", &[("name", name)])
+    };
+    let who_agreed = Kind::Select(vec![(who.to_owned(), subjects::given_by_label(who))]);
+    Fields::new(vec![Field::new("given_by", who_agreed, tr("Who agreed")), Field::new("confirm", Kind::Check, confirm)])
+}
+
+fn show_consent(ctx: &Ctx, subject: &Subject, form: Fields) -> Result<Response, Failure> {
+    let scope = tr(subjects::SCOPE);
+    page(ctx, "subjects/consent.html", context!(subject => value(subject), form => form.view(), scope))
+}
+
+pub fn consent(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    if subject.has_active_consent(&ctx.db)? {
+        return Ok(redirect(&format!("/subjects/{}/", subject.id)));
+    }
+    show_consent(ctx, &subject, consent_form(&subject))
+}
+
+pub fn consent_post(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let mut form = consent_form(&subject).fill(&ctx.form);
+    if form.get("confirm").is_empty() {
+        form.wrong("confirm", tr("Confirm that consent was given."));
+    }
+    if !form.is_valid() {
+        return show_consent(ctx, &subject, form);
+    }
+    subjects::record_consent(&mut ctx.db, &subject, form.get("given_by"))?;
+    let query = "SELECT EXISTS (SELECT 1 FROM mail_importrun WHERE subject_id = ?1)";
+    let imported: bool = ctx.db.query_row(query, [subject.id], |row| row.get(0))?;
+    Ok(redirect(&match imported {
+        true => format!("/subjects/{}/", subject.id),
+        false => format!("/mail/subjects/{}/import/", subject.id), // the first run goes on with the mail
+    }))
+}
+
+pub fn consent_withdraw(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    subjects::withdraw_consent(&mut ctx.db, &subject)?;
+    Ok(redirect(&format!("/subjects/{}/", subject.id)))
+}
+
+// --- Details and addresses ----------------------------------------------------------------------
+
+fn detail_form() -> Fields {
+    let kinds = DETAIL_KINDS.iter().map(|(kind, label)| (String::from(*kind), tr(label))).collect();
+    Fields::new(vec![
+        Field::new("kind", Kind::Select(kinds), tr("Kind")),
+        Field::new("value", Kind::Text, trc("detail", "Value")).max(500),
+        Field::new("organization_label", Kind::Text, tr("Organization (optional)")).optional().max(200),
+    ])
+}
+
+fn mailbox_form() -> Fields {
+    Fields::new(vec![Field::new("email", Kind::Email, tr("Email address")).max(254)])
+}
+
+fn show_form(ctx: &Ctx, template: &str, subject: &Subject, form: Fields) -> Result<Response, Failure> {
+    page(ctx, template, context!(subject => value(subject), form => form.view()))
+}
+
+pub fn detail_add(ctx: &mut Ctx) -> Result<Response, Failure> {
+    show_form(ctx, "subjects/detail_add.html", &subject(ctx, 0)?, detail_form())
+}
+
+pub fn detail_add_post(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let form = detail_form().fill(&ctx.form);
+    if !form.is_valid() {
+        return show_form(ctx, "subjects/detail_add.html", &subject, form);
+    }
+    ctx.db.execute(
+        "INSERT INTO subjects_identifyingdetail (kind, value, organization_label, subject_id) VALUES (?1, ?2, ?3, ?4)",
+        params![form.get("kind"), form.get("value"), form.get("organization_label"), subject.id],
+    )?;
+    Ok(redirect(&format!("/subjects/{}/", subject.id)))
+}
+
+pub fn detail_remove(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let query = "DELETE FROM subjects_identifyingdetail WHERE id = ?1 AND subject_id = ?2";
+    if ctx.db.execute(query, [ctx.id(1)?, subject.id])? == 0 {
+        return Err(Failure::NotFound);
+    }
+    Ok(redirect(&format!("/subjects/{}/", subject.id)))
+}
+
+pub fn mailbox_add(ctx: &mut Ctx) -> Result<Response, Failure> {
+    show_form(ctx, "subjects/mailbox_add.html", &subject(ctx, 0)?, mailbox_form())
+}
+
+pub fn mailbox_add_post(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let mut form = mailbox_form().fill(&ctx.form);
+    if form.is_valid() && !subjects::add_mailbox(&ctx.db, subject.id, form.get("email"))? {
+        form.wrong("email", tr("This address is already listed."));
+    }
+    if !form.is_valid() {
+        return show_form(ctx, "subjects/mailbox_add.html", &subject, form);
+    }
+    Ok(redirect(&format!("/subjects/{}/", subject.id)))
+}
+
+// --- Forgetting ----------------------------------------------------------------------------------
+
+pub fn delete(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    page(ctx, "subjects/delete.html", context!(subject => value(subject)))
+}
+
+pub fn delete_post(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let problems = subjects::delete(&mut ctx.db, &ctx.app.data, &subject)?;
+    ctx.say(Say::Success, tr_fmt("{name} is deleted.", &[("name", &subject.name)]));
+    for problem in problems {
+        ctx.say(Say::Error, problem);
+    }
+    Ok(redirect("/subjects/"))
+}

@@ -2,10 +2,26 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Every address and its page. `*` stands for one part of the address, given to the page in order.
 
-use super::{Page, pages};
+use super::{Page, pages, subjects};
 
 /// (a change?, address, page)
-pub const ROUTES: &[(bool, &str, Page)] = &[(false, "/", pages::home)];
+pub const ROUTES: &[(bool, &str, Page)] = &[
+    (false, "/", pages::home),
+    (true, "/logout/", pages::log_out),
+    (false, "/subjects/", subjects::list),
+    (false, "/subjects/add/", subjects::add),
+    (true, "/subjects/add/", subjects::add_post),
+    (false, "/subjects/*/consent/", subjects::consent),
+    (true, "/subjects/*/consent/", subjects::consent_post),
+    (true, "/subjects/*/consent/withdraw/", subjects::consent_withdraw),
+    (false, "/subjects/*/details/add/", subjects::detail_add),
+    (true, "/subjects/*/details/add/", subjects::detail_add_post),
+    (true, "/subjects/*/details/*/remove/", subjects::detail_remove),
+    (false, "/subjects/*/mailboxes/add/", subjects::mailbox_add),
+    (true, "/subjects/*/mailboxes/add/", subjects::mailbox_add_post),
+    (false, "/subjects/*/delete/", subjects::delete),
+    (true, "/subjects/*/delete/", subjects::delete_post),
+];
 
 /// Pages that need no login.
 pub const OPEN: &[(bool, &str, Page)] = &[

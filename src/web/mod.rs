@@ -15,6 +15,7 @@ pub mod guard;
 pub mod pages;
 pub mod routes;
 pub mod session;
+pub mod subjects;
 pub mod view;
 
 use std::{net::SocketAddr, path::PathBuf, sync::Arc};
