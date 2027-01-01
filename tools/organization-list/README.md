@@ -29,7 +29,7 @@ The checkouts are read as data only: JSON is parsed, nothing in them runs, and t
 - `supervisory-authorities.json` (CC0): the 57 upstream Supervisory Authority records, unchanged. The bundled copy has newer contacts for CZ, HR, IE, IS, LI, PL and SK, taken from the [EDPB member list](https://www.edpb.europa.eu/about-edpb/about-edpb/members_en) on 2026-12-24; carry them over when you bundle a new build, unless upstream has caught up.
 - copies of `ambiguous-domains.json` and `schema.json`.
 
-It prints a report and exits with status 1, listing every error, when the result is not publishable. Unlist bundles the output in `unlist/organizations/data/`.
+It prints a report and exits with status 1, listing every error, when the result is not publishable. Unlist bundles the output in `assets/` (`organizations.json`, `jdm-domains.json`, `ambiguous-domains.json`, `schema.json`, `supervisory-authorities.json`).
 
 The current snapshot (version 2026.11.26.1) was built from `datenanfragen/data` at `4f6385518492d0c15dddf0ac3e487098ccdc922a` (2026-11-26) and `jdm-contrib/jdm` at `b75bc1463f85993fd87f7215907d61fe243e25bd` (2026-11-24).
 

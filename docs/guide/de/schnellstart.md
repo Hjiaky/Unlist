@@ -1,91 +1,96 @@
 # Schnellstart
 
-[English: install and first run](../install.md)
+[English: install and run](../install.md)
 
-Unlist ist eine Anwendung, die Sie selbst betreiben. Sie hilft Ihnen und Ihrem Haushalt herauszufinden, welche Unternehmen persönliche Daten über Sie haben, und diese Unternehmen höflich um Auskunft und Löschung zu bitten. Grundlage sind Ihre eigenen Rechte nach der DSGVO (und, im Vereinigten Königreich, der UK GDPR). Unlist ist **kein Rechtsrat** und keine Anwaltskanzlei (siehe [Rechtliches](rechtliches.md)).
+Unlist hilft Ihnen und Ihrem Haushalt herauszufinden, welche Unternehmen persönliche Daten über Sie haben, und diese höflich um Auskunft und Löschung zu bitten. Grundlage sind Ihre eigenen Rechte nach der DSGVO (und, im Vereinigten Königreich, der UK GDPR). Unlist ist **kein Rechtsrat** und keine Anwaltskanzlei (siehe [Rechtliches](rechtliches.md)).
 
-Wer Unlist betreibt, heißt hier **Betreiber**. Die Menschen, für die er handelt, heißen **betroffene Personen**, in Unlist oft kurz „Person“. Ein Unternehmen, ein Verein oder eine Behörde mit Daten über sie heißt **Organisation**.
+Wer Unlist betreibt, heißt hier **Betreiber**. Die Menschen, für die er handelt, heißen **betroffene Personen**, in Unlist kurz „Person“. Ein Unternehmen, ein Verein oder eine Behörde mit Daten über sie heißt **Organisation**.
 
-Die Oberfläche folgt der Sprache Ihres Browsers: Steht dort Deutsch vor Englisch, ist Unlist auf Deutsch. Eine Einstellung in Unlist gibt es dafür nicht. Die Briefe an Organisationen haben ihre eigene Sprache, unabhängig davon (siehe [Rechtliches](rechtliches.md)). Meldungen im Protokoll und in der Befehlszeile bleiben englisch.
+Unlist ist auf Deutsch, wenn Ihr Browser oder, bei der Anwendung, Ihr Rechner Deutsch vor Englisch stellt. Die Briefe an Organisationen haben ihre eigene Sprache. Meldungen im Protokoll und in der Befehlszeile bleiben englisch.
 
-## Was Sie brauchen
+## Die Anwendung
 
-- Einen Rechner, der läuft, solange Sie Unlist nutzen (Laptop, Heimserver, kleiner Server).
-- **Docker** mit dem Compose-Plugin.
-- Etwa **1 GB freien Speicherplatz**.
-- Einen Webbrowser.
+Unlist ist ein Programm mit eigenem Fenster für Windows, macOS und Linux. Es arbeitet, solange es geöffnet ist.
 
-Sie brauchen kein Konto bei irgendjemandem. Unlist nimmt von sich aus mit niemandem Kontakt auf.
+**Es gibt noch keine Veröffentlichung.** Bis dahin bauen Sie Unlist selbst ([README, englisch](../../../README.md#build-it-yourself)) oder nutzen den [Server](#der-server-für-den-haushalt). Sobald die erste Version erschienen ist, laden Sie sie von der [Seite der Veröffentlichungen](https://github.com/Hjiaky/Unlist/releases) herunter, zusammen mit der Datei `SHA256SUMS`.
 
-## Starten
+### Den Download prüfen
+
+Eine **Prüfsumme** ist eine kurze Zahl, die aus einer Datei berechnet wird. Stimmt Ihre mit der in `SHA256SUMS` überein, ist die Datei unverändert angekommen.
+
+- Windows (PowerShell): `Get-FileHash .\<Dateiname>`
+- macOS (Terminal): `shasum -a 256 <Dateiname>`
+- Linux: `sha256sum -c SHA256SUMS --ignore-missing` (vergleicht selbst und meldet `OK`)
+
+Groß- und Kleinschreibung spielt beim Vergleich keine Rolle.
+
+### Beim ersten Öffnen
+
+Unlist ist **nicht signiert**: Das Projekt kauft kein Zertifikat, das Windows und macOS den Hersteller nennt. Beide warnen deshalb. Das heißt nur, dass sie den Hersteller nicht kennen.
+
+- **Windows:** Zip entpacken, `Unlist.exe` öffnen. Bei „Der Computer wurde durch Windows geschützt“ auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken. Windows braucht Microsofts **WebView2** (Teil von Windows 11 und fast jedem Windows 10, keine freie Software).
+- **macOS** (Apple-Prozessor): Entpacken, `Unlist.app` nach „Programme“ ziehen und einmal öffnen. macOS lehnt ab. Dann **Systemeinstellungen → Datenschutz & Sicherheit**, unten **Dennoch öffnen**. Das Fenster zeigt Apples WebKit an, ebenfalls keine freie Software.
+- **Linux** (Debian, Ubuntu ab 22.04): `sudo apt install ./unlist_<Version>_amd64.deb`. Das bringt das freie WebKitGTK mit. Für andere Linux-Systeme gibt es ein `.tar.gz`; unter Fedora vorher `sudo dnf install webkit2gtk4.1`, dann entpacken und `bin/unlist` starten.
+
+Wer das nicht möchte, nutzt den Server und irgendeinen Browser.
+
+## Der Server für den Haushalt
+
+Der Server läuft auf einem Rechner durchgehend, und alle im Heimnetz öffnen ihn im Browser. Mit Docker und dem Compose-Plugin:
 
 ```sh
 git clone https://github.com/Hjiaky/Unlist.git
 cd Unlist
 docker compose up -d --build
 docker compose logs unlist
-sudo cp key/unlist.key /ein/sicherer/ort/unlist.key
 ```
 
-Was die Befehle tun:
+Das Protokoll zeigt eine Zeile mit `create the account at http://localhost:8000/setup/...`. Öffnen Sie diese Adresse und legen Sie das Betreiber-Konto an (Passwort mindestens 12 Zeichen). Von einem anderen Gerät ersetzen Sie `localhost` durch den Namen oder die IP-Adresse des Rechners. Der Code in der Adresse ändert sich bei jedem Start.
 
-1. Unlist herunterladen und in den Ordner wechseln.
-2. Das Programm bauen und starten. Beim ersten Start entstehen die Ordner `data` und `key`, und ein Schlüssel wird erzeugt.
-3. Das Protokoll anzeigen. Es nennt, wo der neue Schlüssel liegt.
-4. Den Schlüssel an einem sicheren, privaten Ort **getrennt von `data`** aufbewahren. `sudo` brauchen Sie nur, wenn Ihr Benutzer die Datei nicht lesen darf.
+Die Verbindung ist **unverschlüsselt (HTTP)**. Das ist in einem vertrauenswürdigen Heimnetz vertretbar, aber nicht über das Internet. Leiten Sie Port 8000 nicht am Router weiter. Für HTTPS siehe [Reverse-Proxy (englisch)](../install.md#behind-your-own-https-proxy).
 
-### Die beiden Ordner
+Ohne Container geht es auf Linux und macOS mit `unlist serve`.
 
-| Ordner | Inhalt |
-|---|---|
-| `./data` | Alles, was Unlist weiß: eine SQLite-Datei, die Anhänge und die Sicherungen. Enthält persönliche Daten. |
-| `./key` | Der Schlüssel, der gespeicherte Passwörter und Zugangsschlüssel verschlüsselt. Er liegt bewusst **nicht** in `data`, damit eine Sicherung von `data` den Schlüssel nicht enthält. |
+Passwort ändern:
 
-Verlieren Sie den Schlüssel, geht nichts anderes verloren: Sie müssen nur die Postfach-Passwörter und, falls eingerichtet, den Schlüssel für das Sprachmodell neu eingeben.
+```sh
+docker compose exec --user unlist unlist unlist password
+docker compose restart unlist
+```
 
-## Öffnen
+## Wo Ihre Daten liegen
 
-Öffnen Sie <http://localhost:8000> und legen Sie gleich nach dem Start das Betreiber-Konto an: Wer die Seite in Ihrem Netz zuerst aufruft, bekommt es. War jemand schneller, stoppen Sie Unlist (`docker compose down`), löschen den Ordner `data` und starten neu.
+| | Datenordner | Schlüssel |
+|---|---|---|
+| Windows | `%LOCALAPPDATA%\Unlist\data` | `%APPDATA%\Unlist\unlist.key` |
+| macOS | `~/Library/Application Support/Unlist/data` | `~/Library/Application Support/Unlist/unlist.key` |
+| Linux | `~/.local/share/unlist` | `~/.config/unlist/unlist.key` |
+| Container | `./data` | `./key/unlist.key` |
 
-Von einem anderen Gerät im selben Netz: `http://<Name oder IP-Adresse des Rechners>:8000`.
+Der **Schlüssel** verschlüsselt gespeicherte Postfach-Passwörter und den Schlüssel für ein Sprachmodell. Er liegt bewusst nicht im Datenordner. Heben Sie eine Kopie getrennt auf. Geht er verloren, geben Sie nur diese Passwörter neu ein.
 
-Diese Verbindung ist **unverschlüsselt (HTTP)**. Das ist in einem vertrauenswürdigen Heimnetz vertretbar, aber nicht über das Internet. Für den Zugriff von außen brauchen Sie einen eigenen HTTPS-Reverse-Proxy (siehe [Installation, englisch](../install.md#behind-your-own-https-reverse-proxy)). Leiten Sie Port 8000 nicht am Router weiter.
+Geht etwas schief, hilft das Protokoll: bei der Anwendung die Datei `unlist.log` im Datenordner, beim Server `docker compose logs unlist`. Nehmen Sie persönliche Daten heraus, bevor Sie es weitergeben.
 
-## Erste Schritte in Unlist
+## Erste Schritte
 
-1. **Betreiber anlegen.** Beim ersten Aufruf bittet Unlist um einen Benutzernamen und ein Passwort (mindestens 12 Zeichen). Notieren Sie den Benutzernamen.
-2. **Person hinzufügen**: Name, Wohnland (es bestimmt die zuständige **Aufsichtsbehörde**), eine E-Mail-Adresse. Bei Kindern: Geburtsjahr und wer die elterliche Sorge hat.
-3. **Einwilligung festhalten.** Unlist erstellt nichts, bevor die Einwilligung der Person festgehalten ist. Bei Kindern willigt ein Elternteil ein; ab 12 Jahren sollte das Kind selbst einbezogen werden.
-4. **E-Mails importieren.** Unlist erkennt Unternehmen daran, wer der Person geschrieben hat.
-   - **Gmail:** Auf `takeout.google.com` alles abwählen, nur **Mail** auswählen, den Export erstellen (es kann Stunden oder Tage dauern), das Archiv entpacken und die Datei mit der Endung `.mbox` im Ordner `Takeout/Mail/` hochladen. Die Menüs von Google ändern sich; diese Schritte folgen dem Hilfetext in Unlist.
+1. **Person hinzufügen**: Name, Wohnland (es bestimmt die zuständige **Aufsichtsbehörde**), eine E-Mail-Adresse. Bei Kindern: Geburtsjahr und wer die elterliche Sorge hat.
+2. **Einwilligung festhalten.** Vorher erstellt Unlist nichts. Bei Kindern willigt ein Elternteil ein; ab 12 Jahren sollte das Kind selbst einbezogen werden.
+3. **E-Mails importieren.** Unlist erkennt Unternehmen daran, wer der Person geschrieben hat.
+   - **Gmail:** Auf `takeout.google.com` alles abwählen, nur **Mail** auswählen, den Export erstellen (es kann Stunden oder Tage dauern), entpacken und die Datei mit der Endung `.mbox` aus `Takeout/Mail/` hochladen.
    - **Andere Anbieter:** Die meisten E-Mail-Programme können einen Ordner als mbox speichern, zum Beispiel Thunderbird mit dem Zusatz ImportExportTools NG.
-   - **Outlook.com und Microsoft 365** lassen sich nur über eine Datei importieren (Microsoft erlaubt für IMAP keine Passwortanmeldung mehr).
-5. **Gefundene Organisationen ansehen**. Die Liste ist nach der Stärke des Belegs sortiert: Bestellungen und Rechnungen vor Konto-Mails vor Newslettern. Mit „Fall eröffnen“ legen Sie einen **Fall** an und lassen einen Auskunftsantrag entwerfen, mit „Ignorieren“ lassen Sie die Organisation aus.
-6. **Entwürfe prüfen und freigeben.** **Jede E-Mail, die im Namen einer Person versendet wird, wartet auf Ihre Freigabe.** Ohne Postfach-Verbindung („nur Import“) versendet Unlist nichts selbst: Sie laden die `.eml`-Datei herunter oder öffnen den `mailto:`-Link, senden die E-Mail aus dem eigenen Postfach der Person und drücken dann „Als gesendet markieren“ mit dem **echten Absendedatum**. Ab diesem Datum läuft die Frist.
-7. **Antworten einspielen:** Speichern Sie die E-Mail als `.eml` und laden Sie sie beim Fall hoch, oder importieren Sie das Postfach später erneut. Unlist schlägt vor, was die Antwort bedeutet; **Sie bestätigen**.
-8. **Fristen:** Unternehmen haben **einen Monat** Zeit. Unlist rechnet das Datum aus und zeigt den Rechenweg. Nach der Frist plus 3 Tagen Karenz bereitet es eine **Erinnerung** vor, danach den Entwurf einer **Beschwerde**.
-9. **Beschwerde:** Eine Beschwerde reichen die Betroffenen **selbst** bei ihrer Aufsichtsbehörde ein. Unlist übermittelt sie nie, es schreibt nur den Entwurf.
+   - **Outlook.com und Microsoft 365** gehen nur über eine Datei.
+4. **Gefundene Organisationen ansehen.** Bestellungen und Rechnungen stehen vor Konto-Mails und Newslettern. Wählen Sie aus, welche Sie anschreiben oder ignorieren.
+5. **Entwürfe prüfen und freigeben.** **Jede E-Mail im Namen einer Person wartet auf Ihre Freigabe.** Ohne Postfach-Verbindung versendet Unlist nichts selbst: Sie senden die E-Mail aus dem Postfach der Person (`.eml`-Datei oder `mailto:`-Link) und drücken dann „Als gesendet markieren“ mit dem **echten Absendedatum**. Ab diesem Datum läuft die Frist.
+6. **Antworten einspielen:** als `.eml` beim Fall hochladen oder später erneut importieren. Unlist schlägt vor, was die Antwort bedeutet; **Sie bestätigen**.
+7. **Fristen:** Unternehmen haben **einen Monat**. Nach der Frist plus 3 Tagen bereitet Unlist eine **Erinnerung** vor, danach den Entwurf einer **Beschwerde**. Die reicht die betroffene Person **selbst** bei ihrer Aufsichtsbehörde ein.
 
-Alles Weitere steht in der [Anleitung „First run“](../first-run.md) (englisch).
+Alles Weitere steht in [First run](../first-run.md) (englisch).
 
-## Sicherung
+## Sicherung und Aktualisieren
 
-Machen Sie vor jedem Update eine Sicherung: Seite „Sicherung“ unter „Einstellungen“, Knopf „Sicherung herunterladen“. Die Sicherung enthält die Daten des Haushalts und Ihre eigenen Briefvorlagen (Ordner `mail_templates` in `data`), aber **nicht** den Schlüssel. Der Download ist die einzige Kopie; Unlist behält keine. Bewahren Sie sie verschlüsselt und privat auf. Mehr dazu: [Backup and restore](../backup.md) (englisch).
+**Sicherung:** „Einstellungen“ → „Sicherung“ → „Sicherung herunterladen“. Sie enthält die Daten des Haushalts, aber **nicht** den Schlüssel. Bewahren Sie sie verschlüsselt und privat auf. Mit ihr ziehen Sie auch von der Anwendung auf einen Server um. Mehr dazu: [Backup and restore](../backup.md) (englisch).
 
-## Aktualisieren
-
-```sh
-git pull
-docker compose up -d --build
-```
-
-Die Datenbank wird beim Start automatisch auf den neuen Stand gebracht. Machen Sie vorher eine Sicherung.
-
-## Passwort ändern
-
-```sh
-docker compose exec --user unlist unlist python manage.py changepassword <Benutzername>
-```
+**Aktualisieren:** Unlist sucht nie von sich aus nach neuen Versionen. Der Knopf „Nach Updates suchen“ in den Einstellungen fragt GitHub, einen unfreien Dienst. Machen Sie zuerst eine Sicherung, ersetzen Sie dann das Programm (Container: `git pull` und `docker compose up -d --build`). Die Daten bleiben.
 
 ## Probleme melden
 

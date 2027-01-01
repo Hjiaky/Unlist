@@ -19,3 +19,4 @@ services:
       TZ: Europe/Berlin
       # Only if you put Unlist behind your own HTTPS reverse proxy:
       # UNLIST_PUBLIC_ORIGIN: https://unlist.example.org
+      # UNLIST_PROXY: 172.18.0.1   # the address the proxy comes from, see docs/guide/install.md

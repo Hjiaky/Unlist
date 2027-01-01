@@ -1,6 +1,6 @@
 # First run
 
-This page takes you from a freshly started Unlist to your first requests, the replies that come back, and the follow-up. Page names and button labels may differ a little from what is written here; this guide describes pages by what they are for.
+This page takes you from a freshly [installed](install.md) Unlist to your first requests, the replies that come back, and the follow-up. Page names and button labels may differ a little from what is written here; this guide describes pages by what they are for.
 
 **The loop in one line:** import mail, discover Organizations, send requests, track each Case, re-check.
 
@@ -8,13 +8,13 @@ The words used here are the ones in the app. An **Operator** is you. A **Subject
 
 Unlist is in English and German and follows the language of your browser; there is no setting for it. The letters to Organizations have their own language, whatever yours is.
 
-## Create the Operator
+## Start
 
-Open Unlist in your browser. Until an Operator exists, every page sends you to the setup page (`/setup/`).
+**In the app** there is nothing to set up: the window opens, and you can [add a Subject](#add-a-subject).
 
-Choose a user name and a password of at least 12 characters. This is the one login of the instance. Write the user name down: you need it if you ever [change the password](install.md#changing-the-operator-password).
+**On a server** you first create the Operator account, at the address in the server's log (see [install](install.md#the-server)). It is the one login. The password needs at least 12 characters. Write the user name down; if you forget the password, see [change the password](install.md#change-the-password).
 
-There is only ever one Operator. Unlist does not hide one Subject's data from the Operator, so the people you act for must trust you with it.
+Unlist does not hide one Subject's data from the Operator, so the people you act for must trust you with it.
 
 ## Add a Subject
 
@@ -63,7 +63,7 @@ These steps follow Unlist's own help text on the import page. Google changes its
 4. Download and **unpack** the archive (it is a `.zip` or `.tgz`). The mail is in `Takeout/Mail/`, in a file ending in `.mbox`.
 5. Upload that `.mbox` file on the Subject's import page. Optionally say which of the Subject's addresses it came from.
 
-The file can be very large. If you use a reverse proxy, make sure it allows big uploads (see [install](install.md#behind-your-own-https-reverse-proxy)).
+The file can be very large. On a server behind a proxy, make sure it allows big uploads (see [install](install.md#behind-your-own-https-proxy)).
 
 If the result says "no messages found", you probably uploaded the archive and not the `.mbox` file inside it.
 
@@ -157,7 +157,7 @@ An Organization has **one month** from receiving a request to answer. Unlist wor
 - **Reminder.** Overdue Cases get a polite **reminder** draft, which also waits for your approval. It names the original request and gives **14 days**.
 - If that passes too, Unlist offers a **Complaint draft**.
 
-The scheduler does the counting in the background. It marks overdue Cases and prepares reminders and re-checks. It never sends anything.
+Unlist does the counting in the background while it is running. The app catches up when you open it. It marks overdue Cases and prepares reminders and re-checks. It never sends anything.
 
 **Holidays.** Public holidays are built in for AT, BE, CH, CZ, DE, DK, ES, FI, FR, GB, IE, IT, LU, NL, PL, PT and SE, national holidays only. Regional holidays are not included, which is one reason for the 3-day grace. For other countries only weekends are skipped. Check the date shown if it matters.
 
@@ -193,6 +193,7 @@ The breach check (`/breaches/`) shows publicly known breaches at the Organizatio
 
 ## If something is stuck
 
+- An error, or the window does not open: see [when something fails](install.md#when-something-fails).
 - Nothing is sent: in import-only mode, that is expected. Approve, send it yourself, then press **Mark sent**.
 - A reply does not show up: upload it as `.eml` on its Case, or look in the review queue.
 - The wrong contact: on the Organization's page, save a local override. See [Organization Lists](organization-lists.md).

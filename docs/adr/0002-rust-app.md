@@ -5,7 +5,7 @@ Status: Accepted (by the human). Replaces [ADR 0001](0001-python-django-sqlite.m
 
 ## Context
 
-The Python build is complete, but it runs in Docker. Docker is the biggest hurdle for the people Unlist is for: a household, not an administrator. Unlist suits a desktop app well. It does not have to run all the time, because deadlines and re-checks can be caught up when it is opened, and it already hands letters to the Subject's own mail app.
+When this was decided, the Python build was complete, but it ran in Docker. Docker is the biggest hurdle for the people Unlist is for: a household, not an administrator. Unlist suits a desktop app well. It does not have to run all the time, because deadlines and re-checks can be caught up when it is opened, and it already hands letters to the Subject's own mail app.
 
 The human chose: rewrite in Rust, harden it, an app first with a server mode in the same program, its own window, and no release of the Python build.
 
@@ -14,8 +14,8 @@ The human chose: rewrite in Rust, harden it, an app first with a server mode in 
 - **One program in Rust.** Started without arguments it opens its own window; `unlist serve` runs it as a server.
 - **The pages stay web pages**, served by the program to its own window over `127.0.0.1`, on a free port, with a key that only the window has. So the app and the server share every page.
 - **The window uses the web view of the operating system** (`wry` and `tao`). On Windows (WebView2) and macOS (WebKit) that part is **not free software**. It comes with those systems and sends nothing to anybody for Unlist; on Linux it is WebKitGTK, which is free. The documentation says so, and server mode with a free browser avoids it.
-- **SQLite stays**, with the tables of the Python build. Both builds can open the same file, which lets tests compare whole pages.
-- **The Python build is the reference.** Deadlines, letters, Complaints, list merging and mail scanning must give the same results, checked with recorded examples. Once they do, the Python code is removed.
+- **SQLite stays**, with the tables of the Python build, which let the tests compare whole pages while both existed.
+- **The Python build was the reference** until the Rust build gave the same deadlines, letters, Complaints, list merging and mail scanning, checked with recorded examples (commit 3bfeb6c). The Python code was then removed (commit 097a1ac). The examples stay in `tests/golden/` and now guard against changes nobody wanted.
 
 ## Consequences
 

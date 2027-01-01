@@ -62,7 +62,7 @@ Every request is written **in the Subject's name and sent from the Subject's own
 
 ## What data Unlist keeps, and where
 
-Everything is in **one folder** (`./data`): one SQLite database file and a folder of attachments.
+Everything is in **one folder**, [the data folder](install.md#where-your-data-is): one database file and a folder of attachments.
 
 **It keeps:**
 
@@ -78,7 +78,7 @@ Everything is in **one folder** (`./data`): one SQLite database file and a folde
 
 **Encryption.** Only passwords and keys are encrypted (with a key kept outside the data folder). Everything else is readable by anyone who can read the folder. Protect the machine and its disk. A [backup](backup.md) is just as sensitive as the data.
 
-**What leaves the instance, and only if you ask for it:**
+**What leaves your computer, and only if you ask for it:**
 
 | What | When |
 |---|---|
@@ -88,9 +88,10 @@ Everything is in **one folder** (`./data`): one SQLite database file and a folde
 | A list download | Only when you press "Update lists" for lists you subscribed to by URL |
 | A request to Have I Been Pwned | Only when you press "Update breach list" (a nonfree service) |
 | A page fetch | Only when you press "Find privacy contact" and paste an address (needs the language model) |
+| A question whether a newer version is out, to GitHub (your internet address, nothing else) | Only when you press "Look for updates" (a nonfree service) |
 | Names, Cases and dates, to an assistant | Only if you [connect one](mcp.md); a cloud assistant is a nonfree service |
 
-There is **no telemetry**, no account with Unlist, no automatic update check. The project does not receive anything from your instance.
+There is **no telemetry**, no account with the project, no automatic update check. The project does not receive anything from your Unlist.
 
 ## Limits
 
