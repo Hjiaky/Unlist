@@ -2,7 +2,7 @@
 // Copyright (C) 2026 The Unlist contributors
 //! Every address and its page. `*` stands for one part of the address, given to the page in order.
 
-use super::{Page, about, backup, breaches, organizations, pages, stats, subjects};
+use super::{Page, about, backup, breaches, llm, organizations, pages, stats, subjects};
 
 /// (a change?, address, page)
 pub const ROUTES: &[(bool, &str, Page)] = &[
@@ -46,6 +46,16 @@ pub const ROUTES: &[(bool, &str, Page)] = &[
     (false, "/breaches/assign/*/", breaches::assign),
     (true, "/breaches/assign/*/", breaches::assign_post),
     (true, "/breaches/assign/*/remove/", breaches::assign_remove),
+    (false, "/llm/", llm::settings),
+    (true, "/llm/", llm::save),
+    (true, "/llm/accept-notice/", llm::accept_notice),
+    (true, "/llm/sort/*/*/", llm::sort),
+    (true, "/llm/sort/*/*/apply/", llm::apply_evidence),
+    (true, "/llm/drafts/*/adapt/", llm::adapt_draft),
+    (true, "/llm/drafts/*/accept/", llm::accept_draft),
+    (false, "/llm/organizations/*/contact/", llm::contact),
+    (true, "/llm/organizations/*/contact/", llm::find_contact),
+    (true, "/llm/organizations/*/contact/confirm/", llm::confirm_contact),
 ];
 
 /// Pages that need no login.

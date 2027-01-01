@@ -15,6 +15,7 @@ pub mod breaches;
 pub mod fields;
 pub mod forms;
 pub mod guard;
+pub mod llm;
 pub mod organizations;
 pub mod pages;
 pub mod routes;

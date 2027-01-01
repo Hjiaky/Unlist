@@ -45,8 +45,6 @@ const NOT_BUILT: &[&str] = &[
     "mail:connections",
     "mail:connect",
     "mail:connection",
-    "llm:settings",
-    "llm:find_contact",
 ];
 
 /// Pages that are built and read differently, and why. One that reads the same has to leave, too.

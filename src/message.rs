@@ -267,7 +267,7 @@ fn decode_words(text: &str) -> Option<String> {
 
 /// "us-ascii" is what programs write that do not think about charsets; the letters in it are UTF-8
 /// more often than not.
-fn charset_of(label: &str) -> Option<Charset> {
+pub(crate) fn charset_of(label: &str) -> Option<Charset> {
     let unset = ["", "us-ascii", "ascii"].iter().any(|ascii| label.eq_ignore_ascii_case(ascii));
     if unset { Some(Charset::Utf8) } else { Charset::from_label(label.as_bytes()) }
 }
