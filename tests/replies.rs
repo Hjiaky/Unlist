@@ -590,3 +590,15 @@ fn huge_messages_stop_nothing() {
 }
 
 // --- What the pages show ---------------------------------------------------------------------------
+
+#[test]
+fn a_word_like_holiday_in_the_subject_line_does_not_hide_an_answer() {
+    let mut home = Home::new();
+    let (_, draft) = home.sent();
+    let raw = answer(&draft, "1", "We do not hold any data about you.");
+    let raw = raw.replace("Subject: Your request", "Subject: Automatic reply: your request at Urlaubswelt");
+    let reply = home.reply(&raw);
+    assert_eq!((reply.status.as_str(), reply.suggested_outcome.as_str()), ("to_confirm", "nothing_held"));
+    let sure = raw.replace("<1@", "<2@").replace("To: alex", "Auto-Submitted: auto-replied\nTo: alex");
+    assert_eq!(home.reply(sure).status, "auto_recorded");
+}

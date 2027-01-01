@@ -10,6 +10,7 @@ use std::{fs, path::Path, sync::Arc};
 
 use axum::response::Response;
 use http_body_util::BodyExt;
+use serde::Serialize;
 use serde_json::Value;
 use unlist::{
     VERSION, db,
@@ -151,6 +152,8 @@ fn every_page_says_what_pythons_says() {
     i18n::set_clock(Some(format!("{}T12:00:00Z", golden["today"].as_str().unwrap()).parse().unwrap()));
     let household = Household::new();
     let (mut equal, mut wrong) = (0, Vec::new());
+    // Recorded again after a page was changed on purpose, as in tests/common/record.rs.
+    let mut new = std::env::var_os("UNLIST_RECORD").map(|_| golden.clone());
     let pages = golden["pages"].as_object().unwrap();
     for (name, page) in pages {
         let address = page["address"].as_str().unwrap();
@@ -175,6 +178,10 @@ fn every_page_says_what_pythons_says() {
                     }
                 }
                 _ if listed => {}
+                Some(got) if let Some(new) = &mut new => {
+                    println!("{name} ({code}) changed {}", difference(&wanted, &got));
+                    new["pages"][name][code] = got.iter().map(|line| line.replace(VERSION, "1.0.0b1")).collect();
+                }
                 Some(got) => wrong.push(format!("{name} ({code}) {address} {}", difference(&wanted, &got))),
                 None => wrong.push(format!("{name} ({code}) {address}: no such page")),
             }
@@ -182,6 +189,11 @@ fn every_page_says_what_pythons_says() {
     }
     for name in DIFFERENT {
         assert!(pages.contains_key(*name), "{name} is not a recorded page");
+    }
+    if let Some(new) = new {
+        let mut file = fs::File::create("tests/golden/pages.json").unwrap();
+        let lines = serde_json::ser::PrettyFormatter::with_indent(b" ");
+        new.serialize(&mut serde_json::Serializer::with_formatter(&mut file, lines)).unwrap();
     }
     println!("{equal} of {} pages and languages are equal", 2 * pages.len());
     assert!(wrong.is_empty(), "{} differ:\n{}", wrong.len(), wrong.join("\n"));

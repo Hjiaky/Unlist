@@ -735,3 +735,98 @@ fn a_mistake_is_taken_back_with_its_upload() {
     assert_eq!(home.pending(case).unwrap().status, DraftStatus::HandedOver);
     refused(cases::take_back(&mut home.db, &data, case), "something happened after it");
 }
+
+// --- Where the Python build was wrong ---------------------------------------------------------------
+
+#[test]
+fn a_paused_case_hears_more_from_the_organization() {
+    let mut home = Home::new();
+    let case = home.sent("acme", plain);
+    home.answer(case, Action::IdOrDetailsAsked, 5);
+    home.answer(case, Action::IdOrDetailsAsked, 7); // the same question again
+    let reasons = Answer { with_reasons: true, ..Answer::default() };
+    change(&mut home.db, |db| record_outcome(db, case, Action::ExtensionAnnounced, days(8), &reasons)).unwrap();
+    assert_eq!((home.state(case), home.case(case).due_date), (State::Paused, None)); // the question is still open
+    home.act(case, Action::PushBack, 9);
+    home.send(case, 9);
+    let three_months = date(2025, 6, 3);
+    assert!(home.case(case).due_date.unwrap() >= three_months, "{:?}", home.case(case).due_date);
+}
+
+#[test]
+fn an_answer_that_comes_before_the_removal_request_left() {
+    let mut home = Home::new();
+    let case = home.sent("acme", plain);
+    home.answer(case, Action::ListingFound, 5);
+    let draft = home.act(case, Action::RequestRemoval, 6).unwrap();
+    home.answer(case, Action::Removed, 7);
+    assert_eq!((home.state(case), home.draft(draft.id).status), (State::Resting, DraftStatus::Discarded));
+    // The first request has no answer before it was sent.
+    let other = home.open("other", plain);
+    let early = change(&mut home.db, |db| record_outcome(db, other, Action::Removed, days(1), &Answer::default()));
+    refused(early, "not been asked anything");
+}
+
+#[test]
+fn an_extension_recorded_after_a_later_one_is_judged_by_its_own_day() {
+    let mut home = Home::new();
+    let case = home.sent("acme", plain);
+    home.tick(50);
+    let reasons = Answer { with_reasons: true, ..Answer::default() };
+    for (day, state) in [(45, State::Overdue), (10, State::Waiting)] {
+        change(&mut home.db, |db| record_outcome(db, case, Action::ExtensionAnnounced, days(day), &reasons)).unwrap();
+        let pending = home.pending(case).map_or(home.state(case), |draft| draft.return_state);
+        assert_eq!(pending, state, "day {day}");
+    }
+    assert_eq!(home.case(case).due_date, Some(date(2025, 6, 3)));
+}
+
+#[test]
+fn a_dropped_draft_that_may_have_left_stays_in_the_history() {
+    let said = |home: &Home, case: i64| {
+        let events = cases::events(&home.db, case).unwrap();
+        events.iter().filter(|event| format!("{:?}", event.details).contains("nobody knows whether")).count()
+    };
+    // Nobody knows yet when the answer comes.
+    let mut home = Home::new();
+    let case = home.sent("acme", plain);
+    home.tick(40);
+    let mut home = home.live();
+    let reminder = home.pending(case).unwrap().id;
+    home.approve(reminder, |db, _| {
+        change(db, |db| record_outcome(db, case, Action::Refused, days(39), &Answer::default())).unwrap();
+        Delivery::Unknown
+    })
+    .unwrap();
+    assert_eq!((home.draft(reminder).status, said(&home, case)), (DraftStatus::Discarded, 1));
+    // It was known to be lost before.
+    let mut home = Home::new();
+    let case = home.sent("acme", plain);
+    home.tick(40);
+    let mut home = home.live();
+    home.approve(home.pending(case).unwrap().id, |_, _| Delivery::Unknown).unwrap();
+    home.db.execute("UPDATE cases_draft SET approved_at = '2025-04-12T00:00:00Z'", []).unwrap();
+    home.answer(case, Action::Refused, 41);
+    assert_eq!((home.state(case), said(&home, case)), (State::Refused, 1));
+}
+
+#[test]
+fn an_earlier_stop_is_not_rewritten() {
+    let mut home = Home::new().live();
+    let case = home.open("acme", plain);
+    change(&mut home.db, |db| cases::stop(db, case, "", DAY0)).unwrap();
+    home.db.execute("UPDATE cases_caseevent SET recorded_at = '2025-03-03T00:00:00Z'", []).unwrap();
+    let stop = home.events(case, EventKind::Stopped)[0].details.clone();
+    home.act(case, Action::Reopen, 1);
+    let draft = match home.pending(case) {
+        Some(draft) => draft,
+        None => home.act(case, Action::PrepareRequest, 1).unwrap(),
+    };
+    home.approve(draft.id, |db, _| {
+        let closed = "UPDATE cases_case SET state = 'closed'; UPDATE cases_draft SET status = 'discarded'";
+        db.execute_batch(closed).unwrap(); // closed by something else than a stop
+        Delivery::Sent
+    })
+    .unwrap();
+    assert_eq!(home.events(case, EventKind::Stopped)[0].details, stop);
+}

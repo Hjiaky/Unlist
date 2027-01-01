@@ -111,6 +111,8 @@ fn move_in(db: &mut Connection, story: &Story) {
 fn run(db: &mut Connection, data: &Path, step: &[Value]) -> Value {
     take(db, data, step).unwrap_or_else(|error| match error {
         CaseError::Say(_) | CaseError::Exists(..) | CaseError::Consent(_) => json!(error.to_string()),
+        // A step of Python's story about a draft that there is none of since a rule was changed.
+        CaseError::Broken(rusqlite::Error::QueryReturnedNoRows) => json!("There is none."),
         broken => panic!("{broken} in {step:?}"),
     })
 }

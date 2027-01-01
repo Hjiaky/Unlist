@@ -33,7 +33,7 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 
 ## Changing a rule on purpose
 
-At commit 3bfeb6c the Rust build did everything the Python build did, and the recorded examples proved it. From then on the Rust build leads, and the examples guard against changes nobody wanted. After a rule was changed on purpose, `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories -- --nocapture` records the stories again and says which steps changed. Look at some of them: they must be the ones the new rule is about.
+At commit 3bfeb6c the Rust build did everything the Python build did, and the recorded examples proved it. From then on the Rust build leads, and the examples guard against changes nobody wanted. After a rule was changed on purpose, `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages -- --nocapture` records them again and says what changed. Look at some of them: they must be the ones the new rule is about.
 
 ## Differences on purpose
 
@@ -53,6 +53,16 @@ At commit 3bfeb6c the Rust build did everything the Python build did, and the re
 - Mail import: every import and scan runs on a thread, also in tests of the pages. What was interrupted is marked and cleaned up at the next start, not after a day. A reply that could not be stored is said, and fetched again. Scheduled re-scans each have a thread, so a slow server holds nothing up. A Message-ID of `<>` counts as none. A sender whose domain became a shared one, or stopped being one, no longer makes the import fail. Settings changed during a scan get no message numbers of the old mailbox.
 - Complaints: the letter to the Organization under UK law exists only while that step is offered (Python writes one for any Case, also for a request under EU law). Neither it nor the evidence can be downloaded while a reply waits to be read. A step of a Complaint cannot be dated before the Complaint was drafted. The evidence of a lodged Complaint stays as it was lodged. How a letter went ("Web form") is named in the Complaint's language, not the reader's.
 - Assistant connection: each call opens the database, works in one transaction (the reading tools cannot write at all), and closes it, so it can run beside the app, an update and a restore. It takes no lock, never makes or migrates a database, and says so when there is none or it is of another version. Capital umlauts in a Subject's name are the same letters. A search whose rows were cut always says that there are more. Characters that show nothing (variation selectors, fillers) are left out of names; Python kept them. Nesting deeper than 128, half a character pair (`\ud800`) and numbers beyond 64 bits are refused. Nothing in the library may print to standard output (a clippy rule in `lib.rs`), because the protocol runs there.
+
+Changed after the comparison, because the rule was wrong in Python too:
+
+- While a Case is paused, a further question and an extension notice can be recorded.
+- An answer can be recorded while a Removal Request still waits; the draft is dropped, as other drafts are.
+- An extension recorded after a later one is judged by its own day.
+- A dropped draft that may have left stays in the history.
+- An email that left after all no longer changes an old "Stopped" event.
+- Only its headers make a message an automatic reply, not a word like "holiday" in the subject line.
+- The names of Belgian and Swiss holidays have their bracket in the right place.
 
 ## The assistant connection on Windows
 

@@ -45,7 +45,10 @@ fn every_recorded_request_has_the_same_deadline() {
     let golden = golden();
     let cases = golden["cases"].as_array().unwrap();
     assert!(cases.len() > 4000);
-    for case in cases {
+    // Recorded again after a rule was changed on purpose, as in tests/common/record.rs.
+    let mut new = std::env::var_os("UNLIST_RECORD").map(|_| golden.clone());
+    let mut changed = Vec::new();
+    for (number, case) in cases.iter().enumerate() {
         let law = Jurisdiction::parse(case[0].as_str().unwrap()).unwrap();
         let request = Request::parse(case[2].as_str().unwrap()).unwrap();
         let events = events(case[3].as_str().unwrap());
@@ -75,7 +78,16 @@ fn every_recorded_request_has_the_same_deadline() {
             texts(&found, &wanted[10]),
             texts(&german, &wanted[11]),
         ]);
+        if let Some(new) = &mut new {
+            changed.extend((answer != *wanted).then_some(number));
+            new["cases"][number][4] = answer;
+            continue;
+        }
         assert_eq!(answer, *wanted, "{} {} {} {}\n{found:#?}", case[0], case[1], case[2], case[3]);
+    }
+    if let Some(new) = new {
+        println!("{} cases changed: {changed:?}", changed.len());
+        std::fs::write("tests/golden/deadlines.json", new.to_string()).unwrap();
     }
 }
 

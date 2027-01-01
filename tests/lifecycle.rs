@@ -2,6 +2,8 @@
 // Copyright (C) 2026 The Unlist contributors
 //! The rules of a Case against what the Python ones answered (`tools/golden/lifecycle.py`).
 
+use std::collections::BTreeMap;
+
 use serde_json::{Map, Value, json};
 use unlist::{
     i18n::{Lang, add_said, read_said, with_lang},
@@ -79,7 +81,10 @@ fn every_recorded_step_does_the_same() {
     assert_eq!(words, Action::ALL.iter().map(|action| action.as_str()).collect::<Vec<_>>());
     let cases = golden["cases"].as_array().unwrap();
     assert!(cases.len() >= 4000);
-    for example in cases {
+    // Recorded again after a rule was changed on purpose, as in tests/common/record.rs.
+    let mut new = std::env::var_os("UNLIST_RECORD").map(|_| golden.clone());
+    let mut changed = 0;
+    for (number, example) in cases.iter().enumerate() {
         let (before, flags) = (&example[0], &example[1]);
         let case = read_case(before);
         let given = Given {
@@ -90,33 +95,42 @@ fn every_recorded_step_does_the_same() {
         };
         for (at, action) in Action::ALL.iter().enumerate() {
             let wanted = &golden["outcomes"][example[2][at].as_u64().unwrap() as usize];
-            let about = format!("{action}: {case:?}");
             let take = || transition(&case, *action, given);
-            let Ok(found) = take() else {
-                // Python fails with an exception where a draft is due but there is none; here it is an error.
-                if !wanted.is_null() {
-                    assert_eq!(both(|| take().unwrap_err()), wanted["error"], "{about}");
+            let found = match take() {
+                // Python failed with an exception where a draft is due but there is none; here it is an error.
+                Err(_) if wanted.is_null() => Value::Null,
+                Err(_) => json!({"error": both(|| take().unwrap_err())}),
+                Ok(found) => {
+                    let after = write_case(&found.case);
+                    let changed = fields.iter().enumerate().filter(|(field, _)| after[field] != before[field]);
+                    let mut details = Map::new();
+                    add_said(&mut details, &found.messages);
+                    json!({
+                        "changed": changed.map(|(field, name)| (*name, &after[field])).collect::<BTreeMap<_, _>>(),
+                        "said": details["said"],
+                        "text": both(|| read_said(&details)),
+                        "new_draft": found.new_draft.map(DraftKind::as_str),
+                        "discarded_draft": found.discarded_draft.map(DraftKind::as_str),
+                        "recheck_in_days": found.recheck_in_days,
+                    })
                 }
-                continue;
             };
-            let mut after = before.clone();
-            for (name, value) in wanted["changed"].as_object().unwrap_or_else(|| panic!("not allowed: {about}")) {
-                after[fields.iter().position(|field| field == name).unwrap()] = value.clone();
+            if let Some(new) = &mut new {
+                let outcomes = new["outcomes"].as_array_mut().unwrap();
+                let known = outcomes.iter().position(|outcome| *outcome == found).unwrap_or_else(|| {
+                    outcomes.push(found);
+                    outcomes.len() - 1
+                });
+                changed += usize::from(json!(known) != example[2][at]);
+                new["cases"][number][2][at] = json!(known);
+                continue;
             }
-            assert_eq!(write_case(&found.case), after, "{about}");
-            let mut details = Map::new();
-            add_said(&mut details, &found.messages);
-            let effects = json!({
-                "said": details["said"],
-                "text": both(|| read_said(&details)),
-                "new_draft": found.new_draft.map(DraftKind::as_str),
-                "discarded_draft": found.discarded_draft.map(DraftKind::as_str),
-                "recheck_in_days": found.recheck_in_days,
-            });
-            for (name, value) in effects.as_object().unwrap() {
-                assert_eq!(*value, wanted[name], "{name}, {about}");
-            }
+            assert_eq!(found, *wanted, "{action}: {case:?}");
         }
+    }
+    if let Some(new) = new {
+        println!("{changed} steps changed");
+        std::fs::write("tests/golden/lifecycle.json", new.to_string()).unwrap();
     }
 }
 

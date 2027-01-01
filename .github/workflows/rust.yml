@@ -33,15 +33,19 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup update stable --no-self-update
       - run: cargo test --locked
+
+  windows-window:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
       - run: cargo build --locked --release
-      - name: Open the window
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - shell: pwsh
         run: packaging/try-windows.ps1 target/release/unlist.exe
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows' && !cancelled()
+        if: ${{ !cancelled() }}
         with:
-          name: window-${{ runner.os }}
+          name: window
           path: window.png
 
   linux-packages:
