@@ -630,7 +630,8 @@ fn staged_database(path: &Path, ours: &HashSet<(String, String)>) -> Result<Conn
 /// The caller must guarantee that nothing else uses the data until this returns: no other page is
 /// being served, no background job (mail scan, import, monthly figures) is running, and the caller
 /// holds no open transaction. Afterwards, connections opened before must not be trusted to have
-/// seen nothing: open new ones. The accounts are those of the backup.
+/// seen nothing: open new ones. The accounts are those of the backup. `unlist mcp` may run on: it
+/// opens the database for each call, and an empty one has no Subject it could prepare anything for.
 pub fn restore(data: &Path, archive: &Path) -> Result<Restored, BackupError> {
     files::private_dir(data)?;
     let problems = instance_problems(data)?;

@@ -254,3 +254,6 @@ msgstr "Die Suche nach Updates ist fehlgeschlagen: {why}"
 
 msgid "This cannot have happened before the Complaint was drafted."
 msgstr "Das kann nicht vor dem Entwurf der Beschwerde geschehen sein."
+
+msgid "Prepared through an assistant (MCP)."
+msgstr "Über einen KI-Assistenten vorbereitet (MCP)."

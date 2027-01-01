@@ -149,7 +149,7 @@ impl NamedCase {
     }
 
     /// What the next date is, and the day: the answer's deadline, or the re-check.
-    fn next_date(&self) -> Option<(String, Date)> {
+    pub(crate) fn next_date(&self) -> Option<(String, Date)> {
         let case = &self.case;
         let recheck = case.recheck_on.filter(|_| case.state == State::Resting).map(|day| ("re-check", day));
         let overdue = case.overdue_from.filter(|_| case.state == State::Overdue).map(|day| ("overdue since", day));
@@ -430,7 +430,7 @@ impl Line<'_> {
 
 /// An Organization in the mail nobody decided about yet.
 pub struct Find {
-    id: i64,
+    pub(crate) id: i64,
     evidence: String,
     names: Names,
 }

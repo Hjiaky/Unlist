@@ -26,46 +26,48 @@ An AI assistant can look things up in Unlist and prepare drafts for you. You cou
 
 ## Connect it
 
-Your assistant's program needs to run one command. On the machine where Unlist runs, with your own path to `compose.yaml`:
+Your assistant's program needs to run one command, `unlist mcp`, on the computer where your data is. Unlist may be open meanwhile, and does not have to be. Open it once before, though: the command never makes a database of its own.
 
-```sh
-docker compose -f /path/to/unlist/compose.yaml exec -T --user unlist unlist python manage.py mcp
-```
-
-If you start it by hand, it waits silently for a program to talk to it. Press Ctrl+C to leave.
-
-Many programs take this form:
+Many programs take this form, with the path to your own copy of Unlist:
 
 ```json
 {
   "mcpServers": {
     "unlist": {
-      "command": "docker",
-      "args": ["compose", "-f", "/path/to/unlist/compose.yaml", "exec", "-T", "--user", "unlist", "unlist", "python", "manage.py", "mcp"]
+      "command": "/path/to/unlist",
+      "args": ["mcp"]
     }
   }
 }
 ```
 
-**Unlist on another machine** (a home server): let the program start it over SSH, with a key that needs no typing. The assistant's program then uses `ssh` as the command:
+On Windows, write the path with two backslashes each: `"C:\\Programs\\Unlist\\unlist.exe"`. Name the program itself, not a shortcut or a script that starts it.
+
+If you start the command by hand on Linux or macOS, it waits silently for a program to talk to it. Press Ctrl+C to leave. On Windows it ends at once, because it has no window to talk to.
+
+**If you keep the data in another folder**, tell the command too. Most programs let you add `"env": {"UNLIST_DATA_DIR": "/your/folder"}` below `args`.
+
+**Unlist as a server on another machine:** let the program start the command over SSH, with a key that needs no typing. Run it as the user that runs the server, so that both may use the same files:
 
 ```json
 {
   "mcpServers": {
     "unlist": {
       "command": "ssh",
-      "args": ["you@homeserver", "docker compose -f /path/to/unlist/compose.yaml exec -T --user unlist unlist python manage.py mcp"]
+      "args": ["you@homeserver", "UNLIST_DATA_DIR=/your/folder unlist mcp"]
     }
   }
 }
 ```
 
-Unlist opens no port for this. Whoever may run that command could already read everything in `./data`.
+If the server runs in a container, the command belongs inside it: `docker compose -f /path/to/compose.yaml exec -T --user unlist unlist unlist mcp`.
+
+Unlist opens no port for this. Whoever may run that command could already read everything in the data folder.
 
 ## If it does not work
 
-- **"service unlist is not running":** start Unlist first (`docker compose up -d`).
-- **"permission denied" from Docker:** your own user must be allowed to use Docker.
+- **"There is nothing of Unlist here yet":** open Unlist once. If you did, the command looks in another folder. It prints which one; see `UNLIST_DATA_DIR` above.
+- **"made by an older version" or "a newer version":** Unlist was updated. Open it once, and start the assistant's program again. Both must use the same copy of Unlist.
 - **The assistant shows no tools:** its program needs to support MCP version 2025-06-18 or newer.
 - **It cannot open a Case:** Unlist's own rules apply. The Subject needs recorded consent, and the Organization a confirmed contact. The assistant is told the reason.
 - **Anything else:** the command prints errors to its standard error, which most programs show in a log.
