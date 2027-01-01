@@ -175,6 +175,18 @@ async function main() {
     await page.goto(subjectUrl);
     check(await page.isVisible('.board'), 'the same choice holds on the Subject page');
 
+    console.log('Data brokers');
+    await page.goto(subjectUrl + 'brokers/');
+    const brokers = page.locator('main input[name=organization]');
+    const offered = await brokers.count();
+    check(offered > 20, `brokers of the country can be ticked (${offered})`);
+    check(await page.isVisible('h2:has-text("They know only the phone or the browser") ~ .table-wrap >> text=adsquare'), 'companies that know only devices are listed apart');
+    for (let i = 0; i < 2; i++) await brokers.nth(i).check();
+    await page.click('main .sticky-actions button');
+    check(await page.isVisible('.messages .success:has-text("2 Cases opened")'), 'both ticked ones get a Case');
+    await page.goto(subjectUrl + 'brokers/');
+    check((await brokers.count()) === offered - 2, 'and leave the list');
+
     if (SCREENSHOTS) {
       mkdirSync(SHOTS_DIR, { recursive: true });
       const shot = async (url, name) => {
@@ -207,6 +219,7 @@ async function main() {
       subjectUrl.replace('/subjects/', '/mail/subjects/') + 'discoveries/',
       subjectUrl.replace('/subjects/', '/mail/subjects/') + 'import/',
       subjectUrl.replace('/subjects/', '/mail/subjects/') + 'connections/',
+      subjectUrl + 'brokers/', '/cases/new/?q=nobody',
       '/organizations/', organization, '/organizations/lists/', '/breaches/', '/statistics/', '/settings/',
       '/llm/', '/backup/', '/subjects/add/', '/about/',
     ];

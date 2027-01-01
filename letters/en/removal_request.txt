@@ -42,7 +42,7 @@ So that my data are not collected and listed again, please keep only a minimal s
 
 If you believe that you must keep any of my personal data, please tell me which data, the specific legal provision that requires it and for how long, and erase everything else.
 
-This request covers every brand and service for which you are the controller.
+This request covers every brand and service for which you are the controller. It also covers data stored under identifiers made from my email address, such as a hash of it.
 
 To help you find my data: {% if is_broker %}my email address is {{ subject_email }}.{% else %}I use the email address {{ subject_email }} with you.{% endif %}
 {% if identifying_details %}

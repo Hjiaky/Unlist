@@ -126,6 +126,7 @@
   {% else %}
   <p class="muted">{{ t("No replies taken in yet.") }}</p>
   {% endfor %}
+  {% if replies or answered %}<p><a href="/cases/new/?subject={{ case.subject.id }}&amp;named_by={{ case.id }}">{{ t("The answer names other companies? Open Cases there too") }}</a></p>{% endif %}
   <form method="post" action="/cases/{{ case.id }}/reply-upload/" enctype="multipart/form-data">
     <div class="field">
       {{ upload_form.eml.label_tag }} {{ upload_form.eml.input }}

@@ -115,6 +115,18 @@ pub fn open_case(
             &[("subject", &subject.name), ("organization", &organization.name), ("case", &case.reference)];
         return Err(CaseError::Exists(case.id, tr_fmt(text, values)));
     }
+    // Who wrote to the Subject does know the address.
+    let wrote = "SELECT EXISTS (SELECT 1 FROM mail_discovery WHERE subject_id = ?1 AND organization_id = ?2)";
+    if organization.knows_only_devices()
+        && !db.query_row(wrote, [subject.id, organization.id], |row| row.get::<_, bool>(0))?
+    {
+        let text = "{organization} knows people only by: {by}. A letter would find nothing there, and tell it the name \
+                    and email address. Use its own page on the phone or in the browser instead. If you know better, \
+                    change “recognises-by” on the Organization's page.";
+        let values: &[(&str, &dyn std::fmt::Display)] =
+            &[("organization", &organization.name), ("by", &organization.recognises_people_by())];
+        return refuse(text, values);
+    }
     check_contact(&organization)?;
     sender(db, &subject)?;
     db.execute(
@@ -290,14 +302,24 @@ pub fn suggested_details(db: &Connection, data: &Path, case: &Case) -> rusqlite:
 
 /// Draft the reply to a paused Case's question: exactly the chosen details of the Case's Subject. A
 /// question about which data is meant is answered with "all of it", without details.
-pub fn send_details(db: &Transaction, data: &Path, case: i64, chosen: &[i64], on: Date) -> Result<(), CaseError> {
+///
+/// `number` is an advertising ID or a cookie number for this one reply. It is stored nowhere else.
+pub fn send_details(
+    db: &Transaction,
+    data: &Path,
+    case: i64,
+    chosen: &[i64],
+    number: &str,
+    on: Date,
+) -> Result<(), CaseError> {
     use crate::lifecycle::Question::Clarification;
     let now = Case::get(db, case)?;
     let mut lines = Vec::new();
     if history::demands(&history::events(db, case)?).0 != Some(Clarification) {
         let details = Subject::get(db, now.subject_id)?.details(db)?;
         let lang = details_language(db, data, &now)?;
-        if chosen.is_empty() {
+        let number = one_line(number);
+        if chosen.is_empty() && number.is_empty() {
             return refuse("Choose at least one detail to send.", &[]);
         }
         if chosen.iter().any(|id| details.iter().all(|detail| detail.id != *id)) {
@@ -305,6 +327,7 @@ pub fn send_details(db: &Transaction, data: &Path, case: i64, chosen: &[i64], on
         }
         let chosen = details.iter().filter(|detail| chosen.contains(&detail.id));
         lines.extend(chosen.map(|detail| detail_line(detail, &lang)));
+        lines.extend(Some(number).filter(|number| !number.is_empty()));
     }
     draft_step(db, case, Action::SendDetails, on, &Letter { data, details: &lines })
 }

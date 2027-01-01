@@ -6,6 +6,7 @@ Plain-language help for the person who runs Unlist (the Operator). Read in this 
 2. **[First run](first-run.md)**: add a Subject, record consent, import mail (Google Takeout and others), the discovery list, Cases, approving drafts, replies, deadlines, re-checks, Complaints, statistics, the breach check.
 3. **[What Unlist does and does not do](legal.md)**: the legal basis, what is and is not promised, consent, and what data Unlist keeps.
 4. **[Backup and restore](backup.md)**: make a backup, store it safely, restore it, test it.
+5. **[Data brokers](data-brokers.md)**: the companies that never write to you, and how to stop the collection.
 
 Optional extras, each off until you turn it on:
 
@@ -17,6 +18,7 @@ Optional extras, each off until you turn it on:
 ## Auf Deutsch
 
 - **[Schnellstart](de/schnellstart.md)**: Installation, erster Start, erste Anfragen.
+- **[Datenhändler](de/datenhaendler.md)**: Firmen, die Ihnen nie schreiben, und wie Sie das Sammeln stoppen.
 - **[Rechtliches: was Unlist tut und was nicht](de/rechtliches.md)**
 
 The other pages exist in English only. Unlist itself is in English and German. It follows the language of your browser, or of your computer in the app.

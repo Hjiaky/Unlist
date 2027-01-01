@@ -80,6 +80,7 @@ impl Site {
     fn household() -> Self {
         let site = Self::empty();
         fs::copy("tests/golden/household.sqlite3", site.folder.path().join(db::FILE)).unwrap();
+        db::open(&site.folder.path().join(db::FILE)).unwrap(); // brings it up to this version
         site
     }
 
@@ -911,6 +912,19 @@ async fn only_the_ticked_details_are_sent() {
 }
 
 #[tokio::test]
+async fn a_number_of_a_device_goes_into_one_reply_after_a_warning() {
+    let site = Site::new();
+    let case = asked(&site);
+    has(&site.get("/cases/1/details/").await, &["Think twice.", "Alex Example", "Number for this reply only"]);
+    let page = site.post("/cases/1/details/", "number=Android+ID+38400000").await;
+    has(&page.html, &["Tick the box under the number first", "value=\"Android ID 38400000\""]);
+    assert!(site.pending(case).is_none());
+    assert_eq!(site.post("/cases/1/details/", "number=Android+ID+38400000&linked=on").await.to, "/cases/1/");
+    has(&site.pending(case).unwrap().body, &["- Android ID 38400000"]);
+    assert_eq!(site.one("SELECT count(*) FROM subjects_identifyingdetail"), "0");
+}
+
+#[tokio::test]
 async fn a_question_about_the_data_is_answered_with_all_of_it() {
     let site = Site::new();
     let case = site.acme_sent();
@@ -1079,7 +1093,7 @@ fn crowd(site: &Site) {
          'privacy@o' || n.i || '.example', address, webform, phone, web, preferred_channel, required_elements, \
          needs_id_document, request_language, comments, notes, relevant_countries, supervisory_authority, categories, \
          n.i % 3 = 0, recheck_default, last_checked, quality, sources, field_sources, conflicts, aliases, obsolete, \
-         redirect_to, listed, updated_at FROM o, n;
+         redirect_to, listed, updated_at, recognises_by FROM o, n;
          INSERT INTO cases_case SELECT n.i, 'U-' || n.i, CASE n.i % 8 WHEN 0 THEN 'awaiting_approval' \
          WHEN 1 THEN 'awaiting_approval' WHEN 2 THEN 'handed_over' WHEN 3 THEN 'waiting' WHEN 4 THEN 'overdue' \
          WHEN 5 THEN 'paused' WHEN 6 THEN 'resting' ELSE 'closed' END, 'access', 'Nothing held', 0, '', '2025-05-01', \
@@ -1153,4 +1167,78 @@ fn six_hundred_cases_take_no_more_queries_than_one() {
         assert!(page.contains(shown), "{address}");
         assert!(statements <= usual && usual <= 25, "{address}: {statements} statements, {usual} with one Case");
     }
+}
+
+// --- Data brokers --------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn brokers_that_never_wrote_can_be_ticked() {
+    let site = Site::new();
+    let broker = |more: fn(&mut Organization)| {
+        move |new: &mut Organization| {
+            new.broker = true;
+            new.categories = json!(["addresses"]);
+            more(new);
+        }
+    };
+    let one = site.organization("one", "Address One", broker(|_| {}));
+    let two = site.organization("two", "Address Two", broker(|new| new.recognises_by = json!(["cookie", "email"])));
+    site.organization("far", "Far Away", broker(|new| new.relevant_countries = json!(["se"])));
+    site.organization("vague", "Vague Data", broker(|new| new.quality = "scraped".into()));
+    site.organization("shop", "A Shop", |_| {});
+    let cookies = site.organization("cookies", "Cookie Trader", broker(|new| new.recognises_by = json!(["cookie"])));
+    let page = site.get("/subjects/1/brokers/").await;
+    has(&page, &["Address One", "names and addresses", "Vague Data", "needs a contact", "Cookie Trader", "§ 50 (5)"]);
+    for (absent, count) in [("Far Away", 0), ("A Shop", 0), ("type=\"checkbox\"", 2)] {
+        assert_eq!(page.matches(absent).count(), count, "{absent}");
+    }
+
+    // A letter to who knows only cookies would find nothing and give the name away.
+    let home = site.follow("/subjects/1/brokers/", &format!("organization={one}&organization={cookies}")).await;
+    has(&home, &["Cookie Trader knows people only by: cookie in the browser.", "1 Case opened."]);
+    assert_eq!(site.one("SELECT group_concat(organization_id) FROM cases_case"), one.to_string());
+    assert!(!site.get("/subjects/1/brokers/").await.contains("Address One"));
+    // Unless it wrote to the Subject.
+    site.run(&format!(
+        "INSERT INTO mail_discovery (email_count, first_seen, last_seen, evidence, strongest_subject, status, \
+         updated_at, organization_id, subject_id) VALUES (1, NULL, NULL, 'bulk', '', 'new', '2027-01-01T00:00:00Z', \
+         {cookies}, 1)"
+    ));
+    site.open(1, cookies, false);
+
+    // Without consent it is said once, and nothing is opened.
+    site.run("UPDATE subjects_consent SET withdrawn_at = '2027-01-01T00:00:00Z'");
+    let page = site.follow("/subjects/1/brokers/", &format!("organization={two}")).await;
+    has(&page, &["consent", "Address Two"]);
+    assert_eq!(site.one("SELECT count(*) FROM cases_case"), "2");
+    has(&site.follow("/subjects/1/brokers/", "").await, &["Tick the Organizations first."]);
+}
+
+#[tokio::test]
+async fn who_was_named_in_an_answer_gets_a_case_that_says_so() {
+    let site = Site::new();
+    let case = site.acme_sent();
+    let next = format!("/cases/new/?subject=1&named_by={case}");
+    let link = "Open Cases there too";
+    assert!(!site.get(&format!("/cases/{case}/")).await.contains(link));
+    site.answered(case, Action::ListingFound, DAY0, false);
+    has(&site.get(&format!("/cases/{case}/")).await, &[link]);
+
+    site.organization("trader", "Trader", |_| {});
+    let page = site.get(&format!("{next}&q=trader")).await;
+    has(&page, &["ACME Ltd named in its answer", "name=\"named_by\" value=\"1\""]);
+    let body = format!("subject=1&named_by={case}&organization=trader");
+    assert_eq!(site.post("/cases/new/", &body).await.to, next); // on to the next name
+    has(&site.get("/cases/2/").await, &["ACME Ltd named this Organization in its answer (U-"]);
+
+    // On no list: added with its address, and written to at once.
+    let new = "name=New+Broker&web=https://www.new-broker.example/privacy&email=dpo@new-broker.example";
+    site.post("/cases/new/", &format!("subject=1&named_by={case}&{new}")).await;
+    assert_eq!(site.pending(3).unwrap().recipient, "dpo@new-broker.example");
+    // One that is known keeps its contact.
+    site.subject("Kim Example", "kim@example.org");
+    site.post("/cases/new/", "subject=2&name=X&web=new-broker.example&email=other@new-broker.example").await;
+    assert_eq!(site.pending(4).unwrap().recipient, "dpo@new-broker.example");
+    let refused = site.post("/cases/new/", "subject=2&name=X&web=gmail.com&email=a@gmail.com").await;
+    has(&refused.html, &["gmail.com is a shared mail or platform domain"]);
 }

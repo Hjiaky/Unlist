@@ -1,5 +1,10 @@
 {
   "domains": [
     "adform.com"
+  ],
+  "recognises-by": [
+    "cookie",
+    "advertising-id",
+    "device"
   ]
 }

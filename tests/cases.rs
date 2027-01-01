@@ -551,7 +551,7 @@ fn mail_imported_long_after_it_came_still_counts() {
     home.answer(case, Action::ClarificationAsked, 5); // the reminder said that no answer came
     assert_eq!((home.state(case), home.pending(case)), (State::Paused, None));
     let data = home.folder.path();
-    change(&mut home.db, |db| cases::send_details(db, data, case, &[], days(41))).unwrap();
+    change(&mut home.db, |db| cases::send_details(db, data, case, &[], "", days(41))).unwrap();
     assert!(home.pending(case).unwrap().body.contains("covers all personal data concerning me"));
     home.send(case, 41);
     assert!(home.case(case).overdue_from.unwrap() > days(41 + 28));
@@ -583,9 +583,9 @@ fn a_bounced_follow_up_keeps_the_clock_and_goes_out_again_as_approved() {
         .unwrap();
     home.answer(case, Action::IdOrDetailsAsked, 5);
     let data = home.folder.path();
-    refused(change(&mut home.db, |db| cases::send_details(db, data, case, &[], days(6))), "at least one");
-    refused(change(&mut home.db, |db| cases::send_details(db, data, case, &[9], days(6))), "own details");
-    change(&mut home.db, |db| cases::send_details(db, data, case, &[1], days(6))).unwrap();
+    refused(change(&mut home.db, |db| cases::send_details(db, data, case, &[], "", days(6))), "at least one");
+    refused(change(&mut home.db, |db| cases::send_details(db, data, case, &[9], "", days(6))), "own details");
+    change(&mut home.db, |db| cases::send_details(db, data, case, &[1], "", days(6))).unwrap();
     home.send(case, 6);
     home.answer(case, Action::Bounce, 6);
     let events = cases::events(&home.db, case).unwrap();

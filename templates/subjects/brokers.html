@@ -1,0 +1,69 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Data brokers for %(name)s", name=subject.name) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Data brokers") }}</h1>
+<p>{{ t("These companies trade in data about people and never write to them, so no mailbox shows them. Nothing here says that they know %(name)s: only an answer does. Each letter tells the company the name and email address, so tick the ones that seem likely.", name=subject.name) }}</p>
+
+<h2>{{ t("They find people by name or email address") }}</h2>
+{% if named %}
+<form method="post">
+<div class="table-wrap">
+<table class="table stack">
+  <thead><tr><th class="select-cell"><span class="visually-hidden">{{ t("Tick") }}</span></th><th>{{ t("Organization") }}</th><th>{{ t("Deals in") }}</th></tr></thead>
+  <tbody>
+  {% for broker in named %}
+    <tr{% if not broker.ready %} class="row-quiet"{% endif %}>
+      <td class="select-cell">{% if broker.ready %}<input type="checkbox" name="organization" value="{{ broker.id }}" aria-label="{{ t("Tick %(name)s", name=broker.name) }}">{% endif %}</td>
+      <td><a href="/organizations/o/{{ broker.slug }}/">{{ broker.name }}</a>{% if not broker.ready %} <span class="tag tag-quiet">{{ t("needs a contact") }}</span>{% endif %}</td>
+      <td data-label="{{ t("Deals in") }}">{{ broker.deals_in }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">{{ t("Credit agencies may mostly keep entries that are true. There the letter shows what they store, and wrong entries can be corrected.") }}</p>
+<div class="sticky-actions">
+  <button type="submit" class="primary">{{ t("Open Cases at the ticked ones") }}</button>
+  <span class="muted wide-only">{{ t("Drafts an Access Request for each. Nothing is sent before you approve it.") }}</span>
+</div>
+</form>
+{% else %}
+<p class="card">{{ t("None left: there is a Case at each, or the lists know none for this country.") }}</p>
+{% endif %}
+
+{% if devices %}
+<h2>{{ t("They know only the phone or the browser") }}</h2>
+<p>{{ t("A letter finds nothing there and would tell them a name they do not have, so Unlist writes none. Open their page on the phone or in the browser concerned and look for “Privacy” or “Opt out”. Do not give them a list of places, a home address or an ID document.") }}</p>
+<div class="table-wrap">
+<table class="table stack">
+  <thead><tr><th>{{ t("Organization") }}</th><th>{{ t("Recognises people by") }}</th><th>{{ t("Its page") }}</th></tr></thead>
+  <tbody>
+  {% for company in devices %}
+    <tr>
+      <td><a href="/organizations/o/{{ company.slug }}/">{{ company.name }}</a></td>
+      <td data-label="{{ t("Recognises people by") }}">{{ company.recognises_by }}</td>
+      <td class="anywhere">{% if company.page %}<a href="{{ company.page }}" rel="noopener noreferrer">{{ company.page }}</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t("Stop it at the source") }}</h2>
+  <p>{{ t("This takes ten minutes and does more than many letters, because new data arrives every day.") }}</p>
+  <ol>
+    <li>{{ t("Android: Settings, Privacy, Ads, “Delete advertising ID”. iPhone: Settings, Privacy & Security, Tracking, switch off “Allow Apps to Request to Track”. To have old data deleted with that number, note it down first.") }}</li>
+    <li>{{ t("Take the location permission away from every app that does not need it. For the others: only while using the app.") }}</li>
+    <li>{{ t("Delete apps that live from advertising, or use ones without it.") }}</li>
+    <li>{{ t("Use a browser that blocks third-party cookies, and refuse in cookie banners.") }}</li>
+    {% if subject.country == "DE" %}<li>{{ t("Object at the residents' registration office to passing the address on, for example to address-book publishers and parties (§ 50 (5) BMG). It is free and lasts.") }}</li>
+    {% elif subject.country == "AT" %}<li>{{ t("Enter the address in the Robinson list of the Austrian Economic Chamber. Address publishers must respect it.") }}</li>
+    {% elif subject.country == "GB" %}<li>{{ t("Opt out of the open electoral register. Anyone may buy it.") }}</li>{% endif %}
+  </ol>
+</section>
+{% endblock %}

@@ -5561,3 +5561,141 @@ msgstr[1] "{n} weitere E-Mails von {sender} wurden nicht versucht. Sie warten we
 
 msgid "{problem} The next scan continues from there."
 msgstr "{problem} Der nächste Abruf macht dort weiter."
+
+msgid "name"
+msgstr "Name"
+
+msgid "email address"
+msgstr "E-Mail-Adresse"
+
+msgid "advertising ID of the phone"
+msgstr "Werbe-ID des Handys"
+
+msgid "cookie in the browser"
+msgstr "Cookie im Browser"
+
+msgid "the device or its internet connection"
+msgstr "Gerät oder Internetanschluss"
+
+msgid "{organization} knows people only by: {by}. A letter would find nothing there, and tell it the name and email address. Use its own page on the phone or in the browser instead. If you know better, change “recognises-by” on the Organization's page."
+msgstr "{organization} erkennt Menschen nur an: {by}. Ein Brief fände dort nichts und würde den Namen und die E-Mail-Adresse verraten. Nutzen Sie stattdessen die Seite der Firma auf dem Handy oder im Browser. Wenn Sie es besser wissen, ändern Sie „recognises-by“ auf der Seite der Organisation."
+
+msgid "Tick the box under the number first: it links the name to the number."
+msgstr "Setzen Sie erst den Haken unter der Nummer: Sie verknüpft den Namen mit der Nummer."
+
+msgid "They ask for an advertising ID or a cookie number"
+msgstr "Die Firma fragt nach einer Werbe-ID oder Cookie-Nummer"
+
+msgid "Think twice. Today the company knows a number, and perhaps where that phone has been. This reply carries the name and email address of %(name)s, so it tells the company whose number it is. That cannot be taken back."
+msgstr "Überlegen Sie es sich gut. Heute kennt die Firma eine Nummer und vielleicht, wo dieses Handy war. Diese Antwort trägt den Namen und die E-Mail-Adresse von %(name)s und verrät der Firma damit, wem die Nummer gehört. Das lässt sich nicht zurücknehmen."
+
+msgid "Better: use the company's own page on the same phone or in the same browser. It reads the number there and usually needs no name. Deleting the advertising ID in the phone's settings stops the collection without telling anybody."
+msgstr "Besser: Nutzen Sie die Seite der Firma auf demselben Handy oder im selben Browser. Sie liest die Nummer dort selbst und braucht meist keinen Namen. Wer die Werbe-ID in den Einstellungen des Handys löscht, beendet das Sammeln, ohne jemandem etwas zu verraten."
+
+msgid "Number for this reply only"
+msgstr "Nummer, nur für diese Antwort"
+
+msgid "Say what it is, for example “Android advertising ID” and the number. It goes into this draft and is not stored with the Subject."
+msgstr "Schreiben Sie dazu, was es ist, zum Beispiel „Android-Werbe-ID“ und die Nummer. Sie kommt in diesen Entwurf und wird nicht bei der Person gespeichert."
+
+msgid "%(name)s knows that this links their name to the number, and wants it"
+msgstr "%(name)s weiß, dass dies den eigenen Namen mit der Nummer verknüpft, und möchte das"
+
+msgid "Do not add an advertising ID or a cookie number here: together with the name it says whose number it is."
+msgstr "Tragen Sie hier keine Werbe-ID oder Cookie-Nummer ein: Zusammen mit dem Namen verrät sie, wem die Nummer gehört."
+
+msgid "{organization} named this Organization in its answer ({reference})."
+msgstr "{organization} hat diese Organisation in der Antwort genannt ({reference})."
+
+msgid "Companies that %(organization)s named in its answer (<a href=\"%(from_url)s\">%(reference)s</a>). Search for them one by one; each new Case notes who named it. Long lists of advertising companies are mostly not worth a letter: they know a device, not a name."
+msgstr "Firmen, die %(organization)s in der Antwort genannt hat (<a href=\"%(from_url)s\">%(reference)s</a>). Suchen Sie eine nach der anderen; jeder neue Fall hält fest, wer sie genannt hat. Bei langen Listen von Werbefirmen lohnt sich ein Brief meist nicht: Sie kennen ein Gerät, keinen Namen."
+
+msgid "It is on no list"
+msgstr "Sie steht auf keiner Liste"
+
+msgid "Name of the company"
+msgstr "Name der Firma"
+
+msgid "You find the address on its website, usually under “Privacy”."
+msgstr "Sie finden die Adresse auf der Website der Firma, meist unter „Datenschutz“."
+
+msgid "Add it and open the Case"
+msgstr "Hinzufügen und Fall eröffnen"
+
+msgid "The answer names other companies? Open Cases there too"
+msgstr "Die Antwort nennt andere Firmen? Auch dort Fälle eröffnen"
+
+msgid "Data brokers"
+msgstr "Datenhändler"
+
+msgid "Data brokers for %(name)s"
+msgstr "Datenhändler für %(name)s"
+
+msgid "These companies trade in data about people and never write to them, so no mailbox shows them. Nothing here says that they know %(name)s: only an answer does. Each letter tells the company the name and email address, so tick the ones that seem likely."
+msgstr "Diese Firmen handeln mit Daten über Menschen und schreiben ihnen nie, darum zeigt sie kein Postfach. Ob sie %(name)s kennen, weiß hier niemand: Das sagt erst eine Antwort. Jeder Brief nennt der Firma Namen und E-Mail-Adresse. Kreuzen Sie also die an, die wahrscheinlich sind."
+
+msgid "They find people by name or email address"
+msgstr "Sie finden Menschen über Namen oder E-Mail-Adresse"
+
+msgid "Deals in"
+msgstr "Handelt mit"
+
+msgid "names and addresses"
+msgstr "Namen und Anschriften"
+
+msgid "payment history and credit scores"
+msgstr "Zahlungsverhalten und Bonität"
+
+msgid "profiles for advertising"
+msgstr "Werbeprofilen"
+
+msgid "Credit agencies may mostly keep entries that are true. There the letter shows what they store, and wrong entries can be corrected."
+msgstr "Auskunfteien dürfen richtige Einträge meist behalten. Dort zeigt der Brief, was gespeichert ist, und falsche Einträge lassen sich berichtigen."
+
+msgid "Open Cases at the ticked ones"
+msgstr "Bei den angekreuzten Fälle eröffnen"
+
+msgid "Drafts an Access Request for each. Nothing is sent before you approve it."
+msgstr "Entwirft für jede einen Auskunftsantrag. Nichts wird verschickt, bevor Sie es freigeben."
+
+msgid "None left: there is a Case at each, or the lists know none for this country."
+msgstr "Keine mehr übrig: Bei jeder gibt es einen Fall, oder die Listen kennen keine für dieses Land."
+
+msgid "They know only the phone or the browser"
+msgstr "Sie kennen nur das Handy oder den Browser"
+
+msgid "A letter finds nothing there and would tell them a name they do not have, so Unlist writes none. Open their page on the phone or in the browser concerned and look for “Privacy” or “Opt out”. Do not give them a list of places, a home address or an ID document."
+msgstr "Ein Brief fände dort nichts und würde einen Namen verraten, den sie nicht haben. Darum schreibt Unlist keinen. Öffnen Sie ihre Seite auf dem betroffenen Handy oder im betroffenen Browser und suchen Sie „Datenschutz“, „Privacy“ oder „Opt out“. Geben Sie dort keine Liste von Orten, keine Wohnanschrift und keinen Ausweis an."
+
+msgid "Recognises people by"
+msgstr "Erkennt Menschen an"
+
+msgid "Its page"
+msgstr "Ihre Seite"
+
+msgid "Stop it at the source"
+msgstr "An der Quelle stoppen"
+
+msgid "This takes ten minutes and does more than many letters, because new data arrives every day."
+msgstr "Das dauert zehn Minuten und bringt mehr als viele Briefe, denn jeden Tag kommen neue Daten dazu."
+
+msgid "Android: Settings, Privacy, Ads, “Delete advertising ID”. iPhone: Settings, Privacy & Security, Tracking, switch off “Allow Apps to Request to Track”. To have old data deleted with that number, note it down first."
+msgstr "Android: Einstellungen, Datenschutz, Werbung, „Werbe-ID löschen“. iPhone: Einstellungen, Datenschutz & Sicherheit, Tracking, „Apps erlauben, Tracking anzufordern“ ausschalten. Wer alte Daten über diese Nummer löschen lassen will, notiert sie vorher."
+
+msgid "Take the location permission away from every app that does not need it. For the others: only while using the app."
+msgstr "Nehmen Sie jeder App die Standortfreigabe weg, die sie nicht braucht. Bei den anderen: nur während der Nutzung."
+
+msgid "Delete apps that live from advertising, or use ones without it."
+msgstr "Löschen Sie Apps, die von Werbung leben, oder nehmen Sie solche ohne."
+
+msgid "Use a browser that blocks third-party cookies, and refuse in cookie banners."
+msgstr "Nutzen Sie einen Browser, der Cookies von Dritten blockiert, und lehnen Sie in Cookie-Bannern ab."
+
+msgid "Object at the residents' registration office to passing the address on, for example to address-book publishers and parties (§ 50 (5) BMG). It is free and lasts."
+msgstr "Widersprechen Sie beim Einwohnermeldeamt der Weitergabe Ihrer Anschrift, etwa an Adressbuchverlage und Parteien (§ 50 Abs. 5 BMG). Das kostet nichts und gilt dauerhaft."
+
+msgid "Enter the address in the Robinson list of the Austrian Economic Chamber. Address publishers must respect it."
+msgstr "Tragen Sie die Anschrift in die Robinsonliste der Wirtschaftskammer Österreich ein. Adressverlage müssen sie beachten."
+
+msgid "Opt out of the open electoral register. Anyone may buy it."
+msgstr "Lassen Sie sich aus dem „open register“ der Wählerliste streichen. Jeder darf es kaufen."

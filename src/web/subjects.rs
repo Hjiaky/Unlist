@@ -12,6 +12,7 @@ use serde_json::{Value as Json, json};
 
 use super::{
     Ctx, Failure,
+    cases::sentence,
     fields::{Field, Fields, Kind, with},
     home::{chosen_view, remember_view},
     redirect,
@@ -20,10 +21,11 @@ use super::{
 };
 use crate::{
     backup,
+    cases::{CaseError, change, open_case},
     countries::COUNTRIES,
     household::{self, Line},
-    i18n::{today, tr, tr_fmt, trc},
-    model::{self, Consent, ImportRun, Record, Subject},
+    i18n::{fill, today, tr, tr_fmt, trc, trn},
+    model::{self, Consent, ImportRun, Organization, Record, Subject},
     subjects::{self, DETAIL_KINDS},
 };
 
@@ -138,6 +140,86 @@ pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
         _ => context!(rows => value(lines.iter().map(Line::view).collect::<Vec<_>>())),
     };
     Ok(remember_view(ctx, page(ctx, "subjects/detail.html", context!(..context, ..cases))?))
+}
+
+// --- Brokers --------------------------------------------------------------------------------------
+
+/// What no mail shows: the Brokers of the Subject's country, and the companies that know only devices.
+/// Without those that have a Case already.
+fn possible_brokers(db: &Connection, subject: &Subject) -> rusqlite::Result<Vec<Organization>> {
+    let which = "WHERE NOT obsolete AND (broker OR recognises_by != '[]') \
+                 AND (relevant_countries = '[]' OR EXISTS (SELECT 1 FROM json_each(relevant_countries) \
+                      WHERE value IN ('all', lower(?2)))) \
+                 AND id NOT IN (SELECT organization_id FROM cases_case WHERE subject_id = ?1) \
+                 ORDER BY name COLLATE NOCASE, id";
+    let mut found = Organization::all(db, which, params![subject.id, subject.country])?;
+    found.retain(|organization| organization.broker || organization.knows_only_devices());
+    Ok(found)
+}
+
+/// What a Broker of these categories deals in.
+fn deals_in(organization: &Organization) -> String {
+    let kinds = [
+        ("addresses", tr("names and addresses")),
+        ("credit agency", tr("payment history and credit scores")),
+        ("ads", tr("profiles for advertising")),
+    ];
+    let has = |kind: &str| organization.categories.as_array().is_some_and(|all| all.iter().any(|one| one == kind));
+    kinds.into_iter().filter(|(kind, _)| has(kind)).map(|(_, text)| text).collect::<Vec<_>>().join(", ")
+}
+
+pub fn brokers(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let (devices, named): (Vec<_>, Vec<_>) =
+        possible_brokers(&ctx.db, &subject)?.into_iter().partition(Organization::knows_only_devices);
+    let show = |organization: &Organization| {
+        json!({
+            "id": organization.id, "slug": organization.slug, "name": organization.name,
+            "deals_in": deals_in(organization), "recognises_by": organization.recognises_people_by(),
+            "ready": organization.contact_confirmed() && organization.has_contact(),
+            "page": Some(&organization.webform).filter(|form| !form.is_empty()).unwrap_or(&organization.web),
+        })
+    };
+    let context = context!(
+        subject => value(describe(ctx, &subject)?),
+        named => value(named.iter().map(show).collect::<Vec<_>>()),
+        devices => value(devices.iter().map(show).collect::<Vec<_>>()),
+    );
+    page(ctx, "subjects/brokers.html", context)
+}
+
+/// Open a Case at each ticked Broker, each in a transaction of its own; what went wrong is said.
+pub fn brokers_post(ctx: &mut Ctx) -> Result<Response, Failure> {
+    let subject = subject(ctx, 0)?;
+    let here = format!("/subjects/{}/brokers/", subject.id);
+    let (ticked, data) = (ctx.form.ids("organization"), ctx.app.data.clone());
+    if ticked.is_empty() {
+        ctx.say(Say::Error, tr("Tick the Organizations first."));
+        return Ok(redirect(&here));
+    }
+    let mut opened = 0;
+    for organization in possible_brokers(&ctx.db, &subject)?.iter().filter(|broker| ticked.contains(&broker.id)) {
+        match change(&mut ctx.db, |db| open_case(db, &data, subject.id, organization.id, false, today())) {
+            Ok(_) => opened += 1,
+            Err(error) => {
+                let stop = matches!(error, CaseError::Consent(_)); // the same for each
+                ctx.say(Say::Error, sentence(error)?);
+                if stop {
+                    break;
+                }
+            }
+        }
+    }
+    if opened == 0 {
+        return Ok(redirect(&here));
+    }
+    let text = trn(
+        "{n} Case opened. Its draft waits for your approval under “Needs you”.",
+        "{n} Cases opened. Their drafts wait for your approval under “Needs you”.",
+        opened,
+    );
+    ctx.say(Say::Success, fill(&text, &[("n", &opened)]));
+    Ok(redirect("/"))
 }
 
 // --- Adding one ------------------------------------------------------------------------------------

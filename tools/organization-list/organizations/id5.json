@@ -1,0 +1,8 @@
+{
+  "broker": true,
+  "recognises-by": [
+    "email",
+    "advertising-id",
+    "cookie"
+  ]
+}

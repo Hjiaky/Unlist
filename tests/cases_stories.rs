@@ -129,7 +129,7 @@ fn take(db: &mut Connection, data: &Path, step: &[Value]) -> Result<Value, CaseE
         "act" => change(db, |db| cases::act(db, data, id(1), action(2), day(3))).map(nothing),
         "details" => {
             let chosen: Vec<i64> = step[2].as_array().unwrap().iter().map(|id| id.as_i64().unwrap()).collect();
-            change(db, |db| cases::send_details(db, data, id(1), &chosen, day(3))).map(nothing)
+            change(db, |db| cases::send_details(db, data, id(1), &chosen, "", day(3))).map(nothing)
         }
         "approve" => {
             let seen = if flag(2) { sending::fingerprint(db, &Draft::get(db, id(1))?)? } else { "stale".to_owned() };

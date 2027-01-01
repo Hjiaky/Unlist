@@ -20,6 +20,8 @@ pub const ROUTES: &[(bool, &str, Page)] = &[
     (false, "/subjects/add/", subjects::add),
     (true, "/subjects/add/", subjects::add_post),
     (false, "/subjects/*/", subjects::detail),
+    (false, "/subjects/*/brokers/", subjects::brokers),
+    (true, "/subjects/*/brokers/", subjects::brokers_post),
     (false, "/subjects/*/consent/", subjects::consent),
     (true, "/subjects/*/consent/", subjects::consent_post),
     (true, "/subjects/*/consent/withdraw/", subjects::consent_withdraw),

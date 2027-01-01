@@ -455,6 +455,7 @@ impl Site {
     fn new() -> Self {
         let folder = tempfile::tempdir().unwrap();
         std::fs::copy("tests/golden/household.sqlite3", folder.path().join(db::FILE)).unwrap();
+        db::open(&folder.path().join(db::FILE)).unwrap(); // brings it up to this version
         let app = Arc::new(App::new(Mode::Server { origin: None }, folder.path().to_owned()));
         let cookie = format!("unlist_session={}", app.sessions.start());
         Self { app, cookie, _folder: folder }

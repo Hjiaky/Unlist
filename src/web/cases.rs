@@ -28,7 +28,7 @@ use crate::{
     cases::{self, Answer, CaseError, EventKind, change, rechecks, sending},
     deadlines::Deadline,
     household::{self, NamedCase, draft_view, reply_view},
-    i18n::{local_date, read_said, today, tr, tr_fmt},
+    i18n::{Text, local_date, read_said, today, tr, tr_fmt},
     letters,
     lifecycle::{Action, Given, Question, Request, State, transition},
     llm::{self, redaction::Redactor},
@@ -175,6 +175,13 @@ pub fn list(ctx: &mut Ctx) -> Result<Response, Failure> {
 
 // --- Opening one ---------------------------------------------------------------------------------
 
+/// The Case whose answer named other Organizations, if the page was opened from there.
+fn named_by(ctx: &Ctx) -> Result<Option<NamedCase>, Failure> {
+    let asked = Some(ctx.query.get("named_by")).filter(|id| !id.is_empty()).unwrap_or(ctx.form.get("named_by"));
+    let Ok(id) = asked.parse::<i64>() else { return Ok(None) };
+    household::cases(&ctx.db, "WHERE c.id = ?1", [id])?.pop().map(Some).ok_or(Failure::NotFound)
+}
+
 pub fn new(ctx: &mut Ctx) -> Result<Response, Failure> {
     let asked = Some(ctx.query.get("subject")).filter(|id| !id.is_empty()).unwrap_or(ctx.form.get("subject"));
     let selected_subject: Option<i64> = asked.parse().ok();
@@ -185,6 +192,7 @@ pub fn new(ctx: &mut Ctx) -> Result<Response, Failure> {
     let context = context!(
         subjects => value(subjects::all(&ctx.db)?), selected_subject, query,
         organizations => value(organizations), limit => SEARCH_LIMIT,
+        named_by => value(named_by(ctx)?.map(|row| row.view())),
     );
     page(ctx, "cases/new.html", context)
 }
@@ -192,13 +200,29 @@ pub fn new(ctx: &mut Ctx) -> Result<Response, Failure> {
 pub fn open(ctx: &mut Ctx) -> Result<Response, Failure> {
     let subject: Option<i64> = ctx.form.get("subject").parse().ok();
     let subject = subject.and_then(|id| Subject::get(&ctx.db, id).optional().transpose()).transpose()?;
-    let organization = Organization::by_slug(&ctx.db, ctx.form.get("organization"))?.filter(|found| !found.obsolete);
+    let slug = match ctx.form.has("web") {
+        true => super::organizations::add(ctx)?,
+        false => Some(ctx.form.get("organization").to_owned()),
+    };
+    let Some(slug) = slug else { return new(ctx) };
+    let organization = Organization::by_slug(&ctx.db, &slug)?.filter(|found| !found.obsolete);
     let (Some(subject), Some(organization)) = (subject, organization) else {
         ctx.say(Say::Error, tr("Choose a Subject and an Organization."));
         return new(ctx);
     };
     let (data, direct) = (ctx.app.data.clone(), !ctx.form.get("direct_removal").is_empty());
-    let opened = change(&mut ctx.db, |db| cases::open_case(db, &data, subject.id, organization.id, direct, today()));
+    let named_by = named_by(ctx)?.filter(|row| row.case.subject_id == subject.id);
+    let opened = change(&mut ctx.db, |db| {
+        let case = cases::open_case(db, &data, subject.id, organization.id, direct, today())?;
+        if let Some(row) = &named_by {
+            let text = Text::new("{organization} named this Organization in its answer ({reference}).");
+            let text = text
+                .with("organization", row.names.organization.as_str())
+                .with("reference", row.case.reference.as_str());
+            cases::add_note(db, case.id, text, today(), json!({"case": row.case.id}))?;
+        }
+        Ok(case)
+    });
     if let Err(CaseError::Exists(case, text)) = opened {
         ctx.say(Say::Error, text);
         return Ok(to_case(case));
@@ -206,7 +230,10 @@ pub fn open(ctx: &mut Ctx) -> Result<Response, Failure> {
     let Some(case) = said(ctx, opened)? else { return new(ctx) };
     let text = "Case {reference} opened. Its first draft waits for approval.";
     ctx.say(Say::Success, tr_fmt(text, &[("reference", &case.reference)]));
-    Ok(to_case(case.id))
+    Ok(match named_by {
+        Some(row) => redirect(&format!("/cases/new/?subject={}&named_by={}", subject.id, row.case.id)), // the next name
+        None => to_case(case.id),
+    })
 }
 
 // --- One Case ------------------------------------------------------------------------------------
@@ -354,6 +381,10 @@ pub fn detail(ctx: &mut Ctx) -> Result<Response, Failure> {
         to_approve => value(to_approve), to_send => value(&to_send), mailto, mailto_whole,
         being_sent => to_send.as_ref().is_some_and(sending::being_sent),
         mark_sent_form => sent_form().view(),
+        answered => events.iter().any(|event| {
+            use EventKind::{ListingFound, NothingHeld, Refused, Removed};
+            matches!(EventKind::parse(&event.kind), Some(NothingHeld | ListingFound | Removed | Refused))
+        }),
         can_record_outcome => !cases::available_outcomes(db, case)?.is_empty(),
         deadline_shown => deadline.is_some() && case.state.has_clock(),
         outside_gdpr => letters::outside_gdpr(&subject),
@@ -949,7 +980,9 @@ fn show_details(ctx: &Ctx, row: &NamedCase, ticked: &[i64]) -> Result<Response, 
             json!({"id": detail.id, "line": line, "ticked": ticked.contains(&detail.id)})
         })
         .collect();
-    let context = context!(case => value(row.view()), covers_all_data, details => value(details));
+    let context = context!(
+        case => value(row.view()), covers_all_data, details => value(details), number => ctx.form.get("number"),
+    );
     page(ctx, "cases/details.html", context)
 }
 
@@ -969,7 +1002,12 @@ pub fn send_details(ctx: &mut Ctx) -> Result<Response, Failure> {
         Err(back) => return Ok(back),
     };
     let (chosen, data) = (ctx.form.ids("details"), ctx.app.data.clone());
-    let drafted = change(&mut ctx.db, |db| cases::send_details(db, &data, row.case.id, &chosen, today()));
+    let number = ctx.form.get("number").to_owned();
+    if !number.is_empty() && !ctx.form.has("linked") {
+        ctx.say(Say::Error, tr("Tick the box under the number first: it links the name to the number."));
+        return show_details(ctx, &row, &chosen);
+    }
+    let drafted = change(&mut ctx.db, |db| cases::send_details(db, &data, row.case.id, &chosen, &number, today()));
     match said(ctx, drafted)? {
         Some(()) => Ok(to_case(row.case.id)),
         None => show_details(ctx, &row, &chosen),

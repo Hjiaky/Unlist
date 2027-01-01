@@ -31,6 +31,7 @@ Applies to English and German unless a row says otherwise. German citations foll
 | Named recipients, not only categories; CJEU C-154/21, 12 January 2023 (EU text only) | §1.2; Verification log "Confirmed" (C-154/21) |
 | Source of the data, Art. 15(1)(g) | §1.2; Answer 2 |
 | Art. 15(2) safeguards for third-country transfers | §1.2 |
+| Search also under identifiers made from the email address, and include the identifiers | Request without a citation. EDPB 01/2022 v2, paras. 45 (pseudonymised data that can be linked to the person is in scope), 69 and 97 (pseudonymised data is to be given), read again 2027-01-01. Same wording for the UK: it cites nothing |
 | Scope is all data unless narrowed | §1.2 (EDPB 01/2022 para. 35) |
 | UK: right to complain to the controller under DPA 2018 s.164A (UK GDPR Art. 15(1)(ea)) | §1.2; Verification log row "UK Art. 15(1) list" (DUAA Sch. 10 para. 5) |
 | UK: complaint to "the Information Commission" | §7 (SI 2026/1015; DPA 2018 ss.165–166 now read "Commission") |
@@ -39,6 +40,7 @@ Applies to English and German unless a row says otherwise. German citations foll
 
 | Statement | Source |
 |---|---|
+| Covers data under identifiers made from the email address | As in `access_request`: names what "all personal data" includes, claims no further duty |
 | Art. 17(1)(a)–(d) grounds, worded after the text in §1.3 | §1.3 (all six grounds checked against the GDPR text) |
 | Which grounds fit Brokers and services no longer used (README guidance for `erasure_grounds`) | §1.3 table (labelled a reading in the research) |
 | Art. 21(2) objection to direct marketing incl. related profiling, no reasons needed | §1.5 (Art. 21(2)–(3); ICO: absolute right) |

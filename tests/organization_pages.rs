@@ -29,6 +29,7 @@ impl Site {
     fn new() -> Self {
         let folder = tempfile::tempdir().unwrap();
         fs::copy(Path::new("tests/golden/household.sqlite3"), folder.path().join(db::FILE)).unwrap();
+        db::open(&folder.path().join(db::FILE)).unwrap(); // brings it up to this version
         let app = Arc::new(App::new(Mode::Server { origin: None }, folder.path().to_owned()));
         let cookie = format!("unlist_session={}", app.sessions.start());
         Self { app, cookie, _folder: folder }
@@ -192,7 +193,7 @@ async fn a_long_list_of_organizations_has_pages() {
              address, webform, phone, web, preferred_channel, required_elements, needs_id_document, request_language,
              comments, notes, relevant_countries, supervisory_authority, categories, broker, recheck_default,
              last_checked, quality, sources, field_sources, conflicts, aliases, obsolete, redirect_to, listed,
-             updated_at FROM copy, n;",
+             updated_at, recognises_by FROM copy, n;",
     )
     .unwrap();
     assert!(site.get("/organizations/").await.contains("page=2"));

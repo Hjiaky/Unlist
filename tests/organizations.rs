@@ -184,6 +184,10 @@ fn rows(db: &Connection, query: &str) -> Vec<Value> {
                 ValueRef::Text(text) => json!(std::str::from_utf8(text).unwrap()),
                 other => panic!("{name}: {other:?}"),
             };
+            // Newer than the record, and there only for few.
+            if name == "recognises_by" && value == json!("[]") {
+                continue;
+            }
             object.insert(name.clone(), value);
         }
         all.push(Value::Object(object));
@@ -201,12 +205,6 @@ fn the_bundled_lists_load_as_in_python_and_only_once() {
 
     let expected = golden["organizations"].as_object().unwrap();
     let found = rows(&db, "SELECT * FROM organizations_organization");
-    assert_eq!(found.len(), expected.len());
-    assert!(found.len() > 3000);
-    let differ: Vec<&Value> =
-        found.iter().filter(|row| expected.get(row["slug"].as_str().unwrap()) != Some(&json!(digest(row)))).collect();
-    assert!(differ.is_empty(), "{} differ, such as {}", differ.len(), differ[0]);
-
     let mut claims: Vec<Value> = db
         .prepare(
             "SELECT d.domain, l.position, o.slug FROM organizations_domain d \
@@ -221,6 +219,25 @@ fn the_bundled_lists_load_as_in_python_and_only_once() {
         .collect::<Result<_, _>>()
         .unwrap();
     claims.sort_by_key(|c| (c[0].as_str().unwrap().to_owned(), c[1].as_i64(), c[2].as_str().unwrap().to_owned()));
+    // With a new list: what it holds now, as in tests/common/record.rs.
+    if std::env::var_os("UNLIST_RECORD").is_some() {
+        let mut new = golden.clone();
+        for row in &found {
+            let slug = row["slug"].as_str().unwrap();
+            if expected.get(slug) != Some(&json!(digest(row))) {
+                println!("{slug} changed");
+                new["organizations"][slug] = json!(digest(row));
+            }
+        }
+        new["claims"] = json!({"count": claims.len(), "digest": digest(&json!(claims))});
+        std::fs::write("tests/golden/organizations.json", new.to_string() + "\n").unwrap();
+        return;
+    }
+    assert_eq!(found.len(), expected.len());
+    assert!(found.len() > 3000);
+    let differ: Vec<&Value> =
+        found.iter().filter(|row| expected.get(row["slug"].as_str().unwrap()) != Some(&json!(digest(row)))).collect();
+    assert!(differ.is_empty(), "{} differ, such as {}", differ.len(), differ[0]);
     assert_eq!(claims.len(), golden["claims"]["count"]);
     assert_eq!(digest(&json!(claims)), golden["claims"]["digest"]);
 

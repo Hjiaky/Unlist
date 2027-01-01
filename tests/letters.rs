@@ -48,6 +48,7 @@ fn organization(record: &Value) -> Organization {
         supervisory_authority: string("supervisory_authority"),
         categories: json!([]),
         broker: get("broker") == Some(json!(true)),
+        recognises_by: json!([]),
         recheck_default: None,
         last_checked: None,
         quality: String::new(),
@@ -82,7 +83,19 @@ fn on_purpose(kind: &str, body: String) -> String {
             .replace("Bei Antworten ist der Tag angegeben, an dem ich sie erhalten habe.\n\n", ""),
         // A web form has no subject line that could hold the reference.
         "uk_complaint_to_organization" => body.replace("My reference for it is ", "It had the reference "),
-        _ => body,
+        // Data filed under a hash of the email address is asked for too.
+        _ => [
+            " Please also search for data stored under identifiers made from my email address, such as a hash of it, and \
+             include the identifiers under which you store data about me.",
+            " It also covers data stored under identifiers made from my email address, such as a hash of it.",
+            " Bitte suchen Sie auch nach Daten, die unter Kennungen gespeichert sind, die aus meiner E-Mail-Adresse \
+             gebildet wurden, zum Beispiel unter einem Hashwert, und nennen Sie mir die Kennungen, unter denen Sie \
+             Daten über mich speichern.",
+            " Er umfasst auch Daten, die unter Kennungen gespeichert sind, die aus meiner E-Mail-Adresse gebildet \
+             wurden, zum Beispiel unter einem Hashwert.",
+        ]
+        .iter()
+        .fold(body, |body, new| body.replace(new, "")),
     }
 }
 
@@ -122,6 +135,15 @@ fn recorded_drafting_examples() {
     let countries = &golden["countries"];
     let list: Value = serde_json::from_str(include_str!("../assets/organizations.json")).expect("list");
     let records = list["records"].as_array().expect("records");
+    // With a new list: what it holds now, as in tests/common/record.rs.
+    if std::env::var_os("UNLIST_RECORD").is_some() {
+        let mut new = self::golden();
+        for record in records {
+            new["bundled"][text(&record["slug"])] = facts(&organization(record), countries);
+        }
+        fs::write("tests/golden/letters.json", new.to_string() + "\n").expect("written");
+        return;
+    }
     assert_eq!(records.len(), golden["bundled"].as_object().expect("bundled").len());
     for record in records {
         let slug = text(&record["slug"]);

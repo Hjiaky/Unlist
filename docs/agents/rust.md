@@ -64,7 +64,7 @@ To try the program without touching real data, set `UNLIST_DATA_DIR`, `UNLIST_KE
 
 `tests/golden/` holds what the earlier Python build answered, and the tests compare with it (`tests/golden/README.md`). `tests/pages.rs` compares every page of a recorded household, in both languages; a difference on purpose goes into `DIFFERENT` or `on_purpose()` with its reason.
 
-After a rule was changed on purpose, record again with `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages --test mcp -- --nocapture`. Read what changed: it must be what the new rule is about.
+After a rule was changed on purpose, record again with `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories --test lifecycle --test deadlines --test pages --test mcp --test organizations --test letters -- --nocapture`. Read what changed: it must be what the new rule is about.
 
 ## Where behaviour differs from the Python build
 

@@ -537,6 +537,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let file = folder.path().join(db::FILE);
         std::fs::copy("tests/golden/household.sqlite3", &file).unwrap();
+        db::open(&file).unwrap(); // brings it up to this version
         let app = Arc::new(App::new(Mode::Server { origin: None }, folder.path().to_owned()));
         let session = Some(app.sessions.start());
         let ctx = Ctx {

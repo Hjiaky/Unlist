@@ -19,7 +19,7 @@ fn case(data: &Path) -> (Connection, Case) {
     db.execute_batch(
         "INSERT INTO organizations_organization VALUES (1, 'shop', 'Shop', '[]', '[]', '', '', '', '', '', '', '[]', \
          0, '', '[]', '[]', '[]', '', '[]', 0, NULL, NULL, '', '[]', '{}', '[]', '[]', 0, '', 1, \
-         '2027-01-01T00:00:00Z');",
+         '2027-01-01T00:00:00Z', '[]');",
     )
     .unwrap();
     db.execute(

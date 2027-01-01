@@ -1,0 +1,7 @@
+{
+  "broker": true,
+  "recognises-by": [
+    "advertising-id",
+    "device"
+  ]
+}

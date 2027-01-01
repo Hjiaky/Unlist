@@ -1,0 +1,25 @@
+{
+  "slug": "ogury",
+  "name": "Ogury Ltd",
+  "relevant-countries": [
+    "all"
+  ],
+  "categories": [
+    "ads"
+  ],
+  "web": "https://ogury.com/",
+  "sources": [
+    "https://privacy.ogury.com/"
+  ],
+  "quality": "scraped",
+  "broker": true,
+  "recognises-by": [
+    "advertising-id"
+  ],
+  "notes": [
+    "Contact to be confirmed: how it recognises people comes from search excerpts, its own page was not read."
+  ],
+  "domains": [
+    "ogury.com"
+  ]
+}

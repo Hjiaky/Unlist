@@ -42,7 +42,7 @@ Damit meine Daten nicht erneut erfasst und veröffentlicht werden, bitte ich Sie
 
 Falls Sie meinen, einen Teil meiner personenbezogenen Daten aufbewahren zu müssen, teilen Sie mir bitte mit, welche Daten das sind, auf welche konkrete Rechtsvorschrift Sie sich stützen und wie lange Sie sie aufbewahren, und löschen Sie alle übrigen Daten.
 
-Dieser Antrag umfasst alle Marken und Dienste, für die Sie Verantwortlicher sind.
+Dieser Antrag umfasst alle Marken und Dienste, für die Sie Verantwortlicher sind. Er umfasst auch Daten, die unter Kennungen gespeichert sind, die aus meiner E-Mail-Adresse gebildet wurden, zum Beispiel unter einem Hashwert.
 
 Damit Sie meine Daten finden: {% if is_broker %}Meine E-Mail-Adresse ist {{ subject_email }}.{% else %}Ich nutze bei Ihnen die E-Mail-Adresse {{ subject_email }}.{% endif %}
 {% if identifying_details %}

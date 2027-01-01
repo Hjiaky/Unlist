@@ -281,6 +281,7 @@ records! {
         supervisory_authority: String,
         categories: Value,
         broker: bool,
+        recognises_by: Value,
         recheck_default: Option<i64>,
         last_checked: Option<Date>,
         quality: String,

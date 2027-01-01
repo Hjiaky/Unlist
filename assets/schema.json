@@ -254,6 +254,21 @@
         "broker": {
           "type": "boolean"
         },
+        "recognises-by": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "By what the Organization can find a person; left out if not known. Without name and email, a letter finds nothing.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "name",
+              "email",
+              "advertising-id",
+              "cookie",
+              "device"
+            ]
+          }
+        },
         "recheck-default": {
           "type": [
             "integer",

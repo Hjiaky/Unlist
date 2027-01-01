@@ -33,6 +33,7 @@
 <ul class="links">
   <li><a href="/mail/subjects/{{ subject.id }}/discoveries/">{{ t("Found in the mail") }}</a>{% if found %} <span class="count">{{ found }}<span class="visually-hidden"> {{ tn("new", "new", found) }}</span></span>{% endif %}</li>
   <li><a href="/mail/subjects/{{ subject.id }}/unassigned/">{{ t("Unassigned senders") }}</a>{% if unassigned %} <span class="count">{{ unassigned }}</span>{% endif %}</li>
+  <li><a href="/subjects/{{ subject.id }}/brokers/">{{ t("Data brokers") }}</a></li>
   <li><a href="/breaches/subjects/{{ subject.id }}/">{{ t("Breaches") }}</a></li>
   <li><a href="/cases/new/?subject={{ subject.id }}">{{ t("Open a Case by hand") }}</a></li>
   <li><a href="#about">{{ t("Consent and details") }}</a></li>

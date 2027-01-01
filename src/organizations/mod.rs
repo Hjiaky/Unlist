@@ -75,6 +75,7 @@ impl Organization {
             supervisory_authority: String::new(),
             categories: json!([]),
             broker: false,
+            recognises_by: json!([]),
             recheck_default: None,
             last_checked: None,
             quality: "verified".to_owned(),
@@ -119,6 +120,26 @@ impl Organization {
         merge::CONTACT_FIELDS.iter().any(|name| self.field_sources[*name] == LOCAL) && self.has_contact()
     }
 
+    /// It files people only under numbers of their devices: a letter with a name finds nothing there, and
+    /// tells it a name it did not have.
+    pub fn knows_only_devices(&self) -> bool {
+        let mut by = merge::strings(Some(&self.recognises_by)).peekable();
+        by.peek().is_some() && !by.any(|by| matches!(by, "name" | "email"))
+    }
+
+    /// By what it recognises people, in words.
+    pub fn recognises_people_by(&self) -> String {
+        let words = merge::strings(Some(&self.recognises_by)).map(|by| match by {
+            "name" => tr("name"),
+            "email" => tr("email address"),
+            "advertising-id" => tr("advertising ID of the phone"),
+            "cookie" => tr("cookie in the browser"),
+            "device" => tr("the device or its internet connection"),
+            other => other.to_owned(),
+        });
+        words.collect::<Vec<_>>().join(", ")
+    }
+
     /// The value of a list-format field.
     pub fn field(&self, name: &str) -> Value {
         match name {
@@ -141,6 +162,7 @@ impl Organization {
             "quality" => json!(self.quality),
             "supervisory-authority" => json!(self.supervisory_authority),
             "broker" => json!(self.broker),
+            "recognises-by" => self.recognises_by.clone(),
             "recheck-default" => json!(self.recheck_default),
             "last-checked" => json!(self.last_checked.map(|date| date.to_string())),
             merge::DOMAINS => self.domains.clone(),
@@ -177,6 +199,7 @@ impl Organization {
             "quality" => self.quality = text(),
             "supervisory-authority" => self.supervisory_authority = text(),
             "broker" => self.broker = flag(),
+            "recognises-by" => self.recognises_by = list(),
             "recheck-default" => self.recheck_default = value.as_i64().filter(|&days| days > 0),
             "last-checked" => self.last_checked = value.as_str().and_then(validation::parse_date),
             merge::DOMAINS => self.domains = list(),
@@ -189,8 +212,8 @@ impl Organization {
         const COLUMNS: &str = "slug, name, runs, domains, email, address, webform, phone, web, preferred_channel, \
             required_elements, needs_id_document, request_language, comments, notes, relevant_countries, \
             supervisory_authority, categories, broker, recheck_default, last_checked, quality, sources, \
-            field_sources, conflicts, aliases, obsolete, redirect_to, listed, updated_at";
-        let numbers: Vec<String> = (1..=30).map(|n| format!("?{n}")).collect();
+            field_sources, conflicts, aliases, obsolete, redirect_to, listed, updated_at, recognises_by";
+        let numbers: Vec<String> = (1..=31).map(|n| format!("?{n}")).collect();
         let numbers = numbers.join(", ");
         let query = match self.id {
             0 => format!("INSERT INTO organizations_organization ({COLUMNS}) VALUES ({numbers})"),
@@ -228,6 +251,7 @@ impl Organization {
             self.redirect_to,
             self.listed,
             self.updated_at,
+            self.recognises_by,
         ])?;
         if self.id == 0 {
             self.id = db.last_insert_rowid();

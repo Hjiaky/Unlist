@@ -17,7 +17,7 @@ Bitte bestätigen Sie mir, ob Sie mich betreffende personenbezogene Daten verarb
 - das Bestehen einer automatisierten Entscheidungsfindung einschließlich Profiling und in diesem Fall aussagekräftige Informationen über die involvierte Logik sowie die Tragweite und die angestrebten Auswirkungen einer derartigen Verarbeitung für mich;
 - bei einer Übermittlung personenbezogener Daten an ein Drittland oder an eine internationale Organisation die geeigneten Garantien im Zusammenhang mit der Übermittlung (Art. 15 Abs. 2 DSGVO).
 
-Diese Anfrage umfasst alle mich betreffenden personenbezogenen Daten, auch solche, die Sie für andere Marken oder Dienste verarbeiten, für die Sie Verantwortlicher sind. Falls Sie keine Daten über mich verarbeiten, teilen Sie mir das bitte ebenfalls mit.
+Diese Anfrage umfasst alle mich betreffenden personenbezogenen Daten, auch solche, die Sie für andere Marken oder Dienste verarbeiten, für die Sie Verantwortlicher sind. Bitte suchen Sie auch nach Daten, die unter Kennungen gespeichert sind, die aus meiner E-Mail-Adresse gebildet wurden, zum Beispiel unter einem Hashwert, und nennen Sie mir die Kennungen, unter denen Sie Daten über mich speichern. Falls Sie keine Daten über mich verarbeiten, teilen Sie mir das bitte ebenfalls mit.
 
 Damit Sie meine Daten finden: {% if is_broker %}Meine E-Mail-Adresse ist {{ subject_email }}.{% else %}Ich nutze bei Ihnen die E-Mail-Adresse {{ subject_email }}.{% endif %}
 {% if identifying_details %}

@@ -11,7 +11,10 @@ use crate::files;
 pub const FILE: &str = "unlist.sqlite3";
 
 /// Each step takes the database from its index to the next version. Only ever add to the end.
-const STEPS: &[&str] = &[include_str!("schema.sql")];
+const STEPS: &[&str] = &[
+    include_str!("schema.sql"),
+    "ALTER TABLE organizations_organization ADD COLUMN recognises_by text NOT NULL DEFAULT '[]'",
+];
 
 /// The version of the database this program works with.
 pub const VERSION: usize = STEPS.len();

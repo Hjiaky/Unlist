@@ -156,6 +156,19 @@ pub fn add_override(ctx: &mut Ctx) -> Result<Response, Failure> {
     Ok(to_page(slug))
 }
 
+/// An Organization on no list, from "Open a Case": its slug, or None when something was wrong with it.
+pub fn add(ctx: &mut Ctx) -> Result<Option<String>, Failure> {
+    let [web, name, email] = ["web", "name", "email"].map(|field| ctx.form.get(field).to_owned());
+    let added = write(&mut ctx.db, |db| {
+        let new = overrides::create_stub(db, &web, &name)?;
+        if !(new.contact_confirmed() && new.has_contact()) {
+            overrides::add_override(db, &new.slug, "email", &email, "")?;
+        }
+        Ok(new.slug)
+    });
+    said(ctx, added)
+}
+
 pub fn delete_override(ctx: &mut Ctx) -> Result<Response, Failure> {
     let (slug, id) = (ctx.params[0].clone(), ctx.id(1)?);
     let removed = write(&mut ctx.db, |db| overrides::delete_override(db, &slug, id));

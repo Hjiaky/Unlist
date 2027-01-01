@@ -1,0 +1,26 @@
+{
+  "slug": "eskimi",
+  "name": "Eskimi",
+  "relevant-countries": [
+    "all"
+  ],
+  "categories": [
+    "ads"
+  ],
+  "web": "https://www.eskimi.com/",
+  "sources": [
+    "https://www.eskimi.com/privacy-policy"
+  ],
+  "quality": "scraped",
+  "broker": true,
+  "recognises-by": [
+    "advertising-id",
+    "cookie"
+  ],
+  "notes": [
+    "Contact to be confirmed: how it recognises people comes from search excerpts, its own page was not read."
+  ],
+  "domains": [
+    "eskimi.com"
+  ]
+}

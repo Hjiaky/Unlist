@@ -20,7 +20,7 @@ Please confirm whether or not you process personal data concerning me. If you do
 - the existence of automated decision-making, including profiling, and in that case meaningful information about the logic involved and the significance and envisaged consequences of the processing for me;
 - where personal data are transferred to a third country or an international organisation, the appropriate safeguards for the transfer (Article 15(2) {{ gdpr }}).
 
-This request covers all personal data concerning me, including data you hold for any other brand or service for which you are the controller. If you do not process any personal data concerning me, please tell me so.
+This request covers all personal data concerning me, including data you hold for any other brand or service for which you are the controller. Please also search for data stored under identifiers made from my email address, such as a hash of it, and include the identifiers under which you store data about me. If you do not process any personal data concerning me, please tell me so.
 
 To help you find my data: {% if is_broker %}my email address is {{ subject_email }}.{% else %}I use the email address {{ subject_email }} with you.{% endif %}
 {% if identifying_details %}

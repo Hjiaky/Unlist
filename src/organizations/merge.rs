@@ -59,6 +59,7 @@ pub const FIELDS: &[(&str, Kind)] = &[
     ("quality", Kind::Text),
     ("supervisory-authority", Kind::Text),
     ("broker", Kind::Bool),
+    ("recognises-by", Kind::List),
     ("recheck-default", Kind::Int),
     ("last-checked", Kind::Date),
 ];

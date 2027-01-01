@@ -416,7 +416,7 @@ fn what_the_subject_gave_is_said_once_and_in_order() {
         home.answer(case, Action::IdOrDetailsAsked, 2, "");
         home.db.execute("INSERT INTO subjects_identifyingdetail VALUES (1, 'other', 'x', '', 1)", []).unwrap();
         home.at(3);
-        home.change(|db, data| cases::send_details(db, data, case, &[1], days(3))).unwrap();
+        home.change(|db, data| cases::send_details(db, data, case, &[1], "", days(3))).unwrap();
         home.send(case, 3);
         home.answer(case, Action::IdOrDetailsAsked, 4, "");
         home.write(case, Action::PushBack, 5);
@@ -668,7 +668,7 @@ fn a_question_about_the_scope_was_not_answered_with_details() {
         let mut home = Home::new(country);
         let case = home.sent(plain);
         home.answer(case, Action::ClarificationAsked, 1, "");
-        home.change(|db, data| cases::send_details(db, data, case, &[], days(1))).unwrap();
+        home.change(|db, data| cases::send_details(db, data, case, &[], "", days(1))).unwrap();
         home.send(case, 2);
         home.answer(case, Action::IdOrDetailsAsked, 3, "");
         home.write(case, Action::PushBack, 4);
