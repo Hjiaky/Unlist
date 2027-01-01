@@ -4,6 +4,8 @@
 
 use std::{io::Read, time::Duration};
 
+use ureq::tls::{RootCerts, TlsConfig};
+
 /// http and https only, no cookies, at most 5 redirects, and no more than `limit` bytes.
 pub fn get(url: &str, user_agent: &str, limit: u64, timeout: Duration) -> Result<Vec<u8>, Error> {
     let scheme = url.split_once(':').map_or("", |(scheme, _)| scheme);
@@ -11,7 +13,12 @@ pub fn get(url: &str, user_agent: &str, limit: u64, timeout: Duration) -> Result
         return Err(Error::Failed("only http and https addresses can be fetched".to_owned()));
     }
     let agent = ureq::Agent::new_with_config(
-        ureq::Agent::config_builder().timeout_global(Some(timeout)).max_redirects(5).user_agent(user_agent).build(),
+        ureq::Agent::config_builder()
+            .timeout_global(Some(timeout))
+            .max_redirects(5)
+            .user_agent(user_agent)
+            .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
+            .build(),
     );
     let failed = |error: &dyn std::fmt::Display| Error::Failed(error.to_string());
     let response = agent.get(url).header("Accept", "application/json").call().map_err(|e| failed(&e))?;

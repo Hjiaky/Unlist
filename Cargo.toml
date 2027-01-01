@@ -27,14 +27,17 @@ multer = "3"                  # uploads, streamed to a private file
 opener = { version = "0.8", features = ["reveal"] }                # links and mail apps, outside the window
 rpassword = "7"               # typing a password without showing it
 rusqlite = { version = "0.44", features = ["backup", "bundled", "jiff", "serde_json"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] } # mail servers
+rustls-platform-verifier = "0.7" # the certificates the system trusts
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
 tar = { version = "0.4", default-features = false }
 tao = { version = "0.38", optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "time"] }
-ureq = { version = "3", default-features = false, features = ["rustls"] } # lists, when asked
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] } # lists, when asked
 wry = { version = "0.58", optional = true }
+zeroize = "1"                 # mailbox passwords, wiped from memory
 
 [build-dependencies]
 minijinja-embed = "3"

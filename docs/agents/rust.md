@@ -35,3 +35,4 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Letters: a missing value is an error the Operator sees, never a letter with a gap. An Operator's own version of a letter may use only `if`, `for` and comments, and has a size limit (`letters/README.md`).
 - Lists and the breach catalogue: addresses with control characters are refused, dates must be `YYYY-MM-DD`, and there are limits on the number and size of records. An impossible date in the breach catalogue leaves the date empty instead of failing.
 - Backups of the Python build are refused. It was never released.
+- Mail servers: headers are fetched by ranges of message numbers, and every line, answer, message and wait has a limit. The computer's name is no longer told to the mail server. After the text of an email was handed over, an answer that makes no sense counts as "nobody knows", never as "not sent".
