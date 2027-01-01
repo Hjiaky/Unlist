@@ -183,14 +183,6 @@ static QUOTE_START: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-static OUT_OF_OFFICE: LazyLock<Regex> = LazyLock::new(|| {
-    pattern(concat!(
-        r"out of (the )?office|automatic reply|auto[- ]?reply|autoreply|auto[- ]?response|",
-        r"away from (the )?office|on (vacation|holiday|leave)|abwesenheit|abwesend|automatische antwort|",
-        r"nicht im büro|urlaub",
-    ))
-});
-
 fn rules() -> &'static [(&'static str, Vec<Regex>)] {
     static COMPILED: LazyLock<Vec<(&str, Vec<Regex>)>> = LazyLock::new(|| {
         RULES.map(|(outcome, patterns)| (outcome, patterns.iter().map(|p| pattern(p)).collect())).into()
@@ -659,13 +651,13 @@ pub fn delivery_report(message: &Message, sender_address: &str) -> Option<Delive
     Some(report)
 }
 
-pub fn is_auto_reply(message: &Message, subject_line: &str) -> bool {
+/// Only by its headers: a word like "holiday" in the subject line may belong to a real answer.
+pub fn is_auto_reply(message: &Message) -> bool {
     let headers = &message.headers;
     headers.keyword("Auto-Submitted") == "auto-replied"
         || headers.get("X-Autoreply").is_some()
         || headers.get("X-Autorespond").is_some()
         || headers.get("Precedence").is_some_and(|value| plain(value).trim().eq_ignore_ascii_case("auto_reply"))
-        || OUT_OF_OFFICE.is_match(subject_line)
 }
 
 /// The headers of one message, as matching needs them.
@@ -724,7 +716,7 @@ pub fn parse(message: &Message) -> Parsed {
         date: message.date(),
         message_id: cut(&message.headers.text("Message-ID"), 500),
         thread_ids: [message.headers.text("In-Reply-To"), references].iter().flat_map(|ids| message_ids(ids)).collect(),
-        auto_reply: report.is_none() && is_auto_reply(message, &subject_line),
+        auto_reply: report.is_none() && is_auto_reply(message),
         report,
         subject_line,
         from_address: address,

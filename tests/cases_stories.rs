@@ -5,7 +5,12 @@
 //! character of a Complaint. `cases.py` explains the steps.
 #![cfg(debug_assertions)] // the clock the tests set does not exist in a release build
 
+#[path = "common/record.rs"]
+mod record;
+
 use std::{collections::BTreeSet, io::Read, path::Path, sync::Mutex};
+
+use record::Recorder;
 
 use flate2::bufread::DeflateDecoder;
 use jiff::{SignedDuration, Timestamp, ToSpan};
@@ -474,7 +479,7 @@ fn in_words(result: &Value, sentences: &[String]) -> Value {
     }
 }
 
-fn play(script: &str, number: usize, story: &Story, sentences: &[String]) {
+fn play(script: &str, number: usize, story: &Story, sentences: &[String], recorder: Option<&Recorder>) {
     let folder = tempfile::tempdir().unwrap();
     let data = folder.path();
     let mut db = db::open(&data.join(db::FILE)).unwrap();
@@ -491,7 +496,12 @@ fn play(script: &str, number: usize, story: &Story, sentences: &[String]) {
         let found = run(&mut db, data, step);
         let found: Value = serde_json::from_str(&tidy(&db, found.to_string())).unwrap();
         let after = state(&db, data, case_touched(&db, step), script == "cases");
-        let same = &hex::encode(&Sha256::digest(&after))[..12] == digest.as_str().unwrap();
+        let found_digest = &hex::encode(&Sha256::digest(&after))[..12];
+        if let Some(recorder) = recorder {
+            recorder.note(number, at, &found, found_digest);
+            continue;
+        }
+        let same = found_digest == digest.as_str().unwrap();
         let wanted = in_words(result, sentences);
         assert!(
             same && found == wanted,
@@ -507,18 +517,24 @@ fn play(script: &str, number: usize, story: &Story, sentences: &[String]) {
 }
 
 fn play_all(script: &str, golden: &str) {
+    let recorder = Recorder::of(&format!("tests/golden/{script}.json"));
     let golden: Golden = serde_json::from_str(golden).unwrap();
     let workers = std::thread::available_parallelism().map_or(2, usize::from);
     std::thread::scope(|scope| {
         for worker in 0..workers {
-            let golden = &golden;
+            let (golden, recorder) = (&golden, recorder.as_ref());
             scope.spawn(move || {
                 for (number, story) in golden.stories.iter().enumerate().skip(worker).step_by(workers) {
-                    with_lang(Lang::from_code(&story.lang), || play(script, number, story, &golden.sentences));
+                    with_lang(Lang::from_code(&story.lang), || {
+                        play(script, number, story, &golden.sentences, recorder)
+                    });
                 }
             });
         }
     });
+    if let Some(recorder) = recorder {
+        recorder.write();
+    }
 }
 
 #[test]

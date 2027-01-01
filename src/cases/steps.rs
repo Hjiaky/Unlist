@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 use super::{
     CaseError, EventKind, PORTAL_STATES, add_note, add_to_event, change, drafting, history, plus_days, rechecks,
-    record, refuse,
+    record, refuse, sending,
 };
 use crate::{
     complaints,
@@ -86,9 +86,12 @@ pub(super) fn step(
 ) -> Result<i64, CaseError> {
     let mut case = Case::get(db, case)?;
     let before = history::case_state(db, &case)?;
-    let next = transition(&before, action, given).map_err(CaseError::Say)?;
+    let mut next = transition(&before, action, given).map_err(CaseError::Say)?;
     if Action::OUTCOMES.contains(&action) || (action == Action::MarkSent && !given.sent) {
         details["before"] = snapshot(db, &case)?;
+    }
+    if next.discarded_draft.is_some() && action != Action::Discard {
+        next.messages.extend(history::pending_draft(db, case.id)?.and_then(|draft| sending::may_have_left(&draft)));
     }
     if next.discarded_draft.is_some() {
         db.execute(
@@ -242,9 +245,11 @@ pub fn record_outcome(
     if let Some(reply) = answer.reply {
         details["reply"] = json!(reply);
     }
+    // It may be recorded after a later one.
+    let earlier = history::extensions_until(db, case.id, on)?;
     if outcome == Action::ExtensionAnnounced {
         details["with_reasons"] = json!(answer.with_reasons);
-        if is_overdue(db, &case)? && !extension_counts(db, &case, on, answer.with_reasons)? {
+        if is_overdue(db, &case)? && !extension_counts(db, &case, on, answer.with_reasons, earlier)? {
             details["before"] = snapshot(db, &case)?;
             let text = "The Organization announced an extension. It does not count, so the Case stays overdue.";
             let event = record(db, &case, EventKind::ExtensionAnnounced, on, &[Text::new(text)], details)?;
@@ -264,7 +269,7 @@ pub fn record_outcome(
         }
         Action::ExtensionAnnounced => {
             let deadline = history::case_deadline(db, &case)?;
-            match deadline.as_ref().and_then(|deadline| deadline.extensions.last()) {
+            match deadline.as_ref().and_then(|deadline| deadline.extensions.get(earlier)) {
                 Some(Ok(())) => {
                     let day = deadline.as_ref().and_then(|deadline| deadline.due_date);
                     let text = day.map(|day| Text::new("It counts: the deadline is now {date}.").with("date", day));
@@ -307,11 +312,18 @@ fn is_overdue(db: &Connection, case: &Case) -> rusqlite::Result<bool> {
     Ok(case.state == State::Overdue || pending.is_some_and(|draft| draft.return_state == State::Overdue))
 }
 
-/// Whether an extension announced on `on` would move the deadline (in time, and with reasons).
-fn extension_counts(db: &Connection, case: &Case, on: Date, with_reasons: bool) -> rusqlite::Result<bool> {
+/// Whether an extension announced on `on`, after so many `earlier` ones, would move the deadline (in time,
+/// and with reasons).
+fn extension_counts(
+    db: &Connection,
+    case: &Case,
+    on: Date,
+    with_reasons: bool,
+    earlier: usize,
+) -> rusqlite::Result<bool> {
     let announced = deadlines::Event { kind: deadlines::EventKind::ExtensionAnnounced { with_reasons }, on };
     let deadline = history::deadline_with(db, case, &history::events(db, case.id)?, Some(announced))?;
-    Ok(deadline.is_some_and(|deadline| deadline.extensions.last().is_some_and(Result::is_ok)))
+    Ok(deadline.is_some_and(|deadline| deadline.extensions.get(earlier).is_some_and(Result::is_ok)))
 }
 
 /// The Organization insists on its own portal or web form: hand that step to the Subject.

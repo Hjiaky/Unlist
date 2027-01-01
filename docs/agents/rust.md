@@ -31,6 +31,10 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 
 `i18n` texts, languages, dates · `model` the tables · `db` opening and transactions · `lifecycle` the rules of a Case · `web/` requests, sessions, forms, pages · `templates/` the pages (minijinja) · `mail/` imports, live scans and what they found · `background` the thread that wakes every minute · `window` the app's window · `mcp/` the assistant connection (`unlist mcp`); what it may do is decided in `mcp/tools.rs`, and `tests/mcp.rs` lists every function it may use.
 
+## Changing a rule on purpose
+
+At commit 3bfeb6c the Rust build did everything the Python build did, and the recorded examples proved it. From then on the Rust build leads, and the examples guard against changes nobody wanted. After a rule was changed on purpose, `UNLIST_RECORD=1 cargo test --test cases_stories --test replies_stories -- --nocapture` records the stories again and says which steps changed. Look at some of them: they must be the ones the new rule is about.
+
 ## Differences on purpose
 
 - Times are stored as `2027-01-01T12:00:00Z`; Python wrote `2027-01-01 12:00:00`.

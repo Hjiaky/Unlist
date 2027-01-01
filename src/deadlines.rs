@@ -208,7 +208,7 @@ fn rule_date(rule: &Value, year: i16) -> Option<Date> {
     }
 }
 
-/// The public holidays of a country in one year, with their English and local names.
+/// The public holidays of a country in one year, with their English and local names, each on a line.
 fn holidays(country: &str, year: i16) -> Vec<(Date, String)> {
     let mut found: Vec<(Date, String)> = Vec::new();
     let mut substitutes = Vec::new();
@@ -226,7 +226,7 @@ fn holidays(country: &str, year: i16) -> Vec<(Date, String)> {
             substitutes.push((day, label.clone()));
         }
         match found.iter_mut().find(|(other, _)| *other == day) {
-            Some((_, both)) => *both = format!("{both} / {label}"),
+            Some((_, both)) => *both = format!("{both}\n{label}"),
             None => found.push((day, label)),
         }
     }
@@ -242,15 +242,12 @@ fn holidays(country: &str, year: i16) -> Vec<(Date, String)> {
 }
 
 /// A holiday's label in the reader's language: `Good Friday (Karfreitag)`, `Karfreitag`.
-///
-/// As in Python, a local name that itself has ` / ` in it (Belgium, Switzerland) is cut there too, which
-/// puts a bracket in the wrong place.
 fn spoken(label: &str) -> String {
     if let Some(holiday) = label.strip_prefix(SUBSTITUTE) {
         return tr_fmt("substitute day for {holiday}", &[("holiday", &spoken(holiday))]);
     }
-    if label.contains(" / ") {
-        return label.split(" / ").map(spoken).collect::<Vec<_>>().join(" / ");
+    if label.contains('\n') {
+        return label.split('\n').map(spoken).collect::<Vec<_>>().join(" / ");
     }
     let (name, local) = label.split_once(" (").unwrap_or((label, ""));
     let (known, local) = (tr(name), local.strip_suffix(')').unwrap_or(local));

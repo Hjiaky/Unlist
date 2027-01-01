@@ -113,7 +113,11 @@ pub fn approve(
         Delivery::NotSent => "The Case was deleted while its email was being sent. The email was not sent.",
         Delivery::Unknown => {
             crate::log!("the mail server's answer was lost while sending draft {}", draft.id);
-            return Ok(Draft::get(db, draft.id).unwrap_or(draft));
+            let Ok(now) = Draft::get(db, draft.id) else { return Ok(draft) };
+            if now.status == DraftStatus::Discarded {
+                change(db, |db| Ok(add_note(db, now.case_id, unknown(&now), on, json!({"draft": now.id}))?))?;
+            }
+            return Ok(now);
         }
     };
     let stored = change(db, |db| {
@@ -163,6 +167,17 @@ fn check_pending(db: &Connection, draft: &Draft) -> Result<(), CaseError> {
     refuse("This draft is no longer the Case's pending draft.", &[])
 }
 
+fn unknown(draft: &Draft) -> Text {
+    Text::new("Sending was interrupted, and nobody knows whether this email left: {draft}.")
+        .with("draft", Text::new(draft.kind.name_en()))
+}
+
+/// For the history, when a draft is dropped that may have left. While it is being sent, `approve` says
+/// what became of it.
+pub(super) fn may_have_left(draft: &Draft) -> Option<Text> {
+    (draft.status == DraftStatus::Approved && !being_sent(draft)).then(|| unknown(draft))
+}
+
 /// The email left: record it, whatever happened to its Case meanwhile.
 fn sent_by_unlist(db: &Transaction, draft: i64, on: Date) -> Result<(), CaseError> {
     let draft = Draft::get(db, draft)?;
@@ -183,7 +198,9 @@ fn sent_after_all(db: &Transaction, draft: &Draft, on: Date) -> Result<(), CaseE
     let text = Text::new("This had already left when the Case was changed: {draft}.")
         .with("draft", Text::new(draft.kind.name_en()));
     record(db, &case, EventKind::Sent, on, &[text], sent_details(draft))?;
-    let closing = Event::first(db, "WHERE case_id = ?1 AND kind = 'stopped' ORDER BY id DESC", [case.id])?;
+    // The stop that dropped this draft, not one of an earlier round.
+    let stopped = "WHERE case_id = ?1 AND kind = 'stopped' AND recorded_at >= ?2 ORDER BY id DESC";
+    let closing = Event::first(db, stopped, params![case.id, draft.approved_at])?;
     if let Some(mut closing) = closing.filter(|_| case.state == State::Closed) {
         closing.details["was"] = json!(State::Waiting);
         if let Some(request) = draft.kind.request() {

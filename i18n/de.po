@@ -257,3 +257,6 @@ msgstr "Das kann nicht vor dem Entwurf der Beschwerde geschehen sein."
 
 msgid "Prepared through an assistant (MCP)."
 msgstr "Über einen KI-Assistenten vorbereitet (MCP)."
+
+msgid "Sending was interrupted, and nobody knows whether this email left: {draft}."
+msgstr "Das Senden wurde unterbrochen, und niemand weiß, ob diese E-Mail hinausging: {draft}."

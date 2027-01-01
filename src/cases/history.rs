@@ -93,6 +93,13 @@ fn current_round(events: &[Event]) -> Vec<&Event> {
     std::iter::once(&first).chain(earlier).chain(&arrived[at + 1..]).copied().collect()
 }
 
+/// How many extensions of the current round were announced up to `on`.
+pub(super) fn extensions_until(db: &Connection, case: i64, on: Date) -> rusqlite::Result<usize> {
+    let events = events(db, case)?;
+    let round = current_round(&events);
+    Ok(round.iter().filter(|event| event.is(EventKind::ExtensionAnnounced) && event.occurred_on <= on).count())
+}
+
 fn question(event: &Event) -> Option<Question> {
     if event.is(EventKind::IdOrDetailsAsked) {
         Some(Question::IdOrDetails)

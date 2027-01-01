@@ -5,9 +5,13 @@
 //! file explains the steps, and what Rust does otherwise on purpose.
 #![cfg(debug_assertions)] // the clock the tests set does not exist in a release build
 
+#[path = "common/record.rs"]
+mod record;
+
 use std::{cell::Cell, fs, path::Path};
 
 use jiff::{SignedDuration, Timestamp, ToSpan};
+use record::Recorder;
 use rusqlite::{Connection, params, types::ValueRef};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -282,7 +286,7 @@ fn state(db: &Connection, data: &Path) -> String {
     all.to_string()
 }
 
-fn play(number: usize, story: &Story, golden: &Golden) {
+fn play(number: usize, story: &Story, golden: &Golden, recorder: Option<&Recorder>) {
     let folder = tempfile::tempdir().unwrap();
     let data = folder.path();
     let mut db = db::open(&data.join(db::FILE)).unwrap();
@@ -296,7 +300,12 @@ fn play(number: usize, story: &Story, golden: &Golden) {
         set_clock(Some(clock));
         let found = run(&mut db, data, step, &golden.lines);
         let after = state(&db, data);
-        let same = &hex::encode(&Sha256::digest(&after))[..10] == digest.as_str().unwrap();
+        let found_digest = &hex::encode(&Sha256::digest(&after))[..10];
+        if let Some(recorder) = recorder {
+            recorder.note(number, at, &found, found_digest);
+            continue;
+        }
+        let same = found_digest == digest.as_str().unwrap();
         let wanted = match result.as_str() {
             Some(sentence) => json!(golden.sentences[sentence[1..].parse::<usize>().unwrap()]),
             None => result.clone(),
@@ -327,16 +336,20 @@ fn play(number: usize, story: &Story, golden: &Golden) {
 fn every_story_goes_as_in_python() {
     // `UNLIST_STORIES`: a larger comparison, made with `--out`.
     let path = std::env::var("UNLIST_STORIES").unwrap_or_else(|_| "tests/golden/replies.json".to_owned());
-    let golden: Golden = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    let golden: Golden = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let recorder = Recorder::of(&path);
     let workers = std::thread::available_parallelism().map_or(2, usize::from);
     std::thread::scope(|scope| {
         for worker in 0..workers {
-            let golden = &golden;
+            let (golden, recorder) = (&golden, recorder.as_ref());
             scope.spawn(move || {
                 for (number, story) in golden.stories.iter().enumerate().skip(worker).step_by(workers) {
-                    with_lang(Lang::from_code(&story.lang), || play(number, story, golden));
+                    with_lang(Lang::from_code(&story.lang), || play(number, story, golden, recorder));
                 }
             });
         }
     });
+    if let Some(recorder) = recorder {
+        recorder.write();
+    }
 }

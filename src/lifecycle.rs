@@ -511,12 +511,13 @@ pub fn transition(case: &CaseState, action: Action, given: Given) -> Result<Tran
             );
         }
         Action::ExtensionAnnounced => {
-            next.answered(ASK_OK, tr("An extension notice only matters while a request is open."))?;
-            next.case.state = State::Waiting;
+            let open_in = next.answered(ASK_OK, tr("An extension notice only matters while a request is open."))?;
+            // A question stays open, whatever else is announced.
+            next.case.state = if open_in == State::Paused { State::Paused } else { State::Waiting };
             next.say("The Organization announced an extension. Whether it counts is worked out in the deadline.");
         }
         Action::Bounce => {
-            next.answered(ASK_OK, tr("Only a sent email can bounce."))?;
+            next.answered(BOUNCE_OK, tr("Only a sent email can bounce."))?;
             next.case.state = State::Undeliverable;
             // A reconsider reply starts a new round of its own, like a request.
             match case.last_sent.filter(|kind| kind.request().is_none() && *kind != DraftKind::Reconsider) {
@@ -648,9 +649,10 @@ const LATE_OK: &[State] = &[
     State::ComplaintDraft,
     State::ComplaintLodged,
 ];
-/// States in which the Organization can ask something back or announce an extension, or an email can
-/// bounce.
-const ASK_OK: &[State] = &[State::Waiting, State::Overdue];
+/// States in which an email can bounce.
+const BOUNCE_OK: &[State] = &[State::Waiting, State::Overdue];
+/// States in which the Organization can ask something back, also once more, or announce an extension.
+const ASK_OK: &[State] = &[State::Waiting, State::Overdue, State::Paused];
 const NOT_OPEN: &str = "The Organization has not been asked anything that is still open.";
 
 /// What a Complaint may be about now; or why it is too early for one.
@@ -696,19 +698,19 @@ impl Transition {
         self.new_draft = Some(kind);
     }
 
-    /// An answer came. It is judged against the state the Case is in, or while a follow-up is pending
-    /// against the state that was prepared in; the follow-up is then dropped.
-    fn answered(&mut self, open_in: &[State], why_not: String) -> Result<(), String> {
-        let follow_up = self.case.draft.filter(|draft| {
-            matches!(self.case.state, State::AwaitingApproval | State::HandedOver) && draft.kind.request().is_none()
-        });
-        need(open_in.contains(&follow_up.map_or(self.case.state, |draft| draft.back)), why_not)?;
-        if let Some(draft) = follow_up {
+    /// An answer came. It is judged against the state the Case is in, or while a draft is pending
+    /// against the state that was prepared in, which is returned; the draft is then dropped.
+    fn answered(&mut self, open_in: &[State], why_not: String) -> Result<State, String> {
+        let waits = matches!(self.case.state, State::AwaitingApproval | State::HandedOver);
+        let pending = self.case.draft.filter(|_| waits);
+        let state = pending.map_or(self.case.state, |draft| draft.back);
+        need(open_in.contains(&state), why_not)?;
+        if let Some(draft) = pending {
             self.discarded_draft = Some(draft.kind);
             self.case.draft = None;
             self.say_draft("The pending draft ({draft}) was discarded because the Organization answered.", draft.kind);
         }
-        Ok(())
+        Ok(state)
     }
 
     fn removed(&mut self, suppression_confirmed: bool) {
