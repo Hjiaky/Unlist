@@ -32,3 +32,4 @@ Run Python with a virtual environment of your own that has `requirements.txt`, a
 - Times are stored as `2027-01-01T12:00:00Z`; Python wrote `2027-01-01 12:00:00`.
 - Logins are in memory. The server's first account needs the key from its log.
 - From the last review of the Python code: a reply that could not be stored is fetched again at the next scan; the language model is asked once and never inside a transaction; message numbers are asked for in ranges, so very large mailboxes work; there is one process, so an import cannot be left behind by a dead one; every text of a Case's history is stored with its values.
+- Letters: a missing value is an error the Operator sees, never a letter with a gap. An Operator's own version of a letter may use only `if`, `for` and comments, and has a size limit (`letters/README.md`).

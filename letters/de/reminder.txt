@@ -1,0 +1,16 @@
+Subject: Erinnerung an {% if asked_again %}mein Schreiben{% else %}meine Anfrage{% endif %} vom {{ original_date }} [Ref {{ reference }}]
+
+Sehr geehrte Damen und Herren,
+
+am {{ original_date }} habe ich {% if asked_again %}Sie gebeten, Ihre Antwort auf {% if original_kind == "removal_request" %}meinen Antrag auf Löschung meiner personenbezogenen Daten nach Art. 17 DSGVO{% else %}mein Auskunftsersuchen zu meinen personenbezogenen Daten nach Art. 15 DSGVO{% endif %} (Referenz {{ reference }}) noch einmal zu prüfen{% else %}Ihnen{% if by_email %} von meiner E-Mail-Adresse {{ subject_email }}{% endif %} {% if original_kind == "removal_request" %}einen Antrag auf Löschung meiner personenbezogenen Daten nach Art. 17 DSGVO{% else %}ein Auskunftsersuchen zu meinen personenbezogenen Daten nach Art. 15 DSGVO{% endif %} geschickt, mit der Referenz {{ reference }}{% if by_email %} im Betreff{% endif %}{% endif %}. Die Frist für Ihre Antwort ist am {{ deadline_date }} abgelaufen, und die erbetene Antwort habe ich bisher nicht erhalten.
+
+Vielleicht ist die Nachricht nicht bei der richtigen Stelle angekommen. Ich wäre Ihnen dankbar, wenn Sie mir innerhalb von 14 Tagen nach dieser Erinnerung antworten könnten.{% if original_body %} {% if asked_again %}Mein Schreiben{% else %}Meine ursprüngliche Anfrage{% endif %} finden Sie unten.{% endif %}
+
+Mit freundlichen Grüßen
+{{ subject_name }}
+{% if original_body %}
+
+----- {% if asked_again %}Mein Schreiben{% else %}Meine Anfrage{% endif %} vom {{ original_date }} -----
+
+{{ original_body }}
+{% endif %}

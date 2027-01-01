@@ -1,0 +1,21 @@
+Subject: {% if covers_all_data %}Ihre Rückfrage zu meiner Anfrage{% else %}Die erbetenen Angaben zu meiner Anfrage{% endif %} [Ref {{ reference }}]
+
+Sehr geehrte Damen und Herren,
+
+vielen Dank für Ihre Antwort zu meiner Anfrage mit der Referenz {{ reference }}{% if by_email %}, die ich von {{ subject_email }} geschickt habe{% endif %}.
+{% if covers_all_data %}
+
+Sie haben gefragt, welche Daten ich meine. Meine Anfrage umfasst alle mich betreffenden personenbezogenen Daten, die Sie verarbeiten, und die in Art. 15 Abs. 1 DSGVO genannten Informationen. Ich möchte sie nicht einschränken.
+{% else %}
+
+Sie haben um weitere Angaben gebeten. Hier sind sie:
+
+{% for item in details %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+
+Bitte bearbeiten Sie meine Anfrage nun weiter und beantworten Sie sie unverzüglich, innerhalb der Monatsfrist (Art. 12 Abs. 3 DSGVO).
+
+Mit freundlichen Grüßen
+{{ subject_name }}

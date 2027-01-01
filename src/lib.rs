@@ -9,6 +9,7 @@ pub mod files;
 pub mod hex;
 pub mod household;
 pub mod i18n;
+pub mod letters;
 pub mod lifecycle;
 pub mod model;
 pub mod paths;
