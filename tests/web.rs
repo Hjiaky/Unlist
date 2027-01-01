@@ -116,7 +116,7 @@ async fn a_server_is_set_up_with_the_key_from_its_log_and_then_asks_for_the_pass
     for bad in ["short", "aaaaaaaaaaaaaaaa", "jana+jana+jana+1"] {
         let answer = site.post(&address, "", &form(bad)).await;
         assert_eq!(answer.status(), StatusCode::OK);
-        assert!(text(answer).await.contains("role=\"alert\""), "{bad}");
+        assert!(text(answer).await.contains("errorlist"), "{bad}");
     }
     let done = site.post(&address, "", &form("vier+blaue+Stifte")).await;
     assert_eq!(done.status(), StatusCode::SEE_OTHER);

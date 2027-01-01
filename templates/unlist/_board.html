@@ -1,0 +1,37 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# Board: one column per state, each a list, so a screen reader reads it as five lists. #}
+
+<div class="board">
+  {% for column in columns %}
+  <section class="board-col{% if column.key == 'you' %} you{% endif %}" aria-labelledby="col-{{ column.key }}">
+    <h2 id="col-{{ column.key }}">{{ column.heading }} <span class="count">{{ column.total }}</span></h2>
+    {% if column.text %}<p class="muted small">{{ column.text }}</p>{% endif %}
+    {% if column.key == "you" and has_drafts %}<p class="sticky-actions top"><button form="batch" type="submit" class="small">{{ t("Review the ticked drafts") }}</button></p>{% endif %}
+    <ul>
+      {% for row in column.rows %}{% with case=row.case %}
+      <li class="board-card">
+        <div class="org"><a href="/cases/{{ case.id }}/">{{ case.organization.name }}</a>{% with organization=case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</div>
+        <div class="meta">{% if show_subject %}{{ case.subject.name }} · {% endif %}{{ case.state_label }}{% if row.date %} · {{ row.date_label }} {{ row.date|day_month }}{% endif %}</div>
+        {% if row.reply_waiting %}<div class="meta"><a href="/cases/replies/">{{ t("A reply to confirm") }}</a></div>{% endif %}
+        {% if row.awaiting %}
+        <div class="meta">{{ t("To <span class=\"recipient\">%(recipient)s</span>", recipient=row.awaiting.draft.recipient) }} · {% if row.awaiting.mode == "send" %}{{ t("Unlist sends it") }}{% else %}{{ t("the Subject sends it") }}{% endif %}</div>
+        <label class="check small"><input type="checkbox" form="batch" name="draft" value="{{ row.awaiting.draft.id }}"> {{ t("Tick to approve<span class=\"visually-hidden\"> the draft to %(organization)s</span>", organization=case.organization.name) }}</label>
+        {% endif %}
+      </li>
+      {% endwith %}{% endfor %}
+      {% for discovery in column.found %}
+      <li class="board-card">
+        <div class="org">{{ discovery.organization.name }}{% with organization=discovery.organization %}{% include "unlist/_broker.html" %}{% endwith %}</div>
+        <div class="meta">{% if show_subject %}{{ discovery.subject.name }} · {% endif %}{{ discovery.evidence_label }}</div>
+        <div class="actions">
+          <form method="post" action="/mail/subjects/{{ discovery.subject_id }}/discoveries/{{ discovery.id }}/pursue/"><input type="hidden" name="next" value="{% if show_subject %}home{% else %}subject{% endif %}"><button type="submit" class="small">{% if show_subject %}{{ t("Pursue<span class=\"visually-hidden\"> %(organization)s for %(subject)s</span>", organization=discovery.organization.name, subject=discovery.subject.name) }}{% else %}{{ t("Pursue<span class=\"visually-hidden\"> %(organization)s</span>", organization=discovery.organization.name) }}{% endif %}</button></form>
+          <form method="post" action="/mail/subjects/{{ discovery.subject_id }}/discoveries/{{ discovery.id }}/ignore/"><input type="hidden" name="next" value="{% if show_subject %}home{% else %}subject{% endif %}"><button type="submit" class="small">{% if show_subject %}{{ t("Ignore<span class=\"visually-hidden\"> %(organization)s for %(subject)s</span>", organization=discovery.organization.name, subject=discovery.subject.name) }}{% else %}{{ t("Ignore<span class=\"visually-hidden\"> %(organization)s</span>", organization=discovery.organization.name) }}{% endif %}</button></form>
+        </div>
+      </li>
+      {% endfor %}
+      {% if not column.total %}<li class="muted small">{{ t("Empty") }}</li>{% endif %}
+    </ul>
+    {% if column.more > 0 %}<p class="small">{% if column.more_url %}<a href="{{ column.more_url }}">{{ tn("%(n)s more", "%(n)s more", column.more) }}</a>{% else %}{{ tn("%(n)s more: open a Subject, then “Found in the mail”", "%(n)s more: open a Subject, then “Found in the mail”", column.more) }}{% endif %}</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>

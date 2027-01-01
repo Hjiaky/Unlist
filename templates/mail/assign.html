@@ -1,0 +1,48 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Assign %(domain)s", domain=sender.domain) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{% if sender.display_name %}{{ t("Assign %(sender_name)s <code>%(domain)s</code>", sender_name=sender.display_name, domain=sender.domain) }}{% else %}{{ t("Assign <code>%(domain)s</code>", domain=sender.domain) }}{% endif %}</h1>
+{% if sender.ambiguous %}
+<p>{{ t("<code>%(domain)s</code> is a shared mail or platform domain, so it cannot belong to one Organization. Assigning connects only this sender name, for %(name)s, to the Organization you choose.", domain=sender.domain, name=subject.name) }}</p>
+{% else %}
+<p>{{ t("Assigning adds <code>%(domain)s</code> to the Organization's domains as a local override, so later imports, for every Subject, map it on their own.", domain=sender.domain) }}</p>
+{% endif %}
+
+<form method="get" class="search">
+  <label for="q">{{ t("Search Organizations by name, slug or domain") }}</label>
+  <input type="text" id="q" name="q" value="{{ query }}">
+  <button type="submit">{{ tc("button", "Search") }}</button>
+</form>
+
+{% if query %}
+<div class="table-wrap">
+<table class="table">
+  <tbody>
+  {% for organization in results %}
+    <tr>
+      <td><a href="/organizations/o/{{ organization.slug }}/">{{ organization.name }}</a>
+        {% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+      <td>{{ organization.domains|join(", ") }}</td>
+      <td><div class="actions tight"><form method="post">
+        <input type="hidden" name="organization" value="{{ organization.slug }}">
+        <button type="submit">{{ t("Assign to this Organization") }}</button></form></div></td>
+    </tr>
+  {% else %}
+    <tr><td>{{ t("No Organization found.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% if not sender.ambiguous %}
+<form method="post" class="card">
+  <p>{{ t("Not on any list? Create a local Organization for <code>%(domain)s</code>. It has no contact until you add one on its page, and nothing is sent to it before that.", domain=sender.domain) }}</p>
+  <input type="hidden" name="create_stub" value="1">
+  <button type="submit">{{ t("Create a local Organization") }}</button>
+</form>
+{% endif %}
+<p><a href="/mail/subjects/{{ subject.id }}/unassigned/">{{ t("Back") }}</a></p>
+{% endblock %}

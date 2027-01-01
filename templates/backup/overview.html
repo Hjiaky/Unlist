@@ -1,0 +1,27 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# Copyright (C) 2026 The Unlist contributors #}
+{% extends "unlist/base.html" %}
+
+{% block title %}{{ t("Backup - Unlist") }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/settings/">{{ t("Settings") }}</a></p>
+<h1>{{ t("Backup") }}</h1>
+
+<section class="card">
+  {% if last_backup %}
+    <p>{{ t("Last backup: <time datetime=\"%(iso)s\">%(day)s, %(clock)s UTC</time>", iso=last_backup|iso_time, day=last_backup|day, clock=last_backup|clock) }}</p>
+  {% else %}
+    <p>{{ t("No backup has been made on this instance yet.") }}</p>
+  {% endif %}
+  <form method="post" action="/backup/download/">
+    <button type="submit" class="primary">{{ t("Download backup") }}</button>
+  </form>
+  <p class="muted">{{ t("The download is the only copy: Unlist does not keep one. The command <code>python manage.py backup</code> writes archives to the <code>backups</code> folder of the data directory instead.") }}</p>
+</section>
+
+<section class="card">
+  <p>{{ t("The backup contains the household's data and replies. Store it encrypted and private.") }}</p>
+  <p>{{ t("The encryption key is not inside it. Keep the key file separately: without it, mailbox and LLM credentials must be entered again after a restore.") }}</p>
+  <p class="muted">{{ t("To restore, start a fresh instance and run <code>python manage.py restore &lt;archive&gt;</code>.") }}</p>
+</section>
+{% endblock %}

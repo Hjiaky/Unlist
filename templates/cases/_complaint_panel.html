@@ -1,0 +1,8 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% if shown %}
+<section class="card">
+  <h2>{{ t("Complaint") }}</h2>
+  <p>{% if case.state == "complaint_lodged" %}{{ t("The Complaint was lodged. The page keeps the text that was lodged and the evidence bundle.") }}{% elif progress.stage == "uk_organization" %}{{ t("First step (UK): a short complaint to the Organization under DPA 2018 s.164A, which the Subject may skip.") }}{% elif progress.stage == "uk_organization_sent" and not progress.authority_ready %}{{ t("The complaint to the Organization was sent on %(sent)s. The Complaint to the Information Commission is offered once it answers, or from %(from)s.", sent=progress.sent_on|day, from=progress.wait_until|day) }}{% else %}{{ t("The Complaint to the Supervisory Authority is ready: the text to paste, the authority's channel and the evidence bundle.") }}{% endif %}</p>
+  <p><a class="button" href="/cases/{{ case.id }}/complaint/">{{ t("Open the Complaint") }}</a></p>
+</section>
+{% endif %}

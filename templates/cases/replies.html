@@ -1,0 +1,67 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Replies · Unlist") }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/">{{ t("Needs you") }}</a></p>
+<h1>{{ t("Replies") }}</h1>
+<p class="muted">{{ t("Replies Unlist matched to a Case, with a suggested outcome. Nothing changes until you confirm. Bounces and automatic replies are recorded on their own.") }}</p>
+
+<section class="card">
+  <h2>{{ t("To confirm") }}</h2>
+  {% for item in to_confirm %}{% with reply=item.reply, form=item.form %}
+  <article class="item" id="reply-{{ reply.id }}">
+    <header>
+      <a href="/cases/{{ reply.case.id }}/"><code>{{ reply.case.reference }}</code></a>
+      {{ t("%(name)s at %(organization)s", name=reply.subject.name, organization=reply.case.organization.name) }}{% with organization=reply.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}
+      <span class="muted">· {{ reply.case.state_label }}{% if reply.case.due_date %} · {{ t("due %(day)s", day=reply.case.due_date|short) }}{% endif %}</span>
+    </header>
+    <p><strong>{{ reply.subject_line|default(t("(no subject)"), true) }}</strong>
+      <span class="muted">· {{ t("from %(name)s &lt;%(address)s&gt;", name=reply.from_name|default("", true), address=reply.from_address) }} · {{ reply.received_at|short_time }} · {{ reply.kind_label }} · {{ reply.matched_by_label }}{% if not reply.authenticated %} · {{ t("sender not authenticated") }}{% endif %}</span></p>
+    <p class="suggestion">{% if reply.suggested_outcome %}{{ t("Suggested: %(label)s", label=reply.suggested_label) }} <span class="muted">({{ reply.suggestion_source_label }}{% if reply.suggestion_note %}: {{ reply.suggestion_note }}{% endif %})</span>{% else %}{{ t("No suggestion: read it and choose.") }}{% endif %}</p>
+    <div class="reply-grid">
+    <div>
+    <pre class="text" tabindex="0" aria-label="{{ t("Text of the reply") }}">{{ reply.body|default(t("(no text)"), true) }}</pre>
+    <p>{% if reply.raw_attachment %}<a href="/cases/attachments/{{ reply.raw_attachment.id }}/">{{ t("Download the .eml") }}</a>{% endif %}
+      {% for file in item.files %} · <a href="/cases/attachments/{{ file.id }}/">{{ file.original_name }}</a> <span class="muted">{{ file.size|filesize }}</span>{% endfor %}</p>
+    </div>
+    <form method="post" action="/cases/replies/{{ reply.id }}/confirm/" class="reply-form outcome-form">
+      {{ form.error }}
+      {% for field in form %}
+      <div class="field f-{{ field.name }}">
+        {% if field.is_checkbox %}<label class="check">{{ field.input }} {{ field.label }}</label>
+        {% else %}{{ field.label_tag }} {{ field.input }}{% endif %}
+        {{ field.errors }}
+      </div>
+      {% endfor %}
+      <div class="actions"><button type="submit" class="primary">{{ t("Confirm<span class=\"visually-hidden\"> the reply from %(organization)s for %(name)s</span>", organization=reply.case.organization.name, name=reply.subject.name) }}</button>
+        <button type="submit" formaction="/cases/replies/{{ reply.id }}/dismiss/" formnovalidate>{{ t("Dismiss<span class=\"visually-hidden\"> the reply from %(organization)s</span> (deletes the stored copy)", organization=reply.case.organization.name) }}</button></div>
+    </form>
+    </div>
+  </article>
+  {% endwith %}{% else %}
+  <p class="muted">{{ t("Nothing to confirm.") }}</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>{{ t("Not matched") }}</h2>
+  <p class="muted">{{ t("Mail from an Organization a Subject has a Case with, or carrying something like a reference code, that Unlist could not put on one Case. Assign it to a Case or dismiss it.") }}</p>
+  {% for item in unmatched %}{% with reply=item.reply, form=item.form %}
+  <article class="item" id="reply-{{ reply.id }}">
+    <header><strong>{{ reply.subject_line|default(t("(no subject)"), true) }}</strong>
+      <span class="muted">· {{ t("for %(name)s", name=reply.subject.name) }} · {{ t("from %(name)s &lt;%(address)s&gt;", name=reply.from_name|default("", true), address=reply.from_address) }} · {{ reply.received_at|short_time }} · {{ reply.kind_label }}{% if not reply.authenticated %} · {{ t("sender not authenticated") }}{% endif %}</span>
+    </header>
+    {% if reply.suggested_outcome %}<p class="suggestion">{{ t("Suggested: %(label)s", label=reply.suggested_label) }} <span class="muted">({{ reply.suggestion_source_label }})</span></p>{% endif %}
+    <pre class="text" tabindex="0" aria-label="{{ t("Text of the reply") }}">{{ reply.body|default(t("(no text)"), true) }}</pre>
+    <form method="post" action="/cases/replies/{{ reply.id }}/assign/" class="inline">
+      {{ form.case.label_tag }} {{ form.case.input }}
+      <button type="submit" class="primary">{{ t("Assign<span class=\"visually-hidden\"> “%(title)s”</span>", title=reply.subject_line) }}</button>
+    </form>
+    <form method="post" action="/cases/replies/{{ reply.id }}/dismiss/" class="inline"><button type="submit">{{ t("Dismiss<span class=\"visually-hidden\"> “%(title)s”</span> (deletes the stored copy)", title=reply.subject_line) }}</button></form>
+  </article>
+  {% endwith %}{% else %}
+  <p class="muted">{{ t("Nothing unmatched.") }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Live connection of %(email)s", email=mailbox.email) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Live connection of %(email)s", email=mailbox.email) }}</h1>
+
+<section class="card">
+  <dl class="fields">
+    <dt>{{ t("Mode") }}</dt><dd>{{ mailbox.mode_label }}</dd>
+    <dt>IMAP</dt><dd>{{ t("%(host)s:%(port)s (TLS), read-only", host=connection.imap_host, port=connection.imap_port) }}</dd>
+    <dt>SMTP</dt><dd>{{ connection.smtp_host }}:{{ connection.smtp_port }} ({{ connection.smtp_security_label }})</dd>
+    <dt>{{ t("User name") }}</dt><dd>{{ connection.username }}</dd>
+    <dt>{{ t("Folder") }}</dt><dd>{% if connection.folder %}<code>{{ connection.folder }}</code>{% else %}<span class="muted">{{ t("chosen on the first scan") }}</span>{% endif %}</dd>
+    <dt>{{ t("Last scan") }}</dt><dd>{% if connection.last_scan_at %}{{ connection.last_scan_at|time }}{% else %}<span class="muted">{{ t("never") }}</span>{% endif %}</dd>
+  </dl>
+  {% if connection.last_error %}
+  <p class="warn">{{ t("Last problem:") }} <span{% if problem.english %} translate="no" lang="en"{% endif %}>{{ problem.text }}</span></p>
+  {% endif %}
+  {% if running %}<p>{{ t("A scan is running (%(total)s messages so far). Reload to see it finish.", total=run.total) }}</p>
+  {% elif run and run.finished_at %}<p class="muted">{{ tn("The last scan read %(total)s new message: %(authenticated)s authenticated, %(duplicates)s already counted before.", "The last scan read %(total)s new messages: %(authenticated)s authenticated, %(duplicates)s already counted before.", run.total, total=run.total, authenticated=run.authenticated, duplicates=run.duplicates) }}
+  <a href="/mail/subjects/{{ subject.id }}/discoveries/">{{ t("Discovered Organizations") }}</a>.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ tc("heading", "Scan") }}</h2>
+  <p>{{ t("Reads the headers of new messages since the last scan (all of them the first time) and records which Organizations mailed %(name)s. Replies to Cases are read in full and added to their Case.", name=subject.name) }}</p>
+  <div class="actions tight">
+    <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/scan/">
+      <button type="submit" class="primary"{% if running %} disabled{% endif %}>{{ t("Scan now") }}</button></form>
+    <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/test/">
+      <button type="submit">{{ t("Test connection") }}</button></form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ t("Scheduled re-scans") }}</h2>
+  {% if connection.scheduled_rescans %}
+  <p>{{ t("On: Unlist scans this mailbox on its own, at most every %(rescan_hours)s hours.", rescan_hours=rescan_hours) }}</p>
+  <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/rescans/">
+    <input type="hidden" name="enabled" value="0"><button type="submit">{{ t("Turn off") }}</button></form>
+  {% else %}
+  <p>{{ t("Off: the mailbox is scanned only when you press \"Scan now\".") }}</p>
+  <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/rescans/">
+    <input type="hidden" name="enabled" value="1"><button type="submit">{{ t("Turn on (at most every %(rescan_hours)s hours)", rescan_hours=rescan_hours) }}</button></form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t("Settings") }}</h2>
+  <p><a href="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connect/">{{ t("Change servers or app password") }}</a></p>
+  <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/disconnect/">
+    <button type="submit">{{ t("Disconnect") }}</button>
+    <span class="muted">{{ t("Deletes the stored app password and makes %(email)s import-only again: approved requests are then handed over for %(name)s to send. Discoveries and Cases stay.", email=mailbox.email, name=subject.name) }}</span>
+  </form>
+</section>
+{% endblock %}

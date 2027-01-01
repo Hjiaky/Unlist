@@ -9,6 +9,7 @@
 //!
 //! Pages are plain functions, each with its own database connection, on a thread that may block.
 
+pub mod fields;
 pub mod forms;
 pub mod guard;
 pub mod pages;

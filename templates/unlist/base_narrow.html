@@ -1,0 +1,13 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The simple centred layout: setup, login, About, and pages reachable without logging in. #}
+{% block body %}
+<main class="narrow" id="main">
+  {% include "unlist/_messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  {% set source = source_url %}{% set about = "/about/" %}{{ t("Unlist is free software (AGPL-3.0-or-later) · <a href=\"%(source)s\">Source</a> · <a href=\"%(about)s\">About</a>", source=source, about=about) }}{% if logged_in %} · <a href="/">{{ t("Back to Unlist") }}</a>{% endif %}
+</footer>
+{% endblock %}

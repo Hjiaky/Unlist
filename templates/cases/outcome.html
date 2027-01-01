@@ -1,0 +1,26 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Record an answer · %(reference)s · Unlist", reference=case.reference) }}{% endblock %}
+{% block content %}
+{% include "cases/_crumbs.html" %}
+<h1>{{ t("Record the answer of %(organization)s", organization=case.organization.name) }}</h1>
+{% set case_url = "/cases/" ~ case.id ~ "/" %}
+<p class="muted">{{ t("Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a>, %(name)s.", case_url=case_url, reference=case.reference, name=case.subject.name) }} {{ case.state_text }}</p>
+<form method="post" enctype="multipart/form-data" class="card outcome-form">
+  
+  {{ form.error }}
+  {% for field in form %}
+  <div class="field f-{{ field.name }}">
+    {% if field.is_checkbox %}
+    <label class="check">{{ field.input }} {{ field.label }}</label>
+    {% else %}
+    {{ field.label_tag }} {{ field.input }}
+    {% endif %}
+    {% if field.help_text %}<p class="helptext{% if field.name == 'file' %} warn{% endif %}">{{ field.help_text }}</p>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <button type="submit" class="primary">{{ tc("button", "Record") }}</button>
+</form>
+{% endblock %}

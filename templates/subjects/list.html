@@ -1,0 +1,20 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Subjects · Unlist") }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t("Subjects") }}</h1><a class="button" href="/subjects/add/">{{ t("+ Add a Subject") }}</a></div>
+<div class="table-wrap fit">
+  <table class="table">
+    <thead><tr><th>{{ t("Subject") }}</th><th>{{ t("Country") }}</th><th>{{ t("Consent") }}</th></tr></thead>
+    <tbody>
+    {% for subject in subjects %}
+      <tr><td><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></td><td>{{ subject.country }}</td>
+        <td>{% if subject.has_active_consent %}{{ t("consent recorded") }}{% else %}<span class="warn">{{ t("no consent") }}</span>{% endif %}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">{{ t("No Subjects yet.") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

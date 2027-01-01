@@ -1,0 +1,25 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Adapted draft for %(reference)s", reference=case.reference) }} · Unlist{% endblock %}
+{% block content %}
+{% include "cases/_crumbs.html" %}
+<h1>{% if proposal %}{{ t("%(kind)s in %(language)s", kind=draft.kind_label, language=language) }}{% else %}{{ t("Adapted draft") }}{% endif %} <span class="muted">{{ t("for <code>%(reference)s</code>", reference=case.reference) }}</span></h1>
+<section class="card">
+  {% if proposal %}
+  <p class="source">{{ proposal.label }}</p>
+  <p>{{ t("A machine translation of the %(lang)s draft. The Subject's details were replaced by placeholders before it was sent and are filled in again here. Read it, correct it, then use it: the draft keeps waiting for your approval.", lang=draft.lang) }}</p>
+  {% endif %}
+  <form method="post" action="/llm/drafts/{{ draft.id }}/accept/">
+    {{ form.as_p }}
+    <div class="actions">
+      <button type="submit" class="primary">{{ t("Use this text in the draft") }}</button>
+      <a href="/cases/{{ case.id }}/">{{ t("Back, keep the draft as it is") }}</a>
+    </div>
+  </form>
+</section>
+<details class="card"><summary>{{ t("The draft as it is (%(lang)s)", lang=draft.lang) }}</summary>
+  <p class="subject-line">{{ draft.subject_line }}</p>
+  <pre class="text" tabindex="0" aria-label="{{ t("Text of the draft") }}" lang="{{ draft.lang }}">{{ draft.body }}</pre>
+</details>
+{% endblock %}

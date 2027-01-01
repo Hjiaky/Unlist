@@ -1,0 +1,17 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Edit draft · %(reference)s · Unlist", reference=case.reference) }}{% endblock %}
+{% block content %}
+{% include "cases/_crumbs.html" %}
+<h1>{{ t("Edit the %(kind)s", kind=draft.kind_label) }}</h1>
+{% set case_url = "/cases/" ~ case.id ~ "/" %}
+<p class="muted">{{ t("Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a> · to %(recipient)s. Keep <code>%(reference)s</code> in the subject line so replies can be matched. Keep it polite: no threats, no compensation demands.", case_url=case_url, reference=case.reference, recipient=draft.recipient) }}</p>
+<form method="post" class="card">
+  
+  {% for field in form %}
+  <div class="field">{{ field.label_tag }} <div lang="{{ draft.lang }}">{{ field.input }}</div> {{ field.errors }}</div>
+  {% endfor %}
+  <button type="submit" class="primary">{{ t("Save") }}</button>
+</form>
+{% endblock %}

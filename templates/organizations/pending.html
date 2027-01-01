@@ -1,0 +1,28 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Contact changes") }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/organizations/">{{ t("Organizations") }}</a></p>
+<h1>{{ t("Contact changes to review") }}</h1>
+<p>{{ t("A list update changed the contact of an Organization you have a Case with. The old contact stays in use until you accept the new one.") }}</p>
+{% for change in changes %}
+<section class="card">
+  <h2><a href="/organizations/o/{{ change.organization.slug }}/">{{ change.organization.name }}</a></h2>
+  <div class="table-wrap">
+<table class="table">
+    <thead><tr><th>{{ t("Field") }}</th><th>{{ t("In use now") }}</th><th>{{ t("From the update") }}</th></tr></thead>
+    <tbody>
+    {% for field, old, new in change.rows %}
+      <tr{% if old != new %} class="changed"{% endif %}><th scope="row">{{ field.input }}</th><td>{{ old|lines }}</td><td>{{ new|lines }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+  <form method="post" action="/organizations/pending/{{ change.id }}/" class="inline"><input type="hidden" name="decision" value="accept"><button type="submit" class="primary">{{ t("Accept the new contact") }}</button></form>
+  <form method="post" action="/organizations/pending/{{ change.id }}/" class="inline"><input type="hidden" name="decision" value="reject"><button type="submit">{{ t("Keep the old contact") }}</button></form>
+</section>
+{% else %}
+<p class="muted">{{ t("Nothing to review.") }}</p>
+{% endfor %}
+{% endblock %}

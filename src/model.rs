@@ -59,7 +59,7 @@ macro_rules! records {
     ($($(#[$about:meta])* $name:ident in $table:literal { $($field:ident: $kind:ty,)+ })+) => {
         $(
             $(#[$about])*
-            #[derive(Clone, Debug, PartialEq)]
+            #[derive(Clone, Debug, PartialEq, serde::Serialize)]
             pub struct $name { $(pub $field: $kind,)+ }
 
             impl Record for $name {

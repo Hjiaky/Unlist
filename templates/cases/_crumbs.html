@@ -1,0 +1,2 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+<p class="breadcrumb"><a href="/subjects/{{ case.subject.id }}/">{{ case.subject.name }}</a> › <a href="/cases/{{ case.id }}/">{{ case.organization.name }} <code>{{ case.reference }}</code></a>{% with organization=case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</p>

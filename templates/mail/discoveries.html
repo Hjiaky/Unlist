@@ -1,0 +1,98 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Discovered Organizations for %(name)s", name=subject.name) }} · Unlist{% endblock %}
+{% block head %}{% if run.running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<div class="page-head">
+  <h1>{{ t("Organizations that mailed %(name)s", name=subject.name) }}</h1>
+  <a class="button" href="/mail/subjects/{{ subject.id }}/import/">{{ t("Import mail") }}</a>
+</div>
+
+{% if run %}
+<section class="card">
+  {% if run.failure %}
+  <p class="warn"{% if failure.english %} translate="no" lang="en"{% endif %}>{{ failure.text }}</p>
+  {% elif run.running %}
+  <p>{{ t("An import started %(started)s is running: %(total)s messages read so far. This page updates itself.", started=run.started_at|time, total=run.total) }}</p>
+  {% elif run.total == 0 %}
+  <p class="warn">{% if run.filename %}{{ t("The last import of <code>%(filename)s</code> found no messages.", filename=run.filename) }}{% else %}{{ t("The last import found no messages.") }}{% endif %}
+  {{ t("Is it an unpacked <code>.mbox</code> file? A Google Takeout download is a <code>.zip</code> or <code>.tgz</code> archive with the <code>.mbox</code> file inside.") }}</p>
+  {% else %}
+  <p>{% if run.filename %}{{ t("Last import of <code>%(filename)s</code> finished %(finished)s:", filename=run.filename, finished=run.finished_at|time) }}{% else %}{{ t("Last import finished %(finished)s:", finished=run.finished_at|time) }}{% endif %}
+  {{ tn("%(total)s message, %(verified)s from a verified sender (%(duplicates)s already counted before).", "%(total)s messages, %(verified)s from a verified sender (%(duplicates)s already counted before).", run.total, total=run.total, verified=run.authenticated, duplicates=run.duplicates) }}
+  {{ t("Skipped: %(personal)s personal, %(unverified)s with an unverified sender, %(spam)s spam or trash, %(errors)s unreadable.", personal=run.personal_skipped, unverified=run.unauthenticated_skipped, spam=run.spam_skipped, errors=run.errors) }}</p>
+  {% endif %}
+</section>
+{% else %}
+<p class="card">{{ t("No mail imported yet.") }} <a href="/mail/subjects/{{ subject.id }}/import/">{{ t("Import mail") }}</a>.</p>
+{% endif %}
+
+{% if unassigned %}{% set unassigned_url = "/mail/subjects/" ~ subject.id ~ "/unassigned/" %}<p>{{ tn("<a href=\"%(unassigned_url)s\">%(n)s sender to assign</a> (shared or unknown domains).", "<a href=\"%(unassigned_url)s\">%(n)s senders to assign</a> (shared or unknown domains).", unassigned, unassigned_url=unassigned_url) }}</p>{% endif %}
+
+{% if pursuable %}
+<form method="post" action="/mail/subjects/{{ subject.id }}/discoveries/pursue-all/" class="actions">
+  <button type="submit" class="primary">{{ t("Pursue all %(pursuable)s with account evidence", pursuable=pursuable) }}</button>
+  <span class="muted">{{ t("Opens a Case for each and drafts an Access Request. Nothing is sent before you approve it.") }}</span>
+</form>
+{% endif %}
+{% if without_contact %}<p class="muted">{{ tn("%(n)s more needs a privacy address first: open the Organization marked “needs a contact” and add it.", "%(n)s more need a privacy address first: open the Organization marked “needs a contact” and add it.", without_contact) }}</p>{% endif %}
+
+<form method="get" class="filter">
+  <div>
+    <label for="id_evidence">{{ t("Evidence") }}</label>
+    <select name="evidence" id="id_evidence">
+      <option value="">{{ t("Any evidence") }}</option>
+      {% for value, label in evidence_choices %}<option value="{{ value }}"{% if value == selected_evidence %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="id_broker">{{ t("Brokers") }}</label>
+    <select name="broker" id="id_broker">
+      <option value="">{{ t("Brokers and others") }}</option>
+      <option value="yes"{% if selected_broker == "yes" %} selected{% endif %}>{{ t("Brokers only") }}</option>
+      <option value="no"{% if selected_broker == "no" %} selected{% endif %}>{{ t("No Brokers") }}</option>
+    </select>
+  </div>
+  <button type="submit">{{ tc("button", "Filter") }}</button>
+  {% if filtered %}<a href="/mail/subjects/{{ subject.id }}/discoveries/">{{ t("Show all") }}</a>{% endif %}
+</form>
+
+{% if rows or not run.running %}
+<form id="llm-sort" method="post"></form>
+<form method="post" action="/mail/subjects/{{ subject.id }}/discoveries/decide/">
+<input type="hidden" name="evidence" value="{{ selected_evidence }}"><input type="hidden" name="broker" value="{{ selected_broker }}">
+<div class="table-wrap">
+<table class="table stack">
+  <thead><tr><th class="select-cell"><span class="visually-hidden">{{ t("Tick") }}</span></th><th>{{ t("Organization") }}</th><th>{{ t("Evidence") }}</th><th class="num">{{ t("Emails") }}</th><th>{{ t("Seen") }}</th><th>{{ t("Status") }}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% with discovery=row.discovery %}
+    <tr{% if row.marker == "ignored" %} class="row-quiet"{% endif %}>
+      <td class="select-cell">{% if row.marker != "case" %}<input type="checkbox" name="discovery" value="{{ discovery.id }}" aria-label="{{ t("Tick %(name)s", name=discovery.organization.name) }}">{% endif %}</td>
+      <td><a href="/organizations/o/{{ discovery.organization.slug }}/">{{ discovery.organization.name }}</a>{% with organization=discovery.organization %}{% include "unlist/_broker.html" %}{% endwith %}
+        {% if discovery.organization.is_stub %}<span class="tag tag-quiet">{{ t("on no list") }}</span>{% endif %}
+        {% if row.marker == "new" and not discovery.organization.contact_confirmed %}<span class="tag tag-quiet">{{ t("needs a contact") }}</span>{% endif %}
+        {% if discovery.strongest_subject %}<div class="muted anywhere">“{{ discovery.strongest_subject }}”</div>{% endif %}</td>
+      <td data-label="{{ t("Evidence") }}">{{ discovery.evidence_label }}</td>
+      <td class="num" data-label="{{ t("Emails") }}">{{ discovery.email_count }}</td>
+      <td class="nowrap" data-label="{{ t("Seen") }}">{% if discovery.first_seen %}{% if discovery.last_seen|month != discovery.first_seen|month %}{{ t("%(first)s to %(last)s", first=discovery.first_seen|month, last=discovery.last_seen|month) }}{% else %}{{ discovery.first_seen|month }}{% endif %}{% endif %}</td>
+      <td>{% if row.marker == "case" %}<span class="pill pill-quiet">{{ t("already a Case") }}</span>{% elif row.marker == "ignored" %}<span class="muted">{{ t("ignored") }}</span>{% else %}<span class="pill">{{ t("new") }}</span> {# CHECK llm_sort_button "discovery" discovery #}{% endif %}</td>
+    </tr>
+  {% endwith %}{% else %}
+    <tr><td colspan="6">{% if filtered %}{{ t("No Organization matches.") }}{% else %}{{ t("No Organizations found yet.") }}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if rows %}
+<div class="sticky-actions">
+  <button type="submit" name="decision" value="pursue" class="primary">{{ t("Pursue the ticked ones") }}</button>
+  <button type="submit" name="decision" value="ignore">{{ t("Ignore them") }}</button>
+  {% if any_ignored %}<button type="submit" name="decision" value="unignore">{{ t("Un-ignore them") }}</button>{% endif %}
+  <span class="muted wide-only">{{ t("Pursuing opens a Case and drafts an Access Request. Nothing is sent before you approve it.") }}</span>
+</div>
+{% endif %}
+</form>
+{% endif %}
+{% endblock %}

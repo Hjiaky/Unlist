@@ -18,12 +18,13 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 chacha20poly1305 = "0.11"     # stored mailbox passwords
 getrandom = "0.4"
 http-body-util = "0.1"
-jiff = "1"                    # dates and time zones
+jiff = { version = "1", features = ["serde"] } # dates and time zones
 minijinja = { version = "3", features = ["json"] }
 minijinja-embed = "3"
 multer = "3"                  # uploads, streamed to a private file
 opener = "0.8"                # links and mail apps, outside the window
 rusqlite = { version = "0.44", features = ["bundled", "jiff", "serde_json"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
 tao = { version = "0.38", optional = true }

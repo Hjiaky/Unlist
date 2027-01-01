@@ -1,0 +1,12 @@
+{% extends "unlist/base_narrow.html" %}
+
+{% block title %}{{ t("Log in to Unlist") }}{% endblock %}
+{% block content %}
+<h1 translate="no">Unlist</h1>
+<form method="post" class="card">
+  
+  {{ form.as_p }}
+  <button type="submit" class="primary">{{ t("Log in") }}</button>
+</form>
+<p class="muted">{{ t("Forgot the password? Run <code>unlist password</code> on the computer that Unlist runs on.") }}</p>
+{% endblock %}

@@ -14,7 +14,11 @@ use axum::{
 use minijinja::context;
 use rusqlite::{Connection, OptionalExtension};
 
-use super::{Ctx, Failure, Mode, redirect, session, view};
+use super::{
+    Ctx, Failure, Mode,
+    fields::{Field, Fields, Kind},
+    redirect, session, view,
+};
 use crate::i18n::tr;
 
 const PASSWORD_MIN: usize = 12;
@@ -78,12 +82,28 @@ pub fn password_problem(username: &str, password: &str) -> Option<String> {
     }
 }
 
+fn login_form() -> Fields {
+    Fields::new(vec![
+        Field::new("username", Kind::Text, tr("Username")),
+        Field::new("password", Kind::Password { new: false }, tr("Password")),
+    ])
+}
+
+fn setup_form() -> Fields {
+    let help = tr("Use at least 12 characters.");
+    Fields::new(vec![
+        Field::new("username", Kind::Text, tr("Username")).max(150),
+        Field::new("password", Kind::Password { new: true }, tr("Password")).help(help),
+        Field::new("again", Kind::Password { new: true }, tr("Password again")),
+    ])
+}
+
 pub fn login(ctx: &mut Ctx) -> Result<Response, Failure> {
     server_only(ctx)?;
     if !has_operator(&ctx.db)? {
-        return view::page(ctx, "setup_first.html", context!());
+        return view::page(ctx, "unlist/setup_first.html", context!());
     }
-    view::page(ctx, "login.html", context!(username => "", problem => ""))
+    view::page(ctx, "unlist/login.html", context!(form => login_form().view()))
 }
 
 fn server_only(ctx: &Ctx) -> Result<(), Failure> {
@@ -112,14 +132,16 @@ pub fn log_in(ctx: &mut Ctx) -> Result<Response, Failure> {
         ctx.app.sessions.forget_tries(&ctx.address);
         return Ok(logged_in(ctx, "/"));
     }
-    view::page(ctx, "login.html", context!(username, problem => tr("The user name or the password is wrong.")))
+    let mut form = login_form().fill(&ctx.form);
+    form.error = tr("The user name or the password is wrong.");
+    view::page(ctx, "unlist/login.html", context!(form => form.view()))
 }
 
 /// A server's first page. Its address holds a key from the server's log, so nobody else in the
 /// network can take the instance first.
 pub fn setup(ctx: &mut Ctx) -> Result<Response, Failure> {
     setup_allowed(ctx)?;
-    view::page(ctx, "setup.html", context!(username => "", problem => ""))
+    view::page(ctx, "unlist/setup.html", context!(form => setup_form().view()))
 }
 
 fn setup_allowed(ctx: &Ctx) -> Result<(), Failure> {
@@ -134,15 +156,14 @@ pub fn set_up(ctx: &mut Ctx) -> Result<Response, Failure> {
     setup_allowed(ctx)?;
     let username = ctx.form.get("username").to_owned();
     let password = ctx.form.raw("password").to_owned();
-    let problem = if username.is_empty() {
-        Some(tr("Enter a user name."))
-    } else if password != ctx.form.raw("again") {
-        Some(tr("The two passwords are not the same."))
-    } else {
-        password_problem(&username, &password)
-    };
-    if let Some(problem) = problem {
-        return view::page(ctx, "setup.html", context!(username, problem));
+    let mut form = setup_form().fill(&ctx.form);
+    if password != ctx.form.raw("again") {
+        form.wrong("again", tr("The two passwords are not the same."));
+    } else if let Some(problem) = password_problem(&username, &password) {
+        form.wrong("password", problem);
+    }
+    if !form.is_valid() {
+        return view::page(ctx, "unlist/setup.html", context!(form => form.view()));
     }
     if !ctx.app.sessions.use_once(&ctx.params[0]) {
         return Err(Failure::NotFound); // somebody used it meanwhile
@@ -152,5 +173,5 @@ pub fn set_up(ctx: &mut Ctx) -> Result<Response, Failure> {
 }
 
 pub fn home(ctx: &mut Ctx) -> Result<Response, Failure> {
-    view::page(ctx, "home.html", context!())
+    view::page(ctx, "unlist/home.html", context!(empty => true, view => "table"))
 }

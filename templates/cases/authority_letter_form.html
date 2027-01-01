@@ -1,0 +1,21 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Letter of authority · %(reference)s · Unlist", reference=case.reference) }}{% endblock %}
+{% block content %}
+{% include "cases/_crumbs.html" %}
+<h1>{{ t("Letter of authority for %(organization)s", organization=case.organization.name) }}</h1>
+{% set case_url = "/cases/" ~ case.id ~ "/" %}
+<p class="muted">{{ t("Case <a href=\"%(case_url)s\"><code>%(reference)s</code></a>, %(name)s.", case_url=case_url, reference=case.reference, name=case.subject.name) }}</p>
+<form method="post" class="card">
+  <p>{{ t("Unlist writes a new letter dated today, for %(organization)s and the reference %(reference)s only.", organization=case.organization.name, reference=case.reference) }}
+  {% if case.subject.is_child %}{{ t("%(name)s (or the person with parental responsibility) signs it.", name=case.subject.name) }}{% else %}{{ t("%(name)s signs it.", name=case.subject.name) }}{% endif %}
+  {{ t("Never reuse it for another Organization: generate a new one there.") }}</p>
+  <div class="field">
+    {{ form.operator_name.label_tag }} {{ form.operator_name.input }}
+    <p class="helptext">{{ form.operator_name.help_text }}</p>
+    {{ form.operator_name.errors }}
+  </div>
+  <button type="submit" class="primary">{{ t("Generate the letter") }}</button>
+</form>
+{% endblock %}

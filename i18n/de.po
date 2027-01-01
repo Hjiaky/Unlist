@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 The Unlist contributors
+# The German for texts that only the Rust build has.
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "Password again"
+msgstr "Passwort wiederholen"
+
+msgid "This Unlist has no account yet. Open the setup address that stands in the server's log."
+msgstr "Dieses Unlist hat noch kein Konto. Öffnen Sie die Adresse zum Einrichten, die im Protokoll des Servers steht."
+
+msgid "This page does not exist."
+msgstr "Diese Seite gibt es nicht."
+
+msgid "Something went wrong. Nothing was sent."
+msgstr "Etwas ist schiefgegangen. Es wurde nichts gesendet."
+
+msgid "Open Unlist from its own window."
+msgstr "Öffnen Sie Unlist in seinem eigenen Fenster."
+
+msgid "Unlist does not know this address."
+msgstr "Unlist kennt diese Adresse nicht."
+
+msgid "This did not come from one of Unlist's pages."
+msgstr "Das kam nicht von einer Seite von Unlist."
+
+msgid "This is too large."
+msgstr "Das ist zu groß."
+
+msgid "The form could not be read. Go back and try again."
+msgstr "Das Formular ließ sich nicht lesen. Gehen Sie zurück und versuchen Sie es noch einmal."
+
+msgid "Use at least 12 characters."
+msgstr "Verwenden Sie mindestens 12 Zeichen."
+
+msgid "This password is too easy to guess."
+msgstr "Dieses Passwort ist zu leicht zu erraten."
+
+msgid "Too many failed logins. Wait 15 minutes, then try again."
+msgstr "Zu viele fehlgeschlagene Anmeldungen. Warten Sie 15 Minuten und versuchen Sie es dann noch einmal."
+
+msgid "The user name or the password is wrong."
+msgstr "Der Benutzername oder das Passwort ist falsch."
+
+msgid "Enter a user name."
+msgstr "Geben Sie einen Benutzernamen ein."
+
+msgid "The two passwords are not the same."
+msgstr "Die beiden Passwörter sind nicht gleich."
+
+msgid "This field is required."
+msgstr "Dieses Feld ist nötig."
+
+msgid "This is too long."
+msgstr "Das ist zu lang."
+
+msgid "Choose one of the options."
+msgstr "Wählen Sie eine der Möglichkeiten."
+
+msgid "Enter a date."
+msgstr "Geben Sie ein Datum ein."
+
+msgid "Enter a whole number."
+msgstr "Geben Sie eine ganze Zahl ein."
+
+msgid "Enter an email address."
+msgstr "Geben Sie eine E-Mail-Adresse ein."
+
+msgid "%(size)d byte"
+msgid_plural "%(size)d bytes"
+msgstr[0] "%(size)d Byte"
+msgstr[1] "%(size)d Bytes"
+
+msgid "Some files could not be removed. Delete {path} by hand ({error})."
+msgstr "Einige Dateien ließen sich nicht entfernen. Löschen Sie {path} von Hand ({error})."
+
+msgid "Username"
+msgstr "Benutzername"
+
+msgid "Forgot the password? Run <code>unlist password</code> on the computer that Unlist runs on."
+msgstr "Passwort vergessen? Führen Sie <code>unlist password</code> auf dem Rechner aus, auf dem Unlist läuft."

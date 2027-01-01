@@ -1,0 +1,39 @@
+{% extends "unlist/base_narrow.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# Copyright (C) 2026 The Unlist contributors #}
+{% block title %}{{ t("About Unlist") }}{% endblock %}
+{% block content %}
+<h1>{{ t("About Unlist") }}</h1>
+<p class="muted">{{ t("Version %(version)s", version=version) }}</p>
+
+<div class="card">
+  <p>{{ t("Unlist: a self-hosted helper for getting a household's personal data removed from the organizations that hold it.") }}</p>
+  <p>{{ copyright }}</p>
+  {# The official GPL notice stays in English. #}
+  <div translate="no" lang="en">
+  <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
+  <p>This program is distributed in the hope that it will be useful, but <strong>WITHOUT ANY WARRANTY</strong>; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.</p>
+  <p>You should have received a copy of the GNU Affero General Public License along with this program. If not, see <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
+  </div>
+</div>
+
+<ul>
+  <li><a href="/about/licence/">{{ t("Full licence text") }}</a> <span translate="no">(AGPL-3.0-or-later)</span></li>
+  <li>{{ t("<a href=\"%(source_url)s\">Corresponding Source</a> of this running version", source_url=source_url) }}</li>
+  <li><a href="/about/notices/">{{ t("Third-party notices") }}</a></li>
+</ul>
+
+<h2 translate="no">JavaScript</h2>
+<p>{{ t("Unlist has one small script. It only makes the “Copy” buttons work; everything else works without it.") }}</p>
+<table class="table" id="jslicense-labels1">
+  <thead><tr><th>{{ t("Script") }}</th><th>{{ t("Licence") }}</th><th>{{ tc("code", "Source") }}</th></tr></thead>
+  <tbody><tr>
+    <td><a href="/static/copy.js" translate="no">copy.js</a></td>
+    <td><a href="http://www.gnu.org/licenses/agpl-3.0.html" translate="no">AGPL-3.0-or-later</a></td>
+    <td><a href="/static/copy.js" translate="no">copy.js</a></td>
+  </tr></tbody>
+</table>
+
+<p class="muted">{{ t("Whoever runs a modified Unlist must offer the source of their version to everyone who uses it over the network (AGPL section 13). The Operator sets the environment variable <code>UNLIST_SOURCE_URL</code> to the address of that source; the link above and the one in the footer then point there. Without it they point to the release tag of this version.") }}</p>
+{% endblock %}

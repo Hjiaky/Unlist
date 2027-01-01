@@ -1,0 +1,15 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Record consent · Unlist") }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Record consent for %(name)s", name=subject.name) }}</h1>
+<p>{{ t("Consent covers the following:") }}</p>
+<blockquote class="card">{{ scope }}</blockquote>
+<form method="post" class="card">
+  {{ form.as_p }}
+  <button type="submit" class="primary">{{ t("Record consent") }}</button>
+</form>
+<p><a href="/subjects/{{ subject.id }}/">{{ t("Not now") }}</a></p>
+{% endblock %}

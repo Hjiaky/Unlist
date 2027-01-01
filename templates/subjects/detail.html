@@ -1,0 +1,115 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ subject.name }} · Unlist{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ subject.name }}</h1>
+  <span class="muted">{{ mail.mode_label }}{% if mail.last %} · {% if mail.live and mail.live.last_scan_at == mail.last %}{{ t("last scan %(day)s", day=mail.last|short) }}{% else %}{{ t("last import %(day)s", day=mail.last|short) }}{% endif %}{% else %} · {{ t("no mail imported yet") }}{% endif %}</span>
+  <div class="actions">
+    {% if mail.live %}
+    <form method="post" action="/mail/subjects/{{ subject.id }}/mailboxes/{{ mail.live.mailbox.id }}/connection/scan/"><button type="submit" class="primary">{{ t("Re-scan mailbox") }}</button></form>
+    {% elif mail.imported %}
+    <a class="button" href="/mail/subjects/{{ subject.id }}/import/">{{ t("Import new export") }}</a>
+    {% else %}
+    <a class="button primary" href="/mail/subjects/{{ subject.id }}/import/">{{ t("Import mail") }}</a>
+    <a href="/mail/subjects/{{ subject.id }}/connections/">{{ t("or connect a mailbox") }}</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if not consent %}
+<p class="card card-warn">{% set consent_url = "/subjects/" ~ subject.id ~ "/consent/" %}{{ t("No active consent. Nothing can be drafted for %(name)s until it is recorded. <a href=\"%(consent_url)s\">Record consent</a>", name=subject.name, consent_url=consent_url) }}</p>
+{% endif %}
+{% if subject.is_child %}
+<p class="card">{{ t("This Subject is a child.") }}{% if subject.parental_responsibility %} {{ t("Parental responsibility: %(holder)s.", holder=subject.parental_responsibility) }}{% endif %}
+{% if subject.needs_own_involvement %} {{ t("From age 12, the Subject needs their own involvement: talk it through with them.") }}{% endif %}</p>
+{% endif %}
+
+<ul class="counts" aria-label="{{ t("Counts") }}">
+  {% for label, number, url in counts %}<li><a href="{{ url }}"><b>{{ number }}</b><span>{{ label }}</span></a></li>{% endfor %}
+</ul>
+
+<ul class="links">
+  <li><a href="/mail/subjects/{{ subject.id }}/discoveries/">{{ t("Found in the mail") }}</a>{% if found %} <span class="count">{{ found|length }}<span class="visually-hidden"> {{ tn("new", "new", found|length) }}</span></span>{% endif %}</li>
+  <li><a href="/mail/subjects/{{ subject.id }}/unassigned/">{{ t("Unassigned senders") }}</a>{% if unassigned %} <span class="count">{{ unassigned }}</span>{% endif %}</li>
+  <li><a href="/breaches/subjects/{{ subject.id }}/">{{ t("Breaches") }}</a></li>
+  <li><a href="/cases/new/?subject={{ subject.id }}">{{ t("Open a Case by hand") }}</a></li>
+  <li><a href="#about">{{ t("Consent and details") }}</a></li>
+</ul>
+
+<div class="view-bar">
+  <ul class="tabs" aria-label="{{ t("Which Cases") }}">
+    {% for key, label in tabs %}<li><a href="?tab={{ key }}&amp;view={{ view }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+  </ul>
+  {% include "unlist/_view_toggle.html" %}
+</div>
+
+<form id="batch" method="post" action="/approve/"></form>
+
+{% if view == "board" %}
+{% with show_subject=False %}{% include "unlist/_board.html" %}{% endwith %}
+{% else %}
+{% if found %}
+<p class="calm">{% set found_url = "/mail/subjects/" ~ subject.id ~ "/discoveries/" %}{{ tn("%(n)s Organization found in the mail is waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>.", "%(n)s Organizations found in the mail are waiting for a decision. <a href=\"%(found_url)s\">Pursue or ignore them</a>.", found|length, found_url=found_url) }}</p>
+{% endif %}
+<div class="table-wrap">
+  <table class="table stack">
+    <caption class="visually-hidden">{{ t("Cases of %(name)s", name=subject.name) }}</caption>
+    <thead><tr><th>{{ t("Organization") }}</th><th>{{ t("State") }}</th><th>{{ t("Next date") }}</th><th>{{ t("Who acts next") }}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with case=row.case %}
+      <tr>
+        <td><a href="/cases/{{ case.id }}/">{{ case.organization.name }}</a>{% with organization=case.organization %}{% include "unlist/_broker.html" %}{% endwith %}
+          {% if row.awaiting %}<div class="muted small">{{ t("To <span class=\"recipient\">%(recipient)s</span>", recipient=row.awaiting.draft.recipient) }}</div>{% endif %}</td>
+        <td><span class="pill{% if row.column == 'you' %} pill-you{% elif row.column == 'done' %} pill-quiet{% endif %}">{{ case.state_label }}</span>
+          {% if row.reply_waiting %}<div class="small"><a href="/cases/replies/">{{ t("A reply to confirm") }}</a></div>{% endif %}</td>
+        <td class="nowrap">{% if row.date %}{{ row.date_label }} {{ row.date|short }}{% endif %}</td>
+        <td class="muted" data-label="{{ t("Acts next") }}">{{ case.next_actor }}</td>
+      </tr>
+    {% endwith %}{% else %}
+      <tr><td colspan="4" class="muted">{% if tab == "all" %}{{ t("No Cases yet. Pursue an Organization from the mail, or open a Case by hand.") }}{% else %}{{ t("Nothing here.") }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<h2 id="about">{{ t("Consent and details") }}</h2>
+<div class="case-grid">
+<section class="card" id="consent" aria-labelledby="h-consent">
+  <h2 id="h-consent">{{ t("Consent") }}</h2>
+  {% if consent %}
+  <p>{% if consent.given_by == "parent" %}{{ t("Consent recorded on %(day)s, given by a parent (for a child).", day=consent.given_at|day) }}{% else %}{{ t("Consent recorded on %(day)s, given by the Subject.", day=consent.given_at|day) }}{% endif %}</p>
+  <p class="muted">{{ consent.scope_text }}</p>
+  <form method="post" action="/subjects/{{ subject.id }}/consent/withdraw/">
+    <button type="submit">{{ t("Withdraw consent") }}</button></form>
+  {% else %}
+  <p>{{ t("No active consent. Nothing can be drafted for this Subject until it is recorded.") }}</p>
+  {% if last_withdrawn %}<p class="muted">{{ t("Withdrawn on %(day)s.", day=last_withdrawn.withdrawn_at|day) }}</p>{% endif %}
+  <p><a class="button primary" href="/subjects/{{ subject.id }}/consent/">{{ t("Record consent") }}</a></p>
+  {% endif %}
+</section>
+
+<div>
+<section class="card" aria-labelledby="h-mailboxes">
+  <h2 id="h-mailboxes">{{ t("Email addresses") }}</h2>
+  <p class="muted">{% if subject.year_of_birth %}{{ t("Country %(country)s, born %(year)s.", country=subject.country, year=subject.year_of_birth) }}{% else %}{{ t("Country %(country)s.", country=subject.country) }}{% endif %}</p>
+  <ul class="plain-list">{% for mailbox in mailboxes %}<li class="anywhere">{{ mailbox.email }} <span class="muted">({% if mailbox.mode == "live" %}{{ t("live connection") }}{% else %}{{ t("import only") }}{% endif %})</span></li>{% endfor %}</ul>
+  <ul class="links"><li><a href="/subjects/{{ subject.id }}/mailboxes/add/">{{ t("Add an email address") }}</a></li><li><a href="/mail/subjects/{{ subject.id }}/connections/">{{ t("Live connection") }}</a></li></ul>
+</section>
+
+<section class="card" id="details" aria-labelledby="h-details">
+  <h2 id="h-details">{{ t("Identifying details") }}</h2>
+  <p class="muted">{{ t("Sent only when an Organization asks for them, and only the ones you pick.") }}</p>
+  <ul class="plain-list">{% for detail in details %}
+    <li>{{ detail.kind_label }}: {{ detail.value }}{% if detail.organization_label %} <span class="muted">({{ detail.organization_label }})</span>{% endif %}
+      <form method="post" action="/subjects/{{ subject.id }}/details/{{ detail.id }}/remove/" class="inline"><button type="submit" class="small">{{ t("Remove<span class=\"visually-hidden\"> %(value)s</span>", value=detail.value) }}</button></form></li>
+  {% else %}<li class="muted">{{ t("None yet.") }}</li>{% endfor %}</ul>
+  <p><a href="/subjects/{{ subject.id }}/details/add/">{{ t("Add a detail") }}</a></p>
+</section>
+</div>
+</div>
+
+<p><a class="warn" href="/subjects/{{ subject.id }}/delete/">{{ t("Delete this Subject") }}</a></p>
+{% endblock %}

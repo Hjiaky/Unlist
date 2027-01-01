@@ -18,9 +18,13 @@ use crate::{
     i18n::{self, Style},
 };
 
+/// Where the source of this program is, as the AGPL asks. Somebody who changes Unlist changes this.
+const SOURCE: &str = env!("CARGO_PKG_REPOSITORY");
+
 static TEMPLATES: LazyLock<Environment<'static>> = LazyLock::new(|| {
     let mut env = Environment::new();
     minijinja_embed::load_templates!(&mut env);
+    env.set_auto_escape_callback(|_| AutoEscape::Html); // always, whatever a template is called
     env.set_undefined_behavior(UndefinedBehavior::SemiStrict); // a misspelt name is an error, not a gap
     env.add_global("version", VERSION);
     env.add_function("t", |text: &str, values: Kwargs| sentence(&i18n::tr(text), &values));
@@ -41,6 +45,19 @@ static TEMPLATES: LazyLock<Environment<'static>> = LazyLock::new(|| {
     }
     env.add_filter("time", |value: Value| moment(&value, Style::Day));
     env.add_filter("short_time", |value: Value| moment(&value, Style::Short));
+    env.add_filter("iso", |value: Value| date(&value).map(|day| day.to_string()).unwrap_or_default());
+    env.add_filter("iso_time", |value: Value| timestamp(&value).map(|at| at.to_string()).unwrap_or_default());
+    env.add_filter("iso_minute", |value: Value| local(&value, "%Y-%m-%d %H:%M"));
+    env.add_filter("clock", |value: Value| local(&value, "%H:%M"));
+    env.add_filter("filesize", |size: u64| filesize(size));
+    env.add_function("copy_button", |id: &str, label: &str| {
+        let (done, select) = (i18n::tr("Copied"), i18n::tr("Selected: press Ctrl+C"));
+        let [id, label, done, select] = [id, label, &done, &select].map(escape);
+        Value::from_safe_string(format!(
+            r#"<button type="button" class="small copy" data-copy="{id}" data-done="{done}" data-select="{select}">{label}</button>"#
+        ))
+    });
+    env.add_global("source_url", SOURCE);
     env.add_filter("lines", |text: &str| Value::from_safe_string(escape(text).replace('\n', "<br>")));
     env
 });
@@ -80,6 +97,23 @@ fn date(value: &Value) -> Option<Date> {
     moment.or_else(|| value.as_str()?.parse().ok())
 }
 
+fn local(value: &Value, format: &str) -> String {
+    let at = timestamp(value).map(|at| at.to_zoned_datetime(jiff::tz::TimeZone::system()));
+    at.map(|at| at.strftime(format).to_string()).unwrap_or_default()
+}
+
+fn filesize(size: u64) -> String {
+    let point = if i18n::lang() == i18n::Lang::De { "," } else { "." };
+    let (divisor, unit) = match size {
+        0..1024 => {
+            return i18n::trn("%(size)d byte", "%(size)d bytes", size as i64).replace("%(size)d", &size.to_string());
+        }
+        1024..1_048_576 => (1024.0, "KB"),
+        _ => (1_048_576.0, "MB"),
+    };
+    format!("{:.1} {unit}", size as f64 / divisor).replace('.', point)
+}
+
 fn moment(value: &Value, style: Style) -> String {
     timestamp(value).map(|at| i18n::show_time(at, style)).unwrap_or_default()
 }
@@ -106,11 +140,35 @@ fn fill(template: &str, context: Value) -> Result<String, Failure> {
 /// A page for somebody who is logged in, with the messages that wait for them.
 pub fn page(ctx: &Ctx, template: &str, context: Value) -> Result<Response, Failure> {
     let said = ctx.session.as_ref().map(|key| ctx.app.sessions.take_said(key)).unwrap_or_default();
-    let said: Vec<_> = said.iter().map(|(kind, text)| minijinja::context!(class => kind.class(), text)).collect();
-    let common = minijinja::context!(said, path => ctx.path.clone(), logged_in => ctx.session.is_some());
+    let said: Vec<_> =
+        said.iter().map(|(kind, text)| minijinja::context!(class => kind.class(), text => text)).collect();
+    let common = minijinja::context!(messages => said, path => ctx.path.clone(), logged_in => ctx.session.is_some());
     Ok(html(fill(template, minijinja::context!(..context, ..common))?))
 }
 
 pub fn error_page(text: &str) -> Result<Response, Failure> {
-    Ok(html(fill("error.html", minijinja::context!(text))?))
+    Ok(html(fill("unlist/error.html", minijinja::context!(text))?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_template_can_be_read() {
+        let names: Vec<String> = TEMPLATES.templates().map(|(name, _)| name.to_owned()).collect();
+        assert!(names.len() > 60, "{}", names.len());
+    }
+
+    #[test]
+    fn values_in_a_sentence_are_escaped_and_its_own_tags_are_not() {
+        let page = TEMPLATES
+            .render_str(
+                r#"{{ t("<b>%(n)s</b> to approve", n=name) }}|{{ tn("%(n)s email", "%(n)s emails", 3) }}|{{ name }}"#,
+                minijinja::context!(name => "<script>"),
+            )
+            .unwrap();
+        assert!(page.starts_with("<b>&lt;script&gt;</b> to approve|3 emails|"), "{page}");
+        assert!(!page.contains("<script>"));
+    }
 }

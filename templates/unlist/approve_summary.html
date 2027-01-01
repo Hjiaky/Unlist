@@ -1,0 +1,27 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ tn("Approve %(n)s draft · Unlist", "Approve %(n)s drafts · Unlist", items|length) }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/">{{ t("Needs you") }}</a></p>
+<h1>{{ tn("Approve %(n)s draft?", "Approve %(n)s drafts?", items|length) }}</h1>
+<p>{{ t("Check every recipient; open a subject line to read the text. “Sent by hand” means that approving sends nothing: you or the Subject send it afterwards.") }}</p>
+
+<form method="post" action="/approve/">
+  <ul class="plain-list">
+  {% for item in items %}{% with draft=item.draft %}
+    <li class="card">
+      <input type="hidden" name="draft" value="{{ draft.id }}"><input type="hidden" name="seen-{{ draft.id }}" value="{{ item.seen }}">
+      <h2><a href="/cases/{{ draft.case.id }}/">{{ draft.case.organization.name }}</a>{% with organization=draft.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</h2>
+      <p>{{ t("To <strong class=\"recipient\">%(recipient)s</strong>", recipient=draft.recipient) }} <span class="pill{% if item.mode == 'hand' %} pill-quiet{% endif %}">{{ item.label }}</span> <span class="muted">{{ item.text }}</span></p>
+      {% if draft.status != "awaiting_approval" %}<p class="warn">{{ t("%(status)s: it will be skipped.", status=draft.status_label) }}</p>{% endif %}
+      <details><summary>{{ t("%(kind)s for %(subject)s: <span lang=\"%(lang)s\">%(line)s</span>", kind=draft.kind_label, subject=draft.case.subject.name, lang=draft.lang, line=draft.subject_line) }}</summary><pre class="text" tabindex="0" aria-label="{{ t("Text of the letter") }}" lang="{{ draft.lang }}">{{ draft.body }}</pre></details>
+    </li>
+  {% endwith %}{% endfor %}
+  </ul>
+  <div class="actions">
+    <button type="submit" name="confirm" value="yes" class="primary">{{ tn("Approve it", "Approve all %(n)s", items|length) }}</button>
+    <a href="/">{{ t("Back, approve nothing") }}</a>
+  </div>
+</form>
+{% endblock %}

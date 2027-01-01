@@ -69,6 +69,7 @@ type Catalogue = HashMap<(String, String), Vec<String>>; // (context, English) -
 
 static GERMAN: LazyLock<Catalogue> = LazyLock::new(|| {
     [
+        include_str!("../i18n/de.po"),
         include_str!("../unlist/backup/locale/de/LC_MESSAGES/django.po"),
         include_str!("../unlist/breaches/locale/de/LC_MESSAGES/django.po"),
         include_str!("../unlist/cases/locale/de/LC_MESSAGES/django.po"),

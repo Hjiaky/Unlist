@@ -1,0 +1,12 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Letter of authority · %(reference)s", reference=case.reference) }}{% endblock %}
+{% block body %}
+<main class="letter">
+  {% set case_url = "/cases/" ~ case.id ~ "/" %}
+  <p class="noprint">{{ t("<a href=\"%(case_url)s\">Back to Case %(reference)s</a>. Print this page (your browser's print command); %(name)s signs it. It is for %(organization)s only, written on %(day)s.", case_url=case_url, reference=case.reference, name=case.subject.name, organization=case.organization.name, day=event.occurred_on|day) }}</p>
+  <h1 class="visually-hidden">{{ t("Letter of authority for %(organization)s", organization=case.organization.name) }}</h1>
+  <pre class="text" lang="{{ event.details.lang }}">{{ event.details.letter }}</pre>
+</main>
+{% endblock %}
