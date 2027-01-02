@@ -1,0 +1,20 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% if returned_listing %}
+<section class="card">
+  <h2>{{ t("The Listing has returned") }}</h2>
+  <p>{{ t("%(organization)s confirmed a Suppression Record on %(day)s and holds a Listing again. The Subject may ask for removal again, keep it, or go straight to a Complaint draft (“Draft a Complaint” above).", organization=case.organization.name, day=returned_listing.occurred_on|day) }}</p>
+</section>
+{% endif %}
+{% if early_form %}
+<section class="card">
+  <h2>{{ t("Early re-check") }}</h2>
+  {% if suggestion %}
+  <p><strong>{{ suggestion.text }}</strong> <span class="muted">{{ t("Its answer came on %(answered_on)s; mail from it was seen on %(last_seen)s.", answered_on=suggestion.answered_on|day, last_seen=suggestion.last_seen|day) }}</span></p>
+  {% endif %}
+  <p class="muted">{% if answered %}{{ t("The Organization answered on %(day)s.", day=answered.occurred_on|day) }} {% elif case.recheck_on %}{{ t("The re-check is due on %(day)s.", day=case.recheck_on|day) }} {% endif %}{{ t("Asking again so soon needs a reason, which is recorded on the Case.") }}</p>
+  <form method="post" action="/cases/{{ case.id }}/early-recheck/">
+    {{ early_form.reason.label_tag }} {{ early_form.reason.input }}
+    <button type="submit">{{ t("Prepare an early re-check") }}</button>
+  </form>
+</section>
+{% endif %}

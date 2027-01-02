@@ -1,0 +1,38 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Organizations") }} · Unlist{% endblock %}
+{% block content %}
+<h1>{{ t("Organizations") }}</h1>
+{% if pending %}<p class="card"><a href="/organizations/pending/">{{ tn("%(n)s contact change waiting for review", "%(n)s contact changes waiting for review", pending) }}</a></p>{% endif %}
+<form method="get" class="search">
+  <label for="q">{{ t("Search by name, slug or domain") }}</label>
+  <input type="text" id="q" name="q" value="{{ query }}">
+  <button type="submit">{{ tc("button", "Search") }}</button>
+</form>
+<p class="muted">{{ tn("%(n)s Organization.", "%(n)s Organizations.", page.paginator.count) }}</p>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>{{ t("Name") }}</th><th>{{ t("Domains") }}</th><th>{{ t("Contact") }}</th><th>{{ t("Quality") }}</th></tr></thead>
+  <tbody>
+  {% for organization in page["items"] %}
+    <tr>
+      <td><a href="/organizations/o/{{ organization.slug }}/">{{ organization.name }}</a>{% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+      <td>{{ organization.domains|join(", ") }}</td>
+      <td>{% if organization.email %}{{ t("email") }}{% elif organization.webform %}{{ t("web form") }}{% elif organization.address %}{{ t("letter") }}{% else %}<span class="warn">{{ tc("contact", "none") }}</span>{% endif %}</td>
+      <td>{{ organization.quality_label }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4">{{ t("No Organizations found.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.has_other_pages %}
+<p class="pages">
+  {% if page.has_previous %}<a href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">{{ t("Previous") }}</a>{% endif %}
+  {{ t("Page %(number)s of %(total)s", number=page.number, total=page.paginator.num_pages) }}
+  {% if page.has_next %}<a href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{{ t("Next") }}</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

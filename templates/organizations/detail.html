@@ -1,0 +1,95 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ organization.name }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/organizations/">{{ t("Organizations") }}</a></p>
+<div class="page-head">
+  <h1>{{ organization.name }}{% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %}</h1>
+  {% if cases %}<a href="/cases/?organization={{ organization.slug }}">{{ tn("%(n)s Case here", "%(n)s Cases here", cases) }}</a>{% endif %}
+</div>
+<p class="muted">{{ t("Slug <code>%(slug)s</code>", slug=organization.slug) }}{% if organization.aliases %}, {{ t("also known as") }} {% for alias in organization.aliases %}<code>{{ alias }}</code>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
+{% if organization.obsolete %}<p class="card warn">{{ t("This record is obsolete and has no successor.") }}</p>{% endif %}
+{% if not organization.listed %}<p class="card warn">{{ t("No subscribed list has this Organization any more. It is kept because a Case or a discovery refers to it.") }}</p>{% endif %}
+{% if not organization.obsolete %}
+<section class="card{% if not organization.contact_confirmed %} card-accent{% endif %}">
+  <h2>{{ t("Where Unlist writes to") }}</h2>
+  {% if organization.contact_confirmed and organization.has_contact %}
+  {% with to=organization.writes_to %}
+  <p>{% if to[0] == "email" %}<strong class="anywhere">{{ to[1] }}</strong>{% elif to[0] == "webform" %}{{ t("Its web form:") }} <a class="anywhere" href="{{ to[1] }}" rel="noopener noreferrer">{{ to[1] }}</a>{% else %}{{ t("By post:") }}{% endif %}</p>
+  {% if to[0] == "letter" %}<pre class="address">{{ to[1] }}</pre>{% endif %}
+  {% endwith %}
+  {% elif organization.is_stub %}
+  <p>{{ t("No list knows this Organization yet. Look for its privacy address on its website, usually under “Privacy”, and enter it here. Until then nothing can be prepared.") }}</p>
+  {% else %}
+  <p>{% if organization.email %}{{ t("The list's contact was only collected from the web: <strong class=\"anywhere\">%(email)s</strong>. Check it on the Organization's website, then save it here.", email=organization.email) }}{% else %}{{ t("The list's contact was only collected from the web. Check it on the Organization's website, then save it here.") }}{% endif %}</p>
+  {% endif %}
+  <form method="post" action="/organizations/o/{{ organization.slug }}/override/" class="inline">
+    <input type="hidden" name="field" value="email">
+    <label for="id_contact">{% if organization.contact_confirmed %}{{ t("Write to this email address instead") }}{% else %}{{ t("Privacy address") }}{% endif %}</label>
+    <input type="email" name="value" id="id_contact" required{% if not organization.contact_confirmed %} value="{{ organization.email }}"{% endif %}>
+    <button type="submit"{% if not organization.contact_confirmed %} class="primary"{% endif %}>{{ t("Save") }}</button>
+  </form>
+</section>
+{% endif %}
+{% if pending %}{% set pending_url = "/organizations/pending/" %}<p class="card warn">{{ t("A list update changes this Organization's contact. <a href=\"%(pending_url)s\">Review it</a>.", pending_url=pending_url) }}</p>{% endif %}
+
+{% if domain_conflicts %}
+<section class="card">
+  <h2>{{ t("Domain conflicts") }}</h2>
+  <p>{{ t("These domains are also claimed by another Organization, so mail from them matches neither until you settle it with a local override of <code>domains</code>.") }}</p>
+  <ul>
+  {% for claim in domain_conflicts %}
+    <li><code>{{ claim.domain }}</code>: {% set claim_url = "/organizations/o/" ~ claim.organization.slug ~ "/" %}{{ t("also <a href=\"%(claim_url)s\">%(name)s</a>", claim_url=claim_url, name=claim.organization.name) }}{% if claim.source %} ({{ claim.source }}){% else %} ({{ t("local override") }}){% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<details{% if domain_conflicts %} open{% endif %}><summary>{{ t("Everything the lists know, field by field") }}</summary>
+<h2>{{ t("Merged record") }}</h2>
+<p class="muted">{{ t("Each field comes from the highest Organization List that has it; a local override beats every list.") }}</p>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>{{ t("Field") }}</th><th>{{ t("Value") }}</th><th>{{ tc("source list", "From") }}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <th scope="row" translate="no">{{ row.field }}</th>
+      <td class="anywhere" translate="no">{{ row.value|lines }}
+        {% if row.conflicts %}
+        <div class="warn small">{{ t("Lists disagree:") }}
+          <ul>{% for list_name, value in row.conflicts %}<li>{{ list_name }}: {{ value }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+      </td>
+      <td>{{ row.source }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<section class="card">
+  <h2>{{ t("Local overrides") }}</h2>
+  {% if overrides %}
+  <ul class="plain-list">
+    {% for override in overrides %}
+    <li><code>{{ override.field }}</code> = {% if override.value is none %}{{ t("(empty)") }}{% else %}{{ override.value }}{% endif %}{% if override.note %} <span class="muted">({{ override.shown_note }})</span>{% endif %}
+      <form method="post" action="/organizations/o/{{ organization.slug }}/override/{{ override.id }}/delete/" class="inline"><button type="submit">{{ t("Remove") }}</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a class="button" href="/organizations/o/{{ organization.slug }}/export/">{{ t("Export overrides as a suggestion (JSON)") }}</a> <span class="muted">{{ t("to propose them to the list's maintainers.") }}</span></p>
+  {% else %}
+  <p class="muted">{{ t("None. A local override beats every list.") }}</p>
+  {% endif %}
+  {% include "llm/_contact_link.html" %}
+  <h3>{{ t("Add or change an override") }}</h3>
+  <form method="post" action="/organizations/o/{{ organization.slug }}/override/">
+    {{ form.as_p }}
+    <button type="submit">{{ t("Save override") }}</button>
+  </form>
+</section>
+</details>
+{% endblock %}

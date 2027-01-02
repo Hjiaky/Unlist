@@ -1,0 +1,45 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Connect %(email)s", email=mailbox.email) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Connect %(email)s", email=mailbox.email) }}</h1>
+<p>{{ t("Unlist logs in with an <strong>app password</strong>: a separate password the provider creates for one program, which you can revoke at any time. It is stored encrypted with this instance's key. Unlist contacts the mail servers only when you press a button here or switch scheduled re-scans on.") }}</p>
+
+{% set upload_url = "/mail/subjects/" ~ subject.id ~ "/import/" %}
+{% if microsoft %}
+<p class="card warn">{{ t("Outlook.com and Microsoft 365 generally require OAuth for IMAP, which Unlist does not use, so a live connection is unlikely to work. <a href=\"%(upload_url)s\">Import the mail from a file</a> instead; requests are then handed over for %(name)s to send.", upload_url=upload_url, name=subject.name) }}</p>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t("Provider") }}</h2>
+  <p class="actions tight">
+    {% for item in presets %}<a class="button small{% if preset and preset.key == item.key %} primary{% endif %}"{% if preset and preset.key == item.key %} aria-current="true"{% endif %} href="?provider={{ item.key }}">{{ item.name }}</a>{% endfor %}
+  </p>
+  <p class="muted">{{ t("Choosing a provider fills in its servers. For another provider, enter the values from its help pages.") }}</p>
+  {% if preset %}
+  <h3>{{ t("App password for %(name)s", name=preset.name) }}</h3>
+  <p>{{ preset.app_password }}</p>
+  {% endif %}
+</section>
+
+{% if results %}
+<ul class="messages">
+  {% for result in results %}<li class="{% if result.ok %}success{% else %}error{% endif %}">{{ result.text }}</li>{% endfor %}
+</ul>
+{% if not has_password %}<p class="muted">{{ t("Enter the app password again to save.") }}</p>{% endif %}
+{% endif %}
+
+<form method="post" class="card">
+  {{ form.as_p }}
+  <div class="actions tight">
+    <button type="submit" name="action" value="save" class="primary">{{ t("Save and use live") }}</button>
+    <button type="submit" name="action" value="test">{{ t("Test connection") }}</button>
+  </div>
+  <p class="muted">{{ t("\"Test connection\" only logs in to IMAP and SMTP and out again; nothing is read, sent or saved. \"Save and use live\" switches %(email)s to live mode: approved requests from it are sent by Unlist.", email=mailbox.email) }}</p>
+</form>
+
+<p class="muted">{{ t("If the provider refuses the app password, or has none, use <a href=\"%(upload_url)s\">file import</a>: it finds the same Organizations, and requests are handed over for %(name)s to send.", upload_url=upload_url, name=subject.name) }}</p>
+{% if connected %}<p><a href="/mail/subjects/{{ subject.id }}/mailboxes/{{ mailbox.id }}/connection/">{{ t("Back to the connection") }}</a></p>{% endif %}
+{% endblock %}

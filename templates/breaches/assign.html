@@ -1,0 +1,43 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ breach.title }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/breaches/">{{ t("Breach list") }}</a> › <a href="/breaches/assign/">{{ t("Breaches without a domain") }}</a></p>
+<h1>{{ breach.title }}</h1>
+{% set unknown = t("unknown") %}
+<p>{{ t("Breach date %(date)s.", date=breach.breach_date|iso|default(unknown, true)) }}
+{% if breach.data_classes %}{{ t("Data in the breach: <span translate=\"no\" lang=\"en\">%(classes)s</span>.", classes=breach.data_classes|join(", ")) }}{% else %}{{ t("Data in the breach: not listed.") }}{% endif %}</p>
+{% if breach.attribution %}<p class="muted" translate="no" lang="en">{{ breach.attribution }}</p>{% endif %}
+{% if breach.description %}<p translate="no" lang="en">{{ breach.plain_description }}</p>{% endif %}
+{% if breach.excluded %}<p class="warn">{{ t("This is a spam list, malware or fabricated entry, so it is never matched to an Organization.") }}</p>{% endif %}
+
+{% if assignment %}
+{% set organization_url = "/organizations/o/" ~ assignment.organization.slug ~ "/" %}
+<p>{{ t("Assigned to <a href=\"%(organization_url)s\">%(name)s</a>", organization_url=organization_url, name=assignment.organization.name) }}{% with organization=assignment.organization %}{% include "unlist/_broker.html" %}{% endwith %}.</p>
+<form method="post" action="/breaches/assign/{{ breach.name }}/remove/"><button type="submit">{{ t("Remove assignment") }}</button></form>
+{% endif %}
+
+{% if not breach.excluded %}
+<section class="card">
+  <h2>{{ t("Assign to an Organization") }}</h2>
+  <form method="get" class="search">
+    <label for="q">{{ t("Search Organizations by name or domain") }}</label>
+    <input type="search" id="q" name="q" value="{{ query }}">
+    <button type="submit">{{ t("Search") }}</button>
+  </form>
+  {% if query %}
+  <ul>
+    {% for organization in organizations %}
+    <li>
+      {{ organization.name }}{% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %} <span class="muted">{{ organization.slug }}</span>
+      <form method="post" class="inline"><input type="hidden" name="organization" value="{{ organization.slug }}"><button type="submit">{{ t("Assign") }}</button></form>
+    </li>
+    {% else %}<li class="muted">{{ t("No Organization matches.") }}</li>{% endfor %}
+  </ul>
+  {% if organizations|length >= limit %}<p class="muted">{{ t("Only the first %(limit)s are shown; narrow the search.", limit=limit) }}</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+{% include "breaches/_attribution.html" %}
+{% endblock %}

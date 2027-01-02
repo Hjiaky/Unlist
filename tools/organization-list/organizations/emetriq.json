@@ -1,0 +1,10 @@
+{
+  "broker": true,
+  "recognises-by": [
+    "cookie",
+    "advertising-id"
+  ],
+  "email": "datenschutz@emetriq.com",
+  "webform": "https://www.emetriq.com/opt-out/",
+  "last-checked": "2027-01-01"
+}

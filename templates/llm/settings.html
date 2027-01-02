@@ -1,0 +1,66 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("LLM") }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/settings/">{{ t("Settings") }}</a></p>
+<h1>{{ t("Optional LLM") }}</h1>
+
+<section class="card">
+  <p>{{ t("<strong>Unlist is complete without an LLM.</strong> It is off unless you switch it on here. When it is on, a language model helps with four jobs; everything it says is a suggestion, marked with where it came from. It changes nothing and sends nothing until you press the button that applies it, and every email still waits for your approval.") }}</p>
+  <p>{{ t("<strong>Recommended: a local, free model</strong> that runs on this machine or your own network, such as <a href=\"https://ollama.com/\" rel=\"noopener noreferrer\">Ollama</a> or the server of <a href=\"https://github.com/ggml-org/llama.cpp\" rel=\"noopener noreferrer\">llama.cpp</a>. Then nothing leaves your network. For example, with Ollama:") }}</p>
+  <pre class="text"><span translate="no">ollama pull llama3.1</span>
+{{ t("Endpoint address: http://localhost:11434/v1\nModel name:       llama3.1") }}</pre>
+  <p class="muted">{{ t("When Unlist runs in a container, the host machine is usually <code>http://host.docker.internal:11434/v1</code>, or the name of an Ollama container on the same network, such as <code>http://ollama:11434/v1</code>.") }}</p>
+  <p>{{ t("Any OpenAI-compatible endpoint works, including a cloud provider's. <strong>A remote endpoint is someone else's service: it receives the data listed below, and its software is nonfree.</strong> Unlist will not use one until you have accepted that once.") }}</p>
+</section>
+
+<section class="card">
+  <h2>{{ t("What each job sends") }}</h2>
+  <dl class="fields">
+    {% for job, sent in sends %}<dt>{{ job }}</dt><dd>{{ sent }}</dd>{% endfor %}
+  </dl>
+  <p class="muted">{{ common }} {{ t("Without the LLM: the rules sort discovery mail, drafts use the English template, keyword rules suggest reply outcomes, and you type the privacy contact in.") }}</p>
+</section>
+
+{% if settings.id and settings.base_url %}
+<section class="card {% if settings.remote %}card-warn{% endif %}">
+  <h2>{{ t("Status") }}</h2>
+  {% set no_model = t("(none)") %}
+  <p>{% if settings.usable %}{{ t("In use") }}{% elif settings.enabled %}{{ t("Switched on, but not in use yet") }}{% else %}{{ t("Switched off") }}{% endif %}:
+    <code>{{ settings.base_url }}</code>, {{ t("model <code>%(model)s</code>", model=settings.model|default(no_model, true)) }},
+    {% if settings.remote %}{{ t("<strong>remote, nonfree service</strong> at %(host)s", host=settings.host) }}{% else %}{{ t("local") }}{% endif %}
+    {% if settings.is_remote is none %}<span class="muted">{{ t("(detected from the address)") }}</span>{% else %}<span class="muted">{{ t("(as you set it)") }}</span>{% endif %}.
+    {{ t("Suggestions are marked “%(label)s”.", label=settings.source_label) }}</p>
+  {% if settings.unprotected %}
+  <p class="warn">{{ t("A remote service must be reached over https://. Plain http:// is only for a model on your own machine or network.") }}</p>
+  {% elif settings.needs_notice %}
+  <div class="card card-warn">
+    <p>{{ t("<strong>%(host)s is a remote service.</strong> Unlist will send it, from then on and without asking again:", host=settings.host) }}</p>
+    <ul>{% for job, sent in sends %}<li><strong>{{ job }}:</strong> {{ sent }}</li>{% endfor %}</ul>
+    <p>{{ t("Its operator can read and keep what it receives, under its own terms. If you run this model yourself, choose “Local” below instead.") }}</p>
+    <form method="post" action="/llm/accept-notice/">
+      <input type="hidden" name="host" value="{{ settings.host }}">
+      <button type="submit" class="primary">{{ t("I accept: send this to %(host)s", host=settings.host) }}</button>
+    </form>
+  </div>
+  {% elif settings.remote %}
+  <p class="muted">{{ t("Notice accepted %(when)s. Changing the host asks again.", when=settings.remote_notice_accepted_at|time) }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t("Settings") }}</h2>
+  <form method="post">
+    {{ form.as_p }}
+    <fieldset>
+      <legend>{{ t("Local or remote") }}:</legend>
+      {% for value, label in locations %}<p><label><input type="radio" name="location" value="{{ value }}"{% if value == location %} checked{% endif %}> {{ label }}</label></p>
+      {% endfor %}
+    </fieldset>
+    {% if settings.has_api_key %}<p class="muted">{{ t("An API key is stored.") }}</p>{% endif %}
+    <button type="submit" class="primary">{{ t("Save") }}</button>
+  </form>
+</section>
+{% endblock %}

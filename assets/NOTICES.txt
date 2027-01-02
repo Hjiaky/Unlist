@@ -1,0 +1,54 @@
+=== Public Suffix List (MPL-2.0) ===
+
+The Public Suffix List, https://publicsuffix.org/list/. Licence: Mozilla Public
+License 2.0 (https://mozilla.org/MPL/2.0/). Shipped byte for byte unmodified as
+assets/public_suffix_list.dat with its header, next to a copy of the
+MPL-2.0 text (assets/LICENSE.MPL-2.0). Snapshot: commit
+88b076a1fb2ae58cd2a6959d570f075e04d21867 of https://github.com/publicsuffix/list,
+dated 2026-11-26. It is only updated with Unlist releases. The source of the
+file is the file itself.
+
+=== JustDeleteMe (MIT) ===
+
+JustDeleteMe, https://justdeleteme.xyz, https://github.com/jdm-contrib/jdm.
+Licence: MIT. Its domain data ships as a separate, labelled list file and is
+not merged into the CC0 list.
+
+The MIT License (MIT)
+
+Copyright (c) 2013-2020 Robb Lewis, The JDM Contrib Team, & various contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== Have I Been Pwned (CC BY 4.0) ===
+
+Have I Been Pwned breach data, https://haveibeenpwned.com, by Troy Hunt. Licensed
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Where breach data
+appears, Unlist says "Data from Have I Been Pwned", links to the site and to the
+licence, shows the breach's Attribution field when present, and says
+"shortened" or "modified" when a description is not shown verbatim. This
+feature is off by default and marked nonfree. A catalogue snapshot, if shipped,
+is a separate file labelled CC BY 4.0 with its source URL and fetch date.
+
+=== datarequests.org (CC0-1.0) ===
+
+Organization data derived from the datarequests.org / datenanfragen.de company
+database, https://www.datarequests.org, https://datenanfragen.de, released under
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Credit:
+"Data from datenanfragen.de (CC0 1.0)". Shipped as a separate, labelled list file.

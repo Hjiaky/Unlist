@@ -1,0 +1,16 @@
+{
+  "broker": true,
+  "recognises-by": [
+    "advertising-id",
+    "device"
+  ],
+  "name": "Gravy Analytics, Inc. (now Unacast)",
+  "email": "privacy@unacast.com",
+  "web": "https://www.unacast.com/",
+  "webform": "https://www.unacast.com/opt-out",
+  "domains": [
+    "gravyanalytics.com",
+    "unacast.com"
+  ],
+  "last-checked": "2027-01-01"
+}

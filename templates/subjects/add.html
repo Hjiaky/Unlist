@@ -1,0 +1,18 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Add a Subject · Unlist") }}{% endblock %}
+{% block content %}
+{% if first %}
+<p class="breadcrumb">{{ t("First steps: 1 of 3") }}</p>
+<h1>{{ t("Add your first Subject") }}</h1>
+<p>{{ t("A Subject is a person whose personal data should be removed: you, or someone in your household. Next you record their consent, then import their mail.") }}</p>
+{% else %}
+<p class="breadcrumb"><a href="/subjects/">{{ t("Subjects") }}</a></p>
+<h1>{{ t("Add a Subject") }}</h1>
+{% endif %}
+<form method="post" class="card">
+  {{ form.as_p }}
+  <button type="submit" class="primary">{{ t("Add") }}</button>
+</form>
+{% endblock %}

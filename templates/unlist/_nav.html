@@ -1,0 +1,26 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The sidebar; at phone width the same list sits in the top bar's menu. #}
+
+<nav class="nav" aria-label="{{ t("Main") }}">
+  <ul>
+    <li><a href="/"{% if nav_section == "needs" %} aria-current="page"{% endif %}>{{ t("Needs you") }}
+      {% if sidebar.needs_you %}<span class="count">{{ sidebar.needs_you }}<span class="visually-hidden"> {{ tn("waiting for you", "waiting for you", sidebar.needs_you) }}</span></span>{% endif %}</a></li>
+  </ul>
+  <p class="nav-heading">{{ t("Household") }}</p>
+  <ul>
+    {% for subject in sidebar.subjects %}
+    <li><a href="/subjects/{{ subject.id }}/"{% if subject.id == current_subject_id %} aria-current="page"{% endif %}>{{ subject.name }}
+      {% if subject.needs_you %}<span class="count">{{ subject.needs_you }}<span class="visually-hidden"> {{ tn("waiting for you", "waiting for you", subject.needs_you) }}</span></span>{% endif %}</a></li>
+    {% endfor %}
+    <li><a class="nav-add" href="/subjects/add/">{{ t("+ Add a Subject") }}</a></li>
+  </ul>
+  <ul class="nav-tools">
+    <li><a href="/statistics/"{% if nav_section == "stats" %} aria-current="page"{% endif %}>{{ t("Statistics") }}</a></li>
+    <li><a href="/cases/"{% if nav_section == "cases" %} aria-current="page"{% endif %}>{{ t("All Cases") }}</a></li>
+    <li><a href="/organizations/"{% if nav_section == "organizations" %} aria-current="page"{% endif %}>{{ t("Organizations") }}</a></li>
+    <li><a href="/organizations/lists/"{% if nav_section == "lists" %} aria-current="page"{% endif %}>{{ t("Organization Lists") }}</a></li>
+    <li><a href="/breaches/"{% if nav_section == "breaches" %} aria-current="page"{% endif %}>{{ t("Breach list") }}</a></li>
+    <li><a href="/settings/"{% if nav_section == "settings" %} aria-current="page"{% endif %}>{{ t("Settings") }}</a></li>
+    {% if not window %}<li><form method="post" action="/logout/"><button type="submit" class="nav-button">{{ t("Log out") }}</button></form></li>{% endif %}
+  </ul>
+</nav>

@@ -1,0 +1,9 @@
+{
+  "broker": true,
+  "recognises-by": [
+    "advertising-id",
+    "device"
+  ],
+  "webform": "https://www.venntel.com/opt-out",
+  "last-checked": "2027-01-01"
+}

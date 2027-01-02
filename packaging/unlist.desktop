@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Unlist
+Comment=Get your personal data removed from the organizations that hold it
+Comment[de]=Ihre Daten bei Organisationen und Datenhändlern löschen lassen
+Exec=unlist
+Icon=unlist
+Categories=Office;Utility;
+Keywords=privacy;GDPR;DSGVO;Datenschutz;
+Terminal=false

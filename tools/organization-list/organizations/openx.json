@@ -1,0 +1,9 @@
+{
+  "recognises-by": [
+    "cookie",
+    "device"
+  ],
+  "email": "dpo@openx.com",
+  "webform": "https://www.openx.com/privacy-center/browser-opt-out-portal/",
+  "last-checked": "2027-01-01"
+}

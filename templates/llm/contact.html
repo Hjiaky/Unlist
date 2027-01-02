@@ -1,0 +1,33 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Find the privacy contact of %(name)s", name=organization.name) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/organizations/o/{{ organization.slug }}/">{{ organization.name }}</a>{% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %}</p>
+<h1>{{ t("Find the privacy contact") }}</h1>
+
+{% if proposal_form %}
+<section class="card">
+  <h2>{{ t("Proposed contact") }}</h2>
+  <p class="source">{{ proposal.label }}</p>
+  <p>{{ t("Found in <a href=\"%(url)s\" rel=\"noopener noreferrer\">%(url)s</a>.", url=proposal.url) }}{% if proposal.reason %}
+    <span class="muted">({{ proposal.reason }})</span>{% endif %} {{ t("Check it against the page, correct it, and confirm: it is saved as a local override, which also confirms the contact. Empty fields are left as they are.") }}</p>
+  <form method="post" action="/llm/organizations/{{ organization.slug }}/contact/confirm/">
+    {{ proposal_form.as_p }}
+    <input type="hidden" name="url" value="{{ proposal.url }}">
+    <div class="actions">
+      <button type="submit" class="primary">{{ t("Confirm and save as local override") }}</button>
+      <a href="/organizations/o/{{ organization.slug }}/">{{ t("Back without saving") }}</a>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <p>{{ t("Paste the address of %(name)s's privacy policy. Unlist fetches that public page now (only this once), sends its text to the LLM and shows what it finds. Nothing is saved until you confirm.", name=organization.name) }}</p>
+  <form method="post">
+    {{ form.as_p }}
+    <button type="submit"{% if not proposal_form %} class="primary"{% endif %}>{{ t("Fetch the page and ask the LLM") }}</button>
+  </form>
+</section>
+{% endblock %}

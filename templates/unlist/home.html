@@ -1,0 +1,196 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Needs you · Unlist") }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t("Needs you") }}</h1>
+  {% include "unlist/_view_toggle.html" %}
+</div>
+
+{% if first_run %}
+<section class="card card-accent" aria-labelledby="first-steps">
+  <h2 id="first-steps">{{ t("First steps") }}</h2>
+  <p>{{ t("Three steps, then Unlist shows which Organizations mailed the Subject.") }}</p>
+  <ol class="steps">
+    <li{% if first_run.has_subject %} class="done"{% endif %}><span>{% if first_run.has_subject %}{{ t("%(name)s is added.", name=first_run.subject.name) }}{% else %}{% set add_url = "/subjects/add/" %}{{ t("<a href=\"%(add_url)s\">Add your first Subject</a>: the person whose data should be removed (you, or someone in your household).", add_url=add_url) }}{% endif %}</span></li>
+    <li{% if first_run.consent %} class="done"{% endif %}><span>{% if first_run.consent %}{{ t("Consent is recorded.") }}{% elif first_run.has_subject %}{% set consent_url = "/subjects/" ~ first_run.subject.id ~ "/consent/" %}{{ t("<a href=\"%(consent_url)s\">Record %(name)s's consent</a>. Nothing is drafted without it.", consent_url=consent_url, name=first_run.subject.name) }}{% else %}{{ t("Record their consent. Nothing is drafted without it.") }}{% endif %}</span></li>
+    <li{% if first_run.mail %} class="done"{% endif %}><span>{% if first_run.has_subject %}{% set upload_url = "/mail/subjects/" ~ first_run.subject.id ~ "/import/" %}{% set connect_url = "/mail/subjects/" ~ first_run.subject.id ~ "/connections/" %}{{ t("<a href=\"%(upload_url)s\">Import their mail</a> from an export file, or <a href=\"%(connect_url)s\">connect the mailbox</a>.", upload_url=upload_url, connect_url=connect_url) }}{% else %}{{ t("Import their mail from an export file, or connect the mailbox.") }}{% endif %}</span></li>
+  </ol>
+</section>
+{% endif %}
+
+<form id="batch" method="post" action="/approve/"></form>
+
+{% if view == "board" %}
+{% with show_subject=True, has_drafts=drafts %}{% include "unlist/_board.html" %}{% endwith %}
+{% else %}
+
+{% if empty %}
+<p class="calm">{{ t("Nothing needs you right now. Unlist keeps the deadlines; anything new shows up here.") }}</p>
+{% endif %}
+
+{% if not empty %}
+<ul class="jump" aria-label="{{ t("On this page") }}">
+  {% if drafts %}<li><a href="#h-drafts">{{ t("<b>%(n)s</b> to approve", n=drafts) }}</a></li>{% endif %}
+  {% if to_send %}<li><a href="#h-send">{{ t("<b>%(n)s</b> to send", n=to_send|length) }}</a></li>{% endif %}
+  {% if replies|length %}<li><a href="#h-replies">{{ tn("<b>%(n)s</b> reply to confirm", "<b>%(n)s</b> replies to confirm", replies|length) }}</a></li>{% endif %}
+  {% if attention %}<li><a href="#h-attention">{{ tn("<b>%(n)s</b> overdue, bounced or stuck", "<b>%(n)s</b> overdue, bounced or stuck", attention|length) }}</a></li>{% endif %}
+  {% if decisions %}<li><a href="#h-decisions">{{ t("<b>%(n)s</b> to decide", n=decisions|length) }}</a></li>{% endif %}
+  {% if contact_changes %}<li><a href="#h-contacts">{{ tn("<b>%(n)s</b> contact change", "<b>%(n)s</b> contact changes", contact_changes|length) }}</a></li>{% endif %}
+</ul>
+{% endif %}
+
+{% if drafts %}
+<section aria-labelledby="h-drafts">
+  <div class="section-head"><h2 id="h-drafts">{{ t("Drafts to approve") }} <span class="count">{{ drafts }}</span></h2></div>
+  <p class="muted">{{ t("Nothing leaves in a Subject's name before you approve it. The next page shows every letter and its recipient once more.") }}</p>
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th class="select-cell"><span class="visually-hidden">{{ t("Tick") }}</span></th><th>{{ t("Organization") }}</th><th>{{ t("Draft") }}</th><th>{{ t("To") }}</th><th>{{ t("How it leaves") }}</th></tr></thead>
+      {% for group in draft_groups %}
+      <tbody>
+        <tr class="group"><th colspan="5" scope="rowgroup"><span class="bar"><span>{{ group.subject.name }} <span class="count">{{ group.drafts|length }}</span></span>
+          <button form="batch" type="submit" name="subject" value="{{ group.subject.id }}" class="small">{{ tn("Review it<span class=\"visually-hidden\">: the draft for %(subject)s</span>", "Review all %(n)s<span class=\"visually-hidden\"> drafts for %(subject)s</span>", group.drafts|length, subject=group.subject.name) }}</button></span></th></tr>
+        {% for item in group.drafts %}{% with draft=item.draft %}
+        <tr>
+          <td class="select-cell"><input type="checkbox" form="batch" name="draft" value="{{ draft.id }}" id="draft-{{ draft.id }}" aria-label="{{ t("Tick the %(kind)s to %(organization)s for %(subject)s", kind=draft.kind_label, organization=draft.case.organization.name, subject=draft.case.subject.name) }}"></td>
+          <td><a href="/cases/{{ draft.case.id }}/">{{ draft.case.organization.name }}</a>{% with organization=draft.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          <td class="nowrap" data-label="{{ t("Draft") }}">{{ draft.kind_label }}</td>
+          <td class="recipient" data-label="{{ t("To") }}">{{ draft.recipient }}</td>
+          <td class="nowrap" data-label="{{ t("How it leaves") }}"><span title="{{ item.text }}">{{ item.short }}</span></td>
+        </tr>
+        {% endwith %}{% endfor %}
+      </tbody>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="sticky-actions"><button form="batch" type="submit" class="primary">{{ t("Review the ticked drafts") }}</button></div>
+</section>
+{% endif %}
+
+{% if to_send %}
+<section aria-labelledby="h-send">
+  <div class="section-head"><h2 id="h-send">{{ t("Approved, still to send") }} <span class="count">{{ to_send|length }}</span></h2></div>
+  <p class="muted">{{ t("Each letter leaves from the Subject's own mail app, so the Organization recognises them. Send it, then tick it here: only then does the deadline run. Sent on another day? Enter that on the Case page.") }}</p>
+  <form method="post" action="/sent/">
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th class="select-cell"><span class="visually-hidden">{{ t("Sent") }}</span></th><th>{{ t("Organization") }}</th><th>{{ tc("column", "Letter") }}</th><th>{{ t("Subject") }}</th><th>{{ t("Send it") }}</th></tr></thead>
+      <tbody>
+      {% for item in to_send %}{% with draft=item.draft %}
+        <tr>
+          <td class="select-cell"><input type="checkbox" name="draft" value="{{ draft.id }}" aria-label="{{ t("The %(kind)s to %(organization)s was sent", kind=draft.kind_label, organization=draft.case.organization.name) }}"></td>
+          <td><a href="/cases/{{ draft.case.id }}/">{{ draft.case.organization.name }}</a>{% with organization=draft.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          <td class="nowrap" data-label="{{ tc("column", "Letter") }}">{{ draft.kind_label }}</td>
+          <td data-label="{{ t("Subject") }}">{{ draft.case.subject.name }}</td>
+          <td>{% if item.interrupted %}<span class="warn">{% set case_url = "/cases/" ~ draft.case.id ~ "/" %}{{ t("Unlist was interrupted while sending. <a href=\"%(case_url)s\">Check first</a> whether it went out.", case_url=case_url) }}</span>
+            {% elif draft.channel == "email" %}<a href="{{ item.mailto }}">{{ t("Open in the mail app") }}</a>{% if not item.mailto_whole %} · <a href="/cases/{{ draft.case.id }}/">{{ t("text to paste") }}</a>{% endif %} · <a href="/cases/drafts/{{ draft.id }}/eml/">{{ t(".eml file") }}</a>
+            {% elif draft.channel == "webform" %}<a href="{{ draft.recipient }}" rel="noopener noreferrer">{{ t("Open their web form") }}</a> · <a href="/cases/{{ draft.case.id }}/">{{ t("text to paste") }}</a>
+            {% else %}<a href="/cases/drafts/{{ draft.id }}/letter/">{{ t("Print the letter") }}</a>{% endif %}</td>
+        </tr>
+      {% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="sticky-actions"><button type="submit" class="primary">{{ t("Mark the ticked ones as sent today") }}</button></div>
+  </form>
+</section>
+{% endif %}
+
+{% if replies %}
+<section aria-labelledby="h-replies">
+  <div class="section-head">
+    <h2 id="h-replies">{{ t("Replies to confirm") }} <span class="count">{{ replies|length }}</span></h2>
+    <a href="/cases/replies/">{{ t("Open the replies") }}</a>
+  </div>
+  <p class="muted">{{ t("Unlist suggests what each reply means. Nothing changes until you confirm.") }}</p>
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th>{{ t("From") }}</th><th>{{ t("Subject") }}</th><th>{{ t("Reply") }}</th><th>{{ t("Suggested") }}</th></tr></thead>
+      <tbody>
+      {% for reply in replies %}
+        <tr>
+          {% if reply.case %}<td><a href="/cases/{{ reply.case.id }}/">{{ reply.case.organization.name }}</a>{% with organization=reply.case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          {% else %}<td class="recipient">{{ reply.from_address }}</td>{% endif %}
+          <td data-label="{{ t("Subject") }}">{{ reply.subject.name }}</td>
+          <td class="anywhere"><a href="/cases/replies/#reply-{{ reply.id }}">{{ reply.subject_line|default(t("(no subject)"), true) }}</a> <span class="muted">{{ reply.received_at|day_month }}</span></td>
+          {% if reply.case %}<td data-label="{{ t("Suggested") }}">{{ reply.suggested_label|default("—", true) }}</td>
+          {% else %}<td><span class="pill pill-quiet">{{ t("Not matched") }}</span> <span class="muted">{{ t("assign it to a Case") }}</span></td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if attention %}
+<section aria-labelledby="h-attention">
+  <div class="section-head"><h2 id="h-attention">{{ t("Overdue, bounced or stuck") }} <span class="count">{{ attention|length }}</span></h2></div>
+  <p class="muted">{{ t("Gentle first: a reminder before any Complaint draft.") }}</p>
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th>{{ t("Organization") }}</th><th>{{ t("Subject") }}</th><th>{{ t("State") }}</th><th>{{ t("Next step") }}</th></tr></thead>
+      <tbody>
+      {% for case in attention %}
+        <tr>
+          <td><a href="/cases/{{ case.id }}/">{{ case.organization.name }}</a>{% with organization=case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          <td data-label="{{ t("Subject") }}">{{ case.subject.name }}</td>
+          <td><span class="pill pill-warn">{{ case.state_label }}</span>{% if case.overdue_from %} <span class="muted">{{ t("since %(day)s", day=case.overdue_from|short) }}</span>{% endif %}</td>
+          <td class="muted">{% if case.state == "resting" %}{{ t("The re-check was due on %(day)s but could not be drafted. Open the Case and prepare it by hand to see why.", day=case.recheck_on|short) }}{% else %}{{ case.next_actor }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if decisions %}
+<section aria-labelledby="h-decisions">
+  <div class="section-head"><h2 id="h-decisions">{{ t("For the Subject to decide") }} <span class="count">{{ decisions|length }}</span></h2></div>
+  <p class="muted">{{ t("The Organization answered or asked something. Talk it through with the Subject, then choose on the Case page.") }}</p>
+  <div class="table-wrap">
+    <table class="table stack">
+      <thead><tr><th>{{ t("Organization") }}</th><th>{{ t("Subject") }}</th><th>{{ t("What happened") }}</th></tr></thead>
+      <tbody>
+      {% for case in decisions %}
+        <tr>
+          <td><a href="/cases/{{ case.id }}/">{{ case.organization.name }}</a>{% with organization=case.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+          <td data-label="{{ t("Subject") }}">{{ case.subject.name }}</td>
+          <td>{{ case.state_text }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if contact_changes %}
+<section aria-labelledby="h-contacts">
+  <div class="section-head">
+    <h2 id="h-contacts">{{ t("Contact changes to review") }} <span class="count">{{ contact_changes|length }}</span></h2>
+    <a href="/organizations/pending/">{{ t("Review them") }}</a>
+  </div>
+  <p class="muted">{{ t("A list update changed the contact of an Organization with a Case. The old contact stays in use until you accept.") }}</p>
+  <ul class="plain-list">
+    {% for organization in contact_changes %}<li><a href="/organizations/o/{{ organization.slug }}/">{{ organization.name }}</a>{% include "unlist/_broker.html" %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if finds %}
+<section aria-labelledby="h-finds">
+  <div class="section-head"><h2 id="h-finds">{{ t("Found in the mail") }}</h2></div>
+  <ul class="plain-list">
+    {% for find in finds %}
+    <li>{{ find.subject.name }}: <a href="/mail/subjects/{{ find.subject.id }}/discoveries/">{{ tn("%(n)s Organization to look at", "%(n)s Organizations to look at", find.new) }}</a>
+      <span class="muted">{% if find.source == "imap" %}{{ t("from the scan of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft.", day=find.finished_at|short) }}{% else %}{{ t("from the import of %(day)s. Pursue or ignore each; nothing is sent before you approve a draft.", day=find.finished_at|short) }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

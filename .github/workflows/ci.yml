@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Only builds and tests; the app itself never depends on GitHub.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
+      - run: rustup toolchain install --no-self-update # the one in rust-toolchain.toml
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --no-default-features   # the server alone, without a window
+      - run: cargo install --locked cargo-deny && cargo deny check
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install --no-self-update
+      - run: cargo test --locked
+      - if: runner.os == 'macOS'
+        run: cargo build --locked --release && packaging/macos.sh app && app/Unlist.app/Contents/MacOS/unlist --version
+
+  windows-window:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install --no-self-update
+      - run: cargo build --locked --release --features terminal
+      - shell: pwsh
+        run: packaging/try-windows.ps1 target/release/unlist.exe target/release/unlist-cli.exe
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        if: ${{ !cancelled() }}
+        with:
+          name: window
+          path: window.png
+
+  linux-packages:
+    runs-on: ubuntu-22.04 # the oldest system the packages should run on
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev
+      - run: rustup toolchain install --no-self-update
+      - run: cargo build --locked --release
+      - run: packaging/linux.sh && sudo apt-get install -y ./dist/*.deb && unlist --version
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with: { persist-credentials: false }
+      - run: docker build -t unlist .
+      - name: Start it as compose.yaml does, twice
+        run: |
+          docker run -d --name unlist -p 8000:8000 -v "$PWD/data:/data" -v "$PWD/key:/key" unlist
+          answers() { for _ in $(seq 30); do curl -fsS -o /dev/null http://localhost:8000/login/ && return; sleep 1; done; docker logs unlist; exit 1; }
+          answers
+          test "$(docker exec unlist sh -c 'stat -c %U:%a /data/unlist.sqlite3 /key/unlist.key' | sort -u)" = "unlist:600"
+          docker restart unlist && answers
+          docker exec --user unlist unlist unlist backup
+          docker logs unlist

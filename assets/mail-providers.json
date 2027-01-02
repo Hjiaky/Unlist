@@ -1,0 +1,78 @@
+{
+  "description": "Host and port presets for the optional live mailbox connection. Where to create an app password is said in providers.py, so that it can be translated. They prefill the connect form; the Operator can change every value. smtp_security is \"ssl\" (implicit TLS, usually port 465) or \"starttls\" (usually port 587). Outlook.com and Microsoft 365 are left out on purpose: they generally require OAuth for IMAP, so their mail is imported from a file. Taken from the providers' help pages as remembered, not checked live: see `verified`.",
+  "licence": "CC0-1.0",
+  "date": "2026-11-26",
+  "verified": false,
+  "providers": [
+    {
+      "key": "gmail",
+      "name": "Gmail",
+      "domains": ["gmail.com", "googlemail.com"],
+      "imap_host": "imap.gmail.com",
+      "imap_port": 993,
+      "smtp_host": "smtp.gmail.com",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    {
+      "key": "gmx",
+      "name": "GMX",
+      "domains": ["gmx.de", "gmx.net", "gmx.at", "gmx.ch"],
+      "imap_host": "imap.gmx.net",
+      "imap_port": 993,
+      "smtp_host": "mail.gmx.net",
+      "smtp_port": 587,
+      "smtp_security": "starttls"
+    },
+    {
+      "key": "webde",
+      "name": "WEB.DE",
+      "domains": ["web.de"],
+      "imap_host": "imap.web.de",
+      "imap_port": 993,
+      "smtp_host": "smtp.web.de",
+      "smtp_port": 587,
+      "smtp_security": "starttls"
+    },
+    {
+      "key": "posteo",
+      "name": "Posteo",
+      "domains": ["posteo.de", "posteo.net"],
+      "imap_host": "posteo.de",
+      "imap_port": 993,
+      "smtp_host": "posteo.de",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    {
+      "key": "mailboxorg",
+      "name": "mailbox.org",
+      "domains": ["mailbox.org"],
+      "imap_host": "imap.mailbox.org",
+      "imap_port": 993,
+      "smtp_host": "smtp.mailbox.org",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    {
+      "key": "fastmail",
+      "name": "Fastmail",
+      "domains": ["fastmail.com", "fastmail.fm"],
+      "imap_host": "imap.fastmail.com",
+      "imap_port": 993,
+      "smtp_host": "smtp.fastmail.com",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    {
+      "key": "icloud",
+      "name": "iCloud Mail",
+      "domains": ["icloud.com", "me.com", "mac.com"],
+      "imap_host": "imap.mail.me.com",
+      "imap_port": 993,
+      "smtp_host": "smtp.mail.me.com",
+      "smtp_port": 587,
+      "smtp_security": "starttls"
+    }
+  ]
+}

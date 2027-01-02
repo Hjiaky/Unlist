@@ -1,0 +1,52 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Unassigned senders for %(name)s", name=subject.name) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Unassigned senders") }}</h1>
+<p>{{ t("Authenticated mail to %(name)s from a domain no Organization List knows, or from a shared mail or platform domain (an email service or a newsletter platform) that cannot tell which Organization is behind it. Assign a sender to an Organization, or ignore it.", name=subject.name) }}</p>
+
+<div class="table-wrap">
+<table class="table stack">
+  <thead><tr><th>{{ t("Sender") }}</th><th>{{ t("Evidence") }}</th><th class="num">{{ t("Emails") }}</th><th>{{ t("Last seen") }}</th><th>{{ t("Actions") }}</th></tr></thead>
+  <tbody>
+  {% for sender in open %}
+    <tr>
+      <td>{% if sender.display_name %}{{ sender.display_name }} {% endif %}<code>{{ sender.domain }}</code>
+        {% if sender.ambiguous %}<span class="tag tag-quiet">{{ t("shared domain") }}</span>{% endif %}
+        {% if sender.strongest_subject %}<div class="muted anywhere">{{ t("“%(line)s”", line=sender.strongest_subject) }}</div>{% endif %}</td>
+      <td data-label="{{ t("Evidence") }}">{{ sender.evidence_label }}</td>
+      <td class="num" data-label="{{ t("Emails") }}">{{ sender.email_count }}</td>
+      <td class="nowrap" data-label="{{ t("Last seen") }}">{{ sender.last_seen|short }}</td>
+      <td><div class="actions tight">
+        <a href="/mail/subjects/{{ subject.id }}/unassigned/{{ sender.id }}/assign/">{{ t("Assign<span class=\"visually-hidden\"> %(domain)s</span> to an Organization", domain=sender.domain) }}</a>
+        <form method="post" action="/mail/subjects/{{ subject.id }}/unassigned/{{ sender.id }}/ignore/"><button type="submit" class="small">{{ t("Ignore<span class=\"visually-hidden\"> %(domain)s</span>", domain=sender.domain) }}</button></form>
+        {% with kind="sender", item=sender, shown=llm_usable and sender.evidence == "none" %}{% include "llm/_sort_button.html" %}{% endwith %}
+      </div></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">{{ t("Nothing to assign.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<form id="llm-sort" method="post"></form>
+{% if ignored %}
+<h2>{{ t("Ignored") }}</h2>
+<div class="table-wrap">
+<table class="table">
+  <tbody>
+  {% for sender in ignored %}
+    <tr>
+      <td>{% if sender.display_name %}{{ sender.display_name }} {% endif %}<code>{{ sender.domain }}</code></td>
+      <td>{{ tn("%(n)s email", "%(n)s emails", sender.email_count) }}</td>
+      <td><div class="actions tight"><form method="post" action="/mail/subjects/{{ subject.id }}/unassigned/{{ sender.id }}/unignore/"><button type="submit">{{ t("Un-ignore<span class=\"visually-hidden\"> %(domain)s</span>", domain=sender.domain) }}</button></form></div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

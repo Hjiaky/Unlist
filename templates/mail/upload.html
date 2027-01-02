@@ -1,0 +1,38 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Import mail for %(name)s", name=subject.name) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Import mail for %(name)s", name=subject.name) }}</h1>
+<p>{{ t("Upload an export of %(name)s's mailbox as an <code>.mbox</code> file. Unlist reads who sent each message and, for order and booking markup, its HTML. It keeps, per Organization, the dates, the number of messages, the kind of evidence and the subject line of the strongest one. It never stores a message body, and it deletes the uploaded file when the scan is done.", name=subject.name) }}</p>
+
+<form method="post" enctype="multipart/form-data" class="card">
+  {{ form.as_p }}
+  <button type="submit" class="primary">{{ t("Import") }}</button>
+</form>
+
+<section class="card">
+  <h2>{{ t("Gmail (Google Takeout)") }}</h2>
+  <ol>
+    <li>{{ t("Open <code>takeout.google.com</code> while signed in to the Gmail account.") }}</li>
+    <li>{{ t("Click \"Deselect all\", then select only \"Mail\". You can limit it to some labels; \"All Mail data included\" gives the most results.") }}</li>
+    <li>{{ t("Create the export. Google emails a download link when it is ready, which can take hours or days.") }}</li>
+    <li>{{ t("Download and unpack the archive. The mail is in <code>Takeout/Mail/</code> as a file ending in <code>.mbox</code>. Upload that file here.") }}</li>
+  </ol>
+  <p class="muted">{{ t("Spam and Trash in the export are skipped.") }}</p>
+</section>
+
+<section class="card">
+  <h2>{{ t("Other providers") }}</h2>
+  <p>{{ t("Most mail programs can save a folder as mbox. In Thunderbird, add the account, then use the ImportExportTools NG add-on: right-click the folder, \"Export folder\" (or \"Save all messages\") as mbox. Providers with their own export (for example Fastmail, Posteo, mailbox.org) usually offer mbox or a format Thunderbird can open.") }}</p>
+  <h3>{{ t("Outlook.com and Microsoft 365") }}</h3>
+  <p>{{ t("These mailboxes are import-only in Unlist: Microsoft has turned off password sign-in for IMAP, so Unlist cannot connect to them live. Add the account to Thunderbird (it signs in through Microsoft's own page) and export the folders as mbox as above. Requests for these Subjects are handed over for them to send.") }}</p>
+</section>
+
+<section class="card">
+  <h2>{{ t("Live connection (optional)") }}</h2>
+  {% set connections_url = "/mail/subjects/" ~ subject.id ~ "/connections/" %}
+  <p>{{ t("Where the provider offers app passwords (Gmail with 2-Step Verification, Fastmail, iCloud, GMX, WEB.DE, Posteo, mailbox.org and many others), you can instead <a href=\"%(connections_url)s\">connect the mailbox</a>: Unlist then scans it over IMAP, read-only, and sends approved requests from it.", connections_url=connections_url) }}</p>
+</section>
+{% endblock %}

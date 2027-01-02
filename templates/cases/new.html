@@ -1,0 +1,60 @@
+{% extends "unlist/base.html" %}
+
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% block title %}{{ t("Open a Case · Unlist") }}{% endblock %}
+{% block content %}
+<h1>{{ t("Open a Case") }}</h1>
+<p class="muted">{{ t("A Case is one Subject at one Organization. Opening it drafts an Access Request (or, if you choose, a Removal Request directly). Nothing leaves before you approve it.") }}</p>
+
+{% if named_by %}{% set from_url = "/cases/" ~ named_by.id ~ "/" %}<p class="card">{{ t("Companies that %(organization)s named in its answer (<a href=\"%(from_url)s\">%(reference)s</a>). Search for them one by one; each new Case notes who named it. Long lists of advertising companies are mostly not worth a letter: they know a device, not a name.", organization=named_by.organization.name, from_url=from_url, reference=named_by.reference) }}</p>{% endif %}
+
+<form method="get" class="filter">
+  {% if named_by %}<input type="hidden" name="named_by" value="{{ named_by.id }}">{% endif %}
+  <div>
+    <label for="id_subject_search">{{ t("Subject") }}</label>
+    <select name="subject" id="id_subject_search">
+      {% for subject in subjects %}<option value="{{ subject.id }}"{% if subject.id == selected_subject %} selected{% endif %}>{{ subject.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="grow">
+    <label for="id_q">{{ t("Organization") }}</label>
+    <input type="text" name="q" id="id_q" value="{{ query }}" placeholder="{{ t("Name, slug or domain") }}">
+  </div>
+  <button type="submit">{{ t("Search") }}</button>
+</form>
+
+{% if not subjects %}{% set add_url = "/subjects/add/" %}<p class="card">{{ t("Add a Subject first: <a href=\"%(add_url)s\">add a Subject</a>.", add_url=add_url) }}</p>{% endif %}
+
+{% if query %}
+  {% if organizations %}
+  <form method="post" class="card">
+    <input type="hidden" name="subject" value="{{ selected_subject|default('', true) }}">
+    {% if named_by %}<input type="hidden" name="named_by" value="{{ named_by.id }}">{% endif %}
+    <fieldset class="choices">
+      <legend>{% if organizations|length == limit %}{{ t("Organizations matching “%(query)s” (first %(limit)s)", query=query, limit=limit) }}{% else %}{{ t("Organizations matching “%(query)s”", query=query) }}{% endif %}</legend>
+      {% for organization in organizations %}
+      <label class="choice"><input type="radio" name="organization" value="{{ organization.slug }}" required>
+        {{ organization.name }}{% with organization=organization %}{% include "unlist/_broker.html" %}{% endwith %}
+        <span class="muted">{% if organization.email %}{{ organization.email }}{% elif organization.webform %}{{ t("web form") }}{% elif organization.address %}{{ t("letter") }}{% else %}{{ t("no contact known") }}{% endif %}{% if not organization.contact_confirmed %}, {{ t("contact not confirmed") }}{% endif %}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <label class="check"><input type="checkbox" name="direct_removal"> {{ t("Request removal directly (skip the Access Request)") }}</label>
+    <button type="submit" class="primary">{{ t("Open the Case") }}</button>
+  </form>
+  {% else %}
+  <p class="card">{{ t("No Organization matches “%(query)s”.", query=query) }}</p>
+  {% endif %}
+  <details class="card"{% if not organizations %} open{% endif %}><summary>{{ t("It is on no list") }}</summary>
+  <form method="post">
+    <input type="hidden" name="subject" value="{{ selected_subject|default('', true) }}">
+    {% if named_by %}<input type="hidden" name="named_by" value="{{ named_by.id }}">{% endif %}
+    <p><label for="id_name">{{ t("Name of the company") }}</label> <input type="text" name="name" id="id_name" required maxlength="200" value="{{ query }}"></p>
+    <p><label for="id_web">{{ t("Website") }}</label> <input type="text" name="web" id="id_web" required placeholder="example.com"></p>
+    <p><label for="id_email">{{ t("Privacy address") }}</label> <input type="email" name="email" id="id_email" required></p>
+    <p class="helptext">{{ t("You find the address on its website, usually under “Privacy”.") }}</p>
+    <button type="submit">{{ t("Add it and open the Case") }}</button>
+  </form>
+  </details>
+{% endif %}
+{% endblock %}

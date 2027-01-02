@@ -1,0 +1,11 @@
+{
+  "domains": [
+    "adform.com"
+  ],
+  "recognises-by": [
+    "cookie",
+    "advertising-id",
+    "device"
+  ],
+  "last-checked": "2027-01-01"
+}

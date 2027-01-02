@@ -1,0 +1,41 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Breaches for %(name)s", name=subject.name) }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Breaches at Organizations that know %(name)s", name=subject.name) }}</h1>
+<p class="card">{{ not_a_claim }}</p>
+{% if not catalogue %}{% set list_url = "/breaches/" %}<p class="warn">{{ t("No breach list is loaded. See <a href=\"%(list_url)s\">Breach list</a>.", list_url=list_url) }}</p>{% endif %}
+
+{% if rows %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>{{ t("Organization") }}</th><th>{{ t("Breach") }}</th><th>{{ t("Date") }}</th><th>{{ t("Data in the breach") }}</th><th>{{ t("Compared with mail seen") }}</th><th></th></tr></thead>
+  <tbody>
+  {% set unknown = t("unknown") %}
+  {% for row in rows %}
+    <tr>
+      <td><a href="/organizations/o/{{ row.organization.slug }}/">{{ row.organization.name }}</a>{% with organization=row.organization %}{% include "unlist/_broker.html" %}{% endwith %}</td>
+      <td>
+        <strong>{{ row.breach.title }}</strong>
+        {% if row.breach.attribution %}<div class="muted" translate="no" lang="en">{{ row.breach.attribution }}</div>{% endif %}
+        {% if row.breach.description %}<details><summary>{{ t("About this breach") }}</summary><p translate="no" lang="en">{{ row.breach.plain_description }}</p></details>{% endif %}
+      </td>
+      <td>{{ row.breach.breach_date|iso|default(unknown, true) }}</td>
+      <td translate="no" lang="en">{{ row.breach.data_classes|join(", ") }}</td>
+      <td class="breach-{{ row.timing }}">{{ row.timing_text }}</td>
+      <td>
+        {% if row.case %}<a href="/cases/{{ row.case.id }}/">{{ t("Open Case %(reference)s", reference=row.case.reference) }}</a>
+        {% else %}<a href="/cases/new/?subject={{ subject.id }}&amp;q={{ row.organization.name|urlencode }}">{{ t("Open a Case") }}</a>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>{{ t("No known breaches at the Organizations %(name)s deals with. This is not proof that none happened: breaches without a domain (unless you assigned them), breaches HIBP does not list, and breaches at Organizations Unlist does not know are not shown.", name=subject.name) }}</p>
+{% endif %}
+{% include "breaches/_attribution.html" %}
+{% endblock %}

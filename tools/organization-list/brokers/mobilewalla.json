@@ -1,0 +1,25 @@
+{
+  "slug": "mobilewalla",
+  "name": "Mobilewalla, Inc.",
+  "relevant-countries": [
+    "all"
+  ],
+  "categories": [
+    "ads"
+  ],
+  "web": "https://www.mobilewalla.com/",
+  "sources": [
+    "https://www.mobilewalla.com/gdpr-privacy-notice-2023"
+  ],
+  "quality": "verified",
+  "broker": true,
+  "recognises-by": [
+    "advertising-id"
+  ],
+  "domains": [
+    "mobilewalla.com"
+  ],
+  "email": "privacy@mobilewalla.com",
+  "webform": "https://www.mobilewalla.com/global-opt-out-request",
+  "last-checked": "2027-01-01"
+}

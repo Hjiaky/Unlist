@@ -1,0 +1,25 @@
+{
+  "slug": "azira",
+  "name": "Azira LLC",
+  "relevant-countries": [
+    "all"
+  ],
+  "categories": [
+    "ads"
+  ],
+  "web": "https://www.azira.com/",
+  "sources": [
+    "https://www.azira.com/privacy-policy"
+  ],
+  "quality": "verified",
+  "broker": true,
+  "recognises-by": [
+    "advertising-id"
+  ],
+  "domains": [
+    "azira.com"
+  ],
+  "email": "privacy@azira.com",
+  "webform": "https://www.azira.com/platform/privacy",
+  "last-checked": "2027-01-01"
+}

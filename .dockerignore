@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+/data
+/key
+target
+dist
+docs
+tests
+rust-toolchain.toml

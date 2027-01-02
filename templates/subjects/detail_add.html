@@ -1,0 +1,13 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Add a detail for %(name)s · Unlist", name=subject.name) }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Add an identifying detail for %(name)s", name=subject.name) }}</h1>
+<p class="muted">{{ t("Do not add an advertising ID or a cookie number here: together with the name it says whose number it is.") }}</p>
+<form method="post" class="card">
+  {{ form.as_p }}
+  <button type="submit" class="primary">{{ t("Add") }}</button>
+</form>
+{% endblock %}

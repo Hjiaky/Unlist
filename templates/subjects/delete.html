@@ -1,0 +1,20 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Delete %(name)s · Unlist", name=subject.name) }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("Delete %(name)s?", name=subject.name) }}</h1>
+<p>{{ t("This erases everything about this Subject: Cases, replies, attachments, discovery results, details, consent record and credentials. It cannot be undone.") }}</p>
+<form method="post" class="card card-warn">
+  {% if archives %}
+  <p>{{ t("These backups in the <code>backups</code> folder were made while %(name)s was in Unlist, so they still contain their data:", name=subject.name) }}</p>
+  <ul>{% for archive in archives %}<li><code>{{ archive.name }}</code></li>{% endfor %}</ul>
+  <p><label class="check"><input type="checkbox" name="delete_backups" value="yes"> {{ t("Delete these backups too. They hold the whole household, so make a new one afterwards.") }}</label></p>
+  {% endif %}
+  {% if unreadable %}<p class="warn">{{ t("Unlist may not read its <code>backups</code> folder, so it cannot say which backups still contain %(name)s. Look there yourself. Restarting the container usually repairs this.", name=subject.name) }}</p>{% endif %}
+  <button type="submit" class="primary">{{ t("Delete permanently") }}</button>
+</form>
+<p class="muted">{{ t("Unlist cannot erase what is outside it: backups you downloaded or copied elsewhere, the mail in %(name)s's own mailbox, and requests already sent. Organizations you entered details for stay in the Organization list; the ones that only came from their mail go.", name=subject.name) }}</p>
+<p><a href="/subjects/{{ subject.id }}/">{{ t("Cancel") }}</a></p>
+{% endblock %}

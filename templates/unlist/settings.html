@@ -1,0 +1,52 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Settings · Unlist") }}{% endblock %}
+{% block content %}
+<h1>{{ t("Settings") }}</h1>
+<p class="muted">{{ t("Unlist works without any of these. Each is off or empty until you change it.") }}</p>
+
+<section class="card" aria-labelledby="s-lists">
+  <h2 id="s-lists"><a href="/organizations/lists/">{{ t("Organization Lists") }}</a></h2>
+  <p>{{ t("Which lists describe the Organizations, in which order, and updating them. Lists are fetched only when you press the button there.") }}</p>
+</section>
+
+<section class="card" aria-labelledby="s-mail">
+  <h2 id="s-mail">{{ t("Mailbox connections") }}</h2>
+  <p>{{ t("Optional, per Subject: a live connection scans a mailbox over IMAP and sends approved requests from it. Without one, mail is imported from a file and requests are handed over.") }}</p>
+  {% if subjects %}
+  <ul class="plain-list">
+    {% for subject in subjects %}
+    <li><a href="/mail/subjects/{{ subject.id }}/connections/">{{ subject.name }}</a>
+      <span class="muted">{% for mailbox in subject.mailboxes %}{{ mailbox.email }} ({% if mailbox.mode == "live" %}{{ t("live connection") }}{% else %}{{ t("import only") }}{% endif %}){% if not loop.last %}, {% endif %}{% else %}{{ t("no email address yet") }}{% endfor %}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">{% set add_url = "/subjects/add/" %}{{ t("No Subjects yet. <a href=\"%(add_url)s\">Add a Subject</a>.", add_url=add_url) }}</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="s-llm">
+  <h2 id="s-llm"><a href="/llm/">{{ t("LLM (optional)") }}</a></h2>
+  <p>{{ t("A language model can help with four jobs. Off unless you switch it on. A local, free model is recommended; a remote one is a nonfree service.") }}</p>
+</section>
+
+<section class="card" aria-labelledby="s-backup">
+  <h2 id="s-backup"><a href="/backup/">{{ t("Backup") }}</a></h2>
+  <p>{{ t("Download the household's data as one archive.") }}</p>
+</section>
+
+<section class="card" aria-labelledby="s-updates">
+  <h2 id="s-updates">{{ t("Updates") }}</h2>
+  {% if newer %}
+  <p><strong>{{ t("Version %(newer)s is out.", newer=newer) }}</strong> <a href="{{ newer_url }}">{{ t("What is new, and the download") }}</a></p>
+  {% endif %}
+  <p>{{ t("Unlist never looks for updates on its own. The button asks GitHub, a nonfree service, which learns this computer's internet address and nothing else. Nothing is installed.") }}</p>
+  <form method="post" action="/settings/updates/"><button type="submit">{{ t("Look for updates") }}</button></form>
+</section>
+
+<section class="card" aria-labelledby="s-about">
+  <h2 id="s-about"><a href="/about/">{{ t("About and source") }}</a></h2>
+  <p>{{ t("Version, licence (AGPL-3.0-or-later), the source code of this running version, and third-party notices.") }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+# The data and the key of a server that runs in this folder
+/data/
+/key/
+
+/target/
+/dist/
+__pycache__/
+/.claude/worktrees/

@@ -1,0 +1,25 @@
+{
+  "slug": "eskimi",
+  "name": "Eskimi",
+  "relevant-countries": [
+    "all"
+  ],
+  "categories": [
+    "ads"
+  ],
+  "web": "https://www.eskimi.com/privacy-policy",
+  "sources": [
+    "https://www.eskimi.com/privacy-policy"
+  ],
+  "quality": "verified",
+  "broker": true,
+  "recognises-by": [
+    "advertising-id",
+    "cookie"
+  ],
+  "domains": [
+    "eskimi.com"
+  ],
+  "email": "dpo@eskimi.com",
+  "last-checked": "2027-01-01"
+}

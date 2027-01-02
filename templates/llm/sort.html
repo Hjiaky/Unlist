@@ -1,0 +1,24 @@
+{% extends "unlist/base.html" %}
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+
+{% block title %}{{ t("Suggested evidence") }} · Unlist{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/subjects/{{ subject.id }}/">{{ subject.name }}</a></p>
+<h1>{{ t("What kind of mail is this?") }}</h1>
+<section class="card">
+  <p>{% if kind == "discovery" %}{{ item.organization.name }}{% else %}{% if item.display_name %}{{ item.display_name }} {% endif %}<code>{{ item.domain }}</code>{% endif %}
+    {% if item.strongest_subject %}<span class="muted">{{ t("“%(line)s”", line=item.strongest_subject) }}</span>{% endif %}</p>
+  <p class="lead">{% if applicable %}{{ t("Suggested: <strong>%(label)s</strong>", label=label) }}{% else %}{{ t("The model could not sort it either.") }}{% endif %}
+    {% if suggestion.reason %}<span class="muted">({{ suggestion.reason }})</span>{% endif %}</p>
+  <p class="source">{{ suggestion.label }}</p>
+  <div class="actions">
+    {% if applicable %}
+    <form method="post" action="/llm/sort/{{ kind }}/{{ item.id }}/apply/">
+      <input type="hidden" name="evidence" value="{{ suggestion.evidence }}">
+      <button type="submit" class="primary">{{ t("Apply: %(label)s", label=label) }}</button>
+    </form>
+    {% endif %}
+    <a href="{% if kind == 'discovery' %}/mail/subjects/{{ subject.id }}/discoveries/{% else %}/mail/subjects/{{ subject.id }}/unassigned/{% endif %}">{{ t("Back without changing anything") }}</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+  "broker": true,
+  "recognises-by": [
+    "advertising-id"
+  ],
+  "webform": "https://cuebiq.com/privacy-request/",
+  "last-checked": "2027-01-01"
+}
