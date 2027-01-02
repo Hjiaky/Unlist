@@ -5700,8 +5700,8 @@ msgstr "Tragen Sie die Anschrift in die Robinsonliste der Wirtschaftskammer Öst
 msgid "Opt out of the open electoral register. Anyone may buy it."
 msgstr "Lassen Sie sich aus dem „open register“ der Wählerliste streichen. Jeder darf es kaufen."
 
-msgid "Most of them look people up by name and postal address, and ask back without it. <a href=\"%(add_url)s\">Add the postal address</a> first. Unlist puts it only into letters to those that ask for it."
-msgstr "Die meisten suchen nach Name und Anschrift und fragen sonst zurück. <a href=\"%(add_url)s\">Tragen Sie zuerst die Anschrift ein</a>. Unlist nennt sie nur den Firmen, die danach fragen."
+msgid "Most of them look people up by name and postal address, and ask back without it. <a href=\"%(add_url)s\">Add the postal address</a> first. Unlist puts it only into letters to those that need it to find somebody."
+msgstr "Die meisten suchen nach Name und Anschrift und fragen sonst zurück. <a href=\"%(add_url)s\">Tragen Sie zuerst die Anschrift ein</a>. Unlist nennt sie nur den Firmen, die sie zum Suchen brauchen."
 
 msgid "{organization} ({reference}): not sent. {error}"
 msgstr "{organization} ({reference}): nicht verschickt. {error}"

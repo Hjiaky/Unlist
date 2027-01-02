@@ -6,7 +6,7 @@ Data brokers trade in data about people. They never write to you, so an import o
 
 Address traders, credit agencies and audience sellers. Tick the ones that seem likely and press **Open Cases at the ticked ones**. Unlist drafts an Access Request for each: what do you have about me, where is it from, who received it? You approve the drafts under "Needs you", as always. After the answer you ask for removal.
 
-- **Add the postal address first** (on the Subject's page, "Identifying details"). Most of these companies look people up by it and ask back without it. Unlist puts it only into letters to those that ask for it.
+- **Add the postal address first** (on the Subject's page, "Identifying details"). Most of these companies look people up by it and ask back without it. Unlist puts it only into letters to those that need it to find somebody.
 - Nothing tells you beforehand whether a Broker knows you. Each letter tells it your name and email address.
 - **Credit agencies** may mostly keep entries that are true. The answer is still worth having: wrong entries can be corrected.
 - **Follow the trail.** When an answer names a source or a recipient, open the Case and choose **The answer names other companies?** The new Case notes who named it. A company on no list can be added there with its name, website and privacy address.
