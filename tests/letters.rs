@@ -46,7 +46,7 @@ fn organization(record: &Value) -> Organization {
         notes: json!([]),
         relevant_countries: list("relevant_countries"),
         supervisory_authority: string("supervisory_authority"),
-        categories: json!([]),
+        categories: list("categories"),
         broker: get("broker") == Some(json!(true)),
         recognises_by: json!([]),
         recheck_default: None,
@@ -125,7 +125,7 @@ fn facts(org: &Organization, countries: &Value) -> Value {
         subjects.iter().map(|s| letters::request_language(org, s)).collect::<Vec<_>>(),
         subjects.iter().map(|s| letters::swiss_only(org, s)).collect::<Vec<_>>(),
         letters::country_for(org),
-        letters::asked_detail_kinds(&org.required_elements),
+        letters::asked_detail_kinds(org),
     ])
 }
 
@@ -409,4 +409,24 @@ fn deeply_nested_own_letters_do_not_overflow_the_stack() {
         .expect("thread")
         .join()
         .expect("no crash");
+}
+
+#[test]
+fn an_address_goes_only_to_who_needs_it() {
+    let asks = |record: Value| letters::asked_detail_kinds(&organization(&record));
+    let optional = json!([{"desc": "Address", "type": "address", "optional": true}]);
+    assert!(
+        asks(json!({"slug": "a", "name": "A", "required-elements": optional, "required_elements": optional}))
+            .is_empty()
+    );
+    let broker = |more: Value| {
+        let mut record = json!({"slug": "a", "name": "A", "broker": true, "categories": ["addresses"]});
+        record.as_object_mut().expect("a record").extend(more.as_object().expect("fields").clone());
+        asks(record)
+    };
+    assert_eq!(broker(json!({})), ["address"]);
+    assert_eq!(broker(json!({"required-elements": optional, "required_elements": optional})), ["address"]);
+    assert!(broker(json!({"categories": ["ads"]})).is_empty());
+    let email = json!([{"desc": "Email", "type": "email"}]);
+    assert!(broker(json!({"required-elements": email, "required_elements": email})).is_empty());
 }

@@ -488,3 +488,20 @@ fn key_step(step: &str, folder: &Path) {
         _ => assert!(note.unwrap().contains("No encryption key")),
     }
 }
+
+#[test]
+fn a_backup_of_an_older_version_can_be_restored() {
+    let folder = tempfile::tempdir().unwrap();
+    let (source, target) = (folder.path().join("source"), folder.path().join("target"));
+    fs::create_dir(&source).unwrap();
+    // From the first version, with a table that new databases never had.
+    fs::copy("tests/golden/household.sqlite3", source.join(db::FILE)).unwrap();
+    drop(db::open(&source.join(db::FILE)).unwrap());
+    let archive = backup::create(&source, None, Timestamp::now()).unwrap();
+    backup::restore(&target, &archive).unwrap();
+    assert_eq!(names(&target), names(&source));
+    // Also one that was made before the update.
+    fs::copy("tests/golden/household.sqlite3", source.join(db::FILE)).unwrap();
+    let archive = backup::create(&source, None, Timestamp::now()).unwrap();
+    backup::restore(&folder.path().join("second"), &archive).unwrap();
+}

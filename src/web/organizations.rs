@@ -161,12 +161,21 @@ pub fn add(ctx: &mut Ctx) -> Result<Option<String>, Failure> {
     let [web, name, email] = ["web", "name", "email"].map(|field| ctx.form.get(field).to_owned());
     let added = write(&mut ctx.db, |db| {
         let new = overrides::create_stub(db, &web, &name)?;
+        if let Some((_, known)) = new.writes_to().filter(|_| new.contact_confirmed() && !new.knows_only_devices()) {
+            let text = "{web} belongs to {name}, which Unlist knows already. It writes to {address}.";
+            let values: &[(&str, &dyn std::fmt::Display)] = &[("web", &web), ("name", &new.name), ("address", &known)];
+            return Ok((new.slug.clone(), Some(tr_fmt(text, values))));
+        }
         if !(new.contact_confirmed() && new.has_contact()) {
             overrides::add_override(db, &new.slug, "email", &email, "")?;
         }
-        Ok(new.slug)
+        Ok((new.slug, None))
     });
-    said(ctx, added)
+    let Some((slug, known)) = said(ctx, added)? else { return Ok(None) };
+    if let Some(known) = known {
+        ctx.say(Say::Info, known);
+    }
+    Ok(Some(slug))
 }
 
 pub fn delete_override(ctx: &mut Ctx) -> Result<Response, Failure> {

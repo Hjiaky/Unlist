@@ -145,7 +145,14 @@ pub fn approve(ctx: &mut Ctx) -> Result<Response, Failure> {
         match sending::approve(&mut ctx.db, draft.id, &seen, today(), mail_out::send) {
             Ok(draft) => match draft.status {
                 DraftStatus::Sent => sent += 1,
-                DraftStatus::HandedOver => by_hand += 1,
+                DraftStatus::HandedOver => {
+                    by_hand += 1;
+                    if sends {
+                        let problem = mail_out::last_problem(&ctx.db, &draft)?;
+                        let values = [("organization", organization), ("reference", &reference), ("error", &problem)];
+                        ctx.say(Say::Error, tr_fmt("{organization} ({reference}): not sent. {error}", &values));
+                    }
+                }
                 _ => {
                     let text = "{organization}: sending was interrupted. See “still to send”.";
                     ctx.say(Say::Error, tr_fmt(text, &[("organization", organization)]));

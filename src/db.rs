@@ -14,6 +14,7 @@ pub const FILE: &str = "unlist.sqlite3";
 const STEPS: &[&str] = &[
     include_str!("schema.sql"),
     "ALTER TABLE organizations_organization ADD COLUMN recognises_by text NOT NULL DEFAULT '[]'",
+    "DROP TABLE IF EXISTS core_loginfailure", // in the first databases; a backup must have exactly these tables
 ];
 
 /// The version of the database this program works with.

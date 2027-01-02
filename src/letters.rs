@@ -242,13 +242,22 @@ fn asks_previous_address(desc: &str) -> bool {
         || PREVIOUS_ADDRESS_WORDS.iter().any(|word| desc.contains(word))
 }
 
-/// Which identifying-detail kinds the Organization's required identification fields ask for.
+/// Which identifying-detail kinds the Organization needs: its required identification fields. Optional
+/// ones only where they give nothing away (the customer number is the Organization's own) or help a
+/// Broker to find a person who never was its customer.
 ///
 /// Name and email are always in the request already. An address field asks for the current address,
 /// unless it says "previous" (or similar). Free-text fields match customer numbers by their words.
-pub fn asked_detail_kinds(required_elements: &Json) -> Vec<&'static str> {
+pub fn asked_detail_kinds(organization: &Organization) -> Vec<&'static str> {
     let mut kinds = Vec::new();
-    for element in required_elements.as_array().into_iter().flatten() {
+    let elements = organization.required_elements.as_array().map_or(&[][..], Vec::as_slice);
+    let broker = organization.broker && !organization.knows_only_devices();
+    // Nobody wrote down what it asks for, but these look people up by name and address.
+    let by_address = |kind: &str| matches!(kind, "addresses" | "credit agency");
+    if broker && elements.is_empty() && strings(&organization.categories).any(by_address) {
+        kinds.push("address");
+    }
+    for element in elements {
         let field = element.get("type").and_then(Json::as_str).unwrap_or("");
         let desc = fold(element.get("desc").and_then(Json::as_str).unwrap_or(""));
         let found = match field {
@@ -258,7 +267,8 @@ pub fn asked_detail_kinds(required_elements: &Json) -> Vec<&'static str> {
             "input" | "textarea" if asks_customer_number(&desc) => "customer_number",
             _ => continue,
         };
-        if !kinds.contains(&found) {
+        let given = element["optional"] != true || broker || found == "customer_number";
+        if given && !kinds.contains(&found) {
             kinds.push(found);
         }
     }
@@ -280,7 +290,7 @@ pub fn identifying_lines(organization: &Organization, details: &[Detail], lang: 
         .filter(|name| !name.is_empty())
         .collect();
     let mut lines = Vec::new();
-    for kind in asked_detail_kinds(&organization.required_elements) {
+    for kind in asked_detail_kinds(organization) {
         let label = detail_label(kind, lang).unwrap_or(kind);
         for detail in details.iter().filter(|detail| detail.kind == kind) {
             if kind != "customer_number" || names.contains(&normal(&detail.organization_label)) {

@@ -231,6 +231,8 @@ mod tests {
         assert_eq!(home.statuses(), ["handed_over", "approved", "sent", "awaiting_approval"]);
         let said = home.said();
         for part in [
+            "): not sent. ",
+            "550 nobody here",
             "Organization 1: sending was interrupted.",
             "): not approved. The draft was changed after this page was loaded.",
             "1 email sent.",

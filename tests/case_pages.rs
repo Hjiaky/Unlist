@@ -1250,6 +1250,9 @@ async fn who_was_named_in_an_answer_gets_a_case_that_says_so() {
     site.subject("Kim Example", "kim@example.org");
     site.post("/cases/new/", "subject=2&name=X&web=new-broker.example&email=other@new-broker.example").await;
     assert_eq!(site.pending(4).unwrap().recipient, "dpo@new-broker.example");
+    has(&site.get("/cases/4/").await, &["belongs to New Broker", "It writes to dpo@new-broker.example."]);
+    let typo = site.post("/cases/new/", "subject=2&name=X&web=no+domain&email=a@b.example").await;
+    has(&typo.html, &["Enter the address of its website, such as example.com."]);
     let refused = site.post("/cases/new/", "subject=2&name=X&web=gmail.com&email=a@gmail.com").await;
     has(&refused.html, &["gmail.com is a shared mail or platform domain"]);
 }

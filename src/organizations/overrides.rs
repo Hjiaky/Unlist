@@ -144,7 +144,8 @@ pub fn remove_unused_stubs(db: &Connection) -> rusqlite::Result<()> {
 /// Returns the known Organization instead when the domain already belongs to one. Refuses shared
 /// mail or platform domains and domains that are in conflict.
 pub fn create_stub(db: &Connection, domain: &str, name: &str) -> Result<Organization, Error> {
-    let domain = domains::normalize_domain(domain).ok_or_else(|| say("not a domain"))?;
+    let domain = domains::normalize_domain(domain)
+        .ok_or_else(|| say("Enter the address of its website, such as example.com."))?;
     if domains::is_ambiguous(&domain) {
         let shared = "{domain} is a shared mail or platform domain";
         return Err(Error::Said(tr_fmt(shared, &[("domain", &domain)])));
